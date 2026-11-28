@@ -208,7 +208,32 @@ usable region for this selection method is therefore 1–10% of the frequency ar
 the larger budgets in the brief are dominated by the smaller ones and are reported as
 such rather than as a widening frontier.
 
-## R184 (pre-publication sprint): three more negatives, on data no earlier round saw
+## R206 poster programme: the decoding constraint defeats storage gains, and the strongest baseline wins
+
+Four negatives from the evidence-layout programme (R194–R196), retained because the poster reports
+them rather than the reverse.
+
+1. **Storage-optimal grouping is not evidence-optimal.** On QASPER, at 4,096 context / 8,192
+   decompressed-byte caps, group-8 Zstd9 blocks are 10.80% smaller than group-1 blocks
+   (8,454,144 B vs 9,478,144 B) but return **126 fewer** of the 888 gold evidence hits
+   (468 vs 594). Whole-paper blocks shrink further (7,811,072 B) and collapse retrieval:
+   **13/888 hits, 986 of 1,005 queries return nothing**.
+2. **The partitioning gain is only against the matched schema.** DP over the codec-cost proxy with
+   penalty 4 matches the matched-schema individual control's aggregate hits (594/888) at 7.56%
+   fewer bytes — but decodes 47.56% more bytes per query (5,308,542 vs 3,597,544). Fixed-4 blocks
+   save 10.59% and lose 54 hits. No dominance.
+3. **The stronger compact baseline wins.** Against the R102 compact independent layout, every
+   grouped layout loses at both 6 MiB and 8 MiB: the compact baseline reaches 514.5 and 589 mean
+   hits against 495.75/565.25 (matched individual), 478.5/538 (fixed-4), 503/568 (greedy 2 KiB)
+   and 512/586.5 (DP penalty 4). The best grouped layout (DP penalty 4) wins **1 of 8** paired
+   seed × budget comparisons, ties 1, loses 6, and its single win is by one question (536 vs 535).
+   The claim "joint storage/decode optimization beats the matched control" is true and bounded;
+   the claim that it beats the strongest compact baseline is false.
+4. **A learned adaptive planner did not beat the hand-built rule.** R204's boundary policy reached
+   the optimum in 15/15 local trials where the adaptive planner reached 11/15 with transfer
+   regret 9, and the hosted R205 adapter remains unverified. No ML-planner superiority is claimed.
+
+## R206 (pre-publication sprint): three more negatives, on data no earlier round saw
 
 1. **Content-quotient indexing costs complete archive bytes on documentation histories.**
    On `django/django` documentation (621 revisions) the marginal/quotient archive is 6,900,394 B

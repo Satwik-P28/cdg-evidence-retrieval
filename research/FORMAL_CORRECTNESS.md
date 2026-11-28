@@ -4,7 +4,7 @@ What the implementation actually guarantees, why, and what it does not. Every pr
 is tied to code in `experiments/round-151/joint_archive.py` (writer, ranking, receipts),
 `experiments/round-137/transactional_pack.py` (frames, recovery) or
 `experiments/round-120/active_rank.py` (active index), and to an executed test in
-`experiments/round-184/tests/test_formal.py`.
+`experiments/round-206/tests/test_formal.py`.
 
 Status legend: **proved** — follows from the code and the stated codec assumption;
 **verified** — checked exhaustively on the evaluated corpora, not derived; **not claimed** —
@@ -58,6 +58,31 @@ commitment, N_c, T_c, df per phrase, and for each hit: generation, ordinal, sour
 hexadecimal score)`. Its digest is `H(canonical(receipt))`. Replay reissues the query and
 reconstructs every hit source, comparing both the receipt body and the reconstructed digest.
 
+**D8 Score convention and ranking order.** `positive_score(tf, dl, avg, idf)` returns the
+non-negative BM25 magnitude for one term; a document's score is the weighted sum of those
+magnitudes, and candidates are ordered by `(-score, docid)` ascending — best first, ties broken by
+document identifier. SQLite FTS5's `bm25()` returns the *negated* magnitude, so its own ascending
+order is also best-first. The conventions agree up to sign, and rank parity is asserted on the
+emitted order, never on the sign of a float (`rank_replay.py`, `tools.expression`).
+
+## Trust assumptions
+
+Two cryptographic assumptions and one environmental assumption carry the integrity claims. None is
+discharged by measurement, and all three are stated in the paper.
+
+1. **Source identity is SHA-256.** Reconstruction equality, content deduplication, quotient
+   identities and receipt bodies all compare SHA-256 digests. The evaluation additionally compares
+   the reconstructed bytes to the original bytes, so a collision would have to survive both.
+2. **Receipts are commitments, not signatures.** A receipt proves that the writing node committed
+   to a digest chain, and tampering with the stored body is detected against that chain (P6). It
+   does not prove *who* wrote it. Authentication requires the head digest to be retained outside
+   the archive (R144's external digest); v1 receipts without external retention prove internal
+   consistency only.
+3. **Cooperating writers, ordered by generation.** The append path assumes writers that do not
+   write concurrently to the same revision, and a filesystem that does not reorder acknowledged
+   writes. Process death is tested; power loss is not, and D2's ordering is by explicit generation
+   rather than wall-clock time, so no clock agreement between writers is assumed.
+
 ## Propositions
 
 ### P1 — Exact reconstruction (proved, given a lossless codec)
@@ -96,7 +121,7 @@ literal.
 
 Same argument as P2, condition (3). Reported per request as
 `activated_source_bytes`; the maximum observed value on the evaluated corpora is 1.26×
-(R184 Django) and 1.47× (R184 Flask), within the 1.5× admission limit.
+(R206 Django) and 1.47× (R206 Flask), within the 1.5× admission limit.
 
 ### P4 — Ranking equivalence under the query contract (proved for the statistics; verified for the scores)
 
@@ -113,8 +138,8 @@ only writer of `active_stats`). ∎
 `bm25()` on the same active index. This is **verified, not proved**: the arithmetic is
 re-implemented in Python with a different floating-point association than FTS5's C loop, so
 bit-equality is an empirical result. It holds with zero observed error on every evaluated
-`(cutoff, query)` pair — 6 arms × 2 corpora in R181, 4 arms × 2 corpora in R184 (320 comparisons
-each), 192 + 144 independent-oracle comparisons in the R184 drift study.
+`(cutoff, query)` pair — 6 arms × 2 corpora in R181, 4 arms × 2 corpora in R206 (320 comparisons
+each), 192 + 144 independent-oracle comparisons in the R206 drift study.
 
 *Scope.* The contract is quoted phrases with AND/OR and top-10, not arbitrary FTS5 grammar.
 Ties are resolved by generation, which matches FTS5's rowid tie-break only because generation is
@@ -187,6 +212,6 @@ Run:
 
 ```bash
 CDG_FTS_EXTENSION="$PWD/experiments/round-152/cdgfts.so" \
-PYTHONPATH=experiments/round-184:experiments/round-159:experiments/round-153:experiments/round-151:experiments/round-147:experiments/round-137:experiments/round-132:experiments/round-131:experiments/round-120:experiments/round-119:experiments/round-117 \
-python -m pytest -q experiments/round-184/tests      # 11 passed
+PYTHONPATH=experiments/round-206:experiments/round-159:experiments/round-153:experiments/round-151:experiments/round-147:experiments/round-137:experiments/round-132:experiments/round-131:experiments/round-120:experiments/round-119:experiments/round-117 \
+python -m pytest -q experiments/round-206/tests      # 13 passed
 ```

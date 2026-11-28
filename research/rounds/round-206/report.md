@@ -1,4 +1,4 @@
-# R184 — pre-publication audit, unseen histories, and real-ancestry drift
+# R206 — pre-publication audit, unseen histories, and real-ancestry drift
 
 Status: complete. Commands, expected outputs and verification status are in
 [`research/REPRODUCE.md`](../../REPRODUCE.md). Machine-readable results:
@@ -6,7 +6,7 @@ Status: complete. Commands, expected outputs and verification status are in
 
 ## What this round is for
 
-R173–R183 repaired the measurement methodology and produced the rejection/selection results. R184
+R173–R183 repaired the measurement methodology and produced the rejection/selection results. R206
 does the four things a submission needs that research rounds tend to skip:
 
 1. re-derive the manuscript's numbers from the raw result files,
@@ -16,7 +16,7 @@ does the four things a submission needs that research rounds tend to skip:
 
 ## Stage 1 — evidence audit (`audit.py`)
 
-`python experiments/round-184/audit.py` → `{"MET": 34, "LOCATED": 8}`.
+`python experiments/round-206/audit.py` → `{"MET": 34, "LOCATED": 8}`.
 
 * **RECOMPUTED (34):** the audit loads the result file the manuscript names, extracts measured
   quantities and re-derives the published figure (a size, a ratio, a percentage). Examples: the
@@ -123,14 +123,53 @@ admission inequality and stored literally. That is the correct behaviour and is 
 ## Files
 
 ```
-experiments/round-184/corpus.py                     four configurations + pack control
-experiments/round-184/drift.py                      A/B/C drift and archive recovery
-experiments/round-184/audit.py                      claim audit -> research/FINAL_RESULTS.json
-experiments/round-184/figures.py                    SVGs from committed JSON
-experiments/round-184/tests/test_formal.py          11 adversarial tests
-experiments/round-184/results-djangodocs.json       integrated + pack results
-experiments/round-184/results-flaskdocs.json        integrated + pack results
-experiments/round-184/results-drift-djangodocs.json drift + oracle control
-experiments/round-184/results-drift-flaskdocs.json  drift + oracle control + archive recovery
-experiments/round-184/logs/                         raw run logs (git-ignored by *.log; regenerate with the commands in REPRODUCE.md)
+experiments/round-206/corpus.py                     four configurations + pack control
+experiments/round-206/drift.py                      A/B/C drift and archive recovery
+experiments/round-206/audit.py                      claim audit -> research/FINAL_RESULTS.json
+experiments/round-206/figures.py                    SVGs from committed JSON
+experiments/round-206/tests/test_formal.py          11 adversarial tests
+experiments/round-206/results-djangodocs.json       integrated + pack results
+experiments/round-206/results-flaskdocs.json        integrated + pack results
+experiments/round-206/results-drift-djangodocs.json drift + oracle control
+experiments/round-206/results-drift-flaskdocs.json  drift + oracle control + archive recovery
+experiments/round-206/logs/                         raw run logs (git-ignored by *.log; regenerate with the commands in REPRODUCE.md)
 ```
+
+---
+
+# Poster evidence recovered (same sprint, after review)
+
+The first pass concluded that the poster's experiments did not exist. That conclusion was wrong: it
+was drawn from the locally fetched remote-tracking refs (137) rather than the remote namespace (150
+heads). After a full fetch, six branches were confirmed and their artefacts consolidated:
+
+| branch | commit | hosted run | artefact |
+|---|---|---|---|
+| `research/round-95-dual-binding-byte-budget` | ef5556d | 44457395997 | R95 report (aggregates) |
+| `research/round-98-qasper-dual-binding` | 8396de8 | 44458788401 | R98 report (aggregates) |
+| `research/round-194-shared-evidence-budgets` | 7e1f022 | 46183348983 | `hosted-qasper.json` |
+| `research/round-195-bounded-evidence-layout` | ef209a4 | 46183598115 | `hosted-qasper.json` |
+| `research/round-196-triple-budget` | dd40c3b | 46183860963 | four `hosted-*.json` |
+| `research/round-205-human-adaptive` | 9b18c8b | 46192170521 | R204 report, `experiments/adaptive/` |
+
+`poster_metrics.py` re-derives every published poster value from those files with 60 assertions and
+zero failures, including the R196 paired comparison (DP penalty 4: 1 win, 1 tie, 6 losses against
+the compact independent baseline) and the R194 collapse (whole-paper: 13/888 hits, 986/1005 empty).
+`POSTER_FINAL_EVIDENCE.md` is the resulting package; `POSTER_FIGURES/README.md` now states what was
+recovered and in which provenance tier.
+
+## Corrections after the post-sprint review (A7–A15)
+
+1. Drift denominators: 213/325 extractable spans (65.54%), not 213/328 cited occurrences; Django
+   37/504. Changed source bytes are reported separately and never presented as missing evidence.
+2. The 2.5x/1.5x admission inequalities are the guarantee; 2.1076x and 2.3223x are measured maxima.
+3. The Git pack comparison is R132-schema source-only and is not compared with integrated archives.
+4. BM25 sign and order convention stated explicitly (D8); parity is asserted on the emitted order.
+5. R181: only `positions-X%` is workload-trained; held-out phrases are served by `pairs_all`.
+6. WikECD reference metadata verified (DOI 10.1145/3787449); receipt trust assumptions stated.
+7. **Renumbered to R206**: round 184 belongs to `research/round-165-r184-certified-corrections`.
+8. The poster evidence-gap conclusion is withdrawn (A15).
+
+The `.json` files produced before the renumbering still carry `"round": 184` in their body. They were
+not rewritten: the data are unchanged and rewriting evidence files to match a later label would be
+worse than documenting the mismatch.

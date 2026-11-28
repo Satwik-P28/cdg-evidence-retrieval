@@ -1,4 +1,4 @@
-"""R184: frozen-architecture validation on two previously unused real Git histories.
+"""R206: frozen-architecture validation on two previously unused real Git histories.
 
 Nothing here changes a frozen round. The R132 collection rule, the R151/R160
 integrated archive, the R153 fair receipt and the R134 native Git pack control

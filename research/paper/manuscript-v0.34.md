@@ -1,6 +1,6 @@
 # Storage-Efficient Reproducible Evidence Retrieval in Evolving Document Collections
 
-**Manuscript v0.34 | 2026-11-28 | R184 pre-publication audit: new-corpus validation, native pack control, drift on real ancestry.**
+**Manuscript v0.34 | 2026-11-28 | R206 pre-publication audit: new-corpus validation, native pack control, drift on real ancestry.**
 
 ## Abstract
 
@@ -463,10 +463,10 @@ All four corrected R160 jobs passed on 2b81042f, https://github.com/Satwik-P28/c
 
 All three R161 jobs passed on deb1494e (https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/45892354341). Readable GRH individual 8,753,147 B, path 8,173,303 B; compact individual 3,240,841 B, path 2,617,071 B; Masullo individual 7,794,310 B, topological 7,466,268 B. All grouped layouts increase aggregate closure activation vs independent frames: e.g. 128KiB topological ratios 1.377,1.878,1.108 respectively; affinity32k 1.013,1.305,1.019. No dominance. Actual pinned NetworkX source and proof repositories fetched and used in CI. Syntactic local import approximation only, not verified theorem dependencies. Neither proof theorem nor proof rewriting implies a compression result. R162 will test bounded merge selection with actual frame costs and held-out roots.
 
-### 4.38 Pre-publication audit: unseen histories, native packs and real ancestry (R184)
+### 4.38 Pre-publication audit: unseen histories, native packs and real ancestry (R206)
 
 All numbers below were produced in one environment (Python 3.12.3, SQLite 3.45.1, Git 2.43.0) and
-are in `experiments/round-184/`; `research/FINAL_RESULTS.json` re-derives every published figure
+are in `experiments/round-206/`; `research/FINAL_RESULTS.json` re-derives every published figure
 from the committed JSON. Two histories no earlier round had used were selected by the frozen
 R132 rule: `django/django` documentation at `c896b3e5` (621 revisions, 159 documents, 20,301,109
 raw bytes) and `pallets/flask` documentation at `49943b5a` (609 revisions, 38 documents, 7,117,786
@@ -489,16 +489,25 @@ depth 50 6,375,930 and 2,750,129. Git is 9.80% and 15.68% smaller at depth one a
 27.18% smaller at depth fifty. The bounded policy instead bounds worst-case reconstruction:
 maximum single-request logical decoded ratios are 2.1076 and 2.3223, against 2.8127 and 4.9020 at
 depth one and 25.5357 and 23.2800 at depth fifty; mean ratios are 1.8739 and 1.8589 against
-1.9897-5.5099 and 2.0728-6.2842. This reproduces the R134 and R142 trade-off on corpora neither
-round saw, and is the strongest external control this programme has reproduced faithfully.
+1.9897-5.5099 and 2.0728-6.2842. These are measured maxima on this evaluation, not the contract:
+a request is admitted only if its logical decoded bytes are at most 2.5x and its activated
+compressed frames at most 1.5x the requesting source, and both inequalities are asserted per
+request. The pack comparison runs on the frozen R132 source schema, which carries no positional
+index and no quotient encoding, so its percentages are never applied to integrated archive
+totals; the two families are tabulated separately. This reproduces the R134 and R142 trade-off
+on corpora neither round saw, and is the strongest external control this programme has
+reproduced faithfully.
 
 Historical evidence drift was measured on real commit ancestry rather than a synthetic ordinal
 schedule. Query probes are selected deterministically from the first cutoff's own vocabulary and
 are source-derived synthetic probes, not observed user queries; the evidence-span rule is the
-frozen R138 rule. At cutoffs 159/379/488 in Django, 37/14/7 of 507/507/513 citations
-(7.3%/2.8%/1.4%) have no matching line in the latest revision, and 19/16/9 historical top-ten
-documents fall out of the current top ten. At cutoffs 38/199/426 in Flask the corresponding
-figures are 213/175/101 of 328/325/325 citations (65.5%/54.7%/31.7%) and 131/107/71 documents.
+frozen R138 rule. At cutoffs 159/379/488 in Django, 37/14/7 of 504/504/510 extractable cited
+spans (7.34%/2.78%/1.37%), out of 507/507/513 cited occurrences, have no matching line in the
+latest revision, and 19/16/9 historical top-ten documents fall out of the current top ten. At
+cutoffs 38/199/426 in Flask the figures are 213/175/101 of 325/320/319 extractable spans
+(65.54%/54.69%/31.66%) out of 328/325/325 cited occurrences, and 131/107/71 documents. The span
+denominator and the citation denominator are different objects, and a revision whose bytes
+changed is not a missing span: 396 of 507 Django citations changed bytes while 37 lost the line.
 Ranking order changes for 27-48 of 64 Django queries and 41-45 of 48 Flask queries. A second,
 independently rebuilt native index reproduced all 192 and 144 `(cutoff, query)` rankings exactly
 (zero mismatches), and 36 receipts replayed through the marginal/quotient archive recovered 165 of
@@ -517,7 +526,7 @@ The largest integrated evaluation uses 74,364 derived NewsEdits AP revisions fro
 
 The R137 receipt v1 commits to source digests, rank statistics and cutoff, but not separate origin records or the corpus manifest; it requires a trusted externally retained receipt digest. Changing an origin commit ID or timestamp without changing source bytes or ranking can leave the receipt unchanged. This is a known contract limitation identified by code inspection; R143 confirms this with two explicit negative controls. Atomic origin-row storage is not cryptographic provenance authentication. R137 process-death tests are not hardware power-loss or filesystem fault tests, and assume cooperating local writers and no compaction. R143 verifies concurrent process-death and Python-layer I/O injections, not VFS faults.
 
-Git pack parity is established only for finalized readback on four technical corpora, not equivalent transactional updates; R142 extends finalized parity to NewsEdits, with 0.14% coalesced premium and 3.84% transactional premium relative to depth-one Git. WikECD was tested at two mostly-literal settings, not a full tuned frontier. R140 reproduces actual TimIR historical-scoring SQL and native Lucene statistics, not the full deployed service or cross-engine performance parity. R139 query-aware materialization fails heldout generalization. Timing is descriptive, not cold device I/O or statistically established speed superiority. R159 process-level IO and quotient snapshot controls passed; the R148 snapshot control already matches R147. R160 validates latest archive on real Git ancestry. These do not guarantee cold device I/O or actual news chronology. Independent human reproduction remains outstanding; the R184 reruns are automated re-executions on new data, not independent replication. R184 shows that content-quotient indexing costs bytes on documentation histories and that a native Git packfile is smaller than the bounded archive, so no storage or latency superiority is claimed. R184's query probes are source-derived, and its corpus coverage remains English technical documentation and news. See the [reviewer audit](acmse-reviewer-audit.md) for a reproduction handoff and restricted claims.
+Git pack parity is established only for finalized readback on four technical corpora, not equivalent transactional updates; R142 extends finalized parity to NewsEdits, with 0.14% coalesced premium and 3.84% transactional premium relative to depth-one Git. WikECD was tested at two mostly-literal settings, not a full tuned frontier. R140 reproduces actual TimIR historical-scoring SQL and native Lucene statistics, not the full deployed service or cross-engine performance parity. R139 query-aware materialization fails heldout generalization. Timing is descriptive, not cold device I/O or statistically established speed superiority. R159 process-level IO and quotient snapshot controls passed; the R148 snapshot control already matches R147. R160 validates latest archive on real Git ancestry. These do not guarantee cold device I/O or actual news chronology. Independent human reproduction remains outstanding; the R206 reruns are automated re-executions on new data, not independent replication. R206 shows that content-quotient indexing costs bytes on documentation histories and that a native Git packfile is smaller than the bounded archive, so no storage or latency superiority is claimed. R206's query probes are source-derived, and its corpus coverage remains English technical documentation and news. See the [reviewer audit](acmse-reviewer-audit.md) for a reproduction handoff and restricted claims.
 
 ## 6 Conclusion
 
@@ -533,7 +542,7 @@ Explicit byte budgets address a failure mode that depth limits alone do not boun
 
 [4] J. He, T. Suel. Optimizing Positional Index Structures for Versioned Document Collections. SIGIR 2012. https://doi.org/10.1145/2348283.2348319
 
-[5] Scalable Methods for Storing and Retrieving Wikipedia Revision Histories for Large-Scale Analysis. https://doi.org/10.1145/3787449 (complete author/venue metadata to verify before submission).
+[5] A. Verma, S. Setia, G. Demartini. Scalable Methods for Storing and Retrieving Wikipedia Revision Histories for Large-Scale Analysis. ACM Transactions on the Web 20(3):1-27, 2026. https://doi.org/10.1145/3787449
 
 [6] S. Bhattacherjee et al. Principles of Dataset Versioning: Exploring the Recreation/Storage Tradeoff. https://pmc.ncbi.nlm.nih.gov/articles/PMC5526644/
 

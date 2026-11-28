@@ -1,4 +1,4 @@
-"""R184 Stage 4: historical evidence drift on real first-parent Git ancestry.
+"""R206 Stage 4: historical evidence drift on real first-parent Git ancestry.
 
 Compares three resolutions of the same historical query at a real commit cutoff:
 
@@ -28,7 +28,7 @@ import corpus
 import heldout_archive as h
 import rank_replay as rr
 
-SALT = "CDG-R184-drift-v1|"
+SALT = "CDG-R206-drift-v1|"
 
 
 def plan_queries(ref):

@@ -7,15 +7,15 @@ in this table does not appear in the paper.
 Status: **MET** — verified against committed output. **NOT MET** — measured and failed; the
 failure is reported. **QUALIFIED** — true only with the stated restriction. **REFUTED** — an
 earlier claim the evidence contradicts. Every row names a committed file; `python
-experiments/round-184/audit.py` re-derives the numeric rows and writes
+experiments/round-206/audit.py` re-derives the numeric rows and writes
 [`FINAL_RESULTS.json`](FINAL_RESULTS.json).
 
 ## Correctness
 
 | # | claim | evidence | status |
 |---|---|---|---|
-| C1 | Every reconstructed source is byte-identical to the original for every revision in the evaluated set. | R173–R176 `source_checks` in every arm; R179 recomputation over 119 arms; R184 621 + 609 reconstructions per arm on two unseen histories. | MET |
-| C2 | Ranking is bit-identical to native FTS5 at every cutoff. | R181 `score_error`/`tie_order_differences`/`rank_mismatches` zero for 6 arms × 2 corpora; R184 320 native comparisons per arm × 4 arms × 2 corpora; R184 drift 192 + 144 independent-oracle comparisons, zero mismatches. | MET |
+| C1 | Every reconstructed source is byte-identical to the original for every revision in the evaluated set. | R173–R176 `source_checks` in every arm; R179 recomputation over 119 arms; R206 621 + 609 reconstructions per arm on two unseen histories. | MET |
+| C2 | Ranking is bit-identical to native FTS5 at every cutoff. | R181 `score_error`/`tie_order_differences`/`rank_mismatches` zero for 6 arms × 2 corpora; R206 320 native comparisons per arm × 4 arms × 2 corpora; R206 drift 192 + 144 independent-oracle comparisons, zero mismatches. | MET |
 | C3 | No query returns a false-negative candidate set. | R181 pair filters: every survivor re-verified exactly; rejection removes only candidates that provably lack a stored pair. `test_rejection.py`. | MET |
 | C4 | An approximate filter never determines a BM25 score. | Filters produce an allow-set; only FTS5/position decoding produces scores. `test_rejection.py::test_scores_come_from_verification`. | MET |
 | C5 | Corrupt filter data fails closed. | `read_varints` count check plus a truncation test. | MET |
@@ -31,7 +31,7 @@ experiments/round-184/audit.py` re-derives the numeric rows and writes
 |---|---|---|---|
 | M1 | The estimated payload budget is not a physical storage budget. | R179: structural overhead median 19.2%, max 71.7% over 76 arms. | QUALIFIED — every budget is reported as measured file bytes. |
 | M2 | Latency and IO numbers are warm and process-accounted, not physical device traffic. | No page-fault or device counters; `/proc/self/io` `read_bytes` are page-cache misses; `POSIX_FADV_DONTNEED` is advisory. | QUALIFIED — no cold-cache claim is made anywhere. |
-| M3 | Corpus arms are measured on one identical shuffled query plan, so comparisons are paired. | R181/R184 identical query plan per arm, plan digest recorded in every file. | MET |
+| M3 | Corpus arms are measured on one identical shuffled query plan, so comparisons are paired. | R181/R206 identical query plan per arm, plan digest recorded in every file. | MET |
 | M4 | Archived hosted-CI results were not read in this sprint. | No `gh` CLI or token; the artefact endpoint returns 401. | QUALIFIED — every number above is recomputed locally. |
 | M5 | Correctness counts are exhaustive re-verifications, not independent samples. | 168,746 reads = all revisions × arms; 320 rank checks per arm = 4 cutoffs × 80 queries. | **corrected in this sprint** — no sampling error is implied. |
 | M6 | Two CI runners are a re-execution, not an independent reproduction. | R132 ran the same code on Intel/AMD runners. | **corrected in this sprint** — the phrase "independent runner replication" is withdrawn. |
@@ -43,11 +43,11 @@ experiments/round-184/audit.py` re-derives the numeric rows and writes
 | P1 | The best complete archive saves ≥25% against the matched native positional baseline. | R173 AP: 20,631,552 vs 20,684,800 B. | **NOT MET** — 0.26%. The 25% figure holds only for the index region; source storage dominates. |
 | P2 | Block-coded positional storage beats external flat codecs on the index region. | R179: −5.68% / −7.50% vs SIMD-BP128 and delta-varint, payload+directory only. | QUALIFIED — index region only, never a global win. |
 | P3 | A lower-byte arm dominates a faster arm. | R179: 1,256 dominance and 2,237 trade-off pairs. | **REFUTED** — trade-offs are the common case. |
-| P4 | Bounded marginal source coding cuts the complete archive by 33–42% on unseen real histories. | R184: 11,779,776→6,834,858 B (41.98%, Django docs); 5,070,188→3,383,025 B (33.28%, Flask docs), matched snapshot vs marginal, same index and receipts. | **MET — new** |
-| P5 | The complete archive saving is bounded by the source share of the archive, not by codec quality. | R184 region split: FTS index 5,361,664 B vs marginal payload 1,018,506 B (Django); 2,199,552 vs 818,897 (Flask). | **MET — new**; the mechanism behind P1 and P4 |
-| P6 | Content-quotient indexing does not reduce the complete archive on documentation histories. | R184: +0.96% (Django) and +2.30% (Flask) complete-archive cost; R160: increases on Git/BIPs/K8s, slight decrease on CPython; R150 CLARK +1.51%. | **MET, negative** — retained; the storage case for quotient is news-like redundancy, not documentation. |
-| P7 | Native Git packfiles produce smaller archives than the bounded policy. | R184: depth 1 is 9.80% / 15.68% smaller; depth 50 is 13.18% / 27.18% smaller than CDG bounded on the matched schema. | **MET** — a baseline the paper must state plainly. |
-| P8 | Native Git packs do not bound worst-case reconstruction; the bounded policy does. | R184 max decode: 2.1076×/2.3223× (CDG) vs 2.8127×/4.9020× (d1) and 25.5357×/23.2800× (d50). | **MET — new**; reproduces R134/R142 on unseen corpora |
+| P4 | Bounded marginal source coding cuts the complete archive by 33–42% on unseen real histories. | R206: 11,779,776→6,834,858 B (41.98%, Django docs); 5,070,188→3,383,025 B (33.28%, Flask docs), matched snapshot vs marginal, same index and receipts. | **MET — new** |
+| P5 | The complete archive saving is bounded by the source share of the archive, not by codec quality. | R206 region split: FTS index 5,361,664 B vs marginal payload 1,018,506 B (Django); 2,199,552 vs 818,897 (Flask). | **MET — new**; the mechanism behind P1 and P4 |
+| P6 | Content-quotient indexing does not reduce the complete archive on documentation histories. | R206: +0.96% (Django) and +2.30% (Flask) complete-archive cost; R160: increases on Git/BIPs/K8s, slight decrease on CPython; R150 CLARK +1.51%. | **MET, negative** — retained; the storage case for quotient is news-like redundancy, not documentation. |
+| P7 | Native Git packfiles produce smaller archives than the bounded policy. | R206: depth 1 is 9.80% / 15.68% smaller; depth 50 is 13.18% / 27.18% smaller than CDG bounded on the matched schema. | **MET** — a baseline the paper must state plainly. |
+| P8 | Native Git packs do not bound worst-case reconstruction; the bounded policy does. | R206 max decode: 2.1076×/2.3223× (CDG) vs 2.8127×/4.9020× (d1) and 25.5357×/23.2800× (d50). | **MET — new**; reproduces R134/R142 on unseen corpora |
 
 ## Rejection and selection
 
@@ -58,8 +58,8 @@ experiments/round-184/audit.py` re-derives the numeric rows and writes
 | R3 | The complete pair index is the strongest but unaffordable option. | AP 20,322 µs at +119.1%; CLARK 7,400 µs at +148.2%. | MET |
 | R4 | 64-bit document fingerprints are useless for phrase rejection at this scale. | 0.5% of candidates rejected; CLARK arm dominated. | MET — negative |
 | R5 | Pair selection is submodular and greedy is near-optimal. | No submodularity proof; `exact_gap` covers only the top 12 terms. | **NOT CLAIMED** |
-| R6 | "Held-out" means held-out queries, not held-out corpora. | R180 froze new query splits over AP and CLARK. | **corrected in this sprint** — R184 is the only genuinely unseen-data test. |
-| R7 | Rejection benefit does not depend on corpus-specific tuning. | Identical structure, budget rule and direction on AP (news revisions) and CLARK (dated articles), and it needs no training pass at all. | QUALIFIED — two English news corpora, plus R184's two documentation corpora for the archive arm |
+| R6 | "Held-out" means held-out queries, not held-out corpora. | R180 froze new query splits over AP and CLARK. | **corrected in this sprint** — R206 is the only genuinely unseen-data test. |
+| R7 | Rejection benefit does not depend on corpus-specific tuning. | Identical structure, budget rule and direction on AP (news revisions) and CLARK (dated articles), and it needs no training pass at all. | QUALIFIED — two English news corpora, plus R206's two documentation corpora for the archive arm |
 
 ## Execution and selection algorithms
 
@@ -76,10 +76,10 @@ experiments/round-184/audit.py` re-derives the numeric rows and writes
 
 | # | claim | evidence | status |
 |---|---|---|---|
-| D1 | Replaying a citation against current content frequently loses the cited line. | R184: 7.3%→1.4% (Django, by cutoff) and 65.5%→31.7% (Flask) of cited lines absent from the latest revision. | **MET — new** |
-| D2 | It can also lose the document from the top ten. | R184 Flask: 131/328, 107/325, 71/325 historical top-10 documents absent from the current top-10; Django 19/507, 16/507, 9/513. | **MET — new** |
-| D3 | Historical ranking differs from current ranking even when documents survive. | R184: 27–48 of 48–64 queries reorder; 27–48 of 64 (Django), 41–45 of 48 (Flask). | **MET — new** |
-| D4 | The archive recovers the exact historical evidence that current content lost. | R184 Flask: 165/165 hit sources byte-exact through the marginal/quotient archive; all 159 extractable spans present. | **MET — new** |
+| D1 | Replaying a citation against current content frequently loses the cited line. | R206: 7.34%→1.37% (Django) and 65.54%→31.66% (Flask) of **extractable cited spans** absent from the latest revision (213/325 at Flask's first cutoff, from 328 cited occurrences; 37/504 at Django's). Both denominators are printed. | **MET — new** |
+| D2 | It can also lose the document from the top ten. | R206 Flask: 131/328, 107/325, 71/325 historical top-10 documents absent from the current top-10; Django 19/507, 16/507, 9/513. | **MET — new** |
+| D3 | Historical ranking differs from current ranking even when documents survive. | R206: 27–48 of 48–64 queries reorder; 27–48 of 64 (Django), 41–45 of 48 (Flask). | **MET — new** |
+| D4 | The archive recovers the exact historical evidence that current content lost. | R206 Flask: 165/165 hit sources byte-exact through the marginal/quotient archive; all 159 extractable spans present. | **MET — new** |
 | D5 | These queries are observational user queries. | Selected from the first cutoff's own vocabulary by salted SHA256. | **NOT CLAIMED** — source-derived synthetic probes |
 
 ## Claims that must not appear

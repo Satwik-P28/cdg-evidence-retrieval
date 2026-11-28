@@ -1,6 +1,6 @@
 # Reviewer objections
 
-Written as a skeptical database-systems and IR reviewer reading the manuscript after the R184
+Written as a skeptical database-systems and IR reviewer reading the manuscript after the R206
 sprint. Scores are for the current evidence, not for the intended system.
 
 | dimension | assessment |
@@ -21,12 +21,14 @@ sprint. Scores are for the current evidence, not for the intended system.
 *Status: partially resolved; scope reduced.*
 
 R173 measured 0.26% complete-archive saving against the matched native positional baseline, and
-R184 shows native Git packs are 9.80–27.18% smaller than the bounded policy on two corpora it had
+R206 shows native Git packs are 9.80–27.18% smaller than the bounded policy on two corpora it had
 never seen. This cannot be argued away.
 
 What the revision does: stops claiming archive superiority, states the Git result in the abstract
-and in `RELATED_WORK_MATRIX.md`, and re-centres the claim on the reconstruction bound (≤2.33×
-worst case versus 2.81–25.54× for packs) and on the index-dominance mechanism. A reviewer may
+and in `RELATED_WORK_MATRIX.md`, and re-centres the claim on the reconstruction contract: the
+enforced 2.5x logical-byte and 1.5x compressed-frame admission bounds, whose measured maxima on
+this evaluation are 2.11x/2.32x against 2.81–25.54x for packs, and on the index-dominance
+mechanism. A reviewer may
 still say "then the contribution is small", and that is a fair reading of the evidence.
 
 ### 2. "Source-only savings are presented as archive savings."
@@ -34,7 +36,7 @@ still say "then the contribution is small", and that is a fair reading of the ev
 *Status: resolved as a wording defect, demonstrated as a mechanism.*
 
 R136's 55.90% is source-SQLite only; the complete-archive saving on the same corpus is 28.60%
-(R138) / 28.63% (R151). R184 makes the mechanism explicit: on Django docs the marginal payload is
+(R138) / 28.63% (R151). R206 makes the mechanism explicit: on Django docs the marginal payload is
 1,018,506 B while the FTS index is 5,361,664 B, so halving the payload cannot halve the archive.
 Every percentage in the register now names its object.
 
@@ -44,7 +46,7 @@ Every percentage in the register now names its object.
 
 Every workload in this programme is source-derived: lexical probes selected from the corpus
 vocabulary, or headlines turned into phrases. `PAPER_CLAIM_LEDGER.md` D5 forbids describing them
-as observed user queries, and A5 forbids claiming answer correctness. R184's drift study at least
+as observed user queries, and A5 forbids claiming answer correctness. R206's drift study at least
 uses genuine commit ancestry and genuine historical rankings, but the *queries* remain synthetic.
 A reviewer who wants a human-query evaluation will not be satisfied by this paper.
 
@@ -54,7 +56,7 @@ A reviewer who wants a human-query evaluation will not be satisfied by this pape
 
 `FORMAL_CORRECTNESS.md` separates what is proved (reconstruction, admission bounds, active-set
 statistics, quotient multiplicity, receipt tamper detection, atomic visibility) from what is
-verified empirically (float-level BM25 equality). `test_formal.py` supplies eleven adversarial
+verified empirically (float-level BM25 equality). `test_formal.py` supplies thirteen
 cases, including the ones a reviewer would ask for: identical contents, Unicode normalisation,
 ties, corrupted frames, stale receipts, interrupted transactions. The register no longer presents
 168,746 readbacks as sampling evidence (A2).
@@ -90,11 +92,16 @@ re-derived. The paper must not call any of this "independent replication" (A1).
 
 ## Poster-specific blocker
 
-The poster's stated primary evidence (R95, R98, **R194–R196**) does not exist as committed
-experiments: there is no `experiments/round-194`, `round-195` or `round-196`, and no result JSON
-for R95/R98. `research/POSTER_FIGURES/README.md` records this. The poster cannot cite those
-rounds until they are executed; the only poster figure in this repo is generated from R184 and is
-labelled as paper evidence reused, not poster evidence.
+**Resolved — the evidence exists and is now on this branch.** An earlier version of this file said
+R95, R98 and R194–R196 did not exist. That was false: they live on separate research branches that
+had not been fetched. R95 (ef5556d), R98 (8396de8), R194 (7e1f022), R195 (ef209a4) and R196
+(dd40c3b) are consolidated, with five hosted JSON artefacts recomputed and two aggregate reports
+transcribed; `POSTER_FINAL_EVIDENCE.md` carries the package.
+
+The remaining objection is scientific, not archival: the poster can show capacity and availability,
+but R196 shows the optimised grouped architecture losing to a compact independent baseline (1 win, 1
+tie, 6 losses over eight paired comparisons). It must be presented as a trade-off study with the
+loss on the poster, not as a winning design.
 
 ## Recommendation
 

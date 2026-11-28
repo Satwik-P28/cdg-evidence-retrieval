@@ -1,4 +1,4 @@
-"""R184 Stage 1: publication evidence audit.
+"""R206 Stage 1: publication evidence audit.
 
 Two tiers, kept explicitly separate because they are not equally strong:
 
@@ -182,23 +182,24 @@ recomputed("M30", "The R181 comparison point, trained positions at 5%, reaches o
            "experiments/round-181/results-ap-10009.json",
            "arms.positions-5%.query.p95_us", 269475.0, tol=1.0)
 
-# Stage-3/4 new evidence, recomputed from the R184 files themselves.
-R184 = {}
-for kind, rel in (("djangodocs", "experiments/round-184/results-djangodocs.json"),
-                  ("flaskdocs", "experiments/round-184/results-flaskdocs.json")):
+# Stage-3/4 new evidence, recomputed from the R206 files themselves.
+POSTER = json.loads((ROOT / "research" / "POSTER_METRICS.json").read_text())
+R206 = {}
+for kind, rel in (("djangodocs", "experiments/round-206/results-djangodocs.json"),
+                  ("flaskdocs", "experiments/round-206/results-flaskdocs.json")):
     p = ROOT / rel
     if p.exists():
-        R184[kind] = json.loads(p.read_text())
+        R206[kind] = json.loads(p.read_text())
 
-for kind, d in R184.items():
+for kind, d in R206.items():
     a = d["integrated"]
     recomputed(f"N1-{kind}", f"{kind}: marginal source coding reduces the complete archive by at least 10%.",
-               f"experiments/round-184/results-{kind}.json", "integrated", True,
+               f"experiments/round-206/results-{kind}.json", "integrated", True,
                derive=lambda x: pct_drop(x["snapshot_revision"]["total_archive_bytes"],
                                          x["marginal_revision"]["total_archive_bytes"]) >= 10.0,
                predicate=True)
     recomputed(f"N2-{kind}", f"{kind}: every source revision is checked byte-exactly in all four arms.",
-               f"experiments/round-184/results-{kind}.json", "integrated", True,
+               f"experiments/round-206/results-{kind}.json", "integrated", True,
                derive=lambda x: len({v["source_checks"] for v in x.values()}) == 1
                                 and all(v["rank_checks"] > 0 for v in x.values()),
                predicate=True)
@@ -275,10 +276,16 @@ def main():
                                            max_decode=p["max_decode_relative_to_nonempty_request"])
                                    for n, p in v.get("external_packs", {}).get("policies", {}).items()
                                    if n.startswith("git_pack")})
-                    for k, v in R184.items()},
+                    for k, v in R206.items()},
+        poster=dict(
+            artefact="research/POSTER_METRICS.json",
+            checks=POSTER["checks"], failed=POSTER["summary"]["failed"],
+            recomputed_rounds=[194, 195, 196], transcribed_rounds=[95, 98, 205],
+            note="R95/R98/R205 aggregates transcribed from committed reports; hosted log endpoint 403"),
         unverified=[
             "AP at 74,364 revisions re-run in this environment: not re-executed; only committed JSON audited",
-            "hosted CI run artefacts: not downloadable here (no token); CI status is quoted, never re-derived",
+            "hosted CI log archives: HTTP 403 without repository admin rights; R95/R98/R205 aggregates are transcribed, not re-derived",
+            "R205 hosted adaptive planner: companion adapter unverified, no superiority claimed",
             "cold-cache and physical-device IO: no instrumentation without root",
             "independent human reproduction: none; all reruns are automated",
             "PISA / FastPFor / full TimIR / WikECD service parity: not executed in this round",

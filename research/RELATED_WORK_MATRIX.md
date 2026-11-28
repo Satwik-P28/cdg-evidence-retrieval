@@ -19,11 +19,11 @@ Legend for the "reproduced here" column:
 | Staudinger et al., **TimIR** (2024–) | yes (sparse historical rankings) | no (delegates to source store) | no | no | result-list hashes | no | engine-dependent | **component** (R140: pinned DAO scoring SQL on MonetDB 11.55.7 + Lucene 8.4.1, 576/576 ordered names matched) |
 | He & Suel 2012, *Optimizing Positional Index Structures for Versioned Collections* | yes (versioned positions) | no | no | no | no | no | yes | not reproduced; R124–R127 are our own versioned-position ablations |
 | WikECD 0.1.1 (revision-history storage) | no | yes (partition reconstruction) | anchor selection | no | no | no | no | **component** (R135: published default and large-budget settings run on our corpora) |
-| Git `pack-objects` (delta chains) | no | yes | `--depth` (not a byte bound) | no | no (SHA-1 identity only) | no (pack rewrite) | no | **component** (R134, R142, **R184** on two unseen histories) |
-| xdelta3 3.0.11 / VCDIFF | no | yes | chain per file | no | no | no | no | **component, source-only screen** (R131; not re-run in R184) |
+| Git `pack-objects` (delta chains) | no | yes | `--depth` (not a byte bound) | no | no (SHA-1 identity only) | no (pack rewrite) | no | **component** (R134, R142, **R206** on two unseen histories) |
+| xdelta3 3.0.11 / VCDIFF | no | yes | chain per file | no | no | no | no | **component, source-only screen** (R131; not re-run in R206) |
 | Zstandard level 6 (independent frames) | no | yes | none (depth 0) | 1× | no | no | no | **component** (every round; the baseline source codec) |
 | Conventional bounded delta chains `prev1/prev2/prev4/prev8/anchor4/anchor8` | no | yes | fixed depth 1–8 | no | no | no | no | **component** (R129–R132, same archive and receipts) |
-| Content-quotient / repetitive-collection indexes | no (static collections) | no | no | no | no | no | yes (phrase) | **component** (R150/R151/R152 quotient on AP/CLARK; R184 on two new corpora) |
+| Content-quotient / repetitive-collection indexes | no (static collections) | no | no | no | no | no | yes (phrase) | **component** (R150/R151/R152 quotient on AP/CLARK; R206 on two new corpora) |
 | Dataset versioning (Bhattacherjee et al.; Guo et al.) | no | yes (storage/recreation trade-off) | optimisation models | no | no | no | no | not reproduced |
 | This work (bounded archive + active index + receipts) | yes (active-snapshot BM25 over exact positions) | yes (byte-exact, verified) | 1, with per-request byte bounds | **yes, 2.5× decoded / 1.5× activated** | yes (v1/v2, digest-chained) | yes (WAL, process-death tested) | yes (native FTS5 positions) | — |
 
@@ -36,7 +36,7 @@ different and measured point in this space.
 
 Two schema families are never mixed inside one comparison.
 
-### Matched R132 schema, R184, two unseen histories
+### Matched R132 schema, R206, two unseen histories
 
 | arm | djangodocs complete B | flaskdocs complete B | max decode | mean decode |
 |---|---:|---:|---:|---:|
@@ -50,7 +50,7 @@ Git pack rows are finalized read-only packs with a shared index schema and the s
 contract; they are not append- or crash-equivalent, and Git is allowed offline cross-document
 delta selection. Entry headers are charged in activation accounting.
 
-### Integrated R151 schema, R184
+### Integrated R151 schema, R206
 
 | arm | djangodocs B | flaskdocs B | append median µs | FTS index B | payload B |
 |---|---:|---:|---:|---:|---:|
@@ -65,8 +65,8 @@ delta selection. Entry headers are charged in activation accounting.
 | SQLite | 3.45.1 (Python 3.12.3 build) | public domain | all archives |
 | Zstandard | `zstandard` 0.25.0 (libzstd), level 6 default | BSD-3-Clause / GPLv2 dual | all source frames |
 | Git | 2.43.0 | GPL-2.0 | pack control |
-| `django/django` docs at `c896b3e5…` | 621 revisions, 159 documents | BSD-3-Clause | R184 corpus; blobs not redistributed |
-| `pallets/flask` docs at `49943b5a…` | 609 revisions, 38 documents | BSD-3-Clause | R184 corpus; blobs not redistributed |
+| `django/django` docs at `c896b3e5…` | 621 revisions, 159 documents | BSD-3-Clause | R206 corpus; blobs not redistributed |
+| `pallets/flask` docs at `49943b5a…` | 609 revisions, 38 documents | BSD-3-Clause | R206 corpus; blobs not redistributed |
 | AP NewsEdits | as released, 12,841 documents | research release, see upstream | R136–R142, R179–R183 |
 | CLARK-News | 1,161 released source texts | upstream release | R141, R179–R181 |
 | TimIR scoring SQL | upstream, SHA-256 fingerprint in R140 results | upstream | component reproduction only |
@@ -85,5 +85,5 @@ delta selection. Entry headers are charged in activation accounting.
 4. **xdelta3 / VCDIFF** were screened as encoders over our own revisions (R131); they do not
    provide ranking, receipts, or transactionality.
 5. **Quotient indexes** were designed for static highly repetitive collections; this work uses
-   them online with active-multiplicity accounting, and R184 shows they *cost* bytes on
+   them online with active-multiplicity accounting, and R206 shows they *cost* bytes on
    documentation histories, which is reported rather than hidden.

@@ -126,7 +126,17 @@ faster than our Python-level block decoder.
 4. That between-process variation is ~25%, so the 3.4× and 2.5× gaps are real but the
    6% size margin in the component table is a single-run figure.
 
-## R184: the matched external control, on histories neither R134 nor R142 saw
+## R206 poster programme: the strongest evidence-layout baseline is a compact independent schema
+
+R195 could only claim a gain against the *matched grouped schema* (individual blocks with the same
+metadata). R196 added the stronger control that the R102 compact independent layout represents,
+and it wins: at 6 MiB it averages 514.5 gold hits against 495.75 for matched individual, 478.5 for
+fixed-4, 503 for greedy 2 KiB and 512 for DP penalty 4; at 8 MiB, 589 against 565.25, 538, 568 and
+586.5. Across four seed/admission runs and both caps, no grouped layout beats it. This is the
+baseline the poster cites, and it is why the poster's positive claim is confined to
+capacity-under-a-decode-budget rather than to layout optimality.
+
+## R206: the matched external control, on histories neither R134 nor R142 saw
 
 Both sides of this table share the frozen R132 schema, the same retrieval contract, the same
 receipt path and the same source blobs. The Git side is stock `git pack-objects`

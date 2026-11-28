@@ -1,4 +1,4 @@
-"""R184 Stage 5: adversarial tests for the formal correctness claims.
+"""R206 Stage 5: adversarial tests for the formal correctness claims.
 
 Each test maps to a numbered proposition in research/FORMAL_CORRECTNESS.md. The
 tests use the frozen R147/R151 writer and receipt path, not a reimplementation.
@@ -224,3 +224,32 @@ def test_archive_bytes_are_deterministic_across_builds(tmp_path):
         os.close(fd)
         sizes.append((path.stat().st_size, tp.side(path).stat().st_size))
     assert sizes[0] == sizes[1]
+
+
+def test_latex_tables_are_structurally_well_formed():
+    """REPRODUCE.md 8: no TeX engine here, so check the generated tables structurally."""
+    root = Path(__file__).resolve().parents[3] / "research" / "TABLES"
+    for name in ("paper-tables.tex", "poster-tables.tex"):
+        text = (root / name).read_text()
+        assert text.count(r"\begin{tabular}") == text.count(r"\end{tabular}") > 0
+        assert text.count(r"\begin{table}") == text.count(r"\end{table}") > 0
+        assert text.count(r"\toprule") == text.count(r"\bottomrule") > 0
+        assert text.count(r"\midrule") >= text.count(r"\toprule")
+        # Captions wrap across lines, so brace balance is a whole-file property.
+        assert text.count("{") == text.count("}"), f"{name} has unbalanced braces"
+        for n, line in enumerate(text.splitlines(), 1):
+            if "&" in line and not line.lstrip().startswith("%"):
+                assert line.rstrip().endswith(r"\\"), f"{name}:{n} is a table row without a row break"
+
+
+def test_poster_ledger_recomputes_and_keeps_the_negative():
+    """The poster package is only usable if every published value matched on recomputation."""
+    root = Path(__file__).resolve().parents[3]
+    import json
+    ledger = json.loads((root / "research" / "POSTER_METRICS.json").read_text())
+    assert ledger["summary"]["failed"] == 0
+    assert len(ledger["checks"]) >= 60
+    paired = ledger["R196"]["paired_vs_compact_individual"]["dp4096_penalty4"]
+    assert (paired["wins"], paired["ties"], paired["losses"]) == (1, 1, 6)
+    assert ledger["R194"]["observed"]["whole_paper_empty_fraction"] > 0.98
+    assert ledger["R95"]["budgets"]["6MiB"]["recall10_gain_pp"] > 0

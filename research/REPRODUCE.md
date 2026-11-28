@@ -6,7 +6,7 @@ requires a GPU, a service account, or a network connection except the two `git c
 Verification status of everything in this repository is one of:
 
 * **previously verified** — committed result files from earlier rounds (R129–R183).
-* **newly verified** — produced by the R184 sprint in this branch, commands below.
+* **newly verified** — produced by the R206 sprint in this branch, commands below.
 * **pending** — designed but not executed (listed at the end).
 * **unavailable** — cannot be executed in this environment (listed at the end).
 
@@ -18,7 +18,7 @@ python3 -m venv .venv
 pip install -r research/requirements-publication.txt    # pytest==9.2.0, zstandard==0.25.0
 ```
 
-Pinned versions actually used for the R184 numbers: Python 3.12.3, SQLite 3.45.1, zstandard
+Pinned versions actually used for the R206 numbers: Python 3.12.3, SQLite 3.45.1, zstandard
 0.25.0, Git 2.43.0, Linux x86-64.
 
 The two SQLite extensions are committed as Linux x86-64 shared objects:
@@ -36,7 +36,7 @@ is version-sensitive.
 ## 1. Audit the manuscript numbers (≈5 s, no network)
 
 ```bash
-python experiments/round-184/audit.py
+python experiments/round-206/audit.py
 ```
 
 Writes `research/FINAL_RESULTS.json`. It re-derives 34 published numbers from the raw result
@@ -48,7 +48,7 @@ Expected: `{"MET": 34, "LOCATED": 8}`.
 ## 2. Regenerate the figures (≈1 s, no network)
 
 ```bash
-python experiments/round-184/figures.py
+python experiments/round-206/figures.py
 ```
 
 Writes the SVGs in `research/PAPER_FIGURES/` and `research/POSTER_FIGURES/` from committed JSON.
@@ -59,11 +59,12 @@ list.
 
 ```bash
 CDG_FTS_EXTENSION="$PWD/experiments/round-152/cdgfts.so" \
-PYTHONPATH=experiments/round-184:experiments/round-159:experiments/round-153:experiments/round-151:experiments/round-147:experiments/round-137:experiments/round-132:experiments/round-131:experiments/round-120:experiments/round-119:experiments/round-117 \
-python -m pytest -q experiments/round-184/tests
+PYTHONPATH=experiments/round-206:experiments/round-159:experiments/round-153:experiments/round-151:experiments/round-147:experiments/round-137:experiments/round-132:experiments/round-131:experiments/round-120:experiments/round-119:experiments/round-117 \
+python -m pytest -q experiments/round-206/tests
 ```
 
-Expected: `11 passed`. These are the adversarial cases behind `FORMAL_CORRECTNESS.md`:
+Expected: `13 passed`. Eleven are the adversarial cases behind `FORMAL_CORRECTNESS.md`,
+plus the LaTeX table-structure and poster-ledger consistency checks:
 identical contents, active/inactive revisions, tiny child with a large parent, Unicode/NFC/NFD,
 overlapping phrases, ranking ties, quotient multiplicity, corrupted frame, tampered receipt,
 interrupted append, deterministic bytes.
@@ -79,10 +80,10 @@ git clone https://github.com/pallets/flask /tmp/corpora/flask
 git -C /tmp/corpora/django rev-parse HEAD   # must be c896b3e536e55ca6cf55515b236ba11cfda072b0
 git -C /tmp/corpora/flask  rev-parse HEAD   # must be 49943b5a94413a530761350f04e896f76e8d620e
 
-python experiments/round-184/corpus.py --root /tmp/corpora/django --corpus djangodocs \
-  --extension experiments/round-152/cdgfts.so --out experiments/round-184/results-djangodocs.json
-python experiments/round-184/corpus.py --root /tmp/corpora/flask --corpus flaskdocs \
-  --extension experiments/round-152/cdgfts.so --out experiments/round-184/results-flaskdocs.json
+python experiments/round-206/corpus.py --root /tmp/corpora/django --corpus djangodocs \
+  --extension experiments/round-152/cdgfts.so --out experiments/round-206/results-djangodocs.json
+python experiments/round-206/corpus.py --root /tmp/corpora/flask --corpus flaskdocs \
+  --extension experiments/round-152/cdgfts.so --out experiments/round-206/results-flaskdocs.json
 ```
 
 Each run prints `ARM_DONE=<arm>` four times and then a JSON line. It verifies, per arm: every
@@ -103,10 +104,10 @@ commit changes, the digest changes and the comparison is invalid.
 ## 5. Re-run the drift study (≈2–4 min)
 
 ```bash
-python experiments/round-184/drift.py --root /tmp/corpora/django --corpus djangodocs \
-  --extension experiments/round-152/cdgfts.so --out experiments/round-184/results-drift-djangodocs.json
-python experiments/round-184/drift.py --root /tmp/corpora/flask --corpus flaskdocs \
-  --extension experiments/round-152/cdgfts.so --out experiments/round-184/results-drift-flaskdocs.json --archive
+python experiments/round-206/drift.py --root /tmp/corpora/django --corpus djangodocs \
+  --extension experiments/round-152/cdgfts.so --out experiments/round-206/results-drift-djangodocs.json
+python experiments/round-206/drift.py --root /tmp/corpora/flask --corpus flaskdocs \
+  --extension experiments/round-152/cdgfts.so --out experiments/round-206/results-drift-flaskdocs.json --archive
 ```
 
 `--archive` also builds the marginal/quotient archive and replays receipts through it (Flask
@@ -152,3 +153,58 @@ Every table in `research/PUBLICATION_EVIDENCE.md` names its source file; every n
 | full TimIR deployment parity | unavailable in this sprint |
 | independent human reproduction | unavailable (no second person) |
 | SciFact/QASPER poster measurements (R194–R196) | **absent** |
+
+## 7. Poster evidence (R95, R98, R194–R196)
+
+The poster rounds live on their own branches and are consolidated here. Their artefacts and status:
+
+| round | artefact on this branch | how to check it |
+|---|---|---|
+| R95 | `research/rounds/round-95/report.md` | aggregates transcribed; CI run 44457395997 |
+| R98 | `research/rounds/round-98/report.md` | aggregates transcribed; CI run 44458788401 |
+| R194 | `research/rounds/round-194/hosted-qasper.json` | recomputed |
+| R195 | `research/rounds/round-195/hosted-qasper.json` | recomputed |
+| R196 | `research/rounds/round-196/hosted-19[67]-*.json` (4 files) | recomputed |
+
+```bash
+python experiments/round-206/poster_metrics.py        # 60 assertions against the committed values
+python experiments/round-206/manuscript_figures.py    # 7 figures, SVG + PDF + 300 dpi PNG
+python experiments/round-206/tables.py                # TABLES/paper-tables.tex, poster-tables.tex
+```
+
+The hosted jobs are reproduced by the committed workflows
+`.github/workflows/cdg-r95-dual-binding.yml`, `cdg-r98-qasper-tight-budgets.yml`,
+`cdg-r194-shared-evidence.yml`, `cdg-r195-bounded-layout.yml`, `cdg-r196-triple-budget.yml`, against
+SHA-pinned SciFact and QASPER downloads. They are **not** re-run here: the corpora are large
+downloads, the runs are CI-scale, and the results already exist as committed JSON.
+
+**What is not recoverable:** the original Actions log archives. `GET
+/repos/<owner>/<repo>/actions/runs/<id>/logs` returns `403 Must have admin rights to Repository`
+without a token, so R95 and R98 cannot be re-derived from their logs. Their per-seed and per-budget
+aggregates are typed from the committed reports, which printed them from the hosted job, and are
+labelled **transcribed** in `POSTER_METRICS.json`. They are verified hosted aggregates, not raw
+per-query results, and no claim in the poster requires more than the aggregate.
+
+## 8. Check that the tables are well formed
+
+`pdflatex` is not installed in this workspace, so the `.tex` files are not compiled here. They are
+generated from the same JSON as the figures, and `experiments/round-206/tests/test_formal.py`
+includes a structural check that every `\begin{tabular}` has a matching `\end{tabular}`, every
+`\begin{table}` a matching `\end{table}`, and that line-ending `\\` counts match row counts. Compile
+them in your own TeX installation before submission.
+
+### Poster-round regression tests
+
+The recovered branches carry their own unit tests; all pass here.
+
+```bash
+PYTHONPATH=experiments/round-95:experiments/round-98:experiments/round-194:experiments/round-195:experiments/round-196 \
+python -m pytest -q experiments/round-95 experiments/round-98 experiments/round-194 experiments/round-195 experiments/round-196
+# 26 passed
+
+PYTHONPATH=experiments/adaptive:experiments/round-196 python -m pytest -q experiments/adaptive
+# 3 passed (needs scikit-learn; the hosted R205 planner is still unverified)
+```
+
+The full regression this sprint ran: **63** tests over R179–R183 plus R206 (50 + 13), **26** over the
+poster rounds, and **3** adaptive-planner tests — 92 passed, 0 failed.

@@ -1,7 +1,7 @@
 {
   "round": 184,
-  "generated_utc": "2026-11-28T22:33:34+00:00",
-  "git_head": "7332edef0eaf62e670e3037feb7ce4685817dbc5",
+  "generated_utc": "2026-11-28T22:46:59+00:00",
+  "git_head": "e8717dbf355b05cb7c7111ca811ddd397ed5a7fb",
   "environment": {
     "python": "3.12.3",
     "sqlite": "3.45.1",
@@ -351,9 +351,9 @@
       "id": "N1-djangodocs",
       "statement": "djangodocs: marginal source coding reduces the complete archive by at least 10%.",
       "tier": "RECOMPUTED",
-      "source": "experiments/round-184/results-djangodocs.json",
+      "source": "experiments/round-206/results-djangodocs.json",
       "expected": true,
-      "commit": "7332edef0eaf62e670e3037feb7ce4685817dbc5",
+      "commit": null,
       "path": "integrated",
       "observed": true,
       "status": "MET"
@@ -362,9 +362,9 @@
       "id": "N2-djangodocs",
       "statement": "djangodocs: every source revision is checked byte-exactly in all four arms.",
       "tier": "RECOMPUTED",
-      "source": "experiments/round-184/results-djangodocs.json",
+      "source": "experiments/round-206/results-djangodocs.json",
       "expected": true,
-      "commit": "7332edef0eaf62e670e3037feb7ce4685817dbc5",
+      "commit": null,
       "path": "integrated",
       "observed": true,
       "status": "MET"
@@ -373,9 +373,9 @@
       "id": "N1-flaskdocs",
       "statement": "flaskdocs: marginal source coding reduces the complete archive by at least 10%.",
       "tier": "RECOMPUTED",
-      "source": "experiments/round-184/results-flaskdocs.json",
+      "source": "experiments/round-206/results-flaskdocs.json",
       "expected": true,
-      "commit": "7332edef0eaf62e670e3037feb7ce4685817dbc5",
+      "commit": null,
       "path": "integrated",
       "observed": true,
       "status": "MET"
@@ -384,9 +384,9 @@
       "id": "N2-flaskdocs",
       "statement": "flaskdocs: every source revision is checked byte-exactly in all four arms.",
       "tier": "RECOMPUTED",
-      "source": "experiments/round-184/results-flaskdocs.json",
+      "source": "experiments/round-206/results-flaskdocs.json",
       "expected": true,
-      "commit": "7332edef0eaf62e670e3037feb7ce4685817dbc5",
+      "commit": null,
       "path": "integrated",
       "observed": true,
       "status": "MET"
@@ -584,9 +584,387 @@
       }
     }
   },
+  "poster": {
+    "artefact": "research/POSTER_METRICS.json",
+    "checks": [
+      {
+        "check": "R95 storage saving pct (published to 2 dp)",
+        "recomputed": 36.58,
+        "published": 36.58,
+        "ok": true
+      },
+      {
+        "check": "R95 6MiB gain pp",
+        "recomputed": 10.1064,
+        "published": 10.1064,
+        "ok": true
+      },
+      {
+        "check": "R95 8MiB gain pp",
+        "recomputed": 13.4752,
+        "published": 13.4752,
+        "ok": true
+      },
+      {
+        "check": "R95 6MiB compact R@10 pct",
+        "recomputed": 82.4468,
+        "published": 82.4468,
+        "ok": true
+      },
+      {
+        "check": "R95 8MiB compact R@10 pct",
+        "recomputed": 90.4255,
+        "published": 90.4255,
+        "ok": true
+      },
+      {
+        "check": "R98 storage saving pct",
+        "recomputed": 18.8219,
+        "published": 18.8219,
+        "ok": true
+      },
+      {
+        "check": "R98 6MiB global compact pct",
+        "recomputed": 59.159,
+        "published": 59.159,
+        "ok": true
+      },
+      {
+        "check": "R98 8MiB balanced compact pct",
+        "recomputed": 72.485,
+        "published": 72.485,
+        "ok": true
+      },
+      {
+        "check": "R98 8MiB balanced conv pct",
+        "recomputed": 67.38,
+        "published": 67.38,
+        "ok": true
+      },
+      {
+        "check": "R98 6MiB balanced gain pp",
+        "recomputed": 6.907,
+        "published": 6.907,
+        "ok": true
+      },
+      {
+        "check": "R98 8MiB balanced gain pp",
+        "recomputed": 5.106,
+        "published": 5.105,
+        "ok": true
+      },
+      {
+        "check": "R194 eligible questions",
+        "recomputed": 888,
+        "published": 888,
+        "ok": true
+      },
+      {
+        "check": "R194 group1-brotli5 hits 4096/8192",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R194 group1-brotli5 bytes",
+        "recomputed": 10268672,
+        "published": 10268672,
+        "ok": true
+      },
+      {
+        "check": "R194 group1-zstd9 bytes",
+        "recomputed": 9478144,
+        "published": 9478144,
+        "ok": true
+      },
+      {
+        "check": "R194 group4 hits 4096/8192",
+        "recomputed": 540,
+        "published": 540,
+        "ok": true
+      },
+      {
+        "check": "R194 group4 bytes",
+        "recomputed": 8474624,
+        "published": 8474624,
+        "ok": true
+      },
+      {
+        "check": "R194 group8 hits 4096/8192",
+        "recomputed": 468,
+        "published": 468,
+        "ok": true
+      },
+      {
+        "check": "R194 group8 bytes",
+        "recomputed": 8454144,
+        "published": 8454144,
+        "ok": true
+      },
+      {
+        "check": "R194 whole-paper hits 4096/8192",
+        "recomputed": 13,
+        "published": 13,
+        "ok": true
+      },
+      {
+        "check": "R194 whole-paper empty 4096/8192",
+        "recomputed": 986,
+        "published": 986,
+        "ok": true
+      },
+      {
+        "check": "R194 whole-paper hits 4096/32768",
+        "recomputed": 534,
+        "published": 534,
+        "ok": true
+      },
+      {
+        "check": "R195 eligible questions",
+        "recomputed": 888,
+        "published": 888,
+        "ok": true
+      },
+      {
+        "check": "R195 individual hits",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R195 fixed4 hits",
+        "recomputed": 540,
+        "published": 540,
+        "ok": true
+      },
+      {
+        "check": "R195 greedy2048 hits",
+        "recomputed": 572,
+        "published": 572,
+        "ok": true
+      },
+      {
+        "check": "R195 dp2048 hits",
+        "recomputed": 564,
+        "published": 564,
+        "ok": true
+      },
+      {
+        "check": "R195 dp2048_p4 hits",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 hits",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 decoded",
+        "recomputed": 5308542,
+        "published": 5308542,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 storage pct",
+        "recomputed": 7.56,
+        "published": 7.56,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 decode pct",
+        "recomputed": 47.56,
+        "published": 47.56,
+        "ok": true
+      },
+      {
+        "check": "R196 eligible questions",
+        "recomputed": 888,
+        "published": 888,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB compact_individual mean hits",
+        "recomputed": 514.5,
+        "published": 514.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB compact_individual mean docs",
+        "recomputed": 9387.75,
+        "published": 9387.75,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB individual mean hits",
+        "recomputed": 495.75,
+        "published": 495.75,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB individual mean docs",
+        "recomputed": 8575.5,
+        "published": 8575.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB fixed4 mean hits",
+        "recomputed": 478.5,
+        "published": 478.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB fixed4 mean docs",
+        "recomputed": 9611.25,
+        "published": 9611.25,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB greedy2048 mean hits",
+        "recomputed": 503,
+        "published": 503.0,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB greedy2048 mean docs",
+        "recomputed": 9578.5,
+        "published": 9578.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096_penalty4 mean hits",
+        "recomputed": 512,
+        "published": 512.0,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096_penalty4 mean docs",
+        "recomputed": 9279.75,
+        "published": 9279.75,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096 mean hits",
+        "recomputed": 458,
+        "published": 458.0,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096 mean docs",
+        "recomputed": 9777,
+        "published": 9777.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB compact_individual mean hits",
+        "recomputed": 589,
+        "published": 589.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB compact_individual mean docs",
+        "recomputed": 12755.25,
+        "published": 12755.25,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB individual mean hits",
+        "recomputed": 565.25,
+        "published": 565.25,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB individual mean docs",
+        "recomputed": 11629.5,
+        "published": 11629.5,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB fixed4 mean hits",
+        "recomputed": 538,
+        "published": 538.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB fixed4 mean docs",
+        "recomputed": 13093.75,
+        "published": 13093.75,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB greedy2048 mean hits",
+        "recomputed": 568,
+        "published": 568.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB greedy2048 mean docs",
+        "recomputed": 13080.5,
+        "published": 13080.5,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096_penalty4 mean hits",
+        "recomputed": 586.5,
+        "published": 586.5,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096_penalty4 mean docs",
+        "recomputed": 12620,
+        "published": 12620.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096 mean hits",
+        "recomputed": 502,
+        "published": 502.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096 mean docs",
+        "recomputed": 13266,
+        "published": 13266.0,
+        "ok": true
+      },
+      {
+        "check": "R196 dp4096_p4 wins vs compact",
+        "recomputed": 1,
+        "published": 1,
+        "ok": true
+      },
+      {
+        "check": "R196 dp4096_p4 non-wins",
+        "recomputed": 7,
+        "published": 7,
+        "ok": true
+      },
+      {
+        "check": "R196 dp4096_p4 single win margin",
+        "recomputed": 1,
+        "published": 1,
+        "ok": true
+      }
+    ],
+    "failed": 0,
+    "recomputed_rounds": [
+      194,
+      195,
+      196
+    ],
+    "transcribed_rounds": [
+      95,
+      98,
+      205
+    ],
+    "note": "R95/R98/R205 aggregates transcribed from committed reports; hosted log endpoint 403"
+  },
   "unverified": [
     "AP at 74,364 revisions re-run in this environment: not re-executed; only committed JSON audited",
-    "hosted CI run artefacts: not downloadable here (no token); CI status is quoted, never re-derived",
+    "hosted CI log archives: HTTP 403 without repository admin rights; R95/R98/R205 aggregates are transcribed, not re-derived",
+    "R205 hosted adaptive planner: companion adapter unverified, no superiority claimed",
     "cold-cache and physical-device IO: no instrumentation without root",
     "independent human reproduction: none; all reruns are automated",
     "PISA / FastPFor / full TimIR / WikECD service parity: not executed in this round"
