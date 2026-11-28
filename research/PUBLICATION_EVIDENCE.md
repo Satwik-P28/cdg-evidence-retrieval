@@ -18,9 +18,11 @@ python experiments/round-206/figures.py     # writes research/PAPER_FIGURES/*.sv
 The sprint audited the manuscript's numbers (Stage 1), re-ran the frozen architecture on two
 histories no earlier round had used (Stage 3), reproduced historical evidence drift on real Git
 ancestry (Stage 4), and wrote the correctness argument the implementation actually supports
-(Stage 5). Fifteen statements changed, were narrowed, or were withdrawn: A1–A6 from the first
-audit, A7–A14 from the post-sprint review, and A15, which withdraws this sprint's incorrect
-conclusion that the poster had no primary evidence.
+(Stage 5). Sixteen statements changed, were narrowed, or were withdrawn: A1–A6 from the first
+audit, A7–A14 from the post-sprint review, A15, which withdraws this sprint's incorrect
+conclusion that the poster had no primary evidence, and A16, which corrects two arm labels, the
+interpretation of the 13.95% figure, and the unsupported "held-out" / "workload-trained" wording
+attached to R181.
 
 | # | earlier statement | status now | why |
 |---|---|---|---|
@@ -29,18 +31,19 @@ conclusion that the poster had no primary evidence.
 | A3 | "55.90% reduction" (R136) is an archive saving | **narrowed** | It is a *source-only* SQLite saving on 74,364 revisions. The complete archive saving on the same corpus is 28.60% (R138) and 28.63% with marginal + quotient (R151). Both numbers are correct; they measure different objects. |
 | A4 | R159 process `read_bytes` describe storage behaviour | **narrowed** | `/proc/self/io` `read_bytes` counts page-cache misses, not device sectors, and `POSIX_FADV_DONTNEED` does not establish a cold cache. All IO statements are "process-accounted", never "cold" or "physical". |
 | A5 | R138/R141 retrieval results describe answer quality | **corrected** | Both measure gold-token / annotated-evidence presence and ranking replay. Neither measures answer correctness, hallucination rate, or semantic relevance. |
-| A6 | "Held-out" in R181–R183 means held-out corpora | **corrected** | Held-out means held-out *queries* within AP and CLARK. The corpora themselves were seen during design. R206 adds genuinely unseen histories, and the language now distinguishes the two. |
+| A6 | "Held-out" in R181–R183 means held-out corpora | **corrected, then narrowed again** | Held-out means held-out *queries* within AP and CLARK; the corpora were seen during design, and R206 adds genuinely unseen histories. But R181 has no held-out split at all: it evaluated all 1,439 AP / 1,320 CLARK templates of the frozen R180 manifest and reports whole-workload medians. Held-out *split* numbers exist only in R182/R183 (protocol A identity split, protocol B family holdout) and in R174's own 60/20/20 split. |
 | A7 | Drift percentages are of "cited lines" | **corrected denominators** | The absent-span counts were divided by *cited document occurrences*, not by the spans in which a matching line could be extracted. Flask at cutoff 38: **213 absent of 325 extractable spans (65.54%)**, out of **328 cited occurrences**. Django at 159: **37 of 504 spans (7.34%)**, out of 507. Both denominators are now printed in every table and sentence. |
 | A8 | Changed source bytes are evidence drift | **corrected** | 396 of 507 Django citations had changed bytes in the latest revision, but only 37 lost the cited line. A byte-changing edit is not a missing evidence span; the table separates the two columns and no sentence substitutes one for the other. |
 | A9 | BM25 score sign and sort order | **clarified** | The scorer computes a positive magnitude and sorts by `(-score, docid)` ascending. SQLite FTS5's `bm25()` reports the negated magnitude so that *its* ascending order is best-first; the conventions are equivalent, and parity is asserted on the produced order (320 native comparisons per arm). See D8 in `FORMAL_CORRECTNESS.md`. |
 | A10 | "≤2.33× worst case" is the guarantee | **corrected** | 2.1076× and 2.3223× are *measured maxima on this evaluation*. The guarantee is the admission inequality enforced per request: logical decoded bytes ≤ **2.5×** and activated compressed-frame bytes ≤ **1.5×** (`experiments/round-149/tests/test_recipes.py` asserts both). Wording now separates the bound from the observation. |
 | A11 | This sprint is "R184" | **renumbered R206** | Round 184 already belongs to `research/round-165-r184-certified-corrections` (signed correction windows), which must not enter the paper. The sprint is R206: `experiments/round-206/`, `research/rounds/round-206/`. |
 | A12 | Git pack results describe the integrated archive | **scope corrected** | The pack control runs on the frozen R132 schema (source + receipt sidecars, no positional index, no quotient) and is never compared with R159/R160/R206 integrated totals. Separate tables, separate sentences, no transferred percentage. |
-| A13 | R181 is "workload-trained" throughout | **clarified** | Only `positions-X%` is workload-trained, and it is exact only for the terms it bought. Held-out *phrases* are served by the query-independent `pairs_all` arm. "Held-out" is held-out queries inside seen corpora, never unseen corpora. |
+| A13 | The R181 `positions-X%` arm is "workload-trained" | **withdrawn — it is query-independent** | The arm's terms are chosen by `cost_selection.score_terms(terms, ids, "df", {})` then a greedy budget fit: a document-frequency rule that never reads a query (`experiments/round-181/rejection.py`). Calling it workload-trained credited it with a fitted policy it does not have. Only R174's original selection was query-derived. |
 | A14 | References and receipt trust | **verified / corrected** | WikECD metadata verified: A. Verma, S. Setia, G. Demartini, *Scalable Methods for Storing and Retrieving Wikipedia Revision Histories for Large-Scale Analysis*, ACM Trans. Web 20(3):1–27, 2026, DOI 10.1145/3787449. Receipts are digest commitments: they detect tampering against an externally retained head digest (R144), and v1 receipts without external retention prove internal consistency, not authenticity. |
+| A16 | The `marginal / quotient` label, "feature-matched quotient effect 13.95%", and R181 "held-out" comparatives | **corrected** | The paper's §2 column printed `marginal / quotient` over the `marginal / revision` totals (6,834,858 B Django, 3,383,025 B Flask); relabelled, and the four frozen arms are now named explicitly. Decomposing the AP four-arm set gives source coding 25,487,592 B (10.39% at fixed revision index, **13.95%** at fixed quotient index) and quotient indexing 62,668,800 B (25.54% / 28.50%) — so 13.95% is a **source-encoding** saving with quotient indexing held fixed, not a quotient effect; the small-cohort 14.14% was the same mistake. R181 wording that called the positions arm workload-trained or its medians held-out is removed (A6, A13). |
 | A15 | "The poster has no primary evidence" | **withdrawn** | False. R95 and R98 exist on `research/round-95-dual-binding-byte-budget` (ef5556d) and `research/round-98-qasper-dual-binding` (8396de8); R194–R196 on their own branches (7e1f022, ef209a4, dd40c3b). Five hosted JSON artefacts and two aggregate reports were recovered and re-audited. The earlier check listed locally fetched remote-tracking refs, not the remote namespace. See `POSTER_FINAL_EVIDENCE.md`. |
 
-The audit itself (34 recomputed claims, 8 located, 0 mismatches) is in
+The audit itself (36 recomputed claims, 8 located, 0 mismatches) is in
 [`FINAL_RESULTS.json`](FINAL_RESULTS.json). A *recomputed* claim is re-derived from the raw
 result file; a *located* claim only proves the published integer is present in a committed
 artefact. The tiers are never merged.
@@ -186,8 +189,8 @@ resolves citations against current content loses the cited line in both cases an
 | E3 | Charging both sides, the best block layout is 5.1% smaller than an uncompressed SIMD-BP128 layout of the same data | R176 | Established, size only |
 | E4 | Frequency index is 27.3% smaller than the best uncompressed external layout on the same postings | R176 | Established, size only |
 | E5 | Cost-based selection beats document-frequency selection at equal storage | R174 | Established **in-distribution only** |
-| E6 | The trained selective point does not dominate a query-independent pair filter | R181; see §5 | **Refuted as stated** |
-| E7 | A query-independent adjacent-pair filter beats a workload-trained positional selection on held-out phrase queries at matched storage | R181: AP 388,344→105,639 µs at +4.9%; CLARK 168,171→72,078 µs at +4.3% vs 269,475 / 159,467 | Established, two corpora, held-out queries |
+| E6 | The selective positional point does not dominate a query-independent pair filter | R181 whole frozen workload; see §5 | **Refuted as stated** |
+| E7 | A query-independent adjacent-pair filter beats a query-independent document-frequency positional block over the frozen workload at matched storage | R181: AP 388,344→105,639 µs at +4.9%; CLARK 168,171→72,078 µs at +4.3%, against 269,475 / 159,467 µs for the positions arm | Established, two corpora, whole workload; **no held-out claim** (A16) |
 | E8 | Every rejection produces zero ranking, tie-order and df discrepancies | R181: 6 arms × 2 corpora, all zero | Established |
 | E9 | 64-bit document pair fingerprints are useless at this scale | R181: 0.5% rejected | Established, negative |
 | E10 | The estimated payload budget is not a physical storage budget | R179: median 19.2%, max 71.7% structural overhead over 76 arms | Established |
@@ -207,8 +210,9 @@ resolves citations against current content loses the cited line in both cases an
 > positional index is 2–3× the payload. Storage-optimal external coders (native Git packs) are
 > 10–27% smaller than the bounded policy but expose 2.8–25.5× worst-case reconstruction against
 > its 2.1–2.3× bound. For the retrieval side, a query-independent adjacent-pair filter buys
-> 2.3–3.7× at ~5% storage on held-out phrase queries, where a workload-trained positional
-> selection buys 1.05–1.44×.
+> 2.3–3.7× on the frozen workload at ~5% storage, where a document-frequency positional block
+> buys 1.05–1.44×. Both retrieval arms are query-independent; R181 does not test a fitted
+> policy on held-out queries, and no such claim is made.
 
 What the thesis does **not** claim: general compression superiority, latency superiority,
 answer correctness, cold-cache behaviour, or novelty of temporal retrieval, delta compression,
@@ -222,9 +226,10 @@ quotient indexing, or BM25.
 * **Independent human reproduction** does not exist; every rerun is automated.
 * **PISA / FastPFor / full TimIR service / WikECD service parity** were not executed in this sprint.
   xdelta3 3.0.11 and VCDIFF are reported from R131 as source-only screens, not re-run here.
-* **Poster evidence (R194–R196) is absent from the repository.** See
-  [`POSTER_FIGURES/README.md`](POSTER_FIGURES/README.md). The poster must not cite those rounds
-  until they exist.
+* **Poster evidence R194–R196 is present and recomputed** (see §5 and
+  [`POSTER_FINAL_EVIDENCE.md`](POSTER_FINAL_EVIDENCE.md)); the earlier sentence here claiming it
+  was absent is withdrawn as A15. What remains unverified is the R205 hosted adaptive planner,
+  which has only a transcribed aggregate.
 * **Generalisation beyond English technical documentation and news** is not established.
 
 ## 7. Figures
@@ -237,7 +242,7 @@ plotting dependency and no network.
 | `PAPER_FIGURES/fig1-complete-archive.svg` | complete archive by arm, both schema families, both corpora | R206 |
 | `PAPER_FIGURES/fig2-worst-case-decode.svg` | max single-request decode amplification, CDG vs pack depths | R206 |
 | `PAPER_FIGURES/fig3-evidence-drift.svg` | share of cited lines absent from current content, by cutoff | R206 drift |
-| `PAPER_FIGURES/fig4-rejection-speedup.svg` | held-out p95 speedup from phrase rejection | R181 |
+| `PAPER_FIGURES/fig4-rejection-speedup.svg` | p95 speedup from phrase rejection over the frozen workload (not held-out) | R181 |
 | `POSTER_FIGURES/poster-fig1-storage-vs-payload.svg` | payload versus complete archive | R206 |
 
 ## 5. Poster evidence (restored)
@@ -259,11 +264,14 @@ Recomputed poster results, in one place:
 
 * **Capacity (R95, R98)**: +10.11 and +13.48 points Recall@10 at 6 and 8 MiB on SciFact; +6.91 and
   +5.11 points on QASPER paper-balanced. Storage savings 36.58% and 18.82% on the full corpora.
-* **Collapse (R194)**: at 4,096/8,192 bytes, group-8 blocks cost 10.80% fewer archive bytes than
-  group-1 and return 126 fewer of 888 gold hits; whole-paper blocks return 13 hits and leave 986 of
-  1,005 queries empty.
-* **Bounded gain (R195)**: DP 4096 penalty 4 matches the matched-schema individual arm at 594/888
-  hits for 7.56% fewer bytes and 47.56% more decoded bytes.
+* **Collapse (R194)**: the top-ten candidate list is fixed, so every layout retrieves the same
+  664 of 888 gold paragraphs. At 4,096/8,192 bytes, group-8 blocks cost 10.80% fewer archive bytes
+  than group-1 and **materialize** 126 fewer of the 594 reachable hits; whole-paper blocks
+  materialize 13 and leave 986 of 1,005 queries empty. Retrieval and materialization are separate
+  numbers and are reported separately (A16).
+* **Bounded gain (R195)**: against the same 664/888 retrieval ceiling, DP 4096 penalty 4 matches
+  the matched-schema individual arm at 594/888 materialized hits for 7.56% fewer bytes and 47.56%
+  more decoded bytes.
 * **Loss (R196)**: the compact independent layout beats every grouped layout at both caps
   (514.5/589 vs at most 512/586.5); paired, the best grouped arm wins 1, ties 1, loses 6 of 8.
 

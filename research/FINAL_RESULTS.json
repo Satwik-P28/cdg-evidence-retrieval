@@ -1,7 +1,7 @@
 {
   "round": 184,
-  "generated_utc": "2026-11-28T22:49:23+00:00",
-  "git_head": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+  "generated_utc": "2026-11-28T23:29:04+00:00",
+  "git_head": "dbf1cf1d2fa1a77eb70aa55a7757cf7a724c5745",
   "environment": {
     "python": "3.12.3",
     "sqlite": "3.45.1",
@@ -13,7 +13,7 @@
     "LOCATED": "published integer located in a committed result file, not re-derived"
   },
   "summary": {
-    "MET": 34,
+    "MET": 36,
     "LOCATED": 8
   },
   "claims": [
@@ -228,7 +228,7 @@
     },
     {
       "id": "M20",
-      "statement": "The combined reduction is 35.92% against snapshot/revision.",
+      "statement": "The combined snapshot/revision -> marginal/quotient reduction is 35.92%.",
       "tier": "RECOMPUTED",
       "source": "experiments/round-159/results-74364.json",
       "expected": 35.92,
@@ -239,13 +239,35 @@
     },
     {
       "id": "M21",
-      "statement": "The feature-matched quotient effect is 13.95% at equal source coding.",
+      "statement": "Source coding with the quotient index fixed saves 13.95% on full AP.",
       "tier": "RECOMPUTED",
       "source": "experiments/round-159/results-74364.json",
       "expected": 13.95,
       "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
       "path": "policies",
       "observed": 13.947170186978086,
+      "status": "MET"
+    },
+    {
+      "id": "M21B",
+      "statement": "Source coding with the revision index fixed saves 10.39%: same 25,487,592 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 10.39,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": 10.385607589549295,
+      "status": "MET"
+    },
+    {
+      "id": "M21C",
+      "statement": "Quotient indexing at fixed marginal source coding saves 28.50% on full AP.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 28.5,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": 28.495528551272542,
       "status": "MET"
     },
     {

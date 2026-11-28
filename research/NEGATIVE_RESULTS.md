@@ -14,10 +14,13 @@ The same policy, the same archive, two orders of magnitude between training and 
 Three causes: a non-discriminating workload (one corpus-statistics template), a split over
 queries rather than query families, and an additive per-term objective that cannot express
 "this phrase needs two of its three tokens". R180 rebuilt the workload (1,439 AP / 1,320
-CLARK templates, 12 classes, family and temporal holdouts, frozen digests) and R181
-re-measured the same structures under it. The policy still loses on held-out phrases:
-1.44× on AP and 1.05× on CLARK at ~5% storage, versus 3.7× and 2.3× for the
-query-independent pair filter.
+CLARK templates, 12 classes, family and temporal holdouts, frozen digests). R181 then measured a
+positional block against a pair filter at a matched ~5% budget over the **complete** frozen
+workload: 1.44× on AP and 1.05× on CLARK for the document-frequency positions, versus 3.7× and
+2.3× for the pair filter. One correction to the earlier wording: R181's positions arm is selected
+by document frequency and never reads a query, so its numbers are whole-workload medians of a
+query-independent structure, not held-out numbers of the fitted policy (A16). The fitted-policy
+collapse is the R174 row above; held-out *split* results for a fitted selection are in R183.
 
 ## N0b. 64-bit document pair fingerprints reject almost nothing
 

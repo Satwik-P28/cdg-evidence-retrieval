@@ -77,11 +77,13 @@ Measured on the frozen workload with the exact FTS5 oracle as the reference, at 
 | AP-10,009 | 388,344 µs | 269,475 µs (1.44×) | 105,639 µs (3.7×) | pairs 2.6× better than positions |
 | CLARK-1,161 | 168,171 µs | 159,467 µs (1.05×) | 72,078 µs (2.3×) | pairs 2.2× better than positions |
 
-The pattern is the one the failure predicted. A workload-trained positional selection buys
-terms that covered *its own* phrases; on unseen phrases at the same budget it barely moves, and
-on AP it does not reduce source reads at all (168,996 before and after). A query-independent
-adjacency structure works at the level of token pairs, so an unseen phrase built from familiar
-words is filtered without ever having been anticipated.
+The pattern the failure predicted, with one correction to how it was described here earlier. R174's
+fitted selection bought terms that covered *its own* phrases, and collapsed on its own held-out
+split. R181 did not repeat that experiment: its positions arm is selected by document frequency and
+never reads a query, so it is query-independent too. What it shows is that a positional block on
+frequent terms barely rejects unseen phrases at a 5% budget and on AP does not reduce source reads
+at all (168,996 before and after), while a pair filter does. Fitted-policy transfer is tested only
+in R182/R183 protocols A and B (A16).
 
 Two corpus types now carry the claim: AP (news revisions, 10,009 documents, multi-revision
 articles) and CLARK (dated news, 1,161 revisions over 1,157 articles). Generalisation across

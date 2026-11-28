@@ -39,7 +39,7 @@ is version-sensitive.
 python experiments/round-206/audit.py
 ```
 
-Writes `research/FINAL_RESULTS.json`. It re-derives 34 published numbers from the raw result
+Writes `research/FINAL_RESULTS.json`. It re-derives 36 published numbers from the raw result
 files and locates 8 more in committed artefacts. A `MISMATCH`/`FAIL` line is a claim defect; the
 script prints one line per problem and exits 0 either way, so read its summary line.
 

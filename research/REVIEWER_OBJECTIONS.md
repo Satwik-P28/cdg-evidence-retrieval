@@ -76,8 +76,9 @@ re-derived. The paper must not call any of this "independent replication" (A1).
   than the largest percentage.
 * "Independent runner replication" (R132 §4.8) becomes "runner re-execution".
 * The 25% saving claim is confined to the index region everywhere.
-* The claim that the trained policy dominates the frontier is withdrawn; the pair filter beats it
-  on held-out phrase queries at matched storage.
+* The claim that the fitted policy dominates the frontier is withdrawn; a pair filter beats a
+  document-frequency positional block over the frozen workload at matched storage, and R181 makes
+  no held-out claim at all.
 * The planner (R182) and joint selection (R183) are reported as negative or mixed results rather
   than as wins.
 * Quotient indexing is reported as a *cost* on documentation histories instead of a general win.

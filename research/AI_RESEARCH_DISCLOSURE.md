@@ -5,14 +5,40 @@ states exactly what that participation was, what it cannot certify, and what the
 must check before submission. It is written to be included with the artefact, not to satisfy a
 formality.
 
-## What the AI did in the R206 sprint
+## The research history, in full
+
+This document must cover the whole programme, not one sprint. What follows is the complete
+record: roughly 206 numbered rounds over 150 remote research branches, from the first archive
+prototype to the publication and poster packages.
+
+| phase | rounds | what the AI did | what was measured |
+|---|---|---|---|
+| Source-archive construction | ~1–60 | Built the SQLite + sidecar frame archive, the atomic writer, receipts, and the first bounded-anchor source codec. | Exact reconstruction counts, archive bytes, append latency, crash recovery. |
+| Storage-budget evidence retrieval | ~61–105 | Wired FTS5 ranking over the archive, implemented evidence-budget admission and grouped/quotient block layouts. | Recall of annotated evidence under physically measured byte budgets, on SciFact and QASPER (R95, R98). |
+| Codec and index frontier | 106–160 | Compared external coders (zstd, Brotli, xz, native Git packs), implemented content-quotient indexing, marginal source selection, block-addressable positions, integer posting encodings. | Complete archive bytes, decode amplification, ranking parity, exactness. |
+| Signed correction windows and certified corrections | 161–193 | Implemented one-hop signed phrase corrections over token edit windows, shared alignment, certified operator paths. | Phrase-count exactness, reconstruction bounds, operator-path certificates. |
+| Generalisation audit | 174–183 | Rebuilt the query workload with family and temporal holdouts, re-measured competing retrieval structures, ran the planner and joint-selection studies. | The programme's own failure: a fitted policy collapsed by two orders of magnitude on its held-out split. |
+| Poster programme | 95, 98, 194–205 | Ran storage-bound and decode-bound evidence studies, then an adaptive planner study. | Availability under byte budgets, decode-budget collapse, bounded partitioned gains, loss to a compact baseline. |
+| Publication sprint | 206 | Audited every published number, added two unused histories, ran a native Git-pack control and a drift study, wrote the correctness argument and the evidence packages. | 36 recomputed + 8 located claims, 92 tests, 60 poster assertions. |
+
+Across all of it the AI wrote the implementations, the experiment harnesses, the analysis
+scripts, the figures, the tables and the prose. It also wrote every correction in
+`PUBLICATION_EVIDENCE.md` (A1–A16), including the two that withdrew its own claims of absence and
+its own arm labels. No round in this record was executed by a human, and no human-authored result
+is mixed into it.
+
+What that means for a reader: the artefact is machine-produced end to end. Its value is that
+every number is re-derivable from a committed file and every correction is dated in a public
+register. Its limit is that no part of it has been reproduced by a person who did not build it.
+
+## What the AI did in the publication sprint (R206)
 
 | activity | detail |
 |---|---|
 | Research design | Translated the author's eight-stage brief into an executable plan: evidence audit, new-corpus validation, native pack control, drift study, formal correctness, reproduction packaging. Chose the two new corpora and the frozen selection rule to reuse (R132's salted-cohort rule) rather than inventing a new one. |
 | Implementation | Wrote `experiments/round-206/{corpus,drift,audit,figures}.py` and `tests/test_formal.py`. Reused the frozen R132 collector, R134 pack harness, R151/R159 integrated archive and R153 receipts unchanged; no frozen file was edited. |
 | Execution | Cloned `django/django` (blob-filtered) and `pallets/flask`, ran four archive configurations plus three pack depths on both, and the drift study on both. Ran the adversarial tests and the audit. |
-| Analysis | Computed derived percentages from raw result files, not from prose; wrote `FINAL_RESULTS.json` by re-deriving 34 published numbers and locating 8 more. |
+| Analysis | Computed derived percentages from raw result files, not from prose; wrote `FINAL_RESULTS.json` by re-deriving 36 published numbers and locating 8 more. |
 | Verification | Ran the tests, the audit and the figure regeneration in this environment. Every number in the R206 documents comes from a JSON file produced by these commands. |
 | Writing | Drafted `PUBLICATION_EVIDENCE.md`, `PAPER_CLAIM_LEDGER.md`, `FORMAL_CORRECTNESS.md`, `RELATED_WORK_MATRIX.md`, `REPRODUCE.md`, `REVIEWER_OBJECTIONS.md`, the round report, and the corrections in the manuscript draft. |
 
@@ -43,7 +69,7 @@ Disclosed because the record is more useful with them than without:
    quotient flag, which routed a revision-index test into the quotient path. Fixed; the tests
    now pass; the suite stands at 13 tests.
 3. An earlier audit revision named wrong result filenames for R136/R149/R156 and reported four
-   `ERROR` rows. The filenames were corrected; the final audit reports 34 MET and 8 LOCATED.
+   `ERROR` rows. The filenames were corrected; the final audit reports 36 MET and 8 LOCATED.
 4. `drift.py` originally read hits from the wrong nesting level of the receipt body and reported
    a `KeyError`; corrected to `body["ranking"]["hits"]`.
 5. **The poster evidence-gap conclusion was wrong.** The agent checked the locally fetched
@@ -55,6 +81,18 @@ Disclosed because the record is more useful with them than without:
    most serious error in the sprint: it was a claim about absence made from an incomplete listing.
 6. Percentage denominators in the drift section were divided by cited occurrences instead of
    extractable spans (Flask: 213/325 = 65.54%, not 213/328). Corrected in A7 and in every table.
+7. **The paper's §2 table carried the wrong arm in its column header.** It printed
+   `marginal / quotient` over the `marginal / revision` totals, and the 13.95% AP figure was
+described as a "feature-matched quotient effect" when it is the *source-encoding* effect with
+   quotient indexing held fixed (the quotient effect at fixed source coding is 28.50%). Corrected
+   as A16, with the four arms now printed explicitly and both decompositions audited as M21/M21B/
+   M21C.
+8. **R181 was described with two claims its own code contradicts.** Its `positions-X%` arm selects
+   terms by document frequency (`score_terms(..., "df", {})`) and never reads a query, so
+   "workload-trained" was wrong; and it evaluated the complete frozen workload, so "held-out" was
+   wrong as well. Corrected in A6/A13/A16 across nine documents. This one matters because the
+   original wording made the comparison look stronger than it is: it is a comparison of two
+   query-independent structures, not of a fitted model against an unfitted one.
 
 Each of these failed loudly, which is the intended behaviour of the harness; none produced a
 number that survived into a document.

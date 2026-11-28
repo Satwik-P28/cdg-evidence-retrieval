@@ -53,12 +53,12 @@ experiments/round-206/audit.py` re-derives the numeric rows and writes
 
 | # | claim | evidence | status |
 |---|---|---|---|
-| R1 | A query-independent adjacency filter improves held-out p95 by more than 2× at a ~5% matched storage budget. | AP 388,344→105,639 µs (3.7×, +4.9%); CLARK 168,171→72,078 µs (2.3×, +4.3%). | MET on both corpora |
-| R2 | A workload-trained positional selection does not achieve this at the same budget. | AP 269,475 µs (1.44×) with source reads unchanged at 168,996; CLARK 159,467 µs (1.05×). | MET — the central comparison |
+| R1 | A query-independent adjacency filter improves p95 over the frozen workload by more than 2× at a ~5% matched storage budget. | AP 388,344→105,639 µs (3.7×, +4.9%); CLARK 168,171→72,078 µs (2.3×, +4.3%). | MET on both corpora; whole workload, not held-out |
+| R2 | A query-independent document-frequency positional block does not achieve this at the same budget. | AP 269,475 µs (1.44×) with source reads unchanged at 168,996; CLARK 159,467 µs (1.05×). | MET — the central comparison; both arms query-independent |
 | R3 | The complete pair index is the strongest but unaffordable option. | AP 20,322 µs at +119.1%; CLARK 7,400 µs at +148.2%. | MET |
 | R4 | 64-bit document fingerprints are useless for phrase rejection at this scale. | 0.5% of candidates rejected; CLARK arm dominated. | MET — negative |
 | R5 | Pair selection is submodular and greedy is near-optimal. | No submodularity proof; `exact_gap` covers only the top 12 terms. | **NOT CLAIMED** |
-| R6 | "Held-out" means held-out queries, not held-out corpora. | R180 froze new query splits over AP and CLARK. | **corrected in this sprint** — R206 is the only genuinely unseen-data test. |
+| R6 | "Held-out" means held-out queries, not held-out corpora — and R181 has none. | R180 froze protocol A (identity split) and B (family holdout); only R182/R183 report them. R181 evaluated the complete manifest, and R174's own split is the only fitted-policy collapse. | **corrected twice (A6, A16)** — R206 is the only genuinely unseen-corpus test. |
 | R7 | Rejection benefit does not depend on corpus-specific tuning. | Identical structure, budget rule and direction on AP (news revisions) and CLARK (dated articles), and it needs no training pass at all. | QUALIFIED — two English news corpora, plus R206's two documentation corpora for the archive arm |
 
 ## Execution and selection algorithms

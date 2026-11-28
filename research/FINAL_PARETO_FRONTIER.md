@@ -163,8 +163,8 @@ storage and reject 0.5% of candidates; on CLARK they are dominated outright, and
 | target | status |
 |---|---|
 | ≥ 25% complete-archive savings against the matched native positional baseline | **not met.** R173's best complete archive is `unified_b512` at 20,631,552 bytes against `positional` at 20,684,800 — a 0.26% saving. The 25% saving exists only for the *index* portion, not the complete archive, because source storage dominates. |
-| held-out P95 ≥ 2× better than matched frequency-only | **met on CLARK by the 5% budget (2.3×) and on AP by the same budget (3.7×); the complete index reaches 19×/23×.** |
-| meaningful held-out P99 improvement | **met**: P99 falls from 588,428 to 369,527 µs at 5% (1.6×) and to 81,231 µs with the complete index (7.2×) on AP; 348,464 → 245,543 (1.4×) and 42,235 (8.3×) on CLARK. |
+| P95 over the frozen workload ≥ 2× better than matched frequency-only | **met on CLARK by the 5% budget (2.3×) and on AP by the same budget (3.7×); the complete index reaches 19×/23×. No held-out split exists for R181 (A16).** |
+| meaningful P99 improvement over the frozen workload | **met**: P99 falls from 588,428 to 369,527 µs at 5% (1.6×) and to 81,231 µs with the complete index (7.2×) on AP; 348,464 → 245,543 (1.4×) and 42,235 (8.3×) on CLARK. |
 | generalisation on at least two corpus types | **met** in direction and magnitude on AP and CLARK. |
 | comparison against the strongest adaptive signed-correction configuration | **met** on the archive frontier (R173 `adaptive`, 18,583,552 bytes / 2,181 µs); it is faster than every rejection arm at 5% and slower than `pairs_all+positions-5%` at 2.5× the storage of `pairs_selective-5%`. |
 

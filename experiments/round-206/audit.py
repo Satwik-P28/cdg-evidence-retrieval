@@ -141,15 +141,27 @@ recomputed("M18", "The BIPs reduction is 37.02% of the complete archive.",
 recomputed("M19", "Full-AP snapshot/quotient is 182,743,823 B and marginal/quotient 157,256,231 B.",
            "experiments/round-159/results-74364.json",
            "policies.snapshot_quotient.total_archive_bytes", 182743823)
-recomputed("M20", "The combined reduction is 35.92% against snapshot/revision.",
+recomputed("M20", "The combined snapshot/revision -> marginal/quotient reduction is 35.92%.",
            "experiments/round-159/results-74364.json",
            "policies", 35.92, tol=0.005,
            derive=lambda d: pct_drop(d["snapshot_revision"]["total_archive_bytes"],
                                      d["marginal_quotient"]["total_archive_bytes"]))
-recomputed("M21", "The feature-matched quotient effect is 13.95% at equal source coding.",
+# A16: 13.95% is the SOURCE-encoding effect with the quotient index held fixed, not a quotient
+# effect. The same 25,487,592 B is 10.39% against the larger snapshot/revision denominator.
+recomputed("M21", "Source coding with the quotient index fixed saves 13.95% on full AP.",
            "experiments/round-159/results-74364.json",
            "policies", 13.95, tol=0.005,
            derive=lambda d: pct_drop(d["snapshot_quotient"]["total_archive_bytes"],
+                                     d["marginal_quotient"]["total_archive_bytes"]))
+recomputed("M21B", "Source coding with the revision index fixed saves 10.39%: same 25,487,592 B.",
+           "experiments/round-159/results-74364.json",
+           "policies", 10.39, tol=0.005,
+           derive=lambda d: pct_drop(d["snapshot_revision"]["total_archive_bytes"],
+                                     d["marginal_revision"]["total_archive_bytes"]))
+recomputed("M21C", "Quotient indexing at fixed marginal source coding saves 28.50% on full AP.",
+           "experiments/round-159/results-74364.json",
+           "policies", 28.50, tol=0.005,
+           derive=lambda d: pct_drop(d["marginal_revision"]["total_archive_bytes"],
                                      d["marginal_quotient"]["total_archive_bytes"]))
 recomputed("M22", "CPython R160 snapshot/revision archive is 8,601,555 B and marginal/quotient 4,975,688 B.",
            "experiments/round-160/results-cpython.json",

@@ -30,9 +30,10 @@ study, not as an algorithmic breakthrough.
 
 The honest positioning does not change: there is still no new data structure and no new
 algorithm. What R181 adds to the contribution is a **discriminating comparison**: the
-same archive, the same budget, the same frozen workload, one workload-trained structure
-against one query-independent structure, with the workload-trained one losing on held-out
-phrases on both corpora.
+same archive, the same budget, the same frozen workload, two query-independent structures —
+a document-frequency positional block and an adjacent-pair filter — with the pair filter
+winning on both corpora. It is a comparison of *where a 5% budget is best spent*, not of a
+fitted model against an unfitted one; R181's positions arm never reads a query (A16).
 
 ## What can honestly be claimed as original
 

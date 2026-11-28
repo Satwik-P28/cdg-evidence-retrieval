@@ -29,7 +29,7 @@ an expert-annotated evidence document or paragraph was retrieved — never wheth
 
 ## 2. The complete archive is index-dominated (R159, R160, R206)
 
-| corpus | snapshot / revision | marginal / quotient | saved | source |
+| corpus | snapshot / revision | marginal / revision | saved | source |
 |---|---:|---:|---:|---|
 | AP full (74,364 revisions) | 245,412,623 | 157,256,231 | **35.92%** | R159 |
 | CPython | 8,601,555 | 4,975,688 | 42.15% | R160 |
@@ -39,8 +39,25 @@ an expert-annotated evidence document or paragraph was retrieved — never wheth
 | **Django docs (new)** | 11,779,776 | 6,834,858 | **41.98%** | R206 |
 | **Flask docs (new)** | 5,070,188 | 3,383,025 | **33.28%** | R206 |
 
-Feature-matched quotient effect on the full AP corpus: 13.95%; combined reduction 35.92%. Small-cohort
-AP: 34,087,402 → 21,829,535 (35.96%), quotient effect 14.14%.
+Arm names are `source encoding / index encoding`. `snapshot` stores each revision as a standalone
+frame and `marginal` as a bounded delta against a recent revision of the same document; `revision`
+is the full-detail positional index and `quotient` the content-quotient index. The column above holds
+the two arms that share the **revision** index, so the saving is attributable to source encoding
+alone. Holding source coding fixed and changing only the index gives +0.96% (Django) and +2.30%
+(Flask) — quotient indexing **costs** bytes on documentation histories (§6).
+
+**Two effects, not one (corrected as A16).** The 35.92% above is the combined
+`snapshot/revision → marginal/quotient` comparison. Decomposing the same four AP arms
+(245,412,623 / 182,743,823 / 219,925,031 / 157,256,231 B): source coding alone saves 25,487,592 B —
+**10.39%** against `snapshot/revision` and **13.95%** against `snapshot/quotient`, the difference
+being only the smaller denominator after quotient indexing has already removed 62,668,800 B.
+Quotient indexing alone saves 62,668,800 B — 25.54% against `snapshot/revision` and 28.50% against
+`marginal/revision`. The 13.95% is therefore a **source-encoding** saving with quotient indexing
+held fixed, and earlier wording that described it as a "feature-matched quotient effect" is wrong
+and withdrawn. Small-cohort AP repeats it exactly: 34,087,402 → 21,829,535 B (35.96%) combined,
+source coding 10.55% / 14.14% at fixed revision / quotient index, quotient indexing 25.41% / 28.41%
+at fixed snapshot / marginal source coding. On news revisions quotient indexing is the larger of
+the two effects; on documentation histories it is negative. Both statements are needed.
 
 **The mechanism, and the paper's central claim.** On Django the marginal payload is 1,018,506 B,
 while the positional FTS index is 5,361,664 B and metadata 421,888 B. Halving the source payload
@@ -144,9 +161,16 @@ and the paper must not present them as one.
    highly redundant news-like revisions, not documentation.
 2. **Native Git packs are smaller** than the bounded archive on every corpus measured (§3).
 3. **Source compression cannot halve an index-dominated archive** (§2).
-4. **Workload-trained positional selection fails on held-out phrases** (R139/R181): the trained
-   point is beaten by a query-independent complete pair index on unseen phrases. "Held-out" means
-   held-out queries inside seen corpora.
+4. **Cost-based positional selection does not survive its own train/held-out split.** R174 fitted
+   a term selection on a hash-separated 60% of its query plan and collapsed from 12,973 µs P95 in
+   training to 1,316,938 µs on its own held-out 20%, on the same archive (N0). R181 then measured a
+   positional block against a pair filter at a matched ~5% budget over the **complete** frozen R180
+   workload: 1.44× P95 on AP and 1.05× on CLARK for the positions arm, versus 3.7× and 2.3× for the
+   pair filter. Two corrections to earlier wording (A16): R181 evaluated no held-out split — its
+   numbers are whole-workload medians — and the R181 positions arm is selected by **document
+   frequency** (`score_terms(..., "df", {})`), which never reads a query, so it is not
+   "workload-trained" either. Held-out *split* evidence exists only in R182/R183 protocols A and B;
+   the R174 collapse above is the only train/held-out comparison of a fitted selection policy.
 5. **Rejection benefit does not require corpus tuning**, but it is measured on two English news
    corpora plus two documentation corpora; that is a boundary, not a universality claim.
 

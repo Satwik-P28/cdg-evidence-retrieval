@@ -35,7 +35,7 @@ Bytes are the complete archive file; latency is p95 over the frozen workload.
 |---|---:|---:|---:|---:|
 | Frequency only | 14,082,048 | — | 388,344 | 1.00× |
 | 64-bit pair fingerprints | 14,180,352 | +0.7% | 365,317 | 1.06× |
-| Workload-trained positions, 5% | 14,958,592 | +6.2% | 269,475 | 1.44× |
+| Document-frequency positions, 5% | 14,958,592 | +6.2% | 269,475 | 1.44× |
 | Selective pair filter, 5% vocabulary | 14,770,176 | +4.9% | 105,639 | **3.67×** |
 | Complete pair index | 30,851,072 | +119.1% | 20,322 | 19.1× |
 | Complete pair index + positions 5% | 31,727,616 | +125.3% | 12,865 | 30.2× |
@@ -46,16 +46,19 @@ Bytes are the complete archive file; latency is p95 over the frozen workload.
 |---|---:|---:|---:|---:|
 | Frequency only | 5,009,408 | — | 168,171 | 1.00× |
 | 64-bit pair fingerprints | 5,033,984 | +0.5% | 182,922 | 0.92× |
-| Workload-trained positions, 5% | 5,296,128 | +5.7% | 159,467 | 1.05× |
+| Document-frequency positions, 5% | 5,296,128 | +5.7% | 159,467 | 1.05× |
 | Selective pair filter, 5% vocabulary | 5,226,496 | +4.3% | 72,078 | **2.33×** |
 | Complete pair index | 12,431,360 | +148.2% | 7,400 | 22.7× |
 | Complete pair index + positions 5% | 12,718,080 | +153.9% | 9,551 | 17.6× |
 
-Two of these baselines are our own methods, and they lose. That is deliberate: the
-workload-trained positional selection is the strongest method this programme had before
-R181, and at a matched budget it is beaten by a structure that never looks at the query
-workload. Reporting only the frequency baseline would flatter the method by choosing the
-wrong opponent.
+Two of these baselines are our own methods, and they lose. That is deliberate: the selective
+positional block is the method this programme invested most in, and at a matched budget it is
+beaten by a pair filter. Both retrieval arms here are **query-independent** — the positions are
+chosen by document frequency (`score_terms(..., "df", {})`) and the pair budget by token
+document frequency — so this comparison does not test a fitted policy; it tests where a 5%
+budget is best spent, which is on pairs rather than positions. The fitted-policy failure is a
+separate result (R174's own split, N0). Reporting only the frequency baseline would flatter the
+method by choosing the wrong opponent.
 
 ## AP NewsEdits, 10,009 revisions — feature-matched frontier
 

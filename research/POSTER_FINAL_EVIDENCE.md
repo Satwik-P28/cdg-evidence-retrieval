@@ -68,15 +68,23 @@ Context cost = original source bytes; decode cost = raw decompressed block bytes
 activated block (shared decode). Contract shown: **4,096 context / 8,192 decompressed bytes**;
 rank-order selection.
 
-| layout | complete archive | gold hits (of 888) | empty queries |
-|---|---:|---:|---:|
-| group 1, Brotli | 10,268,672 | 594 | 15/1005 |
-| group 1, Zstd9 dictionary | 9,478,144 | **594** | 15/1005 |
-| group 4, Zstd9 | 8,474,624 | 540 | 15/1005 |
-| group 8, Zstd9 | 8,454,144 | **468** | 15/1005 |
-| whole paper, Zstd9 | 7,811,072 | **13** | **986/1005** |
+| layout | complete archive | retrieved in top-10 (of 888) | materialized evidence hits (of 888) | empty queries |
+|---|---:|---:|---:|---:|
+| group 1, Brotli | 10,268,672 | 664 | 594 | 15/1005 |
+| group 1, Zstd9 dictionary | 9,478,144 | 664 | **594** | 15/1005 |
+| group 4, Zstd9 | 8,474,624 | 664 | 540 | 15/1005 |
+| group 8, Zstd9 | 8,454,144 | 664 | **468** | 15/1005 |
+| whole paper, Zstd9 | 7,811,072 | 664 | **13** | **986/1005** |
 
-Grouping to 8 passages buys 10.80% of archive bytes and loses **126 of 594** gold hits.
+**Two different numbers, never interchangeable.** The top-ten candidate list is fixed and identical
+under every layout, so *retrieval* is a constant: 664 of 888 gold paragraphs are in the top ten
+(74.77%) for all five layouts. The column that moves is **materialized** evidence: at 4,096/8,192
+bytes even the best layout returns 594 of the 664 it retrieved, i.e. 70 questions had the gold
+paragraph in reach but no admissible byte plan to return it. The earlier table printed 594/540/468/13
+under the single heading "gold hits", which conflated the two; they are separated here.
+
+Grouping to 8 passages buys 10.80% of archive bytes and loses **126 of the 594 materialized** hits
+(and 126 of the 664 retrievable ones); 70 hits are lost to the budget before grouping is considered.
 Whole-paper blocks buy a further 7.61% and make the corpus effectively unqueryable. At the looser 4,096/32,768
 contract group 4 and group 8 recover 594 hits and whole-paper recovers 534 — so the collapse is a
 property of the *decode budget*, not of the grouping alone. That is the poster's sharpest point.
@@ -88,7 +96,7 @@ Partitioning: contiguous blocks of ≤16 passages, cap 2,048 or 4,096 raw bytes,
 indivisible; DP over 64 × (compressed block bytes + 64) + penalty × (passages − 1) × raw block bytes,
 penalty 0 or 4. At 4,096/8,192:
 
-| arm | archive | hits | decoded bytes | vs matched individual |
+| arm | archive | materialized hits (of 664 retrieved) | decoded bytes | vs matched individual |
 |---|---:|---:|---:|---|
 | individual (matched schema) | 9,478,144 | 594 | 3,597,544 | — |
 | fixed 4 | 8,474,624 | 540 | 6,900,254 | −10.59% bytes, −54 hits |
@@ -98,6 +106,9 @@ penalty 0 or 4. At 4,096/8,192:
 | greedy 4096 | 8,331,264 | 499 | 7,162,304 | −12.10% bytes, −95 hits |
 | DP 4096 | 8,314,880 | 502 | 7,042,078 | −12.27% bytes, −92 hits |
 | DP 4096, penalty 4 | 8,761,344 | 594 | 5,308,542 | **−7.56% bytes, ±0 hits, +47.56% decode** |
+
+All eight arms share the same fixed top-ten list, so every arm here starts from the same 664/888
+retrieval ceiling and the column counts only gold evidence actually materialized inside the caps.
 
 This is a *trade*, not a dominance: equal aggregate hits at fewer bytes, paid for in decoded bytes.
 Equal aggregate hits also do not mean per-question identity. The stronger compact independent
@@ -129,10 +140,16 @@ that the grouped architecture is the best design.
 
 ## 7. Metric definitions (use these exact words)
 
-* **Evidence hit** — a question counts once if at least one human-annotated gold evidence document
-  (SciFact) or exact-text gold evidence paragraph within the known paper (QASPER) appears in the
-  retrieved top ten. Denominator: 188 SciFact dev claims with evidence; 888 QASPER dev questions with
-  exact text evidence (117 without exact-match evidence are excluded, not treated as negatives).
+* **Retrieval hit** — a question counts once if at least one human-annotated gold evidence document
+  (SciFact) or exact-text gold evidence paragraph within the known paper (QASPER) appears in the fixed
+  top-ten candidate list. Denominator: 188 SciFact dev claims with evidence; 888 QASPER dev questions
+  with exact text evidence (117 without exact-match evidence are excluded, not treated as negatives).
+  This is a property of the retriever and the candidate list, not of the storage layout: on QASPER it
+  is 664/888 for every layout in R194, R195 and R196.
+* **Materialized evidence hit** — a retrieval hit for which the budget-constrained selector actually
+  admitted the gold item, so its bytes are returned to the reader. This is the number that falls to
+  594/540/468/13 as blocks get larger, and it is always ≤ the retrieval hit count. Never report one
+  under the other's name.
 * **Recall@10 / @1** — hits divided by that denominator. Not answer accuracy, not EM/F1, not
   hallucination.
 * **Retained documents** — number of source documents (SciFact) or paragraphs (QASPER) that fit the

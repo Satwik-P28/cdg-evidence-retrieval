@@ -32,17 +32,22 @@ warm cache, 2 vCPU.
 ## Update after R179–R183
 
 The results below are the in-distribution measurements. R179 recomputed them, R180 replaced
-the workload with a frozen one that separates query families, and R181 re-measured the same
-structures on held-out phrases. Two results must be read together:
+the workload with a frozen one that separates query families, and R181 re-measured competing
+structures over the **complete** new workload. Three results must be read together:
 
-* **RQ1 holds in-distribution only.** On the new held-out splits the trained selective point
-  cuts p95 by 1.44× on AP and 1.05× on CLARK at ~5% storage, and on AP it reduces no source
-  reads at all.
+* **RQ1 holds in-distribution only.** R174's fitted selection cut p95 in training and produced
+  1,316,938 µs on its own held-out 20% (N0). A later positional block, selected by document
+  frequency rather than by a workload, cuts whole-workload p95 by only 1.44× on AP and 1.05× on
+  CLARK at ~5% storage, and on AP it reduces no source reads at all.
 * **A query-independent pair filter does better on the same budget.** 3.67× on AP (+4.9%
   bytes) and 2.33× on CLARK (+4.3% bytes), with zero ranking, tie-order and document-frequency
   discrepancies against native FTS5.
+* **Neither R181 retrieval arm is fitted.** The positions arm is chosen by document frequency
+  and the pair budget by token document frequency, so R181 measures where a 5% budget is best
+  spent, not whether a fitted policy transfers. Held-out *splits* for fitted selections are
+  R182/R183 protocols A and B (A16).
 
-### RQ6: does a structure that never sees the workload beat one trained on it?
+### RQ6: does a query-independent pair filter beat a query-independent positional block?
 
 | corpus | arm | archive B | vs base | p95 µs | p99 µs | source reads |
 |---|---|---:|---:|---:|---:|---:|
@@ -55,11 +60,12 @@ structures on held-out phrases. Two results must be read together:
 | CLARK | selective pairs 5% | 5,226,496 | +4.3% | 72,078 | 245,543 | 27,802 |
 | CLARK | complete pair index | 12,431,360 | +148.2% | 7,400 | 42,235 | 4,379 |
 
-Answer: yes, on both corpora, at a *matched* budget, and the winner is the structure that
-ignores the workload. The reason is visible in the source-read column: the trained policy
-buys positions for 904 terms and on AP those terms cover no held-out phrase, so nothing is
-rejected. Adjacency works at the level of token pairs, so an unseen phrase built from
-familiar words is filtered anyway.
+Answer: yes, on both corpora, at a *matched* budget. The reason is visible in the source-read
+column: positions on high-document-frequency terms do not reject phrases that use those terms in
+other combinations, so on AP the positions arm resolves exactly the same 168,996 source reads as
+frequency-only. Adjacency works at the level of token pairs, so a phrase built from familiar words
+is filtered whether or not anyone anticipated it — that is a property of the structure, not of a
+fitted model.
 
 ### RQ7: which structures earn their bytes?
 
@@ -208,10 +214,12 @@ that carries a reconstructible source, and cannot return a source byte.
    within-run CV 1.3–4.8%. All headline effects are ≥ 2.5×; the 5.1% size margin is
    a single-run figure and should be replicated.
 3. **Warm cache only**, logical byte activation, no physical I/O instrumentation.
-4. **The query workload is the source of the value model.** The trained policy is
-   fitted on a hash-separated third of the frozen plan; with a different workload the
-   selected terms would differ. This is a property of any workload-trained index and
-   is reported, not hidden.
+4. **Fitted selection does not transfer, and R181's arms are not fitted.** Where a policy is
+   fitted (R174; R183's objectives) it is fitted on a hash-separated training split of the frozen
+   plan, and with a different workload the selected terms would differ. R181's reported arms are
+   both query-independent (document-frequency positions; document-frequency pair vocabulary), so
+   no transfer claim rests on them. Only R182/R183 protocols A and B evaluate a fitted selection
+   on held-out queries.
 5. **BM25 coefficients are fixed** (k1 = 1.2, b = 0.75); coefficient sensitivity was
    verified on the formula but not plumbed through the system.
 6. **Python-level decoding.** Absolute latencies are not competitive with
