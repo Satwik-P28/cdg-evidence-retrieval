@@ -77,7 +77,7 @@ def evaluate(path,docs,cases,compact):
                     cnt["all_gold_available"]+=available==len(gold)
                     cnt["top10_gold"]+=bool(gold&set(rs))
                     bits.append(int(bool(hits)))
-            assert cnt["eligible"]==888
+            assert cnt["eligible"]==sum(bool(c["gold_rowids"]) for c in cases)
             rows.append(dict(context_budget=context,decode_budget=decode,**dict(cnt),eligible_hit_bits=bits))
         return dict(all_source_checks=len(docs),papers=len({str(d["doc_id"]).rsplit("|",2)[0] for d in docs}),rows=rows)
     finally:db.close()

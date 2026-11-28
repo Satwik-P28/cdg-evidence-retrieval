@@ -1,0 +1,22 @@
+name: CDG R205 human evidence adaptive search
+on:
+  push:
+    branches: ['research/round-205-human-adaptive']
+    paths: ['experiments/adaptive/**','experiments/round-196/triple_budget.py','.github/workflows/cdg-r205-adaptive.yml']
+  workflow_dispatch:
+jobs:
+  qasper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install Brotli==1.1.0 zstandard==0.23.0 numpy==2.2.6 scikit-learn==1.6.1
+      - run: python -m unittest discover -s experiments/adaptive -p 'test_*.py' -v
+      - run: python experiments/adaptive/cdg_adaptive_test.py --out experiments/adaptive/r205.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cdg-r205-qasper
+          path: experiments/adaptive/r205.json
