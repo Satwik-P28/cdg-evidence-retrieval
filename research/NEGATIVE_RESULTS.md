@@ -259,3 +259,33 @@ them rather than the reverse.
 
 Retained, not softened. A reader who wants a compression paper should read these as the answer:
 the interesting object is the index, and bounding reconstruction is what the source policy buys.
+
+## N13. Compressed source fragments are not index tokens (R208)
+
+A plausible saving is to feed the source layer's compressed fragments to the index instead
+of storing a token tape. Measured on two corpora (`experiments/round-207/boundary.py`), the
+premise fails: **80.4%** (AP NewsEdits) and **72.9%** (Flask docs) of byte-copy boundaries
+fall inside a token, and at least one such cut appears in every one of the 438 AP revisions
+(189 of 191 Flask revisions). A fragment cut inside a token does not re-tokenize to the document's tokens. Cutting
+on token boundaries instead is exact but costs **+54.4%** (AP) and **+472.8%** (Flask)
+literal bytes, so the tape it eliminates is worth 574 KB on news and only 27 KB on docs.
+There is no corpus-independent way to make the source representation serve the index for
+free.
+
+## N14. Sharing an anchor between the source and index layers is worth almost nothing (R207)
+
+Source anchors (byte similarity) and index anchors (token similarity) agree on **55.1%** of
+AP revisions but only **8.0%** of Flask docs revisions. Forcing one anchor for both layers
+saves one 8-byte pointer and costs the disagreeing layer its better anchor: **−0.27%** on
+AP, **0.00%** on Flask. An aligned identifier is not shared storage, and this is the
+measurement that shows it.
+
+## N15. Joint representation selection fails on documentation histories (R207)
+
+A joint token-aligned record is **−18.67%** against the fixed-anchor baseline on AP and
+**−3.07%** on Flask, where independent anchor selection reaches −32.94%. Against the
+strongest feature-matched baseline (independent anchors) the joint mechanism gains
+**−20.34%** on AP and **−2.16%** on Flask, i.e. the 5% target is met on one corpus and
+missed on the other. The structural cause is the punctuation-shaped edit pattern of
+documentation (4.27 demoted blocks per revision against 3.23), not a tuning failure. R210
+is therefore not run; see `research/rounds/round-210/decision.md`.

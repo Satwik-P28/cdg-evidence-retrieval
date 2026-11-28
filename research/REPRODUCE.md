@@ -208,3 +208,56 @@ PYTHONPATH=experiments/adaptive:experiments/round-196 python -m pytest -q experi
 
 The full regression this sprint ran: **63** tests over R179–R183 plus R206 (50 + 13), **26** over the
 poster rounds, and **3** adaptive-planner tests — 92 passed, 0 failed.
+
+---
+
+## 10. Joint representation programme (R207–R209)
+
+Branch `research/round-207-joint-representation`. Corpora are rebuilt, not committed
+(`experiments/round-207/.gitignore` excludes `corpora/`); the manifests record a SHA-256 per
+revision so a result stays tied to the bytes it was measured on.
+
+```bash
+# 1. corpora (deterministic salted selection; manifests written next to the sqlite file)
+python experiments/round-207/histories.py --corpus ap \
+  --source external/newsedits/ap.db --out experiments/round-207/corpora/ap.sqlite \
+  --families 120 --max-revs 8
+git clone -q --filter=blob:none --no-checkout --depth 2000 \
+  https://github.com/pallets/flask /tmp/flaskclone
+python experiments/round-207/histories.py --corpus git --source /tmp/flaskclone \
+  --out experiments/round-207/corpora/flaskdocs.sqlite --documents 40 --max-revs 8
+
+# 2. arms, boundary study, adaptivity, figure
+python experiments/round-207/run.py      --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-207/results-ap.json
+python experiments/round-207/run.py      --corpus experiments/round-207/corpora/flaskdocs.sqlite \
+  --out experiments/round-207/results-flaskdocs.json
+python experiments/round-207/boundary.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-207/results-boundary-ap.json
+python experiments/round-207/boundary.py --corpus experiments/round-207/corpora/flaskdocs.sqlite \
+  --out experiments/round-207/results-boundary-flaskdocs.json
+python experiments/round-207/adaptive.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-207/results-adaptive-ap.json
+python experiments/round-207/adaptive.py --corpus experiments/round-207/corpora/flaskdocs.sqlite \
+  --out experiments/round-207/results-adaptive-flaskdocs.json
+python experiments/round-207/pareto.py    # research/JOINT_FIGURES/joint-pareto.{svg,pdf,png}
+
+# 3. tests
+PYTHONPATH=experiments/round-207 python -m pytest -q experiments/round-207/tests   # 12 passed
+```
+
+Expected manifests: AP `e8c8cda5…feb7` (120 documents, 685 revisions, 3,263,876 B); Flask
+`5f04b1b3…d93e` (40 documents, 273 revisions, 1,471,972 B) at `pallets/flask`
+`49943b5a9441`.
+
+Expected totals (byte-for-byte deterministic; re-running reproduces them exactly):
+
+| corpus | baseline | independent | forced | joint | selective |
+|---|---:|---:|---:|---:|---:|
+| AP | 2,000,299 | 1,769,269 | 1,994,827 | 1,626,930 | 1,409,442 |
+| Flask | 831,549 | 557,646 | 831,549 | 806,043 | 545,610 |
+
+Wall clock: AP arms ≈ 90 s, Flask arms ≈ 30 s, boundary ≈ 10 s, adaptive ≈ 15–25 s.
+
+Requirements: the pinned `zstandard` and `matplotlib` from
+`research/requirements-publication.txt`. Nothing in this programme needs the FTS5 extension.
