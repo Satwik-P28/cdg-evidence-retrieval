@@ -207,3 +207,27 @@ selected at 5%, 10%, 20% and 40%, so those four arms are the same archive
 usable region for this selection method is therefore 1–10% of the frequency archive;
 the larger budgets in the brief are dominated by the smaller ones and are reported as
 such rather than as a widening frontier.
+
+## R184 (pre-publication sprint): three more negatives, on data no earlier round saw
+
+1. **Content-quotient indexing costs complete archive bytes on documentation histories.**
+   On `django/django` documentation (621 revisions) the marginal/quotient archive is 6,900,394 B
+   against 6,834,858 B for marginal/revision (+0.96%); on `pallets/flask` (609 revisions) it is
+   3,460,849 B against 3,383,025 B (+2.30%). This agrees with R150 (CLARK +1.51%) and R160
+   (quotient increased complete size on Git, BIPs and Kubernetes docs, decreased slightly on
+   CPython). The storage case for quotient indexing is highly redundant news-like revisions, not
+   technical documentation, and the paper says so.
+2. **A native Git packfile is smaller than the bounded archive on both new corpora.**
+   Matched R132 schema, finalized read-only, entry headers charged: depth 1 is 9.80% (Django) and
+   15.68% (Flask) smaller than the bounded anchor archive; depth 50 is 13.18% and 27.18% smaller.
+   No storage-superiority claim survives, and none is made. The bounded policy's advantage is that
+   its worst-case reconstruction stays at 2.11x/2.32x while Git reaches 2.81x/4.90x at depth 1 and
+   25.54x/23.28x at depth 50.
+3. **Source compression cannot halve an index-dominated archive.**
+   On Django the marginal payload is 1,018,506 B while the FTS index is 5,361,664 B and metadata
+   421,888 B. Halving the payload moves the complete archive by 41.98%, not 50%, and the residual
+   is retrieval structure. This is the mechanism behind the R173/R174 result that the best
+   complete archive saved only 0.26% against a native positional index.
+
+Retained, not softened. A reader who wants a compression paper should read these as the answer:
+the interesting object is the index, and bounding reconstruction is what the source policy buys.

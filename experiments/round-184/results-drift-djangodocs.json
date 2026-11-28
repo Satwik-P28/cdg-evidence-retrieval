@@ -1,0 +1,5548 @@
+{
+  "round": 184,
+  "corpus": "djangodocs",
+  "revisions": 621,
+  "cutoffs": [
+    159,
+    379,
+    488
+  ],
+  "query_count": 64,
+  "query_provenance": "lexical probes selected deterministically from the first cutoff's own vocabulary by salted SHA256; source-derived synthetic probes, not observed user queries and not relevance judgements",
+  "evidence_rule": "R138 frozen rule: first non-empty line containing an exact casefolded phrase under word boundaries; one span per (query, citation)",
+  "oracle_checks": 192,
+  "oracle_mismatches": [],
+  "drift": [
+    {
+      "cutoff": 159,
+      "counts": {
+        "queries": 64,
+        "nonempty_historical": 64,
+        "rank_order_changed": 48,
+        "historical_hits": 507,
+        "same_article_overlap": 488,
+        "historical_documents_absent_from_current_top10": 19,
+        "citations": 507,
+        "latest_version_changed": 396,
+        "latest_source_bytes_changed": 396,
+        "extracted_spans": 504,
+        "span_missing_from_latest": 37,
+        "span_present_in_historical": 504
+      },
+      "per_query": [
+        {
+          "phrases": [
+            "nonexistent"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "went"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "svg"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "wrapping"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "platform"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "digest"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "machine"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "coming"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "unexpected"
+          ],
+          "op": "AND",
+          "historical_hits": 9,
+          "current_hits": 9,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 9,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "detects"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "covers"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 8,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "strategy"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "96"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "layout"
+          ],
+          "op": "AND",
+          "historical_hits": 6,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 6,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 6,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 6,
+          "span_missing_from_latest": 3,
+          "span_present_in_historical": 6
+        },
+        {
+          "phrases": [
+            "putting"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "rst"
+          ],
+          "op": "AND",
+          "historical_hits": 4,
+          "current_hits": 4,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 4,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 4,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 4,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 4
+        },
+        {
+          "phrases": [
+            "mod"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "post"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "python"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "continue"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "intermediate"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "we"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "text"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "utils"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "next"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "checks"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "successfully"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "attacks"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "windows"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "appropriate"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "give"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "section"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "django"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "if"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "2"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "notes"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "an"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "when"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "as"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "for"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "release"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "in"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "a"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "the"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "that"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "to"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "on"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "with"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "nonexistent",
+            "with"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "nonexistent",
+            "with"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "went",
+            "on"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "went",
+            "on"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "svg",
+            "to"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "svg",
+            "to"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "wrapping",
+            "that"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "wrapping",
+            "that"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "platform",
+            "the"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "platform",
+            "the"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 3,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "digest",
+            "a"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "digest",
+            "a"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "machine",
+            "in"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "machine",
+            "in"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "coming",
+            "release"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 3,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "coming",
+            "release"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        }
+      ]
+    },
+    {
+      "cutoff": 379,
+      "counts": {
+        "queries": 64,
+        "nonempty_historical": 64,
+        "rank_order_changed": 48,
+        "historical_hits": 507,
+        "same_article_overlap": 491,
+        "historical_documents_absent_from_current_top10": 16,
+        "citations": 507,
+        "latest_version_changed": 311,
+        "latest_source_bytes_changed": 311,
+        "extracted_spans": 504,
+        "span_missing_from_latest": 14,
+        "span_present_in_historical": 504
+      },
+      "per_query": [
+        {
+          "phrases": [
+            "nonexistent"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "went"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "svg"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "wrapping"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "platform"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "digest"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "machine"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "coming"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "unexpected"
+          ],
+          "op": "AND",
+          "historical_hits": 9,
+          "current_hits": 9,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 9,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "detects"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "covers"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 8,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "strategy"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "96"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "layout"
+          ],
+          "op": "AND",
+          "historical_hits": 6,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 6,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 6,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 6,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 6
+        },
+        {
+          "phrases": [
+            "putting"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "rst"
+          ],
+          "op": "AND",
+          "historical_hits": 4,
+          "current_hits": 4,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 4,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 4,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 4,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 4
+        },
+        {
+          "phrases": [
+            "mod"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "post"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "python"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "continue"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "intermediate"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "we"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "text"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "utils"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "next"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "checks"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "successfully"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "attacks"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 0,
+          "latest_source_bytes_changed": 0,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "windows"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "appropriate"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "give"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "section"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "django"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "if"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "2"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "notes"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "an"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "when"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "as"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "for"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "release"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "in"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "a"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "the"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "that"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "to"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "on"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "with"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "nonexistent",
+            "with"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "nonexistent",
+            "with"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "went",
+            "on"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "went",
+            "on"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "svg",
+            "to"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "svg",
+            "to"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "wrapping",
+            "that"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "wrapping",
+            "that"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "platform",
+            "the"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 7,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "platform",
+            "the"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 8,
+          "historical_documents_absent_from_current_top10": 2,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "digest",
+            "a"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "digest",
+            "a"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "machine",
+            "in"
+          ],
+          "op": "AND",
+          "historical_hits": 5,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 5,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 5,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 5,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 5
+        },
+        {
+          "phrases": [
+            "machine",
+            "in"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "coming",
+            "release"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 3,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "coming",
+            "release"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        }
+      ]
+    },
+    {
+      "cutoff": 488,
+      "counts": {
+        "queries": 64,
+        "nonempty_historical": 64,
+        "rank_order_changed": 27,
+        "historical_hits": 513,
+        "same_article_overlap": 504,
+        "historical_documents_absent_from_current_top10": 9,
+        "citations": 513,
+        "latest_version_changed": 297,
+        "latest_source_bytes_changed": 297,
+        "extracted_spans": 510,
+        "span_missing_from_latest": 7,
+        "span_present_in_historical": 510
+      },
+      "per_query": [
+        {
+          "phrases": [
+            "nonexistent"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "went"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "svg"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "wrapping"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "platform"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "digest"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "machine"
+          ],
+          "op": "AND",
+          "historical_hits": 6,
+          "current_hits": 6,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 6,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 6,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 6,
+          "span_missing_from_latest": 2,
+          "span_present_in_historical": 6
+        },
+        {
+          "phrases": [
+            "coming"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "unexpected"
+          ],
+          "op": "AND",
+          "historical_hits": 9,
+          "current_hits": 9,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 9,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "detects"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "covers"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 8,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "strategy"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "96"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "layout"
+          ],
+          "op": "AND",
+          "historical_hits": 6,
+          "current_hits": 6,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 6,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 6,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 6,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 6
+        },
+        {
+          "phrases": [
+            "putting"
+          ],
+          "op": "AND",
+          "historical_hits": 3,
+          "current_hits": 3,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 3,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 3,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 3,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 3
+        },
+        {
+          "phrases": [
+            "rst"
+          ],
+          "op": "AND",
+          "historical_hits": 4,
+          "current_hits": 4,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 4,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 4,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 4,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 4
+        },
+        {
+          "phrases": [
+            "mod"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "post"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "python"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "continue"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "intermediate"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "we"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "text"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "utils"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "next"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 9,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 9
+        },
+        {
+          "phrases": [
+            "checks"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "successfully"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "attacks"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": false,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 0,
+          "latest_source_bytes_changed": 0,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "windows"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "appropriate"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 1,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "give"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "section"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "django"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "if"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "2"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "notes"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "an"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "when"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": false,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 0,
+          "latest_source_bytes_changed": 0,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "as"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "for"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "release"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "in"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "a"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "the"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 9,
+          "latest_source_bytes_changed": 9,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "that"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "to"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "on"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "with"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "nonexistent",
+            "with"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "nonexistent",
+            "with"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 4,
+          "latest_source_bytes_changed": 4,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "went",
+            "on"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "went",
+            "on"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 9,
+          "historical_documents_absent_from_current_top10": 1,
+          "citations": 10,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "svg",
+            "to"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "svg",
+            "to"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "wrapping",
+            "that"
+          ],
+          "op": "AND",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "wrapping",
+            "that"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 8,
+          "latest_source_bytes_changed": 8,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "platform",
+            "the"
+          ],
+          "op": "AND",
+          "historical_hits": 7,
+          "current_hits": 7,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 7,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 7,
+          "latest_version_changed": 7,
+          "latest_source_bytes_changed": 7,
+          "extracted_spans": 7,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 7
+        },
+        {
+          "phrases": [
+            "platform",
+            "the"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 10,
+          "latest_source_bytes_changed": 10,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "digest",
+            "a"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 2,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 2,
+          "latest_source_bytes_changed": 2,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "digest",
+            "a"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "machine",
+            "in"
+          ],
+          "op": "AND",
+          "historical_hits": 6,
+          "current_hits": 6,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 6,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 6,
+          "latest_version_changed": 5,
+          "latest_source_bytes_changed": 5,
+          "extracted_spans": 6,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 6
+        },
+        {
+          "phrases": [
+            "machine",
+            "in"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 6,
+          "latest_source_bytes_changed": 6,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        },
+        {
+          "phrases": [
+            "coming",
+            "release"
+          ],
+          "op": "AND",
+          "historical_hits": 2,
+          "current_hits": 3,
+          "rank_order_changed": true,
+          "revision_order_changed": true,
+          "articles_only_reordered": false,
+          "same_article_overlap": 2,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 2,
+          "latest_version_changed": 1,
+          "latest_source_bytes_changed": 1,
+          "extracted_spans": 2,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 2
+        },
+        {
+          "phrases": [
+            "coming",
+            "release"
+          ],
+          "op": "OR",
+          "historical_hits": 10,
+          "current_hits": 10,
+          "rank_order_changed": false,
+          "revision_order_changed": true,
+          "articles_only_reordered": true,
+          "same_article_overlap": 10,
+          "historical_documents_absent_from_current_top10": 0,
+          "citations": 10,
+          "latest_version_changed": 3,
+          "latest_source_bytes_changed": 3,
+          "extracted_spans": 10,
+          "span_missing_from_latest": 0,
+          "span_present_in_historical": 10
+        }
+      ]
+    }
+  ],
+  "document_frequency": [
+    {
+      "cutoff": 159,
+      "phrases": [
+        "nonexistent"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "went"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "svg"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "wrapping"
+      ],
+      "op": "AND",
+      "df_historical": 10,
+      "df_current": 10
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "platform"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 7
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "digest"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "machine"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 6
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "coming"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "unexpected"
+      ],
+      "op": "AND",
+      "df_historical": 9,
+      "df_current": 9
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "detects"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "covers"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 8
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "strategy"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "96"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "layout"
+      ],
+      "op": "AND",
+      "df_historical": 6,
+      "df_current": 6
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "putting"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "rst"
+      ],
+      "op": "AND",
+      "df_historical": 4,
+      "df_current": 4
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "mod"
+      ],
+      "op": "AND",
+      "df_historical": 28,
+      "df_current": 29
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "post"
+      ],
+      "op": "AND",
+      "df_historical": 29,
+      "df_current": 28
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "python"
+      ],
+      "op": "AND",
+      "df_historical": 69,
+      "df_current": 72
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "continue"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 13
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "intermediate"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 11
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "we"
+      ],
+      "op": "AND",
+      "df_historical": 52,
+      "df_current": 52
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "text"
+      ],
+      "op": "AND",
+      "df_historical": 42,
+      "df_current": 42
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "utils"
+      ],
+      "op": "AND",
+      "df_historical": 38,
+      "df_current": 39
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "next"
+      ],
+      "op": "AND",
+      "df_historical": 32,
+      "df_current": 32
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "checks"
+      ],
+      "op": "AND",
+      "df_historical": 25,
+      "df_current": 25
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "successfully"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 11
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "attacks"
+      ],
+      "op": "AND",
+      "df_historical": 17,
+      "df_current": 17
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "windows"
+      ],
+      "op": "AND",
+      "df_historical": 17,
+      "df_current": 16
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "appropriate"
+      ],
+      "op": "AND",
+      "df_historical": 34,
+      "df_current": 35
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "give"
+      ],
+      "op": "AND",
+      "df_historical": 13,
+      "df_current": 13
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "section"
+      ],
+      "op": "AND",
+      "df_historical": 30,
+      "df_current": 30
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "django"
+      ],
+      "op": "AND",
+      "df_historical": 157,
+      "df_current": 157
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "if"
+      ],
+      "op": "AND",
+      "df_historical": 101,
+      "df_current": 101
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "2"
+      ],
+      "op": "AND",
+      "df_historical": 101,
+      "df_current": 103
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "notes"
+      ],
+      "op": "AND",
+      "df_historical": 102,
+      "df_current": 101
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "an"
+      ],
+      "op": "AND",
+      "df_historical": 112,
+      "df_current": 112
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "when"
+      ],
+      "op": "AND",
+      "df_historical": 108,
+      "df_current": 108
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "as"
+      ],
+      "op": "AND",
+      "df_historical": 103,
+      "df_current": 103
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "for"
+      ],
+      "op": "AND",
+      "df_historical": 119,
+      "df_current": 119
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "release"
+      ],
+      "op": "AND",
+      "df_historical": 108,
+      "df_current": 109
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "in"
+      ],
+      "op": "AND",
+      "df_historical": 156,
+      "df_current": 156
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "a"
+      ],
+      "op": "AND",
+      "df_historical": 154,
+      "df_current": 154
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "the"
+      ],
+      "op": "AND",
+      "df_historical": 151,
+      "df_current": 151
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "that"
+      ],
+      "op": "AND",
+      "df_historical": 116,
+      "df_current": 116
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "to"
+      ],
+      "op": "AND",
+      "df_historical": 138,
+      "df_current": 138
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "on"
+      ],
+      "op": "AND",
+      "df_historical": 117,
+      "df_current": 118
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "with"
+      ],
+      "op": "AND",
+      "df_historical": 134,
+      "df_current": 134
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "nonexistent",
+        "with"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "nonexistent",
+        "with"
+      ],
+      "op": "OR",
+      "df_historical": 134,
+      "df_current": 134
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "went",
+        "on"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "went",
+        "on"
+      ],
+      "op": "OR",
+      "df_historical": 117,
+      "df_current": 118
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "svg",
+        "to"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "svg",
+        "to"
+      ],
+      "op": "OR",
+      "df_historical": 138,
+      "df_current": 138
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "wrapping",
+        "that"
+      ],
+      "op": "AND",
+      "df_historical": 10,
+      "df_current": 10
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "wrapping",
+        "that"
+      ],
+      "op": "OR",
+      "df_historical": 116,
+      "df_current": 116
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "platform",
+        "the"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 7
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "platform",
+        "the"
+      ],
+      "op": "OR",
+      "df_historical": 151,
+      "df_current": 151
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "digest",
+        "a"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "digest",
+        "a"
+      ],
+      "op": "OR",
+      "df_historical": 154,
+      "df_current": 154
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "machine",
+        "in"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 6
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "machine",
+        "in"
+      ],
+      "op": "OR",
+      "df_historical": 156,
+      "df_current": 156
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "coming",
+        "release"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 3
+    },
+    {
+      "cutoff": 159,
+      "phrases": [
+        "coming",
+        "release"
+      ],
+      "op": "OR",
+      "df_historical": 109,
+      "df_current": 109
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "nonexistent"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "went"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "svg"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "wrapping"
+      ],
+      "op": "AND",
+      "df_historical": 10,
+      "df_current": 10
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "platform"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 7
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "digest"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "machine"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 6
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "coming"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "unexpected"
+      ],
+      "op": "AND",
+      "df_historical": 9,
+      "df_current": 9
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "detects"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "covers"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 8
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "strategy"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "96"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "layout"
+      ],
+      "op": "AND",
+      "df_historical": 6,
+      "df_current": 6
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "putting"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "rst"
+      ],
+      "op": "AND",
+      "df_historical": 4,
+      "df_current": 4
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "mod"
+      ],
+      "op": "AND",
+      "df_historical": 28,
+      "df_current": 29
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "post"
+      ],
+      "op": "AND",
+      "df_historical": 29,
+      "df_current": 28
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "python"
+      ],
+      "op": "AND",
+      "df_historical": 69,
+      "df_current": 72
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "continue"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 13
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "intermediate"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 11
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "we"
+      ],
+      "op": "AND",
+      "df_historical": 52,
+      "df_current": 52
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "text"
+      ],
+      "op": "AND",
+      "df_historical": 42,
+      "df_current": 42
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "utils"
+      ],
+      "op": "AND",
+      "df_historical": 39,
+      "df_current": 39
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "next"
+      ],
+      "op": "AND",
+      "df_historical": 32,
+      "df_current": 32
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "checks"
+      ],
+      "op": "AND",
+      "df_historical": 25,
+      "df_current": 25
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "successfully"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 11
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "attacks"
+      ],
+      "op": "AND",
+      "df_historical": 17,
+      "df_current": 17
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "windows"
+      ],
+      "op": "AND",
+      "df_historical": 17,
+      "df_current": 16
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "appropriate"
+      ],
+      "op": "AND",
+      "df_historical": 34,
+      "df_current": 35
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "give"
+      ],
+      "op": "AND",
+      "df_historical": 13,
+      "df_current": 13
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "section"
+      ],
+      "op": "AND",
+      "df_historical": 30,
+      "df_current": 30
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "django"
+      ],
+      "op": "AND",
+      "df_historical": 157,
+      "df_current": 157
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "if"
+      ],
+      "op": "AND",
+      "df_historical": 101,
+      "df_current": 101
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "2"
+      ],
+      "op": "AND",
+      "df_historical": 98,
+      "df_current": 103
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "notes"
+      ],
+      "op": "AND",
+      "df_historical": 102,
+      "df_current": 101
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "an"
+      ],
+      "op": "AND",
+      "df_historical": 112,
+      "df_current": 112
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "when"
+      ],
+      "op": "AND",
+      "df_historical": 108,
+      "df_current": 108
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "as"
+      ],
+      "op": "AND",
+      "df_historical": 103,
+      "df_current": 103
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "for"
+      ],
+      "op": "AND",
+      "df_historical": 119,
+      "df_current": 119
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "release"
+      ],
+      "op": "AND",
+      "df_historical": 108,
+      "df_current": 109
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "in"
+      ],
+      "op": "AND",
+      "df_historical": 156,
+      "df_current": 156
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "a"
+      ],
+      "op": "AND",
+      "df_historical": 154,
+      "df_current": 154
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "the"
+      ],
+      "op": "AND",
+      "df_historical": 151,
+      "df_current": 151
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "that"
+      ],
+      "op": "AND",
+      "df_historical": 116,
+      "df_current": 116
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "to"
+      ],
+      "op": "AND",
+      "df_historical": 138,
+      "df_current": 138
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "on"
+      ],
+      "op": "AND",
+      "df_historical": 117,
+      "df_current": 118
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "with"
+      ],
+      "op": "AND",
+      "df_historical": 134,
+      "df_current": 134
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "nonexistent",
+        "with"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "nonexistent",
+        "with"
+      ],
+      "op": "OR",
+      "df_historical": 134,
+      "df_current": 134
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "went",
+        "on"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "went",
+        "on"
+      ],
+      "op": "OR",
+      "df_historical": 117,
+      "df_current": 118
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "svg",
+        "to"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "svg",
+        "to"
+      ],
+      "op": "OR",
+      "df_historical": 138,
+      "df_current": 138
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "wrapping",
+        "that"
+      ],
+      "op": "AND",
+      "df_historical": 10,
+      "df_current": 10
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "wrapping",
+        "that"
+      ],
+      "op": "OR",
+      "df_historical": 116,
+      "df_current": 116
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "platform",
+        "the"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 7
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "platform",
+        "the"
+      ],
+      "op": "OR",
+      "df_historical": 151,
+      "df_current": 151
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "digest",
+        "a"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "digest",
+        "a"
+      ],
+      "op": "OR",
+      "df_historical": 154,
+      "df_current": 154
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "machine",
+        "in"
+      ],
+      "op": "AND",
+      "df_historical": 5,
+      "df_current": 6
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "machine",
+        "in"
+      ],
+      "op": "OR",
+      "df_historical": 156,
+      "df_current": 156
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "coming",
+        "release"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 3
+    },
+    {
+      "cutoff": 379,
+      "phrases": [
+        "coming",
+        "release"
+      ],
+      "op": "OR",
+      "df_historical": 109,
+      "df_current": 109
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "nonexistent"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "went"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "svg"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "wrapping"
+      ],
+      "op": "AND",
+      "df_historical": 10,
+      "df_current": 10
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "platform"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "digest"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "machine"
+      ],
+      "op": "AND",
+      "df_historical": 6,
+      "df_current": 6
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "coming"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "unexpected"
+      ],
+      "op": "AND",
+      "df_historical": 9,
+      "df_current": 9
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "detects"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "covers"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 8
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "strategy"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "96"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "layout"
+      ],
+      "op": "AND",
+      "df_historical": 6,
+      "df_current": 6
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "putting"
+      ],
+      "op": "AND",
+      "df_historical": 3,
+      "df_current": 3
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "rst"
+      ],
+      "op": "AND",
+      "df_historical": 4,
+      "df_current": 4
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "mod"
+      ],
+      "op": "AND",
+      "df_historical": 29,
+      "df_current": 29
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "post"
+      ],
+      "op": "AND",
+      "df_historical": 29,
+      "df_current": 28
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "python"
+      ],
+      "op": "AND",
+      "df_historical": 72,
+      "df_current": 72
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "continue"
+      ],
+      "op": "AND",
+      "df_historical": 12,
+      "df_current": 13
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "intermediate"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 11
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "we"
+      ],
+      "op": "AND",
+      "df_historical": 52,
+      "df_current": 52
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "text"
+      ],
+      "op": "AND",
+      "df_historical": 42,
+      "df_current": 42
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "utils"
+      ],
+      "op": "AND",
+      "df_historical": 39,
+      "df_current": 39
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "next"
+      ],
+      "op": "AND",
+      "df_historical": 32,
+      "df_current": 32
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "checks"
+      ],
+      "op": "AND",
+      "df_historical": 25,
+      "df_current": 25
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "successfully"
+      ],
+      "op": "AND",
+      "df_historical": 11,
+      "df_current": 11
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "attacks"
+      ],
+      "op": "AND",
+      "df_historical": 17,
+      "df_current": 17
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "windows"
+      ],
+      "op": "AND",
+      "df_historical": 17,
+      "df_current": 16
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "appropriate"
+      ],
+      "op": "AND",
+      "df_historical": 35,
+      "df_current": 35
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "give"
+      ],
+      "op": "AND",
+      "df_historical": 13,
+      "df_current": 13
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "section"
+      ],
+      "op": "AND",
+      "df_historical": 30,
+      "df_current": 30
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "django"
+      ],
+      "op": "AND",
+      "df_historical": 157,
+      "df_current": 157
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "if"
+      ],
+      "op": "AND",
+      "df_historical": 101,
+      "df_current": 101
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "2"
+      ],
+      "op": "AND",
+      "df_historical": 100,
+      "df_current": 103
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "notes"
+      ],
+      "op": "AND",
+      "df_historical": 102,
+      "df_current": 101
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "an"
+      ],
+      "op": "AND",
+      "df_historical": 112,
+      "df_current": 112
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "when"
+      ],
+      "op": "AND",
+      "df_historical": 108,
+      "df_current": 108
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "as"
+      ],
+      "op": "AND",
+      "df_historical": 103,
+      "df_current": 103
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "for"
+      ],
+      "op": "AND",
+      "df_historical": 119,
+      "df_current": 119
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "release"
+      ],
+      "op": "AND",
+      "df_historical": 108,
+      "df_current": 109
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "in"
+      ],
+      "op": "AND",
+      "df_historical": 156,
+      "df_current": 156
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "a"
+      ],
+      "op": "AND",
+      "df_historical": 154,
+      "df_current": 154
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "the"
+      ],
+      "op": "AND",
+      "df_historical": 151,
+      "df_current": 151
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "that"
+      ],
+      "op": "AND",
+      "df_historical": 116,
+      "df_current": 116
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "to"
+      ],
+      "op": "AND",
+      "df_historical": 138,
+      "df_current": 138
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "on"
+      ],
+      "op": "AND",
+      "df_historical": 117,
+      "df_current": 118
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "with"
+      ],
+      "op": "AND",
+      "df_historical": 134,
+      "df_current": 134
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "nonexistent",
+        "with"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "nonexistent",
+        "with"
+      ],
+      "op": "OR",
+      "df_historical": 134,
+      "df_current": 134
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "went",
+        "on"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "went",
+        "on"
+      ],
+      "op": "OR",
+      "df_historical": 117,
+      "df_current": 118
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "svg",
+        "to"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "svg",
+        "to"
+      ],
+      "op": "OR",
+      "df_historical": 138,
+      "df_current": 138
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "wrapping",
+        "that"
+      ],
+      "op": "AND",
+      "df_historical": 10,
+      "df_current": 10
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "wrapping",
+        "that"
+      ],
+      "op": "OR",
+      "df_historical": 116,
+      "df_current": 116
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "platform",
+        "the"
+      ],
+      "op": "AND",
+      "df_historical": 7,
+      "df_current": 7
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "platform",
+        "the"
+      ],
+      "op": "OR",
+      "df_historical": 151,
+      "df_current": 151
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "digest",
+        "a"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 2
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "digest",
+        "a"
+      ],
+      "op": "OR",
+      "df_historical": 154,
+      "df_current": 154
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "machine",
+        "in"
+      ],
+      "op": "AND",
+      "df_historical": 6,
+      "df_current": 6
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "machine",
+        "in"
+      ],
+      "op": "OR",
+      "df_historical": 156,
+      "df_current": 156
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "coming",
+        "release"
+      ],
+      "op": "AND",
+      "df_historical": 2,
+      "df_current": 3
+    },
+    {
+      "cutoff": 488,
+      "phrases": [
+        "coming",
+        "release"
+      ],
+      "op": "OR",
+      "df_historical": 109,
+      "df_current": 109
+    }
+  ]
+}

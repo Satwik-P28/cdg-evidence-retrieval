@@ -125,3 +125,29 @@ faster than our Python-level block decoder.
    slack (it does: `dbstat` sums, plus 24 B per term row where applicable).
 4. That between-process variation is ~25%, so the 3.4× and 2.5× gaps are real but the
    6% size margin in the component table is a single-run figure.
+
+## R184: the matched external control, on histories neither R134 nor R142 saw
+
+Both sides of this table share the frozen R132 schema, the same retrieval contract, the same
+receipt path and the same source blobs. The Git side is stock `git pack-objects`
+(`--window=10 --depth=D --compression=9`, `--no-reuse-delta`) read back through `git cat-file`,
+with pack, index, auxiliary files and entry headers charged, and offline cross-document delta
+selection allowed. It is finalized read-only: not append-equivalent, not crash-equivalent.
+
+| arm | djangodocs B | flaskdocs B | max decode (DJ/FL) | mean decode (DJ/FL) |
+|---|---:|---:|---:|---:|
+| independent snapshots | 12,746,752 | 6,045,696 | 1.0000 / 1.0000 | 1.0000 / 1.0000 |
+| bounded anchor (CDG) | 7,344,128 | 3,776,512 | 2.1076 / 2.3223 | 1.8739 / 1.8589 |
+| git pack depth 1 | 6,624,082 | 3,184,306 | 2.8127 / 4.9020 | 1.9897 / 2.0728 |
+| git pack depth 8 | 6,380,199 | 2,758,620 | 11.3548 / 10.8220 | 3.5257 / 4.2972 |
+| git pack depth 50 | 6,375,930 | 2,750,129 | 25.5357 / 23.2800 | 5.5099 / 6.2842 |
+
+Django: 621 revisions, 159 documents, 20,301,109 raw bytes. Flask: 609 revisions, 38 documents,
+7,117,786 raw bytes. Pins are in `research/PUBLICATION_EVIDENCE.md` §2 and the manifests are
+asserted by the harness.
+
+Reading: Git wins storage at every depth on both corpora; the bounded policy wins worst-case
+reconstruction by 1.3x (depth 1) to 12x (depth 50) and mean reconstruction by up to 3x. This is
+the same trade-off R134 measured on four technical corpora, now reproduced on two corpora that
+round never touched. Comparisons against TimIR, WikECD or PISA remain component or size
+comparisons and are never presented as complete-system results.
