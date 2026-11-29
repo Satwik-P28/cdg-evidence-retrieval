@@ -345,3 +345,43 @@ python experiments/round-216/generalize.py --db external/newsedits/ap.db \
 Replace `ap` with `flaskdocs` for the second corpus. Wall clock: R213 5.6 s shared
 encoding + 0–7 s per arm and 2 min for all ten arms on AP; R214 17 s; R215 15 s;
 R216 about 3 min. Database files are build outputs and are not committed.
+
+## 13. R217–R218: physical budgets, large workload, temporal postings
+
+```bash
+# frozen workload (696 instances per corpus) and its independent oracle
+python experiments/round-217/workload.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-217/frozen/workload-ap.json --per-family 24
+python experiments/round-213/oracle.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --queries experiments/round-217/frozen/workload-ap.json \
+  --out experiments/round-217/frozen/oracle-workload-ap.json
+
+# physical budget ledger (floor, integrated vs separate, 5/10/20/40/60/100% caps)
+python experiments/round-217/budget.py --source experiments/round-213/out-ap/arm-A.sqlite \
+  --out experiments/round-217/out-ap/budget-ap.json
+
+# temporal arms (six encodings), then the corrected benchmark
+python experiments/round-218/temporal.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out-dir experiments/round-218/out-ap
+python experiments/round-217/bench.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --source experiments/round-213/out-ap/arm-A.sqlite \
+  --queries experiments/round-217/frozen/workload-ap.json \
+  --oracle experiments/round-217/frozen/oracle-workload-ap.json \
+  --temporal-dir experiments/round-218/out-ap --index-dir experiments/round-214/out-ap \
+  --out experiments/round-217/out-ap/results-ap.json --passes 2 --fts \
+  --selective-json experiments/round-217/out-ap/budget-ap.json
+
+# tests
+PYTHONPATH=experiments/round-217:experiments/round-214:experiments/round-213:experiments/round-212 \
+  python -m pytest -q experiments/round-217/tests
+PYTHONPATH=experiments/round-218:experiments/round-213:experiments/round-212 \
+  python -m pytest -q experiments/round-218/tests
+
+# disjointness receipt for the R216 evaluation corpus
+python experiments/round-217/overlap.py --dev experiments/round-207/corpora/ap.sqlite \
+  --ev experiments/round-216/out-newsedits/corpus-newsedits.sqlite \
+  --out experiments/round-217/out-ap/overlap-newsedits.json
+```
+
+Replace `ap` with `flaskdocs` throughout. Wall clock on AP: workload 1 s, oracle 25 s,
+budget 90 s (48 builds), temporal 60 s, benchmark about 8 min for 13 arms × 2 passes.

@@ -32,7 +32,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "round-212"))
 
-import core as c  # noqa: E402
+# Other rounds' test suites put their own `core` on sys.path, and an earlier suite can leave
+# a module of that name that predates the corrected layer.  Load the R212 core under a
+# private name so the archive means the same thing whatever order suites run in, without
+# disturbing another round's `core` binding.
+import importlib.util  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("cdg_r212_core",
+                                               HERE.parent / "round-212" / "core.py")
+c = importlib.util.module_from_spec(_spec)
+sys.modules["cdg_r212_core"] = c
+_spec.loader.exec_module(c)
 
 FORMAT = "cdg-r213-archive-v1"
 SCHEMA = 1

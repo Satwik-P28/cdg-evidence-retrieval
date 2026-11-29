@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "round-212"))
 
 import archive as a  # noqa: E402
-import core as c  # noqa: E402
+c = a.c  # the corrected layer, whichever `core` module an earlier suite left behind
 import oracle  # noqa: E402
 import queries as q  # noqa: E402
 

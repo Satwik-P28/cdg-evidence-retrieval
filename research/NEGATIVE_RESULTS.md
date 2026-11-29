@@ -361,3 +361,56 @@ With the tape removed from both sides, the joint representation stores 1,134,592
 on Flask (**+11.4%**). R211's −18.9% comparison was against a tape-carrying baseline. The
 joint record's value, if any, is in query latency, and R213 measures none: H is 48,527 µs
 median against A's 41,828 µs.
+
+## N24. A nominal percentage budget is not a storage budget (R217)
+
+R215 reported a "+5%" rare-term index as 278,528 bytes, i.e. a 24.8% premium. The physical
+controller in `experiments/round-217/budget.py` builds, finalizes (`VACUUM`, `journal_mode=
+DELETE`) and measures the file: the largest index that actually fits 5% of the 1,122,304-byte
+source archive is **53,248 bytes**, and the smallest non-empty index this schema can build is
+**36,864 bytes** — by itself 3.3% of the source archive and 44.3% of its own file. Below that
+floor no non-empty index exists at any budget, which is now reported as infeasible rather
+than as an empty index.
+
+## N25. A separate index database pays its page floor twice (R217)
+
+The same index built beside the source archive costs 909,312 bytes on its own; integrated
+into a copy of the source archive the complete database is 2,002,944 bytes against
+2,031,616 for source + separate index — a saving of **28,672 bytes**, i.e. exactly one
+database's fixed overhead. The floor is architectural, not a property of the postings.
+
+## N26. A 5% rare-term filter barely moves the median (R217)
+
+At the physical 5% cap the largest feasible index is 53,248 bytes and the measured median is
+40,824 µs against 43,658 µs for the source scan — 6.5%, not the 81 ms → 46 ms P95 story R215
+told at a 24.8% premium. Rare-term pruning helps absent and rare phrases; common unigrams
+and phrase verification still scan.
+
+## N27. Cross-query anchor caching is a much stronger control than R213 measured (R217)
+
+An unbounded-per-query cache is not the best source-only baseline. A bounded cross-query
+decoded-revision cache (4096 entries) drops the AP median from **43,658 µs to 3,274 µs** and
+P95 from 72,487 µs to **5,399 µs** with no index at all. Against this control the compact
+positional archive (2.19 ms median, 12.5 ms P95, 2.68 MB) is *worse on both latency axes*,
+and the full positional archive is worse at the median. Any claim that a positional index
+buys latency must be made against this arm, not against the uncached scan.
+
+## N28. Per-document "adaptive" choice on payload bytes is not optimal on physical bytes (R218)
+
+The R218 adaptive arm chooses, per document, whichever of the event log or the
+checkpoint+delta encoding has the smaller **blob**, then stores only that encoding. Measured
+result (AP): adaptive 425,984 bytes, which is *larger* than the global event-log arm's
+405,504 and smaller than the checkpoint arm's 462,848. The difference is row overhead: one
+event blob per document is one SQLite row, while the checkpoint encoding is up to one full
+vector plus three delta rows per document. A choice made on payload bytes therefore
+mis-predicts physical size — the same mistake R215 made at the budget level, one layer down.
+The fix is to make the choice on measured physical bytes (or to store one row per document
+with a mode tag); it is not implemented here, and no claim that adaptive is optimal is made.
+
+## N29. Phrase verification is unchanged by temporal compression (R218)
+
+Every TF-only arm has the same tail on AP: independent 40,884 µs, runs 42,383 µs, events
+40,935 µs, checkpoints 40,727 µs, adaptive 39,937 µs, shared 41,205 µs — against a source
+scan P95 of 5,399 µs with a warm cross-query cache. Compressing postings changes lookup, not
+verification: a common phrase still resolves to many candidate revisions and each candidate
+is retokenized. The tail is only reduced by positional information (11–12 ms at +139–225%).

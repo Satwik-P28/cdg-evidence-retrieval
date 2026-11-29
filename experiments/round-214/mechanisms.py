@@ -30,7 +30,7 @@ sys.path.insert(0, str(HERE.parent / "round-213"))
 sys.path.insert(0, str(HERE.parent / "round-212"))
 
 import archive as A  # noqa: E402
-import core as c  # noqa: E402
+c = A.c  # the corrected layer, whichever `core` module an earlier suite left behind
 
 C = zstd.ZstdCompressor(level=6)
 D = zstd.ZstdDecompressor()

@@ -92,3 +92,13 @@ made.
 | 8 measured frontier improvement over strong controls | pass for compact TF/positions; fail for joint/independent/selective |
 | 9 survives outside the development subset | pass on larger AP NewsEdits; other corpora not available |
 | 10 prior-art contribution identified | pass, but the contribution is measurement and accounting, not a new index structure |
+
+## Correction (R217)
+
+The claim that the 250-entry NewsEdits subset is an "unseen" history is **withdrawn**.
+R217 compared content hashes (`experiments/round-217/overlap.py`): the evaluation corpus
+shares **2 documents** and **14 revision hashes** with the development corpus (document
+Jaccard 0.0054). Deterministic selection by entry id does not establish disjointness, and
+the 120/120 document-id coincidence is a label coincidence, not content sharing. The
+ranking, parity and premium results above stand as measurements; the generalization claim
+does not, until the evaluation set is re-selected by content hash.

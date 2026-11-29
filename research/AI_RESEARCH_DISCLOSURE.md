@@ -218,3 +218,17 @@ both corpora, the budget and combination sweeps, and the NewsEdits generalizatio
 Not executed: any comparison against R179/R193 under matched conditions; the CPython,
 Django and Bitcoin BIPs corpora (not present in this workspace); physical cold-I/O
 measurements; and any visual inspection (there is no UI).
+
+## R217–R218 addendum
+
+The budget controller, workload generator, overlap check, benchmark harness and the six
+temporal encodings were written by the AI agent. All numbers in
+`research/rounds/round-217` and `round-218` are read from committed result files
+(`results-*.json`, `budget-*.json`, `temporal-*.json`, `overlap-*.json`), not estimated.
+
+Executed at the time of writing: 7 R217 tests and 27 R218 tests (exactness for all six
+encodings, absence semantics, maximality of runs, causal prefix equality, edge cases),
+696-instance workloads on both corpora with independent oracle verification, the physical
+budget sweep on both corpora, the integrated-vs-separate comparison, and 13 benchmark arms
+per corpus. Not executed: R219–R223 (see `round-219/deferral.md`), any native codec control,
+any external revision corpus, and any page-cache drop.

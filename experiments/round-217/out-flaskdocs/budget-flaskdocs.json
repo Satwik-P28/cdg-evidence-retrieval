@@ -1,0 +1,345 @@
+{
+ "budgets": [
+  {
+   "admitted": false,
+   "attempts": [
+    {
+     "bytes": 73728,
+     "estimate_bytes": 8089,
+     "feasible": false
+    },
+    {
+     "bytes": 61440,
+     "estimate_bytes": 4044,
+     "feasible": false
+    },
+    {
+     "bytes": 53248,
+     "estimate_bytes": 2022,
+     "feasible": false
+    }
+   ],
+   "attempts_used": 3,
+   "cap_bytes": 16179,
+   "cap_fraction": 0.05,
+   "kind": "rare_presence",
+   "measured": null,
+   "note": "infeasible: the smallest measured non-empty index exceeds the cap",
+   "source_bytes": 323584
+  },
+  {
+   "admitted": false,
+   "attempts": [
+    {
+     "bytes": 94208,
+     "estimate_bytes": 16179,
+     "feasible": false
+    },
+    {
+     "bytes": 73728,
+     "estimate_bytes": 8089,
+     "feasible": false
+    },
+    {
+     "bytes": 61440,
+     "estimate_bytes": 4044,
+     "feasible": false
+    },
+    {
+     "bytes": 53248,
+     "estimate_bytes": 2022,
+     "feasible": false
+    }
+   ],
+   "attempts_used": 4,
+   "cap_bytes": 32358,
+   "cap_fraction": 0.1,
+   "kind": "rare_presence",
+   "measured": null,
+   "note": "infeasible: the smallest measured non-empty index exceeds the cap",
+   "source_bytes": 323584
+  },
+  {
+   "admitted": true,
+   "attempts": [
+    {
+     "bytes": 131072,
+     "estimate_bytes": 32358,
+     "feasible": false
+    },
+    {
+     "bytes": 94208,
+     "estimate_bytes": 16179,
+     "feasible": false
+    },
+    {
+     "bytes": 73728,
+     "estimate_bytes": 8089,
+     "feasible": false
+    },
+    {
+     "bytes": 61440,
+     "estimate_bytes": 4044,
+     "feasible": true
+    },
+    {
+     "bytes": 65536,
+     "estimate_bytes": 6066,
+     "feasible": false
+    }
+   ],
+   "attempts_used": 5,
+   "cap_bytes": 64716,
+   "cap_fraction": 0.2,
+   "kind": "rare_presence",
+   "measured": {
+    "cap_bytes": 64716,
+    "cap_fraction": 0.2,
+    "estimate_bytes": 4044,
+    "feasible": true,
+    "file_bytes": 61440,
+    "page_count": 15,
+    "page_count_bytes": 61440,
+    "page_overhead": 52864,
+    "page_size": 4096,
+    "pages_match": true,
+    "path": "experiments/round-217/out-flaskdocs/budget-020.sqlite",
+    "payload_bytes": 8576,
+    "premium_pct": 18.9873417721519,
+    "region": "index"
+   },
+   "note": "largest measured index under the cap",
+   "source_bytes": 323584
+  },
+  {
+   "admitted": true,
+   "attempts": [
+    {
+     "bytes": 184320,
+     "estimate_bytes": 64716,
+     "feasible": false
+    },
+    {
+     "bytes": 131072,
+     "estimate_bytes": 32358,
+     "feasible": false
+    },
+    {
+     "bytes": 94208,
+     "estimate_bytes": 16179,
+     "feasible": true
+    },
+    {
+     "bytes": 110592,
+     "estimate_bytes": 24268,
+     "feasible": true
+    },
+    {
+     "bytes": 122880,
+     "estimate_bytes": 28313,
+     "feasible": true
+    },
+    {
+     "bytes": 126976,
+     "estimate_bytes": 30335,
+     "feasible": true
+    }
+   ],
+   "attempts_used": 6,
+   "cap_bytes": 129433,
+   "cap_fraction": 0.4,
+   "kind": "rare_presence",
+   "measured": {
+    "cap_bytes": 129433,
+    "cap_fraction": 0.4,
+    "estimate_bytes": 30335,
+    "feasible": true,
+    "file_bytes": 126976,
+    "page_count": 31,
+    "page_count_bytes": 126976,
+    "page_overhead": 83233,
+    "page_size": 4096,
+    "pages_match": true,
+    "path": "experiments/round-217/out-flaskdocs/budget-040.sqlite",
+    "payload_bytes": 43743,
+    "premium_pct": 39.24050632911393,
+    "region": "index"
+   },
+   "note": "largest measured index under the cap",
+   "source_bytes": 323584
+  },
+  {
+   "admitted": true,
+   "attempts": [
+    {
+     "bytes": 217088,
+     "estimate_bytes": 97075,
+     "feasible": false
+    },
+    {
+     "bytes": 159744,
+     "estimate_bytes": 48537,
+     "feasible": true
+    },
+    {
+     "bytes": 192512,
+     "estimate_bytes": 72806,
+     "feasible": true
+    },
+    {
+     "bytes": 204800,
+     "estimate_bytes": 84940,
+     "feasible": false
+    },
+    {
+     "bytes": 200704,
+     "estimate_bytes": 78873,
+     "feasible": false
+    },
+    {
+     "bytes": 196608,
+     "estimate_bytes": 75839,
+     "feasible": false
+    },
+    {
+     "bytes": 192512,
+     "estimate_bytes": 74322,
+     "feasible": true
+    }
+   ],
+   "attempts_used": 7,
+   "cap_bytes": 194150,
+   "cap_fraction": 0.6,
+   "kind": "rare_presence",
+   "measured": {
+    "cap_bytes": 194150,
+    "cap_fraction": 0.6,
+    "estimate_bytes": 74322,
+    "feasible": true,
+    "file_bytes": 192512,
+    "page_count": 47,
+    "page_count_bytes": 192512,
+    "page_overhead": 107805,
+    "page_size": 4096,
+    "pages_match": true,
+    "path": "experiments/round-217/out-flaskdocs/budget-060.sqlite",
+    "payload_bytes": 84707,
+    "premium_pct": 59.49367088607595,
+    "region": "index"
+   },
+   "note": "largest measured index under the cap",
+   "source_bytes": 323584
+  },
+  {
+   "admitted": true,
+   "attempts": [
+    {
+     "bytes": 253952,
+     "estimate_bytes": 161792,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 242688,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 283136,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 303360,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 313472,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 318528,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 321056,
+     "feasible": true
+    },
+    {
+     "bytes": 270336,
+     "estimate_bytes": 322320,
+     "feasible": true
+    }
+   ],
+   "attempts_used": 8,
+   "cap_bytes": 323584,
+   "cap_fraction": 1.0,
+   "kind": "rare_presence",
+   "measured": {
+    "cap_bytes": 323584,
+    "cap_fraction": 1.0,
+    "estimate_bytes": 322320,
+    "feasible": true,
+    "file_bytes": 270336,
+    "page_count": 66,
+    "page_count_bytes": 270336,
+    "page_overhead": 135324,
+    "page_size": 4096,
+    "pages_match": true,
+    "path": "experiments/round-217/out-flaskdocs/budget-100.sqlite",
+    "payload_bytes": 135012,
+    "premium_pct": 83.54430379746836,
+    "region": "index"
+   },
+   "note": "largest measured index under the cap",
+   "source_bytes": 323584
+  }
+ ],
+ "floor": {
+  "bytes": 36864,
+  "detail": {
+   "file_bytes": 36864,
+   "page_count": 9,
+   "page_count_bytes": 36864,
+   "page_overhead": 36864,
+   "page_size": 4096,
+   "pages_match": true,
+   "payload_bytes": 0
+  },
+  "payload": 36864
+ },
+ "integrated": {
+  "floor_share_integrated": 76.1145550271739,
+  "floor_share_separate": 50.05770596590909,
+  "integrated": {
+   "file_bytes": 565248,
+   "page_count": 138,
+   "page_count_bytes": 565248,
+   "page_overhead": 430236,
+   "page_size": 4096,
+   "pages_match": true,
+   "payload_bytes": 135012
+  },
+  "integrated_complete": 565248,
+  "integrated_saving": 28672,
+  "integrated_total": 565248,
+  "kind": "rare_presence",
+  "separate": {
+   "file_bytes": 270336,
+   "page_count": 66,
+   "page_count_bytes": 270336,
+   "page_overhead": 135324,
+   "page_size": 4096,
+   "pages_match": true,
+   "payload_bytes": 135012
+  },
+  "separate_complete": 593920,
+  "separate_total": 270336,
+  "source_bytes": 323584
+ },
+ "source": "experiments/round-213/out-flaskdocs/arm-A.sqlite",
+ "source_bytes": 323584
+}
