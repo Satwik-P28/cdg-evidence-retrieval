@@ -318,3 +318,46 @@ below the best indexed arm — with no tape, no correction windows and no phrase
 R207's "tape eliminated: 696,024 B / 245,371 B" therefore describes a saving any archive gets
 for nothing. Whatever a joint or boundary-state representation is worth, it is worth on query
 latency, and R211 did not measure latency.
+
+## N19. Signed 1–8-gram correction windows are not a usable query index (R213/R214)
+
+Arm F stores a checkpoint tape plus signed correction windows for every changed 1- to
+8-gram, and answers a phrase by walking the chain from the checkpoint. It is the worst
+structure measured on every axis: **11,943,936 B** and **237,802 µs** median,
+**1,250,585 µs** P95 on AP (Flask: 1,994,752 B, 32,016 µs, 210,708 µs) — larger than the
+19.9 MB positional archive's latency by two orders of magnitude and about 10× its storage.
+Its activation *including index metadata* reaches **71.99×** (AP) and **452.48×** (Flask) a
+revision's own frame, so it cannot claim the R151 total-activation contract. Parsing a
+window payload per revision per query costs more than decoding the source; R214 could not
+rescue it with pruning.
+
+## N20. Fragment head/tail tokens plus interior counts cannot verify a phrase (R214)
+
+For every fragment containing all of a phrase's terms, heads/tails decided 33.7% of
+candidate fragments on AP and 43.2% on Flask, and **refuted only 3 and 0**. A phrase absent
+from both edges may sit in the interior, and interior counts cannot prove adjacency. The
+structure is a positive shortcut, not an exact verifier; `presence_frag` is on neither
+frontier (1.97 MB / 7,932 µs AP; 684 KB / 7,392 µs Flask).
+
+## N21. A Bloom filter loses to exact sparse membership at this scale (R214)
+
+Per-revision Bloom filters (8 bits/term) cost 622,592 B and 8,404 µs median on AP, against
+540,672 B and 2,367 µs for exact anchor-relative membership. Testing a Bloom filter requires
+visiting every active revision; exact postings prune directly. A false positive is
+acceptable only when exact verification follows — and here the exact structure is also
+smaller and faster.
+
+## N22. No term-frequency structure fits a 5–40% storage budget (R214/R215)
+
+The smallest hybrid TF index is +81.0% (AP) and +89.9% (Flask); the smallest exact TF index
+is +85.8% / +92.4%. A 5–40% budget can hold only a rare-term presence filter, which improves
+P95 (AP 81.4 ms → 46.5 ms at +5%) but leaves the median near the source scan. Reporting the
+budget sweep as if TF structures occupied it would be false.
+
+## N23. The joint record is not smaller than the byte-optimal source (R213)
+
+With the tape removed from both sides, the joint representation stores 1,134,592 B against
+1,122,304 B for the plain source archive on AP (**+1.1%**) and 360,448 B against 323,584 B
+on Flask (**+11.4%**). R211's −18.9% comparison was against a tape-carrying baseline. The
+joint record's value, if any, is in query latency, and R213 measures none: H is 48,527 µs
+median against A's 41,828 µs.

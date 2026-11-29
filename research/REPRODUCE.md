@@ -295,3 +295,53 @@ Expected totals (complete archive: payload + vocabulary + phrase dictionary):
 
 Boundary audit (strict token-interior): AP 936/9,222 = 10.15%; Flask 331/3,862 = 8.57%.
 Wall clock: audit 5 s per corpus, arms 40 s (AP) / 13 s (Flask), tests 1 s.
+
+## 12. R212–R216: accounting repairs, persistent archive, mechanisms, frontier
+
+Corpora are the gitignored R207 subsets and the local AP NewsEdits database.
+
+```bash
+# R212 regression tests (10): each defect is demonstrated on R211, then fixed
+PYTHONPATH=experiments/round-212 python -m pytest -q experiments/round-212/tests
+
+# R213: freeze query sets, build the independent oracle, then build/measure 10 arms
+python experiments/round-213/queries.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-213/frozen/queries-ap.json
+python experiments/round-213/oracle.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --queries experiments/round-213/frozen/queries-ap.json \
+  --out experiments/round-213/frozen/oracle-ap.json
+python experiments/round-213/run.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out-dir experiments/round-213/out-ap \
+  --queries experiments/round-213/frozen/queries-ap.json \
+  --oracle experiments/round-213/frozen/oracle-ap.json
+
+# R213 tests (10): reconstruction, oracle parity for all arms, fresh-process reopen,
+# corruption/truncation, FTS5 token equivalence, no vocabulary in source-only arms
+PYTHONPATH=experiments/round-213:experiments/round-212 \
+  python -m pytest -q experiments/round-213/tests
+
+# R214: mechanisms and composition
+python experiments/round-214/evaluate.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --source experiments/round-213/out-ap/arm-A.sqlite \
+  --queries experiments/round-213/frozen/queries-ap.json \
+  --oracle experiments/round-213/frozen/oracle-ap.json \
+  --out-dir experiments/round-214/out-ap
+
+# R215: budget sweep, combinations, Pareto frontiers
+python experiments/round-215/frontier.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --source experiments/round-213/out-ap/arm-A.sqlite \
+  --queries experiments/round-213/frozen/queries-ap.json \
+  --oracle experiments/round-213/frozen/oracle-ap.json \
+  --r213 experiments/round-213/out-ap/results-ap.json \
+  --r214 experiments/round-214/out-ap/results-ap.json \
+  --index-dir experiments/round-214/out-ap \
+  --out experiments/round-215/out-ap/results-ap.json
+
+# R216: generalization on larger AP NewsEdits (250 entries, 1,367 revisions)
+python experiments/round-216/generalize.py --db external/newsedits/ap.db \
+  --out-dir experiments/round-216/out-newsedits --entries 250 --instances 16
+```
+
+Replace `ap` with `flaskdocs` for the second corpus. Wall clock: R213 5.6 s shared
+encoding + 0–7 s per arm and 2 min for all ten arms on AP; R214 17 s; R215 15 s;
+R216 about 3 min. Database files are build outputs and are not committed.

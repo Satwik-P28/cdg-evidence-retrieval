@@ -200,3 +200,21 @@ storage ordering that §7 of the R211 report already determines, and that the re
 question — whether a stored index justifies its bytes against decode-and-retokenize — is a
 latency question for R214. That judgement is recorded in `research/rounds/round-211/report.md`
 §8 so it can be overruled.
+
+## R212–R216 addendum
+
+The corrected accounting layer, the persistent archive, the mechanism implementations, the
+frontier harness and the test suites in `experiments/round-212` … `experiments/round-216`
+were written by the AI agent. Every number quoted in `research/rounds/round-212` …
+`round-216` is read from a committed result file produced by those programs, not estimated
+by the agent. The independent oracle in `experiments/round-213/oracle.py` was written
+separately from the archive query engine so that agreement is evidence rather than
+tautology; it shares no code with it.
+
+Verification actually executed at the time of writing: 10 R212 regression tests, 10 R213
+archive tests (including a fresh-process reopen and corruption/truncation), 20 R214
+composition tests, all 10 arms on both corpora against the oracle, all six mechanisms on
+both corpora, the budget and combination sweeps, and the NewsEdits generalization run.
+Not executed: any comparison against R179/R193 under matched conditions; the CPython,
+Django and Bitcoin BIPs corpora (not present in this workspace); physical cold-I/O
+measurements; and any visual inspection (there is no UI).

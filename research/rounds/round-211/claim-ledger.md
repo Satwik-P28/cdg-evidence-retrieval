@@ -40,3 +40,22 @@ may still have moved. "Withdrawn" means the measurement does not support the cla
 The joint representation is not promoted. It is not terminated either: gates 4 and 10 are the
 only ones it could still win, and both require a real searchable archive with latency
 measurement (R214), not another storage-only round.
+
+## R212 corrections to this ledger
+
+R212 read `experiments/round-211/run2.py` and `core.py` again and found eight accounting
+defects (full list: `research/rounds/round-212/report.md`). Their effect on the rows above:
+
+| # | R211 claim | R212 status |
+|---|---|---|
+| 2 | joint saves 18.67% (AP) / 3.07% (Flask) | **withdrawn as a comparison.** R211 charged the joint arm its byte script, not the joint record, and compared against a baseline carrying a tape. Against the byte-optimal source archive in R213, the joint record is **+1.1% (AP)** and **+11.4% (Flask)** larger. |
+| 6 | the joint record eliminates the token tape (696,024 B / 245,371 B) | **withdrawn as a saving** (unchanged from R211): a no-index source archive removes the tape for free. Measured in R213: H 1,134,592 B vs A 1,122,304 B (AP). |
+| 7 | all revisions reconstruct exactly | **retained, now enforced in a persistent archive**: every revision of every arm is decoded from the database and sha256-checked in a fresh process. |
+| 8 | phrase frequencies remain exact | **retained and now verified in the archive**: exact equality-verified ids, charged dictionary, forced-collision test. |
+| 13 | representation selection is separable under a fixed schedule | **still unverified.** R214/R215 did not re-run R209. |
+| 14 | checkpoint schedules leave 26.05% / 11.48% headroom | **still unverified**, and R212 defect 7 shows dictionary growth was order-dependent; no schedule optimisation is claimed. |
+| 15 | no ML is needed | **retained.** R214's only selection policy is document frequency; no workload-trained policy was run. |
+
+Two further defects were found while building the corrected layer: `decode_vocab` had a
+wrong call signature, and full-frame revisions were charged a source-anchor dependency.
+Both are fixed and covered by R213 tests.

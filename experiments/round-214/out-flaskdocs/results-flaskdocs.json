@@ -1,0 +1,929 @@
+{
+ "composition": {
+  "boundary_repaired": 1418,
+  "chunk_bytes": 1024,
+  "clean_joins": 587,
+  "composed_tokens": 210264,
+  "cut_join_share": 0.5484615384615384,
+  "cut_joins": 713,
+  "fragments": 1573,
+  "reuse_share": 0.993278888220043,
+  "revisions": 273,
+  "stored_tokens": 210977,
+  "tokens_reused": 209559
+ },
+ "configs": {
+  "anchor_delta": {
+   "build_s": 0.1804168729995581,
+   "by_family": {
+    "absent": {
+     "max_us": 12468.734999856679,
+     "median_us": 19.279999833088368,
+     "p95_us": 12468.734999856679,
+     "p99_us": 12468.734999856679,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 12723.955000183196,
+     "median_us": 11870.119500144938,
+     "p95_us": 12723.955000183196,
+     "p99_us": 12723.955000183196,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 14539.25599980721,
+     "median_us": 12231.809999775578,
+     "p95_us": 14539.25599980721,
+     "p99_us": 14539.25599980721,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 2435.961000628595,
+     "median_us": 424.7500000928994,
+     "p95_us": 2435.961000628595,
+     "p99_us": 2435.961000628595,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 12494.524999965506,
+     "median_us": 12147.604999881878,
+     "p95_us": 12494.524999965506,
+     "p99_us": 12494.524999965506,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 7443.692999913765,
+     "median_us": 2293.896000537643,
+     "p95_us": 7443.692999913765,
+     "p99_us": 7443.692999913765,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 15402.466000523418,
+     "median_us": 2749.3664997564338,
+     "p95_us": 15402.466000523418,
+     "p99_us": 15402.466000523418,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 487424,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "index_bytes": 163840,
+   "latency": {
+    "max_us": 15402.466000523418,
+    "median_us": 4423.440999744344,
+    "p95_us": 14195.454999935464,
+    "p99_us": 15402.466000523418,
+    "samples": 75
+   },
+   "name": "anchor_delta",
+   "parity": true,
+   "premium_pct": 50.63291139240506
+  },
+  "bloom_rev": {
+   "build_s": 0.19163757800015446,
+   "by_family": {
+    "absent": {
+     "max_us": 13856.155000212311,
+     "median_us": 19.98000061576022,
+     "p95_us": 13856.155000212311,
+     "p99_us": 13856.155000212311,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 14811.365999776172,
+     "median_us": 14017.635500295,
+     "p95_us": 14811.365999776172,
+     "p99_us": 14811.365999776172,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 15534.137000031478,
+     "median_us": 14245.300000311545,
+     "p95_us": 15534.137000031478,
+     "p99_us": 15534.137000031478,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 3276.940999967337,
+     "median_us": 878.0400003161049,
+     "p95_us": 3276.940999967337,
+     "p99_us": 3276.940999967337,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 14863.786000205437,
+     "median_us": 14087.310500144667,
+     "p95_us": 14863.786000205437,
+     "p99_us": 14863.786000205437,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 8831.24299980409,
+     "median_us": 4678.341999351687,
+     "p95_us": 8831.24299980409,
+     "p99_us": 8831.24299980409,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 14217.815999472805,
+     "median_us": 5160.161999810953,
+     "p95_us": 14217.815999472805,
+     "p99_us": 14217.815999472805,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 528384,
+   "decoded_median": 148431,
+   "false_negatives": 0,
+   "index_bytes": 204800,
+   "latency": {
+    "max_us": 15534.137000031478,
+    "median_us": 6008.422000377323,
+    "p95_us": 15013.60600013868,
+    "p99_us": 15534.137000031478,
+    "samples": 75
+   },
+   "name": "bloom_rev",
+   "parity": true,
+   "premium_pct": 63.29113924050633
+  },
+  "pos_compact": {
+   "build_s": 0.41774866900050256,
+   "by_family": {
+    "absent": {
+     "max_us": 3300.3119997374597,
+     "median_us": 12.139999853388872,
+     "p95_us": 3300.3119997374597,
+     "p99_us": 3300.3119997374597,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 4488.971000682795,
+     "median_us": 2708.156499920733,
+     "p95_us": 4488.971000682795,
+     "p99_us": 4488.971000682795,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 4076.551000252948,
+     "median_us": 3791.207000176655,
+     "p95_us": 4076.551000252948,
+     "p99_us": 4076.551000252948,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 4826.321999644279,
+     "median_us": 3779.8015000589658,
+     "p95_us": 4826.321999644279,
+     "p99_us": 4826.321999644279,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 4496.952000408783,
+     "median_us": 2726.4865002507577,
+     "p95_us": 4496.952000408783,
+     "p99_us": 4496.952000408783,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 866.720999511017,
+     "median_us": 672.5704997734283,
+     "p95_us": 866.720999511017,
+     "p99_us": 866.720999511017,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 3402.9009993901127,
+     "median_us": 103.32499959986308,
+     "p95_us": 3402.9009993901127,
+     "p99_us": 3402.9009993901127,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 819200,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "index_bytes": 495616,
+   "latency": {
+    "max_us": 4826.321999644279,
+    "median_us": 1901.499999803491,
+    "p95_us": 4496.952000408783,
+    "p99_us": 4826.321999644279,
+    "samples": 75
+   },
+   "name": "pos_compact",
+   "parity": true,
+   "premium_pct": 153.16455696202533
+  },
+  "presence_frag": {
+   "build_s": 0.46385124800053745,
+   "by_family": {
+    "absent": {
+     "max_us": 23489.068999879237,
+     "median_us": 19.65000046766363,
+     "p95_us": 23489.068999879237,
+     "p99_us": 23489.068999879237,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 19399.798000449664,
+     "median_us": 16492.356499838934,
+     "p95_us": 19399.798000449664,
+     "p99_us": 19399.798000449664,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 19901.45800027676,
+     "median_us": 18820.10799999989,
+     "p95_us": 19901.45800027676,
+     "p99_us": 19901.45800027676,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 7476.882999981171,
+     "median_us": 6178.021999403427,
+     "p95_us": 7476.882999981171,
+     "p99_us": 7476.882999981171,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 19633.87799969496,
+     "median_us": 16450.996999537892,
+     "p95_us": 19633.87799969496,
+     "p99_us": 19633.87799969496,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 9354.472999802965,
+     "median_us": 3365.0415002739464,
+     "p95_us": 9354.472999802965,
+     "p99_us": 9354.472999802965,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 17758.717000106117,
+     "median_us": 3120.986500107392,
+     "p95_us": 17758.717000106117,
+     "p99_us": 17758.717000106117,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 1007616,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "index_bytes": 684032,
+   "latency": {
+    "max_us": 23489.068999879237,
+    "median_us": 7392.352999886498,
+    "p95_us": 19633.87799969496,
+    "p99_us": 23489.068999879237,
+    "samples": 75
+   },
+   "name": "presence_frag",
+   "parity": true,
+   "premium_pct": 211.39240506329114
+  },
+  "presence_rev": {
+   "build_s": 0.25531822399989323,
+   "by_family": {
+    "absent": {
+     "max_us": 13749.625999480486,
+     "median_us": 18.759999875328504,
+     "p95_us": 13749.625999480486,
+     "p99_us": 13749.625999480486,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 14357.755999299116,
+     "median_us": 13567.065999723127,
+     "p95_us": 14357.755999299116,
+     "p99_us": 14357.755999299116,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 15573.315999972692,
+     "median_us": 13933.795500634005,
+     "p95_us": 15573.315999972692,
+     "p99_us": 15573.315999972692,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 3200.2009993448155,
+     "median_us": 913.355499960744,
+     "p95_us": 3200.2009993448155,
+     "p99_us": 3200.2009993448155,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 14262.916000006953,
+     "median_us": 13662.12050015747,
+     "p95_us": 14262.916000006953,
+     "p99_us": 14262.916000006953,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 8386.243000131799,
+     "median_us": 2761.8010003607196,
+     "p95_us": 8386.243000131799,
+     "p99_us": 8386.243000131799,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 13946.946000032767,
+     "median_us": 3144.730999792955,
+     "p95_us": 13946.946000032767,
+     "p99_us": 13946.946000032767,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 593920,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "index_bytes": 270336,
+   "latency": {
+    "max_us": 15573.315999972692,
+    "median_us": 5223.0820001568645,
+    "p95_us": 14628.205999542843,
+    "p99_us": 15573.315999972692,
+    "samples": 75
+   },
+   "name": "presence_rev",
+   "parity": true,
+   "premium_pct": 83.54430379746836
+  },
+  "tf_compact": {
+   "build_s": 0.2768337120005526,
+   "by_family": {
+    "absent": {
+     "max_us": 223.10999975161394,
+     "median_us": 10.400000064691994,
+     "p95_us": 223.10999975161394,
+     "p99_us": 223.10999975161394,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 474.92999965470517,
+     "median_us": 396.1999996136001,
+     "p95_us": 474.92999965470517,
+     "p99_us": 474.92999965470517,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 20319.96900041122,
+     "median_us": 14085.760499710887,
+     "p95_us": 20319.96900041122,
+     "p99_us": 20319.96900041122,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 3256.1619991611224,
+     "median_us": 1084.6000000128697,
+     "p95_us": 3256.1619991611224,
+     "p99_us": 3256.1619991611224,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 513.7399994055158,
+     "median_us": 368.9449999910721,
+     "p95_us": 513.7399994055158,
+     "p99_us": 513.7399994055158,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 8373.072999347642,
+     "median_us": 2720.251000027929,
+     "p95_us": 8373.072999347642,
+     "p99_us": 8373.072999347642,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 344.98999957577325,
+     "median_us": 64.88500002888031,
+     "p95_us": 344.98999957577325,
+     "p99_us": 344.98999957577325,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 622592,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "index_bytes": 299008,
+   "latency": {
+    "max_us": 20319.96900041122,
+    "median_us": 466.27999927295605,
+    "p95_us": 14818.476000073133,
+    "p99_us": 20319.96900041122,
+    "samples": 75
+   },
+   "name": "tf_compact",
+   "parity": true,
+   "premium_pct": 92.40506329113924
+  }
+ },
+ "corpus": "flaskdocs",
+ "fragment_phrases": {
+  "decided_share": 0.43183984747378457,
+  "fragments": 5245,
+  "negative_decided": 0,
+  "per_phrase": [
+   {
+    "cutoff": 0,
+    "decided": 453,
+    "phrase": [
+     "the"
+    ],
+    "undecided": 209
+   },
+   {
+    "cutoff": 4,
+    "decided": 501,
+    "phrase": [
+     "the"
+    ],
+    "undecided": 237
+   },
+   {
+    "cutoff": 7,
+    "decided": 496,
+    "phrase": [
+     "the"
+    ],
+    "undecided": 206
+   },
+   {
+    "cutoff": 0,
+    "decided": 7,
+    "phrase": [
+     "patterns"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 8,
+    "phrase": [
+     "patterns"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 7,
+    "decided": 7,
+    "phrase": [
+     "patterns"
+    ],
+    "undecided": 3
+   },
+   {
+    "cutoff": 0,
+    "decided": 1,
+    "phrase": [
+     "linked"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 4,
+    "decided": 2,
+    "phrase": [
+     "linked"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 7,
+    "decided": 2,
+    "phrase": [
+     "linked"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "audience"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "audience"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "audience"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 34,
+    "phrase": [
+     "of",
+     "the"
+    ],
+    "undecided": 183
+   },
+   {
+    "cutoff": 4,
+    "decided": 37,
+    "phrase": [
+     "of",
+     "the"
+    ],
+    "undecided": 189
+   },
+   {
+    "cutoff": 7,
+    "decided": 31,
+    "phrase": [
+     "of",
+     "the"
+    ],
+    "undecided": 185
+   },
+   {
+    "cutoff": 0,
+    "decided": 30,
+    "phrase": [
+     "in",
+     "the"
+    ],
+    "undecided": 231
+   },
+   {
+    "cutoff": 4,
+    "decided": 31,
+    "phrase": [
+     "in",
+     "the"
+    ],
+    "undecided": 248
+   },
+   {
+    "cutoff": 7,
+    "decided": 32,
+    "phrase": [
+     "in",
+     "the"
+    ],
+    "undecided": 231
+   },
+   {
+    "cutoff": 0,
+    "decided": 23,
+    "phrase": [
+     "with",
+     "the"
+    ],
+    "undecided": 138
+   },
+   {
+    "cutoff": 4,
+    "decided": 30,
+    "phrase": [
+     "with",
+     "the"
+    ],
+    "undecided": 139
+   },
+   {
+    "cutoff": 7,
+    "decided": 26,
+    "phrase": [
+     "with",
+     "the"
+    ],
+    "undecided": 143
+   },
+   {
+    "cutoff": 0,
+    "decided": 46,
+    "phrase": [
+     "if",
+     "you"
+    ],
+    "undecided": 76
+   },
+   {
+    "cutoff": 4,
+    "decided": 44,
+    "phrase": [
+     "if",
+     "you"
+    ],
+    "undecided": 85
+   },
+   {
+    "cutoff": 7,
+    "decided": 39,
+    "phrase": [
+     "if",
+     "you"
+    ],
+    "undecided": 74
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "your",
+     "http"
+    ],
+    "undecided": 6
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "your",
+     "http"
+    ],
+    "undecided": 5
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "your",
+     "http"
+    ],
+    "undecided": 4
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "audience",
+     "as"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "audience",
+     "as"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "audience",
+     "as"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "not",
+     "find"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "not",
+     "find"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "not",
+     "find"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 1,
+    "phrase": [
+     "regarding",
+     "scaling"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "regarding",
+     "scaling"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "regarding",
+     "scaling"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "querying",
+     "and",
+     "inserting",
+     "works",
+     "exactly",
+     "the"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 1,
+    "phrase": [
+     "querying",
+     "and",
+     "inserting",
+     "works",
+     "exactly",
+     "the"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "querying",
+     "and",
+     "inserting",
+     "works",
+     "exactly",
+     "the"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 1,
+    "phrase": [
+     "framework",
+     "the",
+     "downside",
+     "of",
+     "forking",
+     "is"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "framework",
+     "the",
+     "downside",
+     "of",
+     "forking",
+     "is"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "framework",
+     "the",
+     "downside",
+     "of",
+     "forking",
+     "is"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "most",
+     "likely",
+     "break",
+     "because",
+     "the",
+     "new"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "most",
+     "likely",
+     "break",
+     "because",
+     "the",
+     "new"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "most",
+     "likely",
+     "break",
+     "because",
+     "the",
+     "new"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "subclassing",
+     "for",
+     "an",
+     "example",
+     "wrap",
+     "with"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "subclassing",
+     "for",
+     "an",
+     "example",
+     "wrap",
+     "with"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "subclassing",
+     "for",
+     "an",
+     "example",
+     "wrap",
+     "with"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 0,
+    "decided": 120,
+    "phrase": [
+     "for"
+    ],
+    "undecided": 108
+   },
+   {
+    "cutoff": 4,
+    "decided": 132,
+    "phrase": [
+     "for"
+    ],
+    "undecided": 130
+   },
+   {
+    "cutoff": 7,
+    "decided": 127,
+    "phrase": [
+     "for"
+    ],
+    "undecided": 125
+   }
+  ],
+  "positive_decided": 2265,
+  "undecided": 2980
+ },
+ "query_instances": 75,
+ "source_bytes": 323584
+}

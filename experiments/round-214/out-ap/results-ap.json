@@ -1,0 +1,929 @@
+{
+ "composition": {
+  "boundary_repaired": 3513,
+  "chunk_bytes": 1024,
+  "clean_joins": 1052,
+  "composed_tokens": 563935,
+  "cut_join_share": 0.6256227758007118,
+  "cut_joins": 1758,
+  "fragments": 3495,
+  "reuse_share": 0.9937899178529698,
+  "revisions": 685,
+  "stored_tokens": 565693,
+  "tokens_reused": 562180
+ },
+ "configs": {
+  "anchor_delta": {
+   "build_s": 0.486824816999615,
+   "by_family": {
+    "absent": {
+     "max_us": 40423.85600041598,
+     "median_us": 52.79000015434576,
+     "p95_us": 40423.85600041598,
+     "p99_us": 40423.85600041598,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 43026.19800000684,
+     "median_us": 40194.831500230066,
+     "p95_us": 43026.19800000684,
+     "p99_us": 43026.19800000684,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 45256.16800037824,
+     "median_us": 42579.53249998536,
+     "p95_us": 45256.16800037824,
+     "p99_us": 45256.16800037824,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 1519.8510000118404,
+     "median_us": 606.6955002097529,
+     "p95_us": 1519.8510000118404,
+     "p99_us": 1519.8510000118404,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 42372.30700073269,
+     "median_us": 40089.37150001657,
+     "p95_us": 42372.30700073269,
+     "p99_us": 42372.30700073269,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 2054.891000625503,
+     "median_us": 514.8800000824849,
+     "p95_us": 2054.891000625503,
+     "p99_us": 2054.891000625503,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 58511.52299965179,
+     "median_us": 2503.1459995261685,
+     "p95_us": 58511.52299965179,
+     "p99_us": 58511.52299965179,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 1662976,
+   "decoded_median": 49100,
+   "false_negatives": 0,
+   "index_bytes": 540672,
+   "latency": {
+    "max_us": 58511.52299965179,
+    "median_us": 2367.1009994359338,
+    "p95_us": 45042.03799933748,
+    "p99_us": 58511.52299965179,
+    "samples": 75
+   },
+   "name": "anchor_delta",
+   "parity": true,
+   "premium_pct": 48.175182481751825
+  },
+  "bloom_rev": {
+   "build_s": 0.5012207229992782,
+   "by_family": {
+    "absent": {
+     "max_us": 42734.55699967599,
+     "median_us": 65.1500004096306,
+     "p95_us": 42734.55699967599,
+     "p99_us": 42734.55699967599,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 44767.438000235416,
+     "median_us": 41844.581999612274,
+     "p95_us": 44767.438000235416,
+     "p99_us": 44767.438000235416,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 48409.969000204,
+     "median_us": 44197.92750013585,
+     "p95_us": 48409.969000204,
+     "p99_us": 48409.969000204,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 7106.752999789023,
+     "median_us": 1851.2554997869302,
+     "p95_us": 7106.752999789023,
+     "p99_us": 7106.752999789023,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 46075.059000031615,
+     "median_us": 41832.28700003383,
+     "p95_us": 46075.059000031615,
+     "p99_us": 46075.059000031615,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 32346.092999432585,
+     "median_us": 3165.251000154967,
+     "p95_us": 32346.092999432585,
+     "p99_us": 32346.092999432585,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 41739.147000043886,
+     "median_us": 8240.018999913445,
+     "p95_us": 41739.147000043886,
+     "p99_us": 41739.147000043886,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 1744896,
+   "decoded_median": 154532,
+   "false_negatives": 0,
+   "index_bytes": 622592,
+   "latency": {
+    "max_us": 48409.969000204,
+    "median_us": 8404.172999689763,
+    "p95_us": 46291.48899948632,
+    "p99_us": 48409.969000204,
+    "samples": 75
+   },
+   "name": "bloom_rev",
+   "parity": true,
+   "premium_pct": 55.47445255474452
+  },
+  "pos_compact": {
+   "build_s": 1.2491888660006225,
+   "by_family": {
+    "absent": {
+     "max_us": 8249.942999100313,
+     "median_us": 20.759999642905314,
+     "p95_us": 8249.942999100313,
+     "p99_us": 8249.942999100313,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 12298.525000005611,
+     "median_us": 7184.007999967434,
+     "p95_us": 12298.525000005611,
+     "p99_us": 12298.525000005611,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 19277.29700037162,
+     "median_us": 14206.305500010785,
+     "p95_us": 19277.29700037162,
+     "p99_us": 19277.29700037162,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 5155.121999450785,
+     "median_us": 4393.4869995609915,
+     "p95_us": 5155.121999450785,
+     "p99_us": 5155.121999450785,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 12366.664999717614,
+     "median_us": 7227.702999898611,
+     "p95_us": 12366.664999717614,
+     "p99_us": 12366.664999717614,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 3299.031999631552,
+     "median_us": 264.0854995661357,
+     "p95_us": 3299.031999631552,
+     "p99_us": 3299.031999631552,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 8530.08400008548,
+     "median_us": 116.83499951686827,
+     "p95_us": 8530.08400008548,
+     "p99_us": 8530.08400008548,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 2682880,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "index_bytes": 1560576,
+   "latency": {
+    "max_us": 19277.29700037162,
+    "median_us": 4100.252000171167,
+    "p95_us": 17462.247000366915,
+    "p99_us": 19277.29700037162,
+    "samples": 75
+   },
+   "name": "pos_compact",
+   "parity": true,
+   "premium_pct": 139.05109489051094
+  },
+  "presence_frag": {
+   "build_s": 1.2600939399999334,
+   "by_family": {
+    "absent": {
+     "max_us": 49121.05999937921,
+     "median_us": 34.560000131023116,
+     "p95_us": 49121.05999937921,
+     "p99_us": 49121.05999937921,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 57257.71400011581,
+     "median_us": 47373.718499784445,
+     "p95_us": 57257.71400011581,
+     "p99_us": 57257.71400011581,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 62612.88499990769,
+     "median_us": 57948.748999478994,
+     "p95_us": 62612.88499990769,
+     "p99_us": 62612.88499990769,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 9506.743000201823,
+     "median_us": 7844.378999834589,
+     "p95_us": 9506.743000201823,
+     "p99_us": 9506.743000201823,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 58859.60400064505,
+     "median_us": 46830.23349980431,
+     "p95_us": 58859.60400064505,
+     "p99_us": 58859.60400064505,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 6959.292999454192,
+     "median_us": 1113.469999836525,
+     "p95_us": 6959.292999454192,
+     "p99_us": 6959.292999454192,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 49319.86999963556,
+     "median_us": 2198.6409997225564,
+     "p95_us": 49319.86999963556,
+     "p99_us": 49319.86999963556,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 3096576,
+   "decoded_median": 49100,
+   "false_negatives": 0,
+   "index_bytes": 1974272,
+   "latency": {
+    "max_us": 62612.88499990769,
+    "median_us": 7931.543000267993,
+    "p95_us": 60684.73499999527,
+    "p99_us": 62612.88499990769,
+    "samples": 75
+   },
+   "name": "presence_frag",
+   "parity": true,
+   "premium_pct": 175.91240875912408
+  },
+  "presence_rev": {
+   "build_s": 0.6934685810001611,
+   "by_family": {
+    "absent": {
+     "max_us": 40427.537000141456,
+     "median_us": 49.24000040773535,
+     "p95_us": 40427.537000141456,
+     "p99_us": 40427.537000141456,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 41696.49699997535,
+     "median_us": 39232.39599998851,
+     "p95_us": 41696.49699997535,
+     "p99_us": 41696.49699997535,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 47992.989000704256,
+     "median_us": 42429.03699969247,
+     "p95_us": 47992.989000704256,
+     "p99_us": 47992.989000704256,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 2487.730999746418,
+     "median_us": 1242.6154994500394,
+     "p95_us": 2487.730999746418,
+     "p99_us": 2487.730999746418,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 41417.91700021713,
+     "median_us": 39648.3314998477,
+     "p95_us": 41417.91700021713,
+     "p99_us": 41417.91700021713,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 2071.3199992314912,
+     "median_us": 506.3354997218994,
+     "p95_us": 2071.3199992314912,
+     "p99_us": 2071.3199992314912,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 39301.48600011307,
+     "median_us": 2201.1709997968865,
+     "p95_us": 39301.48600011307,
+     "p99_us": 39301.48600011307,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 2031616,
+   "decoded_median": 49100,
+   "false_negatives": 0,
+   "index_bytes": 909312,
+   "latency": {
+    "max_us": 47992.989000704256,
+    "median_us": 2133.8509995985078,
+    "p95_us": 43701.39799993922,
+    "p99_us": 47992.989000704256,
+    "samples": 75
+   },
+   "name": "presence_rev",
+   "parity": true,
+   "premium_pct": 81.02189781021897
+  },
+  "tf_compact": {
+   "build_s": 0.7466444729998329,
+   "by_family": {
+    "absent": {
+     "max_us": 507.4499995316728,
+     "median_us": 19.14999938890105,
+     "p95_us": 507.4499995316728,
+     "p99_us": 507.4499995316728,
+     "samples": 9
+    },
+    "and": {
+     "max_us": 1138.9700002837344,
+     "median_us": 818.4800003618875,
+     "p95_us": 1138.9700002837344,
+     "p99_us": 1138.9700002837344,
+     "samples": 6
+    },
+    "common_phrase": {
+     "max_us": 44600.56799962331,
+     "median_us": 42983.52700016039,
+     "p95_us": 44600.56799962331,
+     "p99_us": 44600.56799962331,
+     "samples": 12
+    },
+    "long_phrase": {
+     "max_us": 2650.981000442698,
+     "median_us": 1337.0454998948844,
+     "p95_us": 2650.981000442698,
+     "p99_us": 2650.981000442698,
+     "samples": 12
+    },
+    "or": {
+     "max_us": 1220.4510003357427,
+     "median_us": 861.0849999968195,
+     "p95_us": 1220.4510003357427,
+     "p99_us": 1220.4510003357427,
+     "samples": 6
+    },
+    "rare_phrase": {
+     "max_us": 2081.911000459513,
+     "median_us": 475.74500013070065,
+     "p95_us": 2081.911000459513,
+     "p99_us": 2081.911000459513,
+     "samples": 12
+    },
+    "unigram": {
+     "max_us": 786.2100001148065,
+     "median_us": 72.95500017789891,
+     "p95_us": 786.2100001148065,
+     "p99_us": 786.2100001148065,
+     "samples": 18
+    }
+   },
+   "complete_bytes": 2084864,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "index_bytes": 962560,
+   "latency": {
+    "max_us": 44600.56799962331,
+    "median_us": 611.4300003901008,
+    "p95_us": 43476.13800018735,
+    "p99_us": 44600.56799962331,
+    "samples": 75
+   },
+   "name": "tf_compact",
+   "parity": true,
+   "premium_pct": 85.76642335766424
+  }
+ },
+ "corpus": "ap",
+ "fragment_phrases": {
+  "decided_share": 0.33679380369695394,
+  "fragments": 30728,
+  "negative_decided": 3,
+  "per_phrase": [
+   {
+    "cutoff": 0,
+    "decided": 1606,
+    "phrase": [
+     "the"
+    ],
+    "undecided": 811
+   },
+   {
+    "cutoff": 4,
+    "decided": 1713,
+    "phrase": [
+     "the"
+    ],
+    "undecided": 926
+   },
+   {
+    "cutoff": 7,
+    "decided": 1644,
+    "phrase": [
+     "the"
+    ],
+    "undecided": 859
+   },
+   {
+    "cutoff": 0,
+    "decided": 6,
+    "phrase": [
+     "planned"
+    ],
+    "undecided": 7
+   },
+   {
+    "cutoff": 4,
+    "decided": 4,
+    "phrase": [
+     "planned"
+    ],
+    "undecided": 7
+   },
+   {
+    "cutoff": 7,
+    "decided": 4,
+    "phrase": [
+     "planned"
+    ],
+    "undecided": 5
+   },
+   {
+    "cutoff": 0,
+    "decided": 1,
+    "phrase": [
+     "struggles"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 4,
+    "decided": 1,
+    "phrase": [
+     "struggles"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "struggles"
+    ],
+    "undecided": 2
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "pollinator"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 1,
+    "phrase": [
+     "pollinator"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "pollinator"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 0,
+    "decided": 857,
+    "phrase": [
+     "p",
+     "p"
+    ],
+    "undecided": 1446
+   },
+   {
+    "cutoff": 4,
+    "decided": 1012,
+    "phrase": [
+     "p",
+     "p"
+    ],
+    "undecided": 1542
+   },
+   {
+    "cutoff": 7,
+    "decided": 921,
+    "phrase": [
+     "p",
+     "p"
+    ],
+    "undecided": 1494
+   },
+   {
+    "cutoff": 0,
+    "decided": 174,
+    "phrase": [
+     "of",
+     "the"
+    ],
+    "undecided": 1097
+   },
+   {
+    "cutoff": 4,
+    "decided": 206,
+    "phrase": [
+     "of",
+     "the"
+    ],
+    "undecided": 1181
+   },
+   {
+    "cutoff": 7,
+    "decided": 191,
+    "phrase": [
+     "of",
+     "the"
+    ],
+    "undecided": 1131
+   },
+   {
+    "cutoff": 0,
+    "decided": 131,
+    "phrase": [
+     "in",
+     "the"
+    ],
+    "undecided": 1054
+   },
+   {
+    "cutoff": 4,
+    "decided": 160,
+    "phrase": [
+     "in",
+     "the"
+    ],
+    "undecided": 1170
+   },
+   {
+    "cutoff": 7,
+    "decided": 154,
+    "phrase": [
+     "in",
+     "the"
+    ],
+    "undecided": 1089
+   },
+   {
+    "cutoff": 0,
+    "decided": 164,
+    "phrase": [
+     "p",
+     "the"
+    ],
+    "undecided": 1695
+   },
+   {
+    "cutoff": 4,
+    "decided": 172,
+    "phrase": [
+     "p",
+     "the"
+    ],
+    "undecided": 1894
+   },
+   {
+    "cutoff": 7,
+    "decided": 149,
+    "phrase": [
+     "p",
+     "the"
+    ],
+    "undecided": 1796
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "landowners",
+     "farmers"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "landowners",
+     "farmers"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "landowners",
+     "farmers"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "defense",
+     "council"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "defense",
+     "council"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "defense",
+     "council"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "crops",
+     "and"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 1,
+    "phrase": [
+     "crops",
+     "and"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "crops",
+     "and"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "11",
+     "2018"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "11",
+     "2018"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "11",
+     "2018"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "congress",
+     "last",
+     "month",
+     "immigrations",
+     "and",
+     "customs"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "congress",
+     "last",
+     "month",
+     "immigrations",
+     "and",
+     "customs"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "congress",
+     "last",
+     "month",
+     "immigrations",
+     "and",
+     "customs"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "this",
+     "point",
+     "in",
+     "her",
+     "life",
+     "she"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "this",
+     "point",
+     "in",
+     "her",
+     "life",
+     "she"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "this",
+     "point",
+     "in",
+     "her",
+     "life",
+     "she"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 1,
+    "phrase": [
+     "law",
+     "enforcement",
+     "and",
+     "help",
+     "identify",
+     "signs"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 4,
+    "decided": 1,
+    "phrase": [
+     "law",
+     "enforcement",
+     "and",
+     "help",
+     "identify",
+     "signs"
+    ],
+    "undecided": 0
+   },
+   {
+    "cutoff": 7,
+    "decided": 1,
+    "phrase": [
+     "law",
+     "enforcement",
+     "and",
+     "help",
+     "identify",
+     "signs"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 0,
+    "phrase": [
+     "promote",
+     "more",
+     "inclusive",
+     "hiring",
+     "in",
+     "what"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 4,
+    "decided": 0,
+    "phrase": [
+     "promote",
+     "more",
+     "inclusive",
+     "hiring",
+     "in",
+     "what"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 7,
+    "decided": 0,
+    "phrase": [
+     "promote",
+     "more",
+     "inclusive",
+     "hiring",
+     "in",
+     "what"
+    ],
+    "undecided": 1
+   },
+   {
+    "cutoff": 0,
+    "decided": 344,
+    "phrase": [
+     "for"
+    ],
+    "undecided": 373
+   },
+   {
+    "cutoff": 4,
+    "decided": 373,
+    "phrase": [
+     "for"
+    ],
+    "undecided": 406
+   },
+   {
+    "cutoff": 7,
+    "decided": 354,
+    "phrase": [
+     "for"
+    ],
+    "undecided": 374
+   }
+  ],
+  "positive_decided": 10346,
+  "undecided": 20379
+ },
+ "query_instances": 75,
+ "source_bytes": 1122304
+}

@@ -1,0 +1,1020 @@
+{
+ "budgets": [
+  0.05,
+  0.1,
+  0.2,
+  0.4
+ ],
+ "configs": [
+  {
+   "build_s": 1.9266553810002733,
+   "by_family": null,
+   "complete_bytes": 323584,
+   "decoded_median": 393486,
+   "false_negatives": 0,
+   "family": "source_only",
+   "index_bytes": 0,
+   "latency_median_us": 16045.98599988094,
+   "latency_p95_us": 29805.05199957406,
+   "latency_p99_us": 40433.987000142224,
+   "name": "r213-A",
+   "parity": true,
+   "premium_pct": 0.0
+  },
+  {
+   "build_s": 2.0644360859996596,
+   "by_family": null,
+   "complete_bytes": 1220608,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "row_store_tf",
+   "index_bytes": 897024,
+   "latency_median_us": 232.37999994307756,
+   "latency_p95_us": 13286.815999890678,
+   "latency_p99_us": 13567.676000093343,
+   "name": "r213-D",
+   "parity": true,
+   "premium_pct": 277.2151898734177
+  },
+  {
+   "build_s": 2.3566284150001593,
+   "by_family": null,
+   "complete_bytes": 7319552,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "full_positional",
+   "index_bytes": 6995968,
+   "latency_median_us": 1227.6409997866722,
+   "latency_p95_us": 5509.272999915993,
+   "latency_p99_us": 6741.201999830082,
+   "name": "r213-E",
+   "parity": true,
+   "premium_pct": 2162.025316455696
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.1804168729995581,
+   "by_family": {
+    "absent": {
+     "median_us": 19.279999833088368,
+     "p95_us": 12468.734999856679
+    },
+    "and": {
+     "median_us": 11870.119500144938,
+     "p95_us": 12723.955000183196
+    },
+    "common_phrase": {
+     "median_us": 12231.809999775578,
+     "p95_us": 14539.25599980721
+    },
+    "long_phrase": {
+     "median_us": 424.7500000928994,
+     "p95_us": 2435.961000628595
+    },
+    "or": {
+     "median_us": 12147.604999881878,
+     "p95_us": 12494.524999965506
+    },
+    "rare_phrase": {
+     "median_us": 2293.896000537643,
+     "p95_us": 7443.692999913765
+    },
+    "unigram": {
+     "median_us": 2749.3664997564338,
+     "p95_us": 15402.466000523418
+    }
+   },
+   "complete_bytes": 487424,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "family": "mechanism",
+   "index_bytes": 163840,
+   "latency_median_us": 4423.440999744344,
+   "latency_p95_us": 14195.454999935464,
+   "latency_p99_us": 15402.466000523418,
+   "name": "anchor_delta",
+   "parity": true,
+   "premium_pct": 50.63291139240506
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.19163757800015446,
+   "by_family": {
+    "absent": {
+     "median_us": 19.98000061576022,
+     "p95_us": 13856.155000212311
+    },
+    "and": {
+     "median_us": 14017.635500295,
+     "p95_us": 14811.365999776172
+    },
+    "common_phrase": {
+     "median_us": 14245.300000311545,
+     "p95_us": 15534.137000031478
+    },
+    "long_phrase": {
+     "median_us": 878.0400003161049,
+     "p95_us": 3276.940999967337
+    },
+    "or": {
+     "median_us": 14087.310500144667,
+     "p95_us": 14863.786000205437
+    },
+    "rare_phrase": {
+     "median_us": 4678.341999351687,
+     "p95_us": 8831.24299980409
+    },
+    "unigram": {
+     "median_us": 5160.161999810953,
+     "p95_us": 14217.815999472805
+    }
+   },
+   "complete_bytes": 528384,
+   "decoded_median": 148431,
+   "false_negatives": 0,
+   "family": "mechanism",
+   "index_bytes": 204800,
+   "latency_median_us": 6008.422000377323,
+   "latency_p95_us": 15013.60600013868,
+   "latency_p99_us": 15534.137000031478,
+   "name": "bloom_rev",
+   "parity": true,
+   "premium_pct": 63.29113924050633
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.41774866900050256,
+   "by_family": {
+    "absent": {
+     "median_us": 12.139999853388872,
+     "p95_us": 3300.3119997374597
+    },
+    "and": {
+     "median_us": 2708.156499920733,
+     "p95_us": 4488.971000682795
+    },
+    "common_phrase": {
+     "median_us": 3791.207000176655,
+     "p95_us": 4076.551000252948
+    },
+    "long_phrase": {
+     "median_us": 3779.8015000589658,
+     "p95_us": 4826.321999644279
+    },
+    "or": {
+     "median_us": 2726.4865002507577,
+     "p95_us": 4496.952000408783
+    },
+    "rare_phrase": {
+     "median_us": 672.5704997734283,
+     "p95_us": 866.720999511017
+    },
+    "unigram": {
+     "median_us": 103.32499959986308,
+     "p95_us": 3402.9009993901127
+    }
+   },
+   "complete_bytes": 819200,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "mechanism",
+   "index_bytes": 495616,
+   "latency_median_us": 1901.499999803491,
+   "latency_p95_us": 4496.952000408783,
+   "latency_p99_us": 4826.321999644279,
+   "name": "pos_compact",
+   "parity": true,
+   "premium_pct": 153.16455696202533
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.46385124800053745,
+   "by_family": {
+    "absent": {
+     "median_us": 19.65000046766363,
+     "p95_us": 23489.068999879237
+    },
+    "and": {
+     "median_us": 16492.356499838934,
+     "p95_us": 19399.798000449664
+    },
+    "common_phrase": {
+     "median_us": 18820.10799999989,
+     "p95_us": 19901.45800027676
+    },
+    "long_phrase": {
+     "median_us": 6178.021999403427,
+     "p95_us": 7476.882999981171
+    },
+    "or": {
+     "median_us": 16450.996999537892,
+     "p95_us": 19633.87799969496
+    },
+    "rare_phrase": {
+     "median_us": 3365.0415002739464,
+     "p95_us": 9354.472999802965
+    },
+    "unigram": {
+     "median_us": 3120.986500107392,
+     "p95_us": 17758.717000106117
+    }
+   },
+   "complete_bytes": 1007616,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "family": "mechanism",
+   "index_bytes": 684032,
+   "latency_median_us": 7392.352999886498,
+   "latency_p95_us": 19633.87799969496,
+   "latency_p99_us": 23489.068999879237,
+   "name": "presence_frag",
+   "parity": true,
+   "premium_pct": 211.39240506329114
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.25531822399989323,
+   "by_family": {
+    "absent": {
+     "median_us": 18.759999875328504,
+     "p95_us": 13749.625999480486
+    },
+    "and": {
+     "median_us": 13567.065999723127,
+     "p95_us": 14357.755999299116
+    },
+    "common_phrase": {
+     "median_us": 13933.795500634005,
+     "p95_us": 15573.315999972692
+    },
+    "long_phrase": {
+     "median_us": 913.355499960744,
+     "p95_us": 3200.2009993448155
+    },
+    "or": {
+     "median_us": 13662.12050015747,
+     "p95_us": 14262.916000006953
+    },
+    "rare_phrase": {
+     "median_us": 2761.8010003607196,
+     "p95_us": 8386.243000131799
+    },
+    "unigram": {
+     "median_us": 3144.730999792955,
+     "p95_us": 13946.946000032767
+    }
+   },
+   "complete_bytes": 593920,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "family": "mechanism",
+   "index_bytes": 270336,
+   "latency_median_us": 5223.0820001568645,
+   "latency_p95_us": 14628.205999542843,
+   "latency_p99_us": 15573.315999972692,
+   "name": "presence_rev",
+   "parity": true,
+   "premium_pct": 83.54430379746836
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.2768337120005526,
+   "by_family": {
+    "absent": {
+     "median_us": 10.400000064691994,
+     "p95_us": 223.10999975161394
+    },
+    "and": {
+     "median_us": 396.1999996136001,
+     "p95_us": 474.92999965470517
+    },
+    "common_phrase": {
+     "median_us": 14085.760499710887,
+     "p95_us": 20319.96900041122
+    },
+    "long_phrase": {
+     "median_us": 1084.6000000128697,
+     "p95_us": 3256.1619991611224
+    },
+    "or": {
+     "median_us": 368.9449999910721,
+     "p95_us": 513.7399994055158
+    },
+    "rare_phrase": {
+     "median_us": 2720.251000027929,
+     "p95_us": 8373.072999347642
+    },
+    "unigram": {
+     "median_us": 64.88500002888031,
+     "p95_us": 344.98999957577325
+    }
+   },
+   "complete_bytes": 622592,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "mechanism",
+   "index_bytes": 299008,
+   "latency_median_us": 466.27999927295605,
+   "latency_p95_us": 14818.476000073133,
+   "latency_p99_us": 20319.96900041122,
+   "name": "tf_compact",
+   "parity": true,
+   "premium_pct": 92.40506329113924
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 12402.004999785277,
+     "p95_us": 13013.88499996392
+    },
+    "and": {
+     "median_us": 12469.445000533597,
+     "p95_us": 12913.245000163442
+    },
+    "common_phrase": {
+     "median_us": 14431.280999815499,
+     "p95_us": 14869.165999698453
+    },
+    "long_phrase": {
+     "median_us": 13205.840500177146,
+     "p95_us": 14024.055999470875
+    },
+    "or": {
+     "median_us": 12499.190000198723,
+     "p95_us": 12811.814999622584
+    },
+    "rare_phrase": {
+     "median_us": 13986.909999857744,
+     "p95_us": 14610.876000006101
+    },
+    "unigram": {
+     "median_us": 13038.390499787056,
+     "p95_us": 14420.786000300723
+    }
+   },
+   "complete_bytes": 417792,
+   "decoded_median": 242720,
+   "false_negatives": 0,
+   "family": "selective",
+   "index_bytes": 94208,
+   "latency_median_us": 12858.334999691579,
+   "latency_p95_us": 14478.834999863466,
+   "latency_p99_us": 14869.165999698453,
+   "name": "rare-budget-05",
+   "parity": true,
+   "premium_pct": 29.11392405063291
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 13580.064999587194,
+     "p95_us": 14225.854999494913
+    },
+    "and": {
+     "median_us": 13514.815500002442,
+     "p95_us": 13883.426000575128
+    },
+    "common_phrase": {
+     "median_us": 14436.396000292007,
+     "p95_us": 16119.406999678176
+    },
+    "long_phrase": {
+     "median_us": 14223.07050006566,
+     "p95_us": 14574.585999980627
+    },
+    "or": {
+     "median_us": 13527.245500426943,
+     "p95_us": 13848.704999873007
+    },
+    "rare_phrase": {
+     "median_us": 13505.805500244605,
+     "p95_us": 14415.556000130891
+    },
+    "unigram": {
+     "median_us": 13461.095499678777,
+     "p95_us": 14704.186000017216
+    }
+   },
+   "complete_bytes": 454656,
+   "decoded_median": 242720,
+   "false_negatives": 0,
+   "family": "selective",
+   "index_bytes": 131072,
+   "latency_median_us": 13580.064999587194,
+   "latency_p95_us": 14704.186000017216,
+   "latency_p99_us": 16119.406999678176,
+   "name": "rare-budget-10",
+   "parity": true,
+   "premium_pct": 40.50632911392405
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 12290.794999898935,
+     "p95_us": 13178.176000110398
+    },
+    "and": {
+     "median_us": 12184.604999674775,
+     "p95_us": 12760.055000399007
+    },
+    "common_phrase": {
+     "median_us": 14478.570999926887,
+     "p95_us": 14777.655000216328
+    },
+    "long_phrase": {
+     "median_us": 13460.890500482492,
+     "p95_us": 14189.115000590391
+    },
+    "or": {
+     "median_us": 12340.755000423087,
+     "p95_us": 12652.43499983626
+    },
+    "rare_phrase": {
+     "median_us": 13573.420500051725,
+     "p95_us": 16468.70599961403
+    },
+    "unigram": {
+     "median_us": 12439.99000007534,
+     "p95_us": 14039.816000149585
+    }
+   },
+   "complete_bytes": 507904,
+   "decoded_median": 242720,
+   "false_negatives": 0,
+   "family": "selective",
+   "index_bytes": 184320,
+   "latency_median_us": 12652.43499983626,
+   "latency_p95_us": 14706.695999848307,
+   "latency_p99_us": 16468.70599961403,
+   "name": "rare-budget-20",
+   "parity": true,
+   "premium_pct": 56.962025316455694
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 12376.79499990918,
+     "p95_us": 13073.72600058443
+    },
+    "and": {
+     "median_us": 12482.224999985192,
+     "p95_us": 12770.954999723472
+    },
+    "common_phrase": {
+     "median_us": 13101.00050022811,
+     "p95_us": 13342.465999812703
+    },
+    "long_phrase": {
+     "median_us": 13005.220500417636,
+     "p95_us": 13467.814999785332
+    },
+    "or": {
+     "median_us": 12510.904999544437,
+     "p95_us": 15382.206000140286
+    },
+    "rare_phrase": {
+     "median_us": 12509.775000125956,
+     "p95_us": 13254.1550001406
+    },
+    "unigram": {
+     "median_us": 2860.8365000764024,
+     "p95_us": 12775.975999829825
+    }
+   },
+   "complete_bytes": 561152,
+   "decoded_median": 242720,
+   "false_negatives": 0,
+   "family": "selective",
+   "index_bytes": 237568,
+   "latency_median_us": 12413.315000230796,
+   "latency_p95_us": 13342.465999812703,
+   "latency_p99_us": 15382.206000140286,
+   "name": "rare-budget-40",
+   "parity": true,
+   "premium_pct": 73.41772151898734
+  },
+  {
+   "budget_used_pct": 83.54430379746836,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 14.05100010742899,
+     "p95_us": 12295.945000005304
+    },
+    "and": {
+     "median_us": 12118.550000195683,
+     "p95_us": 12790.464999852702
+    },
+    "common_phrase": {
+     "median_us": 12337.635499534372,
+     "p95_us": 13341.355999727966
+    },
+    "long_phrase": {
+     "median_us": 812.9754996843985,
+     "p95_us": 2847.221000592981
+    },
+    "or": {
+     "median_us": 12133.474999700411,
+     "p95_us": 12997.805999475531
+    },
+    "rare_phrase": {
+     "median_us": 2383.4359999455046,
+     "p95_us": 7352.972999797203
+    },
+    "unigram": {
+     "median_us": 2842.645999862725,
+     "p95_us": 12449.744999685208
+    }
+   },
+   "complete_bytes": 593920,
+   "decoded_median": 97861,
+   "false_negatives": 0,
+   "family": "hybrid",
+   "index_bytes": 270336,
+   "latency_median_us": 4576.071999508713,
+   "latency_p95_us": 12997.805999475531,
+   "latency_p99_us": 13341.355999727966,
+   "name": "hybrid-k0",
+   "parity": true,
+   "premium_pct": 83.54430379746836
+  },
+  {
+   "budget_used_pct": 87.34177215189874,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 11.440000889706425,
+     "p95_us": 204.16000006662216
+    },
+    "and": {
+     "median_us": 468.8750000241271,
+     "p95_us": 539.1900003814953
+    },
+    "common_phrase": {
+     "median_us": 13204.715000028955,
+     "p95_us": 24941.5999996927
+    },
+    "long_phrase": {
+     "median_us": 970.1050003059208,
+     "p95_us": 2924.1020001791185
+    },
+    "or": {
+     "median_us": 486.81499993108446,
+     "p95_us": 580.4100001114421
+    },
+    "rare_phrase": {
+     "median_us": 2464.346000124351,
+     "p95_us": 7681.243000661198
+    },
+    "unigram": {
+     "median_us": 599.0800000290619,
+     "p95_us": 2928.751000581542
+    }
+   },
+   "complete_bytes": 606208,
+   "decoded_median": 9331,
+   "false_negatives": 0,
+   "family": "hybrid",
+   "index_bytes": 282624,
+   "latency_median_us": 859.2300000600517,
+   "latency_p95_us": 13593.296000180999,
+   "latency_p99_us": 24941.5999996927,
+   "name": "hybrid-k200",
+   "parity": true,
+   "premium_pct": 87.34177215189874
+  },
+  {
+   "budget_used_pct": 89.87341772151899,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 9.249999493476935,
+     "p95_us": 214.39000011014286
+    },
+    "and": {
+     "median_us": 473.9004998555174,
+     "p95_us": 540.3699997259537
+    },
+    "common_phrase": {
+     "median_us": 12837.3599995939,
+     "p95_us": 13584.725999862712
+    },
+    "long_phrase": {
+     "median_us": 1005.5500001726614,
+     "p95_us": 3032.2909997266834
+    },
+    "or": {
+     "median_us": 492.1450004076178,
+     "p95_us": 569.5199997717282
+    },
+    "rare_phrase": {
+     "median_us": 2504.660999875341,
+     "p95_us": 7721.353000306408
+    },
+    "unigram": {
+     "median_us": 235.5799997530994,
+     "p95_us": 1567.0610000597662
+    }
+   },
+   "complete_bytes": 614400,
+   "decoded_median": 4678,
+   "false_negatives": 0,
+   "family": "hybrid",
+   "index_bytes": 290816,
+   "latency_median_us": 536.3700001908,
+   "latency_p95_us": 13225.79499992571,
+   "latency_p99_us": 13584.725999862712,
+   "name": "hybrid-k800",
+   "parity": true,
+   "premium_pct": 89.87341772151899
+  },
+  {
+   "budget_used_pct": 93.67088607594937,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 10.180000572290737,
+     "p95_us": 210.07000032113865
+    },
+    "and": {
+     "median_us": 321.26000041898806,
+     "p95_us": 460.04999967408367
+    },
+    "common_phrase": {
+     "median_us": 12768.640000103915,
+     "p95_us": 13612.165999802528
+    },
+    "long_phrase": {
+     "median_us": 1141.0355000407435,
+     "p95_us": 3741.1710000014864
+    },
+    "or": {
+     "median_us": 360.12549981023767,
+     "p95_us": 3483.4520001822966
+    },
+    "rare_phrase": {
+     "median_us": 2911.8060001565027,
+     "p95_us": 13213.234999966517
+    },
+    "unigram": {
+     "median_us": 59.46500004938571,
+     "p95_us": 1251.2299999798415
+    }
+   },
+   "complete_bytes": 626688,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "hybrid",
+   "index_bytes": 303104,
+   "latency_median_us": 456.2999993140693,
+   "latency_p95_us": 13322.726000296825,
+   "latency_p99_us": 13612.165999802528,
+   "name": "hybrid-k2000",
+   "parity": true,
+   "premium_pct": 93.67088607594937
+  },
+  {
+   "budget_used_pct": 92.40506329113924,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 9.700000191514846,
+     "p95_us": 211.4510007231729
+    },
+    "and": {
+     "median_us": 333.77499948983314,
+     "p95_us": 475.76999986631563
+    },
+    "common_phrase": {
+     "median_us": 13546.490500175423,
+     "p95_us": 14011.225000103877
+    },
+    "long_phrase": {
+     "median_us": 1006.5299998132105,
+     "p95_us": 3137.880999929621
+    },
+    "or": {
+     "median_us": 347.5200001048506,
+     "p95_us": 457.6800001814263
+    },
+    "rare_phrase": {
+     "median_us": 2589.66599994892,
+     "p95_us": 7833.652999579499
+    },
+    "unigram": {
+     "median_us": 59.72000008114264,
+     "p95_us": 357.6600001906627
+    }
+   },
+   "complete_bytes": 622592,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "hybrid",
+   "index_bytes": 299008,
+   "latency_median_us": 435.6199997346266,
+   "latency_p95_us": 13787.115999548405,
+   "latency_p99_us": 14011.225000103877,
+   "name": "hybrid-k6000",
+   "parity": true,
+   "premium_pct": 92.40506329113924
+  },
+  {
+   "budget_used_pct": 92.40506329113924,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 10.089999705087394,
+     "p95_us": 210.2110001942492
+    },
+    "and": {
+     "median_us": 340.4450003472448,
+     "p95_us": 454.02999967336655
+    },
+    "common_phrase": {
+     "median_us": 13371.420000112266,
+     "p95_us": 14037.25599993777
+    },
+    "long_phrase": {
+     "median_us": 1003.3149997070723,
+     "p95_us": 3031.361000466859
+    },
+    "or": {
+     "median_us": 346.8105001047661,
+     "p95_us": 448.8600006880006
+    },
+    "rare_phrase": {
+     "median_us": 2580.560999831505,
+     "p95_us": 7921.252999949502
+    },
+    "unigram": {
+     "median_us": 59.314999816706404,
+     "p95_us": 350.9800008032471
+    }
+   },
+   "complete_bytes": 622592,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "hybrid",
+   "index_bytes": 299008,
+   "latency_median_us": 441.78999996802304,
+   "latency_p95_us": 13784.415999907651,
+   "latency_p99_us": 14037.25599993777,
+   "name": "hybrid-k12000",
+   "parity": true,
+   "premium_pct": 92.40506329113924
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 19.240000256104395,
+     "p95_us": 27036.571000280674
+    },
+    "and": {
+     "median_us": 12794.354999641655,
+     "p95_us": 13466.75500008132
+    },
+    "common_phrase": {
+     "median_us": 3573.6370000449824,
+     "p95_us": 3791.9420001344406
+    },
+    "long_phrase": {
+     "median_us": 3540.0714996285387,
+     "p95_us": 4536.87200024433
+    },
+    "or": {
+     "median_us": 13599.85550016063,
+     "p95_us": 22381.338999366562
+    },
+    "rare_phrase": {
+     "median_us": 630.1104999693052,
+     "p95_us": 821.9299998017959
+    },
+    "unigram": {
+     "median_us": 3335.071500259801,
+     "p95_us": 19760.18799996382
+    }
+   },
+   "complete_bytes": 983040,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "combination",
+   "index_bytes": 659456,
+   "latency_median_us": 3519.2909999750555,
+   "latency_p95_us": 19760.18799996382,
+   "latency_p99_us": 27036.571000280674,
+   "name": "anchor+pos",
+   "parity": true,
+   "premium_pct": 203.79746835443038
+  },
+  {
+   "budget_used_pct": null,
+   "build_s": 0.0,
+   "by_family": {
+    "absent": {
+     "median_us": 13.84999995934777,
+     "p95_us": 280.8600002026651
+    },
+    "and": {
+     "median_us": 410.06000037668855,
+     "p95_us": 580.709999667306
+    },
+    "common_phrase": {
+     "median_us": 4421.907000050851,
+     "p95_us": 4740.321999634034
+    },
+    "long_phrase": {
+     "median_us": 4593.421999743441,
+     "p95_us": 5590.312999629532
+    },
+    "or": {
+     "median_us": 424.10499963807524,
+     "p95_us": 563.4399994960404
+    },
+    "rare_phrase": {
+     "median_us": 787.0154995543999,
+     "p95_us": 1051.2310000194702
+    },
+    "unigram": {
+     "median_us": 76.6050002312113,
+     "p95_us": 359.00100010621827
+    }
+   },
+   "complete_bytes": 1118208,
+   "decoded_median": 0,
+   "false_negatives": 0,
+   "family": "combination",
+   "index_bytes": 794624,
+   "latency_median_us": 536.1700004868908,
+   "latency_p95_us": 4740.321999634034,
+   "latency_p99_us": 5590.312999629532,
+   "name": "tf+pos",
+   "parity": true,
+   "premium_pct": 245.56962025316454
+  }
+ ],
+ "corpus": "flaskdocs",
+ "full_positional_bytes": 7319552,
+ "hybrid_points": [
+  {
+   "complete_bytes": 593920,
+   "index_bytes": 270336,
+   "k": 0,
+   "median_us": 4576.071999508713,
+   "p95_us": 12997.805999475531
+  },
+  {
+   "complete_bytes": 606208,
+   "index_bytes": 282624,
+   "k": 200,
+   "median_us": 859.2300000600517,
+   "p95_us": 13593.296000180999
+  },
+  {
+   "complete_bytes": 614400,
+   "index_bytes": 290816,
+   "k": 800,
+   "median_us": 536.3700001908,
+   "p95_us": 13225.79499992571
+  },
+  {
+   "complete_bytes": 626688,
+   "index_bytes": 303104,
+   "k": 2000,
+   "median_us": 456.2999993140693,
+   "p95_us": 13322.726000296825
+  },
+  {
+   "complete_bytes": 622592,
+   "index_bytes": 299008,
+   "k": 6000,
+   "median_us": 435.6199997346266,
+   "p95_us": 13787.115999548405
+  },
+  {
+   "complete_bytes": 622592,
+   "index_bytes": 299008,
+   "k": 12000,
+   "median_us": 441.78999996802304,
+   "p95_us": 13784.415999907651
+  }
+ ],
+ "pareto_latency_median_us": [
+  {
+   "complete_bytes": 323584,
+   "family": "source_only",
+   "name": "r213-A",
+   "y": 16045.98599988094
+  },
+  {
+   "complete_bytes": 417792,
+   "family": "selective",
+   "name": "rare-budget-05",
+   "y": 12858.334999691579
+  },
+  {
+   "complete_bytes": 487424,
+   "family": "mechanism",
+   "name": "anchor_delta",
+   "y": 4423.440999744344
+  },
+  {
+   "complete_bytes": 606208,
+   "family": "hybrid",
+   "name": "hybrid-k200",
+   "y": 859.2300000600517
+  },
+  {
+   "complete_bytes": 614400,
+   "family": "hybrid",
+   "name": "hybrid-k800",
+   "y": 536.3700001908
+  },
+  {
+   "complete_bytes": 622592,
+   "family": "hybrid",
+   "name": "hybrid-k6000",
+   "y": 435.6199997346266
+  },
+  {
+   "complete_bytes": 1220608,
+   "family": "row_store_tf",
+   "name": "r213-D",
+   "y": 232.37999994307756
+  }
+ ],
+ "pareto_latency_p95_us": [
+  {
+   "complete_bytes": 323584,
+   "family": "source_only",
+   "name": "r213-A",
+   "y": 29805.05199957406
+  },
+  {
+   "complete_bytes": 417792,
+   "family": "selective",
+   "name": "rare-budget-05",
+   "y": 14478.834999863466
+  },
+  {
+   "complete_bytes": 487424,
+   "family": "mechanism",
+   "name": "anchor_delta",
+   "y": 14195.454999935464
+  },
+  {
+   "complete_bytes": 561152,
+   "family": "selective",
+   "name": "rare-budget-40",
+   "y": 13342.465999812703
+  },
+  {
+   "complete_bytes": 593920,
+   "family": "hybrid",
+   "name": "hybrid-k0",
+   "y": 12997.805999475531
+  },
+  {
+   "complete_bytes": 819200,
+   "family": "mechanism",
+   "name": "pos_compact",
+   "y": 4496.952000408783
+  }
+ ],
+ "selective_points": [
+  {
+   "budget": 0.05,
+   "ceiling_bytes": 16179,
+   "complete_bytes": 417792,
+   "index_bytes": 94208
+  },
+  {
+   "budget": 0.1,
+   "ceiling_bytes": 32358,
+   "complete_bytes": 454656,
+   "index_bytes": 131072
+  },
+  {
+   "budget": 0.2,
+   "ceiling_bytes": 64716,
+   "complete_bytes": 507904,
+   "index_bytes": 184320
+  },
+  {
+   "budget": 0.4,
+   "ceiling_bytes": 129433,
+   "complete_bytes": 561152,
+   "index_bytes": 237568
+  }
+ ],
+ "source_bytes": 323584
+}
