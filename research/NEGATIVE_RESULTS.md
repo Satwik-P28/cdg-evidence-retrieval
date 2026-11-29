@@ -511,3 +511,24 @@ The native FTS5 active-snapshot control agrees with the oracle's top-10 on all 3
 per cutoff (agreement 1.0). FTS5 uses a different BM25, tokenizer and tie-break, so this is
 an agreement rate on a small workload; ranking parity is not claimed, and FTS5 remains
 outside the historical-cutoff problem entirely.
+
+## R224–R232 (final sprint)
+
+* **N43** Term-addressable projection of a shared alignment does not match the compact
+  control's latency: 4,561 vs 1,833 us P95 on AP, 1,734 vs 797 us on Flask. Cause: anchor
+  positions live in a document-level checkpoint, so a term query decodes one document state
+  per active document (88% of zero-cache time; 174 KB activated per term query).
+* **N44** Depth-1 projection is independent of revision depth but not of document count;
+  activation is additive in active documents, not constant.
+* **N45** Term-major step maps (P2) store 9% fewer bytes than a composed map (P) and cost
+  2.6x the P95; replay depth multiplies blob reads.
+* **N46** The compact positional control's 3,851 us P95 was not its best implementation; an
+  avoidable inner `set()` rebuild made it 2.1x slower. Corrected to 1,833 us.
+* **N47** Phrase-halo correction was not built: phrase intersection is ~2% of query time, so
+  optimizing it targets the non-dominant term.
+* **N48** Native kernels were not written: SQLite is 1.5% of the zero-cache profile and the
+  dominant decode is of irrelevant positions, which a format change removes.
+* **N49** Cross-corpus replication holds in direction, not magnitude: -27.0% vs -20.1%
+  storage, 2.18x vs 2.49x P95.
+* **N50** No external codec/index implementation was executable offline; no external number
+  is reported or estimated.

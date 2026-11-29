@@ -435,3 +435,21 @@ Wall clock on this 2-CPU runner: tests 4 s, build about 3 min for 16 variants, t
 sweep about 25 min (E8 and E4 at zero cache dominate), frontier about 6 min, longhist about
 2 min, everything else under a minute. The E8/E4 zero-cache runs are the reason the sweep is
 split into two driver invocations with the same parts directory.
+
+## 15. Final sprint (R224–R232): projection, contracts, audit
+
+```
+python3 -m venv /tmp/v && /tmp/v/bin/pip install zstandard==0.25.0 pytest==9.2.0
+/tmp/v/bin/python -m pytest -q experiments/round-224/tests         # 19 passed
+/tmp/v/bin/python experiments/round-224/audit.py                    # recomputed audit
+/tmp/v/bin/python experiments/round-224/proj.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out-dir experiments/round-224/out-ap/k8 --arms P,P2 --checkpoint 8 --verify
+/tmp/v/bin/python experiments/round-224/bench_proj.py --driver --arms pos_compact_fast,proj-P,proj-P2 \
+  --budgets 0,4 --pos-dir experiments/round-224/out-ap/k8 \
+  --out experiments/round-224/out-ap/projection-bench-k8.json
+/tmp/v/bin/python experiments/round-224/contracts.py \
+  --index experiments/round-224/out-ap/k8/proj-P.sqlite --out experiments/round-224/out-ap/contracts-P.json
+```
+
+Full package: `research/final/FINAL_REPRODUCE.md`. Method and results:
+`research/rounds/round-224` … `round-232`.
