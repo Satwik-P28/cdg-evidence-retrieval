@@ -1,0 +1,747 @@
+{
+ "cohorts": [
+  {
+   "cohort": {
+    "bytes": 517073,
+    "documents": 12,
+    "entry_ids": [
+     4,
+     5,
+     14,
+     17,
+     25,
+     27,
+     30,
+     47,
+     57,
+     69,
+     86,
+     91
+    ],
+    "path": "experiments/round-219/out-longhist/news-10.sqlite",
+    "revisions": 120,
+    "selection": "sorted entry_id, first matching, first 10 versions",
+    "versions": 10
+   },
+   "measured": {
+    "arms": {
+     "E8": {
+      "bytes": 262144,
+      "policies": {
+       "random": {
+        "decoded_max": 8722,
+        "decoded_median": 2060.0,
+        "latency": {
+         "max_us": 6299.102999946626,
+         "median_us": 678.6205001390044,
+         "n": 576,
+         "p95_us": 3011.2120002740994
+        },
+        "max_replay": 7,
+        "mean_replay": 2.8333333333333335,
+        "samples": 576
+       },
+       "recent": {
+        "decoded_max": 5525,
+        "decoded_median": 885.5,
+        "latency": {
+         "max_us": 4776.651999691239,
+         "median_us": 324.87999988006777,
+         "n": 576,
+         "p95_us": 1718.0800000460295
+        },
+        "max_replay": 0,
+        "mean_replay": 0.0,
+        "samples": 576
+       },
+       "repeated": {
+        "decoded_max": 6443,
+        "decoded_median": 1357.5,
+        "latency": {
+         "max_us": 5379.253000228346,
+         "median_us": 627.8649998421315,
+         "n": 576,
+         "p95_us": 2699.0209998984938
+        },
+        "max_replay": 1,
+        "mean_replay": 1.0,
+        "samples": 576
+       },
+       "sequential": {
+        "decoded_max": 14457,
+        "decoded_median": 2206.5,
+        "latency": {
+         "max_us": 7936.953999887919,
+         "median_us": 789.8449998720025,
+         "n": 960,
+         "p95_us": 3149.321999899257
+        },
+        "max_replay": 7,
+        "mean_replay": 2.9,
+        "samples": 960
+       }
+      }
+     },
+     "J8": {
+      "bytes": 532480,
+      "policies": {
+       "random": {
+        "decoded_max": 1041,
+        "decoded_median": 249.5,
+        "latency": {
+         "max_us": 2643.8509999024973,
+         "median_us": 123.05500013098936,
+         "n": 576,
+         "p95_us": 525.5699998087948
+        },
+        "max_replay": 7,
+        "mean_replay": 1.7465277777777777,
+        "samples": 576
+       },
+       "recent": {
+        "decoded_max": 1041,
+        "decoded_median": 249.5,
+        "latency": {
+         "max_us": 2611.0110002264264,
+         "median_us": 105.65499974291015,
+         "n": 576,
+         "p95_us": 462.0209997483471
+        },
+        "max_replay": 0,
+        "mean_replay": 0.0,
+        "samples": 576
+       },
+       "repeated": {
+        "decoded_max": 1041,
+        "decoded_median": 249.5,
+        "latency": {
+         "max_us": 2580.941000360326,
+         "median_us": 123.42500008344359,
+         "n": 576,
+         "p95_us": 538.5300000853022
+        },
+        "max_replay": 1,
+        "mean_replay": 0.7083333333333334,
+        "samples": 576
+       },
+       "sequential": {
+        "decoded_max": 478,
+        "decoded_median": 238.5,
+        "latency": {
+         "max_us": 1847.530999839364,
+         "median_us": 109.82000003423309,
+         "n": 960,
+         "p95_us": 236.07999992236728
+        },
+        "max_replay": 7,
+        "mean_replay": 2.1145833333333335,
+        "samples": 960
+       }
+      }
+     }
+    },
+    "corpus": "news-10",
+    "documents": 12,
+    "max_revisions": 9,
+    "mean_revisions": 9.0,
+    "revisions": 120,
+    "source_scan_per_doc": {
+     "max_us": 3498.0509999513743,
+     "median_us": 347.33050028989965,
+     "n": 12,
+     "p95_us": 3498.0509999513743
+    },
+    "terms": 24
+   }
+  },
+  {
+   "cohort": {
+    "bytes": 870571,
+    "documents": 12,
+    "entry_ids": [
+     4,
+     69,
+     86,
+     124,
+     254,
+     329,
+     362,
+     411,
+     422,
+     562,
+     610,
+     611
+    ],
+    "path": "experiments/round-219/out-longhist/news-25.sqlite",
+    "revisions": 300,
+    "selection": "sorted entry_id, first matching, first 25 versions",
+    "versions": 25
+   },
+   "measured": {
+    "arms": {
+     "E8": {
+      "bytes": 262144,
+      "policies": {
+       "random": {
+        "decoded_max": 1972,
+        "decoded_median": 331.0,
+        "latency": {
+         "max_us": 4068.1320001567656,
+         "median_us": 206.6999998078245,
+         "n": 576,
+         "p95_us": 663.7999999838939
+        },
+        "max_replay": 7,
+        "mean_replay": 2.6666666666666665,
+        "samples": 576
+       },
+       "recent": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 2087.7409997410723,
+         "median_us": 23.054999928717734,
+         "n": 576,
+         "p95_us": 32.27000024708104
+        },
+        "max_replay": 7,
+        "mean_replay": 7.0,
+        "samples": 576
+       },
+       "repeated": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 33.78000019438332,
+         "median_us": 16.100000038932194,
+         "n": 576,
+         "p95_us": 20.29999996011611
+        },
+        "max_replay": 0,
+        "mean_replay": 0.0,
+        "samples": 576
+       },
+       "sequential": {
+        "decoded_max": 14457,
+        "decoded_median": 928.0,
+        "latency": {
+         "max_us": 9355.564000088634,
+         "median_us": 333.73500014022284,
+         "n": 2400,
+         "p95_us": 2077.6110000042536
+        },
+        "max_replay": 7,
+        "mean_replay": 3.36,
+        "samples": 2400
+       }
+      }
+     },
+     "J8": {
+      "bytes": 532480,
+      "policies": {
+       "random": {
+        "decoded_max": 2987,
+        "decoded_median": 242.5,
+        "latency": {
+         "max_us": 2122.9399999356247,
+         "median_us": 100.36499998022919,
+         "n": 576,
+         "p95_us": 686.2699997327582
+        },
+        "max_replay": 16,
+        "mean_replay": 5.184027777777778,
+        "samples": 576
+       },
+       "recent": {
+        "decoded_max": 2987,
+        "decoded_median": 242.5,
+        "latency": {
+         "max_us": 2520.3310001415957,
+         "median_us": 101.71999997510284,
+         "n": 576,
+         "p95_us": 701.2310002210143
+        },
+        "max_replay": 15,
+        "mean_replay": 10.0,
+        "samples": 576
+       },
+       "repeated": {
+        "decoded_max": 2987,
+        "decoded_median": 242.5,
+        "latency": {
+         "max_us": 3566.831000171078,
+         "median_us": 102.72000008626492,
+         "n": 576,
+         "p95_us": 686.3699995847128
+        },
+        "max_replay": 16,
+        "mean_replay": 10.666666666666666,
+        "samples": 576
+       },
+       "sequential": {
+        "decoded_max": 668,
+        "decoded_median": 334.5,
+        "latency": {
+         "max_us": 1363.2209997922473,
+         "median_us": 166.39000000395754,
+         "n": 2400,
+         "p95_us": 279.3700000438548
+        },
+        "max_replay": 16,
+        "mean_replay": 4.1,
+        "samples": 2400
+       }
+      }
+     }
+    },
+    "corpus": "news-25",
+    "documents": 12,
+    "max_revisions": 24,
+    "mean_revisions": 24.0,
+    "revisions": 300,
+    "source_scan_per_doc": {
+     "max_us": 384.90999986606766,
+     "median_us": 232.76499996427447,
+     "n": 12,
+     "p95_us": 384.90999986606766
+    },
+    "terms": 24
+   }
+  },
+  {
+   "cohort": {
+    "bytes": 2325916,
+    "documents": 12,
+    "entry_ids": [
+     562,
+     628,
+     651,
+     936,
+     1278,
+     1638,
+     2026,
+     2776,
+     6600,
+     6988,
+     8338,
+     8343
+    ],
+    "path": "experiments/round-219/out-longhist/news-39.sqlite",
+    "revisions": 468,
+    "selection": "sorted entry_id, first matching, first 39 versions",
+    "versions": 39
+   },
+   "measured": {
+    "arms": {
+     "E8": {
+      "bytes": 262144,
+      "policies": {
+       "random": {
+        "decoded_max": 6443,
+        "decoded_median": 1225.0,
+        "latency": {
+         "max_us": 6270.511999900918,
+         "median_us": 522.8959998930804,
+         "n": 576,
+         "p95_us": 2017.250999870157
+        },
+        "max_replay": 7,
+        "mean_replay": 3.5833333333333335,
+        "samples": 576
+       },
+       "recent": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 33.209999855898786,
+         "median_us": 17.889999980980065,
+         "n": 576,
+         "p95_us": 20.929999664076604
+        },
+        "max_replay": 5,
+        "mean_replay": 5.0,
+        "samples": 576
+       },
+       "repeated": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 4153.151999616966,
+         "median_us": 19.950000023527537,
+         "n": 576,
+         "p95_us": 26.879999950324418
+        },
+        "max_replay": 6,
+        "mean_replay": 6.0,
+        "samples": 576
+       },
+       "sequential": {
+        "decoded_max": 14457,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 6870.012000035786,
+         "median_us": 18.97500010272779,
+         "n": 3744,
+         "p95_us": 1995.6199998887314
+        },
+        "max_replay": 7,
+        "mean_replay": 3.41025641025641,
+        "samples": 3744
+       }
+      }
+     },
+     "J8": {
+      "bytes": 532480,
+      "policies": {
+       "random": {
+        "decoded_max": 1690,
+        "decoded_median": 96.5,
+        "latency": {
+         "max_us": 4272.021999895514,
+         "median_us": 38.890000269020675,
+         "n": 576,
+         "p95_us": 720.6899999800953
+        },
+        "max_replay": 25,
+        "mean_replay": 3.9965277777777777,
+        "samples": 576
+       },
+       "recent": {
+        "decoded_max": 1690,
+        "decoded_median": 96.5,
+        "latency": {
+         "max_us": 923.7499998562271,
+         "median_us": 38.64499990413606,
+         "n": 576,
+         "p95_us": 650.0900003629795
+        },
+        "max_replay": 29,
+        "mean_replay": 12.88888888888889,
+        "samples": 576
+       },
+       "repeated": {
+        "decoded_max": 1690,
+        "decoded_median": 96.5,
+        "latency": {
+         "max_us": 859.8409999649448,
+         "median_us": 38.19500011559285,
+         "n": 576,
+         "p95_us": 653.2200000037847
+        },
+        "max_replay": 30,
+        "mean_replay": 13.333333333333334,
+        "samples": 576
+       },
+       "sequential": {
+        "decoded_max": 183,
+        "decoded_median": 77.5,
+        "latency": {
+         "max_us": 2890.361000027042,
+         "median_us": 27.189999855181668,
+         "n": 3744,
+         "p95_us": 64.5099999019294
+        },
+        "max_replay": 30,
+        "mean_replay": 3.423611111111111,
+        "samples": 3744
+       }
+      }
+     }
+    },
+    "corpus": "news-39",
+    "documents": 12,
+    "max_revisions": 38,
+    "mean_revisions": 38.0,
+    "revisions": 468,
+    "source_scan_per_doc": {
+     "max_us": 1614.82099974819,
+     "median_us": 413.2450001179677,
+     "n": 12,
+     "p95_us": 1614.82099974819
+    },
+    "terms": 24
+   }
+  },
+  {
+   "cohort": {
+    "bytes": 312805,
+    "documents": 1,
+    "path": "experiments/round-219/out-longhist/synthetic-250.sqlite",
+    "revisions": 250,
+    "synthetic": true,
+    "versions": 250
+   },
+   "measured": {
+    "arms": {
+     "E8": {
+      "bytes": 262144,
+      "policies": {
+       "random": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 28.930000098625896,
+         "median_us": 18.334999822400277,
+         "n": 48,
+         "p95_us": 21.67999991797842
+        },
+        "max_replay": 7,
+        "mean_replay": 7.0,
+        "samples": 48
+       },
+       "recent": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 25.570000161678763,
+         "median_us": 15.860000075917924,
+         "n": 48,
+         "p95_us": 17.179999758809572
+        },
+        "max_replay": 0,
+        "mean_replay": 0.0,
+        "samples": 48
+       },
+       "repeated": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 29.159999940020498,
+         "median_us": 16.76500005487469,
+         "n": 48,
+         "p95_us": 20.461000076466007
+        },
+        "max_replay": 1,
+        "mean_replay": 1.0,
+        "samples": 48
+       },
+       "sequential": {
+        "decoded_max": 2822,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 3752.8109996856074,
+         "median_us": 17.889999980980065,
+         "n": 2000,
+         "p95_us": 438.6400000839785
+        },
+        "max_replay": 7,
+        "mean_replay": 3.476,
+        "samples": 2000
+       }
+      }
+     },
+     "J8": {
+      "bytes": 532480,
+      "policies": {
+       "random": {
+        "decoded_max": 1145,
+        "decoded_median": 119.0,
+        "latency": {
+         "max_us": 2452.5409999114345,
+         "median_us": 46.67500002142333,
+         "n": 48,
+         "p95_us": 454.2300002867705
+        },
+        "max_replay": 191,
+        "mean_replay": 191.0,
+        "samples": 48
+       },
+       "recent": {
+        "decoded_max": 1145,
+        "decoded_median": 119.0,
+        "latency": {
+         "max_us": 2468.5609996595304,
+         "median_us": 44.385000137481256,
+         "n": 48,
+         "p95_us": 436.53100010487833
+        },
+        "max_replay": 240,
+        "mean_replay": 240.0,
+        "samples": 48
+       },
+       "repeated": {
+        "decoded_max": 1145,
+        "decoded_median": 119.0,
+        "latency": {
+         "max_us": 677.0700001652585,
+         "median_us": 48.77999981545145,
+         "n": 48,
+         "p95_us": 471.9710000244959
+        },
+        "max_replay": 241,
+        "mean_replay": 241.0,
+        "samples": 48
+       },
+       "sequential": {
+        "decoded_max": 240,
+        "decoded_median": 178.0,
+        "latency": {
+         "max_us": 3135.5419996543787,
+         "median_us": 81.10049998322211,
+         "n": 2000,
+         "p95_us": 153.35999978560722
+        },
+        "max_replay": 241,
+        "mean_replay": 116.756,
+        "samples": 2000
+       }
+      }
+     }
+    },
+    "corpus": "synthetic-250",
+    "documents": 1,
+    "max_revisions": 249,
+    "mean_revisions": 249.0,
+    "revisions": 250,
+    "source_scan_per_doc": {
+     "max_us": 240.43000030360417,
+     "median_us": 240.43000030360417,
+     "n": 1,
+     "p95_us": 240.43000030360417
+    },
+    "terms": 24
+   }
+  },
+  {
+   "cohort": {
+    "bytes": 127250,
+    "documents": 1,
+    "path": "experiments/round-219/out-longhist/synthetic-100.sqlite",
+    "revisions": 100,
+    "synthetic": true,
+    "versions": 100
+   },
+   "measured": {
+    "arms": {
+     "E8": {
+      "bytes": 262144,
+      "policies": {
+       "random": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 36.01000025810208,
+         "median_us": 18.74999998108251,
+         "n": 48,
+         "p95_us": 21.70000016121776
+        },
+        "max_replay": 3,
+        "mean_replay": 3.0,
+        "samples": 48
+       },
+       "recent": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 37.80999986702227,
+         "median_us": 18.575000012788223,
+         "n": 48,
+         "p95_us": 24.8900000769936
+        },
+        "max_replay": 2,
+        "mean_replay": 2.0,
+        "samples": 48
+       },
+       "repeated": {
+        "decoded_max": 0,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 45.989999762241496,
+         "median_us": 17.29499990688055,
+         "n": 48,
+         "p95_us": 27.489999865792925
+        },
+        "max_replay": 3,
+        "mean_replay": 3.0,
+        "samples": 48
+       },
+       "sequential": {
+        "decoded_max": 2822,
+        "decoded_median": 0.0,
+        "latency": {
+         "max_us": 1025.5409997625975,
+         "median_us": 18.745000033959514,
+         "n": 800,
+         "p95_us": 587.9909999748634
+        },
+        "max_replay": 7,
+        "mean_replay": 3.42,
+        "samples": 800
+       }
+      }
+     },
+     "J8": {
+      "bytes": 532480,
+      "policies": {
+       "random": {
+        "decoded_max": 3548,
+        "decoded_median": 157.0,
+        "latency": {
+         "max_us": 2585.0110000646964,
+         "median_us": 60.390500038920436,
+         "n": 48,
+         "p95_us": 1780.0900000111142
+        },
+        "max_replay": 91,
+        "mean_replay": 91.0,
+        "samples": 48
+       },
+       "recent": {
+        "decoded_max": 3548,
+        "decoded_median": 157.0,
+        "latency": {
+         "max_us": 2521.7810002686747,
+         "median_us": 58.90500005989452,
+         "n": 48,
+         "p95_us": 1683.210000010149
+        },
+        "max_replay": 90,
+        "mean_replay": 90.0,
+        "samples": 48
+       },
+       "repeated": {
+        "decoded_max": 3548,
+        "decoded_median": 157.0,
+        "latency": {
+         "max_us": 2635.3110001764435,
+         "median_us": 68.49500005046139,
+         "n": 48,
+         "p95_us": 1754.9909998706426
+        },
+        "max_replay": 91,
+        "mean_replay": 91.0,
+        "samples": 48
+       },
+       "sequential": {
+        "decoded_max": 329,
+        "decoded_median": 114.0,
+        "latency": {
+         "max_us": 164.0700002099038,
+         "median_us": 47.680500074420706,
+         "n": 800,
+         "p95_us": 129.3499999519554
+        },
+        "max_replay": 91,
+        "mean_replay": 42.14,
+        "samples": 800
+       }
+      }
+     }
+    },
+    "corpus": "synthetic-100",
+    "documents": 1,
+    "max_revisions": 99,
+    "mean_revisions": 99.0,
+    "revisions": 100,
+    "source_scan_per_doc": {
+     "max_us": 276.58999988489086,
+     "median_us": 276.58999988489086,
+     "n": 1,
+     "p95_us": 276.58999988489086
+    },
+    "terms": 24
+   }
+  }
+ ],
+ "note": "real cohorts: AP NewsEdits; 50/100/250 real histories are unavailable in this workspace and are represented only by the labelled synthetic documents"
+}

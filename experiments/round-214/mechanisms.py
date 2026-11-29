@@ -390,6 +390,8 @@ class Index:
         self.kind = self.meta["kind"]
         self._full = {}
         self._delta = {}
+        # optional stage timer (round-219 harness); None keeps the reader unchanged
+        self.timer = None
 
     def close(self):
         self.con.close()
@@ -405,14 +407,24 @@ class Index:
 
     def postings(self, term):
         row = self.con.execute("SELECT data FROM postings WHERE term=?", (term,)).fetchone()
+        if self.timer is not None:
+            self.timer.mark("lookup")
         if row is None:
             return []
         mode = self.mode.get(term, "presence")
-        return dec_postings(bytes(row[0]), with_tf=(mode == "tf"))
+        out = dec_postings(bytes(row[0]), with_tf=(mode == "tf"))
+        if self.timer is not None:
+            self.timer.mark("decompress")
+        return out
 
     def positions(self, term):
         row = self.con.execute("SELECT data FROM postings WHERE term=?", (term,)).fetchone()
-        return dec_positions(bytes(row[0])) if row else []
+        if self.timer is not None:
+            self.timer.mark("lookup")
+        out = dec_positions(bytes(row[0])) if row else []
+        if self.timer is not None:
+            self.timer.mark("decompress")
+        return out
 
     # -- membership ---------------------------------------------------
     def full_set(self, doc, seq):

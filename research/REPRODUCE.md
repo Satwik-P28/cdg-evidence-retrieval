@@ -385,3 +385,53 @@ python experiments/round-217/overlap.py --dev experiments/round-207/corpora/ap.s
 
 Replace `ap` with `flaskdocs` throughout. Wall clock on AP: workload 1 s, oracle 25 s,
 budget 90 s (48 builds), temporal 60 s, benchmark about 8 min for 13 arms × 2 passes.
+
+## 14. R219–R223: corrected benchmark, temporal positions, and the cap frontier
+
+Dependencies: `zstandard` and `pytest` only. Every command below is run from the repository
+root with `PYTHONPATH` covering the rounds it imports:
+
+```bash
+export R219="experiments/round-219:experiments/round-218:experiments/round-217:experiments/round-214:experiments/round-213:experiments/round-212"
+
+# positional archive variants (A-H, E2/E4/E8, I, J2/J4/J8) + component bytes
+PYTHONPATH=$R219 python experiments/round-219/build.py \
+  --corpus experiments/round-207/corpora/ap.sqlite --out-dir experiments/round-219/out-ap
+
+# correctness: 25 adversarial tests (oracle, overlaps, reversions, cache invalidation)
+PYTHONPATH=$R219 python -m pytest -q experiments/round-219/tests
+
+# one arm at one byte budget; --driver runs a whole sweep in isolated processes
+PYTHONPATH=$R219 python experiments/round-219/bench.py --arm pos-J8 --cache-mib 4 --passes 1 \
+  --truth-path experiments/round-219/out-ap/truth-ap.json \
+  --out experiments/round-219/out-ap/pos-J8-c4.json
+PYTHONPATH=$R219 python experiments/round-219/bench.py --driver \
+  --arms source_cold,source_lru,tf_compact,pos_compact,temporal-events,pos-A,pos-I,pos-E8,pos-E4,pos-J8,pos-J4 \
+  --budgets 0,4,inf --passes 1 --truth-path experiments/round-219/out-ap/truth-ap.json \
+  --out experiments/round-219/out-ap/cache-sweep.json
+PYTHONPATH=$R219 python experiments/round-219/summarize.py \
+  --parts experiments/round-219/out-ap/cache-sweep-parts experiments/round-219/out-ap/cache-sweep2-parts \
+  --out experiments/round-219/out-ap/cache-summary.json
+
+# FTS5 active-snapshot control, committed append, bigrams + planner
+PYTHONPATH=$R219 python experiments/round-219/fts5_active.py
+PYTHONPATH=$R219 python experiments/round-219/append.py --docs 6
+PYTHONPATH=$R219 python experiments/round-219/bench.py --arm accel-bigram-temporal --cache-mib 4 \
+  --passes 1 --truth-path experiments/round-219/out-ap/truth-ap.json \
+  --out experiments/round-219/out-ap/accel-bigram-temporal.json
+
+# frequency header vs position lists (R220 mechanism C)
+PYTHONPATH=$R219 python experiments/round-219/tf_header.py
+
+# physical cap frontier (seven caps x six selection policies, integrated layout, reopen check)
+PYTHONPATH=$R219 python experiments/round-219/frontier.py --train-instances 100 --eval-instances 100
+
+# long-history cohorts (NewsEdits 10/25/39 + synthetic 100/250) and frozen manifest
+PYTHONPATH=$R219 python experiments/round-219/longhist.py --entries 12
+PYTHONPATH=$R219 python experiments/round-219/frozen_manifest.py
+```
+
+Wall clock on this 2-CPU runner: tests 4 s, build about 3 min for 16 variants, the cache
+sweep about 25 min (E8 and E4 at zero cache dominate), frontier about 6 min, longhist about
+2 min, everything else under a minute. The E8/E4 zero-cache runs are the reason the sweep is
+split into two driver invocations with the same parts directory.

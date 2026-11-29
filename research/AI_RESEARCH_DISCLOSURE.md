@@ -5,6 +5,18 @@ states exactly what that participation was, what it cannot certify, and what the
 must check before submission. It is written to be included with the artefact, not to satisfy a
 formality.
 
+## Continuation after the publication sprint (R207–R223)
+
+R207–R218 corrected the R207–R209 foundation and re-measured the temporal postings against
+physically enforced byte budgets; R219 rewrote the benchmark itself after finding that the
+source control had been timed with a much larger cache than the index arms it was compared
+to (N27, N30). R219–R223 then built and measured a temporal positional archive, bigram and
+frequency-header accelerators, a selective-position cap frontier, long-history replay
+bounds, and a content-hashed validation manifest. Every number in those rounds was produced
+by the AI, and every negative result (N30–N42) was written by the AI about its own designs.
+The human author has not verified any of these measurements independently; the commands in
+`REPRODUCE.md` section 14 are the way to do so.
+
 ## The research history, in full
 
 This document must cover the whole programme, not one sprint. What follows is the complete

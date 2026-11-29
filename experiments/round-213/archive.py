@@ -409,6 +409,8 @@ class Archive:
         self.rid_to_key = {r["rid"]: k for k, r in self.rows.items()}
         self._active = {}
         self.stats = Counter()
+        # optional stage timer (round-219 harness); None keeps the reader unchanged
+        self.timer = None
 
     # -- population ---------------------------------------------------
     def active(self, cutoff):
@@ -431,6 +433,8 @@ class Archive:
     def blob(self, doc, seq, column):
         row = self.con.execute("SELECT %s FROM rev WHERE doc=? AND seq=?" % column,
                                (doc, seq)).fetchone()
+        if self.timer is not None:
+            self.timer.mark("lookup")
         if row is None or row[0] is None:
             return None
         self.stats[column + "_bytes"] += len(row[0])
@@ -446,6 +450,8 @@ class Archive:
     def raw(self, doc, seq, cache=None):
         key = (doc, seq)
         if cache is not None and key in cache:
+            if self.timer is not None:
+                self.timer.mark("lookup")
             return cache[key]
         r = self.rows[key]
         base = b"" if r["base"] is None else self.raw(r["base"][0], r["base"][1], cache)
@@ -461,6 +467,8 @@ class Archive:
         self.stats["decoded_bytes"] += len(out)
         if r["base"] is not None:
             self.stats["anchor_bytes"] += len(base)
+        if self.timer is not None:
+            self.timer.mark("verify")
         if cache is not None:
             cache[key] = out
         return out
@@ -468,6 +476,8 @@ class Archive:
     def tokens(self, doc, seq, cache=None):
         key = ("tok", doc, seq)
         if cache is not None and key in cache:
+            if self.timer is not None:
+                self.timer.mark("lookup")
             return cache[key]
         r = self.rows[key[1:]]
         if r["payload_kind"] == "joint":
@@ -475,6 +485,8 @@ class Archive:
             out = c.joint_token_bytes(self.payload(doc, seq), base)
         else:
             out = c.token_bytes(self.raw(doc, seq, cache))
+        if self.timer is not None:
+            self.timer.mark("verify")
         if cache is not None:
             cache[key] = out
         return out

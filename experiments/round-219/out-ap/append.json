@@ -1,0 +1,28 @@
+{
+ "append": {
+  "commit_us": 1019.0900002271519,
+  "compaction_us": 20431.22900022354,
+  "construct_us": 267.94000041263644,
+  "rows_rewritten_median": 345,
+  "serialise_us": 2794.6609998252825,
+  "sqlite_us": 664.2700000156765,
+  "total_us": {
+   "max": 29067.64200042744,
+   "median": 5101.391999687621,
+   "p95": 15641.066000171122
+  }
+ },
+ "archive": {
+  "appends": 29,
+  "bytes": 249856,
+  "documents": 6,
+  "path": "experiments/round-219/out-ap/append.sqlite"
+ },
+ "causal": "choice uses only revisions already appended; at most one switch",
+ "corpus": "ap",
+ "documents": 6,
+ "position_checks": 29,
+ "position_mismatches": 0,
+ "retrospective_gap": "not measured: the R218 rule needs the whole history",
+ "revisions": 29
+}

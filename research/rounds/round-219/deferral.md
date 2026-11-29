@@ -1,3 +1,8 @@
+> **Superseded.** This note records the position before the round was run. The
+> round was subsequently executed; see `report.md` and `claim-ledger.md` in this
+> directory. The deferral reasons below are kept for the record and are answered
+> by the measured results.
+
 # R219–R223: what the R217/R218 evidence justifies, and what is deferred
 
 The brief says to advance later rounds only when the previous results justify them. R217 and

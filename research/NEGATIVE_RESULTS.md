@@ -414,3 +414,100 @@ Every TF-only arm has the same tail on AP: independent 40,884 µs, runs 42,383 �
 scan P95 of 5,399 µs with a warm cross-query cache. Compressing postings changes lookup, not
 verification: a common phrase still resolves to many candidate revisions and each candidate
 is retokenized. The tail is only reduced by positional information (11–12 ms at +139–225%).
+
+## N30. Equal byte budgets reverse the R217 source-control advantage (R219)
+
+With caches charged for decoded objects instead of entry counts, the AP source scan is
+**worse** at a 4 MiB budget (52,780 µs median / 101,787 µs P95) than with no cache at all
+(42,752 / 80,602): 200k tokens at 48 bytes of object overhead is 9.6 MB, so the cache
+thrashes and pays eviction on every query. The unbounded source cache does win (3,722 /
+4,351 µs at 44.1 MiB RSS), which is why N27's control stands and why every index claim must
+be stated at a named budget.
+
+## N31. The smallest complete positional archive cannot answer a query at a bounded cache (R219)
+
+The shared-transform archive (arm E, checkpoint 8) stores the complete AP archive in
+2,179,072 bytes — 18.8% below the previous best and 26.4% below arm A — and takes
+217,713 µs median / 799,741 µs P95 at zero cache, 131,288 / 771,241 at 4 MiB, and 873 /
+318,488 with an unlimited cache. Decompression is 120 ms of the 131 ms median. A storage
+result and a latency result can point in opposite directions on the same encoding; this one
+does.
+
+## N32. R213's full positional arm is dominated at an equal budget (R219)
+
+Arm A (1,839,104 B) is 2,013 µs median / 22,852 µs P95 at 4 MiB, against the R214 compact
+positional control's 566 / 3,851 µs at 1,560,576 B. The earlier "full positional" comparison
+in R213 used per-query caches on both sides and hid this.
+
+## N33. Per-term checkpointed chains do not beat compact postings (R219)
+
+Arm J8 (1,773,568 B) is 3,602 / 27,551 µs at 4 MiB and 692 / 4,681 with an unlimited cache,
+against pos_compact's 566 / 3,851 and 484 / 3,379 at 1,560,576 B. J8 is larger and slower on
+both axes. The checkpoint stride barely changes size (J2 1,835,008, J8 1,773,568) because
+per-term full lists dominate the chain, not the deltas.
+
+## N34. Choosing a representation per term on blob size repeats N28 (R219)
+
+Arm H stores, per term, whichever of signed deltas or checkpoint+delta is smaller, and
+measures 5,095,424 B — larger than either ingredient (D 1,605,632, G 1,605,632) because a
+term that switches representation adds rows. This is N28's mistake (choosing on payload
+bytes) at the representation level, and it is the second independent confirmation that
+physical size must be the objective.
+
+## N35. A per-revision frequency header is 18× slower and 22.7% larger than decoding positions (R220)
+
+On 318 unigram queries, exact both ways: header 22,274 µs median / 30,980 P95 and 1,773,568
+B, versus position lists 1,212 / 7,388 µs and 1,445,888 B. The header is fetched per
+`(doc, seq)` — 120 point queries per phrase — while a position list is one blob per term.
+TF/position co-design helps only in a term-major layout or when the revision vector is
+already being decoded.
+
+## N36. Bigram-only phrase acceleration cannot answer unigrams (R220)
+
+The temporal bigram index is exact and 14.7% smaller than independent bigrams (3,956,736 vs
+4,636,672 B), yet its P95 is 87,270 µs because every unigram phrase verifies 120 active
+documents from source. A bigram arm needs a unigram path to be usable, and that path is the
+cost it was meant to avoid.
+
+## N37. Query-directed block access pays its byte saving back as tail latency (R220)
+
+Arm I (1,114,112 B, 0.7% below source) reaches 1,115 µs median at 4 MiB but 51,627 µs P95:
+each candidate block is decoded whole. Saving 0.4 MB costs 48 ms of tail.
+
+## N38. The exact planner needs 7.5 MB for its median (R220)
+
+Routing unigrams to a header, bigrams to bigram postings, longer phrases to positions and
+the rest to source gives the best median measured here (583 µs) at 7,503,872 B —
++668.6% over source — with a 30,446 µs P95. The planner is an attribution tool, not a
+deployable index.
+
+## N39. Per-term chain replay is unbounded in history length (R222)
+
+On a 250-revision document the J8 chain replays 191–241 checkpoint steps per query, against
+3–7 for the document-checkpointed E8. The replay is cheap in this corpus (the payloads are
+tens of positions, so latency stays at 47 µs median), but the bound is missing: any longer
+document or denser term increases it without limit. Replay counts are not costs; only
+measured latency is.
+
+## N40. Selective positional coverage saturates at 32% on held-out queries (R221)
+
+Six selection policies were fitted on half the frozen AP queries and evaluated on the other
+half under seven physical caps from 5% to 139% of source. Greedy policies stop at 91 terms
+and 172,032 B regardless of cap; coverage of held-out phrases is 32%. The best P95 anywhere
+in the frontier is 43,610 µs, no better than the fallback scan. Conjunctive coverage —
+every term of a phrase must be selected — is the blocker, and selection does not transfer
+across query halves.
+
+## N41. A 5% physical cap is infeasible, not tight (R219/R221)
+
+The smallest buildable positional configuration measures 73,728 B — 6.6% of the AP source —
+because a SQLite file with a dictionary floor cannot be smaller. R217 reported the same floor
+for a different index family. Any 5%-cap result is a result about the floor, not about the
+encoding.
+
+## N42. FTS5 agreement on 33 instances is a rate, not parity (R219)
+
+The native FTS5 active-snapshot control agrees with the oracle's top-10 on all 33 instances
+per cutoff (agreement 1.0). FTS5 uses a different BM25, tokenizer and tie-break, so this is
+an agreement rate on a small workload; ranking parity is not claimed, and FTS5 remains
+outside the historical-cutoff problem entirely.
