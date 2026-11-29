@@ -177,3 +177,26 @@ automated re-execution, not independent replication.
 **What the human author must decide.** Whether the negative result (R208's boundary rates
 plus R207's corpus split) is worth a short paper, and whether to fund the two repairs named
 in `rounds/round-210/decision.md` before any validation battery.
+
+## R211 audit
+
+Asked to audit its own R207–R209 work, the AI found that six of the eight listed defects were
+real, and two it had not listed: empty and punctuation-only revisions could not be encoded at
+all, and the frame-activation contract it wrote first counted the revision's own literal blob
+as an activated frame, which rejected half the anchors for no reason.
+
+Two results came from the audit rather than from the original rounds, and both weaken its own
+earlier claims:
+
+* the 73–80% boundary figure was a counting definition that treated separator and document-
+  edge cuts as token damage; the strict figure is 8.6–10.2%, and the repair bill is 108–535
+  bytes instead of 18–32 kB;
+* the retokenization baseline that the brief made mandatory turned out to be 23–42% smaller
+  than every indexed arm, which means the "tape eliminated" saving the earlier rounds
+  reported is available to any archive for nothing.
+
+The AI did not run R212–R216. It judged that R212 and R213 as specified would re-measure a
+storage ordering that §7 of the R211 report already determines, and that the remaining
+question — whether a stored index justifies its bytes against decode-and-retokenize — is a
+latency question for R214. That judgement is recorded in `research/rounds/round-211/report.md`
+§8 so it can be overruled.

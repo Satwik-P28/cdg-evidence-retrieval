@@ -1,0 +1,192 @@
+{
+ "accounting": {
+  "checks": [
+   {
+    "corrected": 56198,
+    "item": "vocabulary bytes charged",
+    "note": "serialized token dictionary, compressed",
+    "r207": 0
+   },
+   {
+    "corrected": 612504,
+    "item": "phrase dictionary bytes charged",
+    "note": "20-document sample; ids + equality-verified tuples",
+    "r207": 0
+   },
+   {
+    "corrected": 0,
+    "item": "token_derivation_exact is hardcoded",
+    "note": "boundary.py writes True for every row without deriving tokens",
+    "r207": 1
+   },
+   {
+    "corrected": 0,
+    "item": "mean decode ratio divides by all revisions",
+    "note": "full frames are in the denominator but never add a ratio",
+    "r207": 1
+   },
+   {
+    "corrected": 0,
+    "item": "reconstructions incremented without decoding",
+    "note": "the round-207 arm never decodes the stored record",
+    "r207": 1
+   },
+   {
+    "corrected": 0,
+    "item": "tape_eliminated charged to any delta anchor in selective",
+    "note": "counted even when the arm that won was independent/forced",
+    "r207": 1
+   }
+  ],
+  "vocabulary_bytes": 56198,
+  "vocabulary_tokens": 13180
+ },
+ "admission": {
+  "anchors": 200,
+  "max": 1.529,
+  "median": 1.0,
+  "over_limit": 1,
+  "over_limit_rate": 0.005,
+  "p95": 1.053
+ },
+ "boundary": {
+  "boundaries": 9222,
+  "classes": {
+   "doc_end": 305,
+   "doc_start": 411,
+   "separator": 538,
+   "token_end": 3734,
+   "token_interior": 936,
+   "token_start": 3298
+  },
+  "copies": 4611,
+  "corrected_repair_bytes": 535,
+  "examples": [
+   {
+    "doc": 0,
+    "fragment": "ITY, Mich.\n(AP) -- ",
+    "pos": 14,
+    "seq": 1,
+    "side": "head",
+    "token": "city"
+   },
+   {
+    "doc": 0,
+    "fragment": " regulations that ha",
+    "pos": 928,
+    "seq": 1,
+    "side": "tail",
+    "token": "had"
+   },
+   {
+    "doc": 0,
+    "fragment": "n't taken effect.\n",
+    "pos": 968,
+    "seq": 1,
+    "side": "head",
+    "token": "hadn"
+   },
+   {
+    "doc": 0,
+    "fragment": " species in the co",
+    "pos": 1515,
+    "seq": 1,
+    "side": "tail",
+    "token": "country"
+   },
+   {
+    "doc": 0,
+    "fragment": "he rusty patched bumblebee ",
+    "pos": 2003,
+    "seq": 1,
+    "side": "head",
+    "token": "the"
+   }
+  ],
+  "fragments_checked": 4611,
+  "fragments_whose_tokens_differ": 936,
+  "old_cut_boundaries": 7418,
+  "old_cut_rate": 0.8043808284536976,
+  "old_repair_bytes": 31788,
+  "revisions": 438,
+  "revisions_with_interior": 183,
+  "revisions_with_interior_rate": 0.4178082191780822,
+  "strict_interior": 936,
+  "strict_interior_rate": 0.1014964216005205
+ },
+ "corpus": "experiments/round-207/corpora/ap.sqlite",
+ "decoding": {
+  "copy_cells": 3,
+  "corrected_decoder_runs_without_target_ids": true,
+  "corrected_ids_match": true,
+  "literal_cells": 3,
+  "old_decoder_runs_without_target_ids": false,
+  "target_tokens": 200
+ },
+ "documents": 120,
+ "phrases": {
+  "birthday_bound_phrases_for_1pct": 607400100,
+  "corrected_dictionary_bytes": 1997,
+  "corrected_phrases": 297,
+  "corrected_records": 295,
+  "corrected_window_bytes": 759,
+  "digest_bits": 64,
+  "forced_collision_distinct_keys": 1,
+  "forced_collision_distinct_phrases": 270,
+  "forced_collision_record_bytes": 2655,
+  "natural_collision_in_sample": false,
+  "old_record_bytes": 2655,
+  "old_records": 295,
+  "two_phrases_get_distinct_ids": true
+ },
+ "revisions": 685,
+ "robustness": {
+  "corrected": {
+   "corrupted": {
+    "changed": true,
+    "raised": false
+   },
+   "empty": {
+    "records": 0,
+    "roundtrip": true
+   },
+   "punct_only": {
+    "records": 1,
+    "roundtrip": true
+   },
+   "truncated": {
+    "error": "ZstdError",
+    "raised": true
+   },
+   "unicode": {
+    "roundtrip": true,
+    "token_count": 4,
+    "tokens": [
+     "na",
+     "ve",
+     "caf",
+     "end"
+    ]
+   },
+   "whitespace": {
+    "records": 1,
+    "roundtrip": true
+   }
+  },
+  "r207": {
+   "empty": {
+    "roundtrip": true
+   },
+   "punct_only": {
+    "error": "ValueError",
+    "roundtrip": false
+   },
+   "whitespace": {
+    "error": "ValueError",
+    "roundtrip": false
+   }
+  }
+ },
+ "round": 211,
+ "tokenizer": "ascii_word_v1"
+}

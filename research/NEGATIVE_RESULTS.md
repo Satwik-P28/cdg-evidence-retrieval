@@ -289,3 +289,32 @@ strongest feature-matched baseline (independent anchors) the joint mechanism gai
 missed on the other. The structural cause is the punctuation-shaped edit pattern of
 documentation (4.27 demoted blocks per revision against 3.23), not a tuning failure. R210
 is therefore not run; see `research/rounds/round-210/decision.md`.
+
+## N16. An 8-byte gram digest cannot carry phrase identity (R211)
+
+R207–R209 keyed correction-window records by `blake2b(gram, digest_size=8)` and looked
+phrases up by that digest. Natural collisions are unlikely — the 1% birthday bound is
+6.07 × 10⁸ phrases against 5.6 × 10⁵ in the archive — but the format cannot *detect* one, so
+"historical phrase frequencies remain exact" was asserted, not verified. With the digest
+pinned to a constant, `encode_windows` merged **270 distinct 2-grams into one record**
+(`experiments/round-211/audit-*.json → phrases`). Exact ids from a dictionary of token tuples
+cost 8.9–58.3 KB per arm, which R207 charged as zero.
+
+## N17. The 73–80% boundary-damage figure was a definition artifact (R211)
+
+`boundary_damage` counted every copy head that was not a token *start* and every tail that was
+not a token *end*. Reclassifying all 13,084 boundaries of the two corpora: 76% are exact
+token starts/ends, 12.6% fall in separators, 8.0% at document edges, and **9.7% strictly
+inside a token** (10.15% AP, 8.57% Flask). Required repair bytes are **535 B** and **108 B**,
+not 31,788 B and 18,015 B. The per-boundary claim is withdrawn; the per-revision version
+survives in weaker form (41.8% / 58.1% of revisions contain at least one interior boundary).
+
+## N18. Eliminating the token tape is not a saving: retokenization does it for free (R211)
+
+An archive that stores the byte-optimal source structure and no index at all, deriving tokens
+by decoding and re-tokenizing on demand, is the smallest archive measured: **1,124,411 B**
+(AP) and **325,207 B** (Flask), i.e. 45.4% / 61.9% below the fixed baseline and 23.3% / 41.5%
+below the best indexed arm — with no tape, no correction windows and no phrase dictionary.
+R207's "tape eliminated: 696,024 B / 245,371 B" therefore describes a saving any archive gets
+for nothing. Whatever a joint or boundary-state representation is worth, it is worth on query
+latency, and R211 did not measure latency.

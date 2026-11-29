@@ -261,3 +261,37 @@ Wall clock: AP arms ≈ 90 s, Flask arms ≈ 30 s, boundary ≈ 10 s, adaptive �
 
 Requirements: the pinned `zstandard` and `matplotlib` from
 `research/requirements-publication.txt`. Nothing in this programme needs the FTS5 extension.
+
+---
+
+## 11. R211 audit and corrected foundation
+
+```bash
+# audit: boundary classification, decoder independence, phrase collisions,
+#        accounting, admission contracts, robustness  (writes audit-<corpus>.json)
+python experiments/round-211/audit.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-211/audit-ap.json
+python experiments/round-211/audit.py --corpus experiments/round-207/corpora/flaskdocs.sqlite \
+  --out experiments/round-211/audit-flaskdocs.json
+
+# corrected six-arm run (writes results-<corpus>.json)
+python experiments/round-211/run2.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out experiments/round-211/results-ap.json
+python experiments/round-211/run2.py --corpus experiments/round-207/corpora/flaskdocs.sqlite \
+  --out experiments/round-211/results-flaskdocs.json
+
+# tests (17): boundary classes, decoder with a trap sequence, fresh-process decode,
+#        forced digest collision, degenerate/unicode/truncated input, accounting
+PYTHONPATH=experiments/round-211:experiments/round-207 \
+  python -m pytest -q experiments/round-211/tests
+```
+
+Expected totals (complete archive: payload + vocabulary + phrase dictionary):
+
+| corpus | baseline | independent | forced | joint | selective | retokenize |
+|---|---:|---:|---:|---:|---:|---:|
+| AP | 2,057,925 | 1,827,584 | 2,052,317 | 1,668,236 | 1,466,529 | 1,124,411 |
+| Flask | 853,890 | 572,409 | 853,289 | 760,539 | 555,865 | 325,207 |
+
+Boundary audit (strict token-interior): AP 936/9,222 = 10.15%; Flask 331/3,862 = 8.57%.
+Wall clock: audit 5 s per corpus, arms 40 s (AP) / 13 s (Flask), tests 1 s.
