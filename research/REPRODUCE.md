@@ -21,29 +21,40 @@ pip install -r research/requirements-publication.txt    # pytest==9.2.0, zstanda
 Pinned versions actually used for the R206 numbers: Python 3.12.3, SQLite 3.45.1, zstandard
 0.25.0, Git 2.43.0, Linux x86-64.
 
-The two SQLite extensions are committed as Linux x86-64 shared objects:
+The two SQLite extensions are built from source; **no shared object is committed** (`*.so` is in
+`.gitignore`, and this document previously claimed otherwise — corrected in R237):
 
 ```
-experiments/round-152/cdgfts.so   # cdg_count / cdg_length FTS5 functions, built from cdgfts.c
-experiments/round-173/cdgbp.so    # block-addressable position decoder, built from cdgbp.c
+experiments/round-152/cdgfts.c    # cdg_count / cdg_length / native token stream, FTS5 extension
+experiments/round-173/cdgbp.c     # block-addressable position decoder, ctypes, no SQLite linkage
 ```
 
-Rebuilding them requires the SQLite amalgamation with FTS5 and the extension headers
-(`sqlite3ext.h`), which are **not** present in this image; the committed binaries are what the
-numbers were produced with. If you rebuild, record the SQLite version, because the extension ABI
-is version-sensitive.
+Build them offline against the vendored SQLite 3.45.1 amalgamation:
+
+```bash
+make -f artifact/Makefile extensions     # verifies the amalgamation SHA-256, compiles, smoke-loads
+```
+
+The extension ABI is SQLite-version-sensitive: load them only with SQLite 3.45.1 (the verified
+environment), and record the compiler and binary digest if you rebuild. Repeat builds from the
+same pinned inputs were byte-identical here (SHA-256 `6e432d94…` for `cdgfts.so`).
 
 ## 1. Audit the manuscript numbers (≈5 s, no network)
 
 ```bash
-python experiments/round-206/audit.py
+.venv/bin/python experiments/round-206/audit.py --out validation/evidence/audit/FINAL_RESULTS.json
+.venv/bin/python validation/verify_evidence.py     # seven cohort identities + seven receipt sets
 ```
 
-Writes `research/FINAL_RESULTS.json`. It re-derives 36 published numbers from the raw result
-files and locates 8 more in committed artefacts. A `MISMATCH`/`FAIL` line is a claim defect; the
-script prints one line per problem and exits 0 either way, so read its summary line.
+The audit re-derives 36 published numbers from the raw result files and locates 8 more in
+committed artefacts. **It now fails closed** (R237): exit 0 only when every claim is
+`MET`/`LOCATED`, exit 1 on any `MISMATCH`/`FAIL`/`NOT FOUND`, exit 2 when an input cannot be read
+or parsed. `--out` keeps the committed `research/FINAL_RESULTS.json` untouched.
 
-Expected: `{"MET": 34, "LOCATED": 8}`.
+Expected: `{"MET": 36, "LOCATED": 8}`. This document said 34 until R237; the ledger has 44
+claims because A16 added `M21B` and `M21C` (the 10.39% fixed-revision figure and the 28.50%
+quotient figure) without updating this line. The raw ledger is authoritative; no result file was
+edited. `experiments/round-206/tests/test_audit_failclosed.py` pins the count and the exit codes.
 
 ## 2. Regenerate the figures (≈1 s, no network)
 
@@ -58,12 +69,12 @@ list.
 ## 3. Run the correctness tests (≈1 s)
 
 ```bash
-CDG_FTS_EXTENSION="$PWD/experiments/round-152/cdgfts.so" \
+CDG_FTS_EXTENSION="$PWD/artifact/build/cdgfts.so" \
 PYTHONPATH=experiments/round-206:experiments/round-159:experiments/round-153:experiments/round-151:experiments/round-147:experiments/round-137:experiments/round-132:experiments/round-131:experiments/round-120:experiments/round-119:experiments/round-117 \
-python -m pytest -q experiments/round-206/tests
+.venv/bin/python -m pytest -q experiments/round-206/tests
 ```
 
-Expected: `13 passed`. Eleven are the adversarial cases behind `FORMAL_CORRECTNESS.md`,
+Expected: `24 passed`. Eleven are the adversarial cases behind `FORMAL_CORRECTNESS.md`,
 plus the LaTeX table-structure and poster-ledger consistency checks:
 identical contents, active/inactive revisions, tiny child with a large parent, Unicode/NFC/NFD,
 overlapping phrases, ranking ties, quotient multiplicity, corrupted frame, tampered receipt,

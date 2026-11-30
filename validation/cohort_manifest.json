@@ -1,0 +1,213 @@
+{
+  "generated_utc": "2026-11-30T07:21:58+00:00",
+  "generated_from_commit": "54e9ac1436f7b1a9630da6acb209999c138d4346",
+  "purpose": "frozen input/plan identities for the seven evaluated cohorts and the six receipt commitment sets; verify_evidence.py fails on any later drift",
+  "cohorts": {
+    "cpython": {
+      "result_file": "experiments/round-160/results-cpython.json",
+      "result_file_sha256": "63ed20a4dba47261bd57d4dc69ff3661a010fc1d51fe4944f741d232ddd37d69",
+      "result_file_commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "repo": "python/cpython",
+      "pin": "60403a5409ff2c3f3b07dd2ca91a7a3e096839c7",
+      "license": "PSF-2.0",
+      "revisions": 355,
+      "documents": 80,
+      "dataset_manifest_sha256": "b385e695dd75995df21ee467c3c2bec67415a27300446c0bffdc24c3e76eac83",
+      "dataset_manifest_source": "experiments/round-129/results-cpython.json",
+      "query_plan_sha256": "8a4f7f1b9ca9ccc52aa77a6f1d8b4d7c6b4f741156fa6e27a280d5d96ee95858",
+      "cutoffs": [
+        80,
+        135,
+        266,
+        355
+      ],
+      "recorded_manifest_field": "5ed246c2e68ebf35b8214022b478782694c1f63a25c3f5f557ef3bdac8c59bac",
+      "note": "result-file manifest_sha256 is a prefix-set manifest rebound inside the arm loop; the dataset digest here is the value asserted before measurement"
+    },
+    "bips": {
+      "result_file": "experiments/round-160/results-bips.json",
+      "result_file_sha256": "82104e3980f9ff9fb76f37a4ad5ea6e759c8a950458c8a5066c16782c9d813b5",
+      "result_file_commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "repo": "bitcoin/bips",
+      "pin": "0d99ffd39fdaf75209c43b1f8ec3fbbc23f10814",
+      "license": "per-BIP declarations",
+      "revisions": 395,
+      "documents": 80,
+      "dataset_manifest_sha256": "4108f00c68c7c62ca43e7d460f79ef137528eb2c956447e57354fb69a164239b",
+      "dataset_manifest_source": "experiments/round-129/results-bips.json",
+      "query_plan_sha256": "f3eacc33de71ca3cde35ca525b1430f0f42d970b71c04229f55e8a3678f5e017",
+      "cutoffs": [
+        80,
+        187,
+        333,
+        395
+      ],
+      "recorded_manifest_field": "385c9c51229bbbee93153df3f188847d7fae6c6b4355b4a9e8f4313c10b8e62d",
+      "note": "result-file manifest_sha256 is a prefix-set manifest rebound inside the arm loop; the dataset digest here is the value asserted before measurement"
+    },
+    "gitdocs": {
+      "result_file": "experiments/round-160/results-gitdocs.json",
+      "result_file_sha256": "21cc3943e131a2db32c3e192536ba14e552f230735b2f6baae0e63fba32b2d68",
+      "result_file_commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "repo": "git/git",
+      "pin": "777489f9e09c8d0dd6b12f9d90de6376330577a2",
+      "license": "GPL-2.0 (upstream COPYING)",
+      "revisions": 667,
+      "documents": 160,
+      "dataset_manifest_sha256": "bc37ab840d0cdc16753cb1bf3945657fe85de671cefe13f2376d8409241d6404",
+      "dataset_manifest_source": "experiments/round-132/results-gitdocs-800-132.json",
+      "query_plan_sha256": "b7ee4514ba5d225fbf63ae551cdca9b1e237abf2b50e515db112be2e2186c59f",
+      "cutoffs": [
+        160,
+        324,
+        547,
+        667
+      ],
+      "recorded_manifest_field": "dc3d07212974b494fd09b5143ce482c8a750049f020f514affa17015dc769144",
+      "note": "result-file manifest_sha256 is a prefix-set manifest rebound inside the arm loop; the dataset digest here is the value asserted before measurement"
+    },
+    "k8sdocs": {
+      "result_file": "experiments/round-160/results-k8sdocs.json",
+      "result_file_sha256": "e54cba636d55bf9a3f939c71460ccaaa840c2856a79a892d6eb6cb2a49fb6eb5",
+      "result_file_commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "repo": "kubernetes/website",
+      "pin": "cd5dc586db87bc80666a54ce7ba113e19b062b91",
+      "license": "CC-BY-4.0 docs / Apache-2.0 code",
+      "revisions": 378,
+      "documents": 141,
+      "dataset_manifest_sha256": "971413e777598b0f084c901dac6910dd3b790b5d4be0f1ff12e30109108ef8a3",
+      "dataset_manifest_source": "experiments/round-132/results-k8sdocs-800-132.json",
+      "query_plan_sha256": "caf16ca5db09191e9ed7bd53fb741cf0438f5190afdc383d31399a1d47b678eb",
+      "cutoffs": [
+        141,
+        211,
+        291,
+        378
+      ],
+      "recorded_manifest_field": "5f5c0aadac33c4b32c3bad6be6c78aa2c3115d5844291a6a9fbc837c11d863fb",
+      "note": "result-file manifest_sha256 is a prefix-set manifest rebound inside the arm loop; the dataset digest here is the value asserted before measurement"
+    },
+    "djangodocs": {
+      "result_file": "experiments/round-206/results-djangodocs.json",
+      "result_file_sha256": "da2cf7cbf1364d72ef052aa5728b17eed750a700ee09e0f18fee36bc396902c3",
+      "result_file_commit": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+      "repo": "django/django",
+      "pin": "c896b3e536e55ca6cf55515b236ba11cfda072b0",
+      "license": "BSD-3-Clause",
+      "revisions": 621,
+      "documents": 159,
+      "dataset_manifest_sha256": "840b374436bfa1d5367e487395b2534db8e909c1d64a27eb845144e636fe9efe",
+      "dataset_manifest_source": "experiments/round-206/results-djangodocs.json",
+      "query_plan_sha256": "014b4f0bd367ca506b1e7e85ad5142b60c93bb2909174adcc7c2063e43805a29",
+      "cutoffs": [
+        159,
+        379,
+        488,
+        621
+      ],
+      "recorded_manifest_field": "840b374436bfa1d5367e487395b2534db8e909c1d64a27eb845144e636fe9efe"
+    },
+    "flaskdocs": {
+      "result_file": "experiments/round-206/results-flaskdocs.json",
+      "result_file_sha256": "68cd6ed5ecbd8c7f83e97572c8672b2f05fc46619c308f1a184bf07a6ae8848f",
+      "result_file_commit": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+      "repo": "pallets/flask",
+      "pin": "49943b5a94413a530761350f04e896f76e8d620e",
+      "license": "BSD-3-Clause",
+      "revisions": 609,
+      "documents": 38,
+      "dataset_manifest_sha256": "afd3f992b3cb0e602c50d6e823b764b412931c5f09467011ce02188fd6f4e588",
+      "dataset_manifest_source": "experiments/round-206/results-flaskdocs.json",
+      "query_plan_sha256": "33898d1d17df1a331bae876600da1d4ce1e1798b6145e058e04b9ea217b59a08",
+      "cutoffs": [
+        38,
+        199,
+        426,
+        609
+      ],
+      "recorded_manifest_field": "afd3f992b3cb0e602c50d6e823b764b412931c5f09467011ce02188fd6f4e588"
+    },
+    "ap-74364": {
+      "result_file": "experiments/round-148/results-74364.json",
+      "result_file_sha256": "415ae72624f71ccce32bad3654cd46f487c81ffeb6361dce5c03534bc5356f02",
+      "result_file_commit": "cd24e2608ab0cd8608d107011e026db38fff0798",
+      "repo": "NewsEdits",
+      "pin": "NewsEdits AP split_sentences (derived text)",
+      "license": "research use; derived sentence text, not news bytes",
+      "revisions": 74364,
+      "documents": 12841,
+      "dataset_manifest_sha256": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319",
+      "dataset_manifest_source": "experiments/round-148/results-74364.json",
+      "query_plan_sha256": null,
+      "cutoffs": null,
+      "recorded_manifest_field": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319"
+    }
+  },
+  "receipts": {
+    "cpython": {
+      "arms": {
+        "snapshot_revision": "0a55f7dd1f7c9844119923f7bd4ca0ab89905caf1815e5ec37c45ac309ab1409",
+        "snapshot_quotient": "0a55f7dd1f7c9844119923f7bd4ca0ab89905caf1815e5ec37c45ac309ab1409",
+        "marginal_revision": "0a55f7dd1f7c9844119923f7bd4ca0ab89905caf1815e5ec37c45ac309ab1409",
+        "marginal_quotient": "0a55f7dd1f7c9844119923f7bd4ca0ab89905caf1815e5ec37c45ac309ab1409"
+      },
+      "digest": "0a55f7dd1f7c9844119923f7bd4ca0ab89905caf1815e5ec37c45ac309ab1409"
+    },
+    "bips": {
+      "arms": {
+        "snapshot_revision": "791b017a3364c11bfb50c7f1a68fe512f6c55a785bac0dca2e5b9ce79b8f2536",
+        "snapshot_quotient": "791b017a3364c11bfb50c7f1a68fe512f6c55a785bac0dca2e5b9ce79b8f2536",
+        "marginal_revision": "791b017a3364c11bfb50c7f1a68fe512f6c55a785bac0dca2e5b9ce79b8f2536",
+        "marginal_quotient": "791b017a3364c11bfb50c7f1a68fe512f6c55a785bac0dca2e5b9ce79b8f2536"
+      },
+      "digest": "791b017a3364c11bfb50c7f1a68fe512f6c55a785bac0dca2e5b9ce79b8f2536"
+    },
+    "gitdocs": {
+      "arms": {
+        "snapshot_revision": "c64aa3c11726ba5ab9f76f9ad830d917f8de8764497b08f8fcf78d17e2d9cd5c",
+        "snapshot_quotient": "c64aa3c11726ba5ab9f76f9ad830d917f8de8764497b08f8fcf78d17e2d9cd5c",
+        "marginal_revision": "c64aa3c11726ba5ab9f76f9ad830d917f8de8764497b08f8fcf78d17e2d9cd5c",
+        "marginal_quotient": "c64aa3c11726ba5ab9f76f9ad830d917f8de8764497b08f8fcf78d17e2d9cd5c"
+      },
+      "digest": "c64aa3c11726ba5ab9f76f9ad830d917f8de8764497b08f8fcf78d17e2d9cd5c"
+    },
+    "k8sdocs": {
+      "arms": {
+        "snapshot_revision": "c817e0e09f701d9a3ee8df0c24b7b0030cda1b75ab86bd96c995cdd2dd19bc57",
+        "snapshot_quotient": "c817e0e09f701d9a3ee8df0c24b7b0030cda1b75ab86bd96c995cdd2dd19bc57",
+        "marginal_revision": "c817e0e09f701d9a3ee8df0c24b7b0030cda1b75ab86bd96c995cdd2dd19bc57",
+        "marginal_quotient": "c817e0e09f701d9a3ee8df0c24b7b0030cda1b75ab86bd96c995cdd2dd19bc57"
+      },
+      "digest": "c817e0e09f701d9a3ee8df0c24b7b0030cda1b75ab86bd96c995cdd2dd19bc57"
+    },
+    "djangodocs": {
+      "arms": {
+        "snapshot_revision": "19943eef43c93df9987a77dfc9ce6d5a754c12e617c55f5564d5faeeeb41dce3",
+        "snapshot_quotient": "19943eef43c93df9987a77dfc9ce6d5a754c12e617c55f5564d5faeeeb41dce3",
+        "marginal_revision": "19943eef43c93df9987a77dfc9ce6d5a754c12e617c55f5564d5faeeeb41dce3",
+        "marginal_quotient": "19943eef43c93df9987a77dfc9ce6d5a754c12e617c55f5564d5faeeeb41dce3"
+      },
+      "digest": "19943eef43c93df9987a77dfc9ce6d5a754c12e617c55f5564d5faeeeb41dce3"
+    },
+    "flaskdocs": {
+      "arms": {
+        "snapshot_revision": "5459d17e3da56e32c86e3967bab8f5b55ccef05d9726747251c0f1bc9dbe2d08",
+        "snapshot_quotient": "5459d17e3da56e32c86e3967bab8f5b55ccef05d9726747251c0f1bc9dbe2d08",
+        "marginal_revision": "5459d17e3da56e32c86e3967bab8f5b55ccef05d9726747251c0f1bc9dbe2d08",
+        "marginal_quotient": "5459d17e3da56e32c86e3967bab8f5b55ccef05d9726747251c0f1bc9dbe2d08"
+      },
+      "digest": "5459d17e3da56e32c86e3967bab8f5b55ccef05d9726747251c0f1bc9dbe2d08"
+    },
+    "ap-74364": {
+      "arms": {
+        "snapshot": "07f330cc4700c2e35b081c45234effe813adf5ea2215bf7eeb91b4120345b191",
+        "bounded_anchor": "07f330cc4700c2e35b081c45234effe813adf5ea2215bf7eeb91b4120345b191"
+      },
+      "digest": "07f330cc4700c2e35b081c45234effe813adf5ea2215bf7eeb91b4120345b191"
+    }
+  },
+  "notes": [
+    "No historical result JSON was edited to produce this file.",
+    "Six of seven cohorts carry a committed query-plan digest; the AP cohort records its manifest only, because rounds 148/151/159 never wrote a plan digest."
+  ]
+}

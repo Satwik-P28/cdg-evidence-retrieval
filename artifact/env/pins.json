@@ -1,0 +1,39 @@
+{
+  "artifact": "R237 review artifact for the historical evidence replay paper",
+  "verified_environment": {
+    "os": "Ubuntu 24.04 (Linux 6.x x86_64)",
+    "python": "3.12.3 (GCC 13.3.0 build)",
+    "sqlite": "3.45.1",
+    "zstandard": "0.25.0",
+    "git": "2.43.0",
+    "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cpus": 2,
+    "memory_gb": 3
+  },
+  "sqlite_requirements": [
+    "FTS5 (contentless and ordinary tables, unicode61 tokenizer)",
+    "dbstat virtual table (byte accounting per table/page)",
+    "loadable extensions enabled (Python sqlite3.Connection.enable_load_extension)"
+  ],
+  "sqlite_compile_options_observed": "recorded per run in validation/evidence/runs/*/metadata.json (PRAGMA compile_options)",
+  "extensions": {
+    "cdgfts.so": "built from experiments/round-152/cdgfts.c with sqlite3ext.h from the vendored 3.45.1 amalgamation; sha256 printed by artifact/scripts/build_extensions.sh and recorded per run",
+    "cdgbp.so": "built from experiments/round-173/cdgbp.c, pure C, no SQLite linkage",
+    "note": "the repository .gitignore excludes *.so, so no prebuilt binary is committed; REPRODUCE.md's earlier claim that the shared objects were committed was wrong and is corrected in validation/REPRODUCE.md"
+  },
+  "container": {
+    "dockerfile": "artifact/Dockerfile",
+    "base_image": "ubuntu:24.04@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a",
+    "base_image_platform": "linux/amd64 (digest resolved 2026-11-30 from registry-1.docker.io)",
+    "build_status": "NOT BUILT - no Docker daemon or podman/buildah in the verification environment; see artifact/docker-build-attempt.log",
+    "apt_packages": "unpinned (Ubuntu 24.04 archive); the container userland is therefore not bit-reproducible"
+  },
+  "tested_platforms": ["local Linux amd64"],
+  "untested_platforms": [
+    "Linux arm64 (extension build untested; wheel hashes in requirements.lock do not cover it)",
+    "macOS (no dbstat/loadable-extension guarantee; /proc/self/io absent, so R159/R160 process-IO fields cannot be produced)",
+    "Windows (no POSIX_FADV_DONTNEED, no /proc/self/io, different extension ABI)",
+    "any architecture with a SQLite build lacking FTS5 or dbstat",
+    "the Docker image itself (never built here)"
+  ]
+}

@@ -1,0 +1,25 @@
+# Licence status of the review artifact
+
+This artifact packages a research record. **No blanket licence is granted by this
+file**, because the repository at the frozen commit declares none: the only
+licensing statement is [`LICENSE-NOTE.md`](../LICENSE-NOTE.md), which says the
+compilation may not be treated as a relicensing of any bundled third-party input.
+
+Concretely:
+
+* Original code in `experiments/`, `validation/` and `artifact/` is made available
+  for academic review and reproduction of the reported measurements. Any further
+  redistribution or reuse needs the author's permission; do not infer one from the
+  presence of this repository.
+* Third-party components keep their own licences. They are listed, with
+  attribution, in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+* **No news text or documentation corpus bytes are redistributed.** The Git
+  cohorts (CPython, BIPs, Git, Kubernetes, Django, Flask) are cloned at pinned
+  commits; the NewsEdits/AP derived text is not included. See
+  [`DATA_ACQUISITION.md`](DATA_ACQUISITION.md).
+* The SQLite amalgamation vendored under `vendor/` is public domain (SQLite's own
+  dedication), and is included only so the two C extensions can be rebuilt
+  without a network connection.
+
+If you are a rights holder and believe something here exceeds your licence, open
+an issue on the repository rather than assuming permission was granted.

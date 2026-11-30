@@ -1,0 +1,13 @@
+# Keep the image build to source + evidence, never local state.
+.git
+.venv
+venv
+corpora
+artifact/build
+**/__pycache__
+**/*.pyc
+.pytest_cache
+validation/evidence/runs
+dist
+*.log
+!artifact/docker-build-attempt.log

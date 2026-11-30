@@ -15,7 +15,7 @@ LOCATED     the audit searches the committed result file for the exact published
 Every entry records the git commit that last touched its source file, so the
 claim can be pinned to a revision rather than to a moving branch tip.
 """
-import json, subprocess, sys, datetime, platform, sqlite3
+import argparse, json, subprocess, sys, datetime, platform, sqlite3
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -262,7 +262,16 @@ def evaluate():
     return rows
 
 
-def main():
+def main(argv=None):
+    global ROOT
+    p = argparse.ArgumentParser(description="R206 publication evidence audit (fail-closed).")
+    p.add_argument("--root", type=Path, default=ROOT,
+                   help="repository root to audit (default: this checkout)")
+    p.add_argument("--out", type=Path, default=None,
+                   help="write FINAL_RESULTS.json here instead of research/FINAL_RESULTS.json")
+    a = p.parse_args(argv)
+    ROOT = a.root.resolve()
+    out_path = a.out if a.out is not None else ROOT / "research/FINAL_RESULTS.json"
     rows = evaluate()
     summary = {}
     for r in rows:
@@ -302,13 +311,23 @@ def main():
             "independent human reproduction: none; all reruns are automated",
             "PISA / FastPFor / full TimIR / WikECD service parity: not executed in this round",
         ])
-    path = ROOT / "research/FINAL_RESULTS.json"
-    path.write_text(json.dumps(out, indent=2) + "\n")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps(summary))
     for r in rows:
         if r["status"] not in ("MET", "LOCATED"):
             print("AUDIT_ISSUE", r["id"], r["status"], r.get("error", ""), r["source"], r.get("path"))
+    # Fail-closed: an unreadable input (ERROR), a re-derivation that disagrees
+    # (MISMATCH/FAIL) or a missing located integer (NOT FOUND) is a defect. The
+    # earlier behaviour exited 0 regardless, so CI could not see a broken claim.
+    errors = sum(v for k, v in summary.items() if k == "ERROR")
+    defects = sum(v for k, v in summary.items() if k in ("MISMATCH", "FAIL", "NOT FOUND"))
+    if errors:
+        return 2
+    if defects:
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
