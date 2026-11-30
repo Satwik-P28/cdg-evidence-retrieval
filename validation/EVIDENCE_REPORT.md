@@ -127,12 +127,17 @@ build, hash-locked dependencies (installed successfully in a clean venv with
 (`DOCKER_BUILD=NOT_RUN (no docker executable)`). The Dockerfile is therefore
 **unverified**, not "working".
 
-The reviewer archive builds and passes its own anonymity audit:
-`dist/reviewer-archive-a67259b54421.tar.gz`, 1,254 files, 1,230 text files
-scanned, **0 identity hits**, no `.git`, no remote URLs, no absolute workspace
-paths; third-party notices and DOIs are retained; the redaction map is kept out of
-the archive. It has **not** been uploaded anywhere: conference rules for public
-artifact hosting have not been checked.
+The reviewer archive builds and passes its own anonymity audit. Verified at commit
+`c884113` (`dist/reviewer-archive-c8841139b865.tar.gz`, SHA-256
+`61523c221097c90d68e6c611e2660adbedf4afe88664c95ab6b8a3ae7c73d9d5`, 1,257 files,
+1,233 text files scanned, **0 identity hits**). It contains no `.git`, no remote
+URL, no absolute workspace path; third-party notices and DOIs are retained; the
+redaction map stays outside the archive. It was extracted to a different directory
+and run there with the hash-locked environment: 24 tests, the audit (`36 + 8`) and
+the cohort/receipt check all passed. The archive filename follows the head commit,
+so rebuilding on a later commit intentionally yields a different digest. It has
+**not** been uploaded anywhere: conference rules for public artifact hosting have
+not been checked.
 
 ## 3. Gate 1 — primary real-data re-execution
 
