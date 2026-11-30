@@ -1,0 +1,51 @@
+name: R242 fail-closed checks
+
+# Runs the round's own verifier and the independent reference pipeline on a machine
+# that did not prepare the results. No corpus data is present, so this is not a corpus
+# reproduction and does not claim one.
+on:
+  push:
+    branches:
+      - "research/round-242-*"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install codec dependency
+        run: python -m pip install zstandard==0.25.0
+      - name: Build SQLite extensions from the vendored amalgamation
+        run: PYTHON=python bash artifact/scripts/build_extensions.sh
+      - name: Fail-closed verification of every R242 result file
+        run: python validation/r242_verify.py
+      - name: Regenerate tables from raw JSON
+        run: python experiments/round-242/tables.py
+      - name: Independent reference pipeline
+        env:
+          PYTHONPATH: ${{ github.workspace }}/experiments/round-242:${{ github.workspace }}/experiments/round-206:${{ github.workspace }}/experiments/round-131:${{ github.workspace }}/experiments/round-132:${{ github.workspace }}/experiments/round-120:${{ github.workspace }}/experiments/round-119:${{ github.workspace }}/experiments/round-117:${{ github.workspace }}/experiments/round-116:${{ github.workspace }}/experiments/round-115:${{ github.workspace }}/experiments/round-151:${{ github.workspace }}/experiments/round-147:${{ github.workspace }}/experiments/round-146:${{ github.workspace }}/experiments/round-137
+        run: |
+          set -euo pipefail
+          python experiments/round-242/reference/gen_histories.py --out /tmp/fixture.json
+          python experiments/round-242/reference/production_histories.py \
+            --histories /tmp/fixture.json --extension artifact/build/cdgfts.so \
+            --out /tmp/production.json
+          node experiments/round-242/reference/reference_v2.mjs \
+            /tmp/fixture.json /tmp/production.json /tmp/reference.json
+      - name: Upload verification and reference receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r242-verification
+          path: |
+            research/round-242/raw/verification.json
+            /tmp/reference.json
+          if-no-files-found: warn
