@@ -58,6 +58,7 @@ def get(params):
 
 def fetch(title, depth):
     revs, cont = [], {}
+    skipped = []
     while len(revs) < depth:
         params = dict(PARAMS, titles=title)
         params.update(cont)
@@ -69,7 +70,13 @@ def fetch(title, depth):
             slot = rev.get("slots", {}).get("main", {})
             content = slot.get("content")
             if content is None:
-                raise SystemExit("no main-slot content for %s@%s" % (title, rev["revid"]))
+                # The API withholds main-slot content for a suppressed revision. Skip it
+                # and record the skip rather than aborting the whole article: this is a
+                # data-acquisition rule, fixed on the first fetch attempt's failure and
+                # applied to every article, not a selection made by looking at an outcome.
+                skipped.append({"revid": rev["revid"], "timestamp": rev["timestamp"],
+                                "reason": "main-slot content withheld by the API"})
+                continue
             revs.append({"title": title, "revid": rev["revid"], "parentid": rev.get("parentid"),
                          "timestamp": rev["timestamp"], "api_sha1": rev.get("sha1"),
                          "api_size": rev.get("size"), "content": content})
@@ -79,7 +86,7 @@ def fetch(title, depth):
             break
         cont = payload["continue"]
     revs.reverse()
-    return revs
+    return revs, skipped
 
 
 def main():
@@ -96,7 +103,7 @@ def main():
         "articles": [],
     }
     for title in ARTICLES:
-        revs = fetch(title, DEPTH)
+        revs, skipped = fetch(title, DEPTH)
         stem = hashlib.sha256(title.encode()).hexdigest()[:12]
         path = a.out / (stem + ".jsonl")
         with path.open("w", encoding="utf-8") as fh:
@@ -108,6 +115,7 @@ def main():
             "last_revid": revs[-1]["revid"] if revs else None,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
             "raw_bytes": sum(len(r["content"].encode("utf-8")) for r in revs),
+            "skipped_revisions": skipped,
         })
         print("fetched", title, len(revs), manifest["articles"][-1]["sha256"], flush=True)
         time.sleep(1.0)
