@@ -1,23 +1,23 @@
 {
-  "archive": "reviewer-archive-86bad676a873.tar.gz",
-  "sha256": "ed271e6a4616ffd6777de46167e01f520ea23a68ca44a5137d0bd969eaad9dd9",
-  "archive_bytes": 9144079,
-  "extraction": "/tmp/r238-archive-su4baatk/extract/cdg-review",
+  "archive": "reviewer-archive-aa95ee0c6a17.tar.gz",
+  "sha256": "1bbfdcbfd3e22225d46a0226a5fb972e1d884c313ee6d9f0664860f1ab05948e",
+  "archive_bytes": 9146090,
+  "extraction": "/tmp/r238-archive-ryxkkwwp/extract/cdg-review",
   "checks": [
     {
       "check": "archive_build_exit_zero",
       "ok": true,
-      "detail": "{\n  \"archive\": \"/tmp/r238-archive-su4baatk/dist/reviewer-archive-86bad676a873.tar.gz\",\n  \"sha256\": \"ed271e6a4616ffd6777de46167e01f520ea23a68ca44a5137d0bd969eaad9dd9\",\n  \"files\": 1265,\n  \"text_files_scanned\": 1265,\n  \"leaks\": [],\n  \"anonymity\": \"PASS\"\n}\n{\"archive\": \"/tmp/r238-archive-su4baatk/dist/reviewer-archive-86bad676a873.tar.gz\", \"sha256\": \"ed271e6a4616ffd6777de46167e01f520ea23a68ca44a5137d0bd969eaad9dd9\", \"files\": 1265, \"text_files_scanned\": 1265, \"anonymity\": \"PASS\"}\n"
+      "detail": "{\n  \"archive\": \"/tmp/r238-archive-ryxkkwwp/dist/reviewer-archive-aa95ee0c6a17.tar.gz\",\n  \"sha256\": \"1bbfdcbfd3e22225d46a0226a5fb972e1d884c313ee6d9f0664860f1ab05948e\",\n  \"files\": 1266,\n  \"text_files_scanned\": 1266,\n  \"leaks\": [],\n  \"anonymity\": \"PASS\"\n}\n{\"archive\": \"/tmp/r238-archive-ryxkkwwp/dist/reviewer-archive-aa95ee0c6a17.tar.gz\", \"sha256\": \"1bbfdcbfd3e22225d46a0226a5fb972e1d884c313ee6d9f0664860f1ab05948e\", \"files\": 1266, \"text_files_scanned\": 1266, \"anonymity\": \"PASS\"}\n"
     },
     {
       "check": "archive_exists",
       "ok": true,
-      "detail": "/tmp/r238-archive-su4baatk/dist/reviewer-archive-86bad676a873.tar.gz"
+      "detail": "/tmp/r238-archive-ryxkkwwp/dist/reviewer-archive-aa95ee0c6a17.tar.gz"
     },
     {
       "check": "sidecar_matches_tarball",
       "ok": true,
-      "detail": "sidecar=ed271e6a4616ffd6777de46167e01f520ea23a68ca44a5137d0bd969eaad9dd9 recomputed=ed271e6a4616ffd6777de46167e01f520ea23a68ca44a5137d0bd969eaad9dd9"
+      "detail": "sidecar=1bbfdcbfd3e22225d46a0226a5fb972e1d884c313ee6d9f0664860f1ab05948e recomputed=1bbfdcbfd3e22225d46a0226a5fb972e1d884c313ee6d9f0664860f1ab05948e"
     },
     {
       "check": "required_members_present",
@@ -37,7 +37,7 @@
     {
       "check": "extraction_root",
       "ok": true,
-      "detail": "/tmp/r238-archive-su4baatk/extract/cdg-review"
+      "detail": "/tmp/r238-archive-ryxkkwwp/extract/cdg-review"
     },
     {
       "check": "pinned_files_identical",
@@ -47,7 +47,7 @@
     {
       "check": "extracted_smoke_exit_zero",
       "ok": true,
-      "detail": "bash /tmp/r238-archive-su4baatk/extract/cdg-review/artifact/scripts/build_extensions.sh\nextension_load_ok sqlite=3.45.1\nsqlite_amalgamation_sha256=5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4\n6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4  /tmp/r238-archive-su4baatk/extract/cdg-review/artifact/build/cdgfts.so\n96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a  /tmp/r238-archive-su4baatk/extract/cdg-review/artifact/build/cdgbp.so\ngcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python -m pytest -q /tmp/r238-archive-su4baatk/extract/cdg-review/experiments/round-206/tests\n........................                                                 [100%]\n24 passed in 0.90s\nmkdir -p /tmp/r238-archive-su4baatk/extract/cdg-review/validation/evidence/audit\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-su4baatk/extract/cdg-review/experiments/round-206/audit.py --out /tmp/r238-archive-su4baatk/extract/cdg-review/validation/evidence/audit/FINAL_RESULTS.json\n{\"MET\": 36, \"LOCATED\": 8}\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-su4baatk/extract/cdg-review/validation/verify_evidence.py\n{\"cohorts\": 7, \"receipts\": 7, \"problems\": [], \"cohorts_without_plan\": [\"ap-74364\"]}\nSMOKE_OK\n"
+      "detail": "bash /tmp/r238-archive-ryxkkwwp/extract/cdg-review/artifact/scripts/build_extensions.sh\nextension_load_ok sqlite=3.45.1\nsqlite_amalgamation_sha256=5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4\n6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4  /tmp/r238-archive-ryxkkwwp/extract/cdg-review/artifact/build/cdgfts.so\n96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a  /tmp/r238-archive-ryxkkwwp/extract/cdg-review/artifact/build/cdgbp.so\ngcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python -m pytest -q /tmp/r238-archive-ryxkkwwp/extract/cdg-review/experiments/round-206/tests\n........................                                                 [100%]\n24 passed in 1.03s\nmkdir -p /tmp/r238-archive-ryxkkwwp/extract/cdg-review/validation/evidence/audit\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-ryxkkwwp/extract/cdg-review/experiments/round-206/audit.py --out /tmp/r238-archive-ryxkkwwp/extract/cdg-review/validation/evidence/audit/FINAL_RESULTS.json\n{\"MET\": 36, \"LOCATED\": 8}\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-ryxkkwwp/extract/cdg-review/validation/verify_evidence.py\n{\"cohorts\": 7, \"receipts\": 7, \"problems\": [], \"cohorts_without_plan\": [\"ap-74364\"]}\nSMOKE_OK\n"
     },
     {
       "check": "extracted_smoke_marker",
@@ -63,9 +63,9 @@
       "smoke",
       "PY=/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python"
     ],
-    "cwd": "/tmp/r238-archive-su4baatk/extract/cdg-review",
+    "cwd": "/tmp/r238-archive-ryxkkwwp/extract/cdg-review",
     "returncode": 0,
-    "stdout": "bash /tmp/r238-archive-su4baatk/extract/cdg-review/artifact/scripts/build_extensions.sh\nextension_load_ok sqlite=3.45.1\nsqlite_amalgamation_sha256=5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4\n6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4  /tmp/r238-archive-su4baatk/extract/cdg-review/artifact/build/cdgfts.so\n96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a  /tmp/r238-archive-su4baatk/extract/cdg-review/artifact/build/cdgbp.so\ngcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python -m pytest -q /tmp/r238-archive-su4baatk/extract/cdg-review/experiments/round-206/tests\n........................                                                 [100%]\n24 passed in 0.90s\nmkdir -p /tmp/r238-archive-su4baatk/extract/cdg-review/validation/evidence/audit\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-su4baatk/extract/cdg-review/experiments/round-206/audit.py --out /tmp/r238-archive-su4baatk/extract/cdg-review/validation/evidence/audit/FINAL_RESULTS.json\n{\"MET\": 36, \"LOCATED\": 8}\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-su4baatk/extract/cdg-review/validation/verify_evidence.py\n{\"cohorts\": 7, \"receipts\": 7, \"problems\": [], \"cohorts_without_plan\": [\"ap-74364\"]}\nSMOKE_OK\n",
+    "stdout": "bash /tmp/r238-archive-ryxkkwwp/extract/cdg-review/artifact/scripts/build_extensions.sh\nextension_load_ok sqlite=3.45.1\nsqlite_amalgamation_sha256=5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4\n6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4  /tmp/r238-archive-ryxkkwwp/extract/cdg-review/artifact/build/cdgfts.so\n96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a  /tmp/r238-archive-ryxkkwwp/extract/cdg-review/artifact/build/cdgbp.so\ngcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python -m pytest -q /tmp/r238-archive-ryxkkwwp/extract/cdg-review/experiments/round-206/tests\n........................                                                 [100%]\n24 passed in 1.03s\nmkdir -p /tmp/r238-archive-ryxkkwwp/extract/cdg-review/validation/evidence/audit\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-ryxkkwwp/extract/cdg-review/experiments/round-206/audit.py --out /tmp/r238-archive-ryxkkwwp/extract/cdg-review/validation/evidence/audit/FINAL_RESULTS.json\n{\"MET\": 36, \"LOCATED\": 8}\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-ryxkkwwp/extract/cdg-review/validation/verify_evidence.py\n{\"cohorts\": 7, \"receipts\": 7, \"problems\": [], \"cohorts_without_plan\": [\"ap-74364\"]}\nSMOKE_OK\n",
     "stderr": ""
   },
   "verdict": "PASS",

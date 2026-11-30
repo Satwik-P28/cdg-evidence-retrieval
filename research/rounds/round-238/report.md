@@ -174,7 +174,12 @@ request asked for. It builds the tarball, then treats it as hostile input:
 
 Verdict at the head of this round: `PASS`, 10 checks, 0 failures. `make
 verify-archive` and the new `R238 artifact checks` workflow run it, so it is not a
-local-only claim.
+local-only claim: on `ubuntu-latest` at `aa95ee0c6a17` the workflow's own step
+"Reviewer archive reproduces from a clean extraction" passed (run
+[46397885014](https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46397885014)),
+and the pre-existing research suite passed in the same push (run
+[46397884898](https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46397884898)).
+CI has no corpus data, so nothing there is a cohort reproduction.
 
 ## 5. Clean extracted-archive reproduction
 

@@ -166,11 +166,25 @@ author's tooling.
 | cold-cache or device-level I/O | **NOT RUN** — no instrumentation |
 | independent human reproduction | **PENDING** — no reviewer |
 
-### 6.1 CI status
+### 6.1 CI status (actual, not predicted)
 
-Recorded from the actual workflow runs after the branch was pushed; see
-`validation/EVIDENCE_REPORT_R238.md` §6.1 in the final commit, and the run URLs in
-`validation/evidence/ci-r238.json`.
+Pushed branch `research/round-238-deadline-repro` at
+**`aa95ee0c6a17bbda5d838dcc1d462063f354312f`**. Both workflows ran and passed:
+
+| workflow | conclusion | run |
+|---|---|---|
+| R238 artifact checks (new) | **success** | https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46397885014 |
+| CDG research checks (pre-existing suite) | **success** | https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46397884898 |
+
+The new job installs the hash-locked requirements on `ubuntu-latest`/Python 3.12,
+runs `make smoke`, regenerates the tables, then runs
+`validation/verify_reviewer_archive.py` — so the archive is rebuilt, extracted into a
+new directory and **its own smoke executed on a machine that is not the machine that
+prepared it**. No corpus data is in CI, so no cohort ran there: CI success is not a
+reproduction claim and is not reported as one elsewhere in this file.
+
+These conclusions were read back from the GitHub Actions API after the push, not
+predicted; the full job and step records are in `validation/evidence/ci-r238.json`.
 
 ## 7. How to re-run
 

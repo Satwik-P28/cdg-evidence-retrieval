@@ -1,0 +1,269 @@
+{
+  "generated_utc": "2026-11-30T10:15:09+00:00",
+  "repository": "Satwik-P28/cdg-evidence-retrieval",
+  "branch": "research/round-238-deadline-repro",
+  "head_sha": "aa95ee0c6a17bbda5d838dcc1d462063f354312f",
+  "source": "GitHub Actions REST API, polled after the push; conclusions are GitHub's, not predicted",
+  "runs": [
+    {
+      "workflow": "R238 artifact checks",
+      "run_id": 46397885014,
+      "url": "https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46397885014",
+      "head_sha": "aa95ee0c6a17bbda5d838dcc1d462063f354312f",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-30T10:12:58Z",
+      "updated_at": "2026-11-30T10:13:21Z",
+      "jobs": [
+        {
+          "name": "smoke",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Install hash-locked dependencies",
+              "conclusion": "success"
+            },
+            {
+              "name": "Environment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Offline smoke (extensions + 24 tests + audit + cohort/receipt check)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Tables regenerate from raw JSON",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reviewer archive reproduces from a clean extraction",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload the archive verification receipt",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "workflow": "CDG research checks",
+      "run_id": 46397884898,
+      "url": "https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46397884898",
+      "head_sha": "aa95ee0c6a17bbda5d838dcc1d462063f354312f",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-30T10:12:58Z",
+      "updated_at": "2026-11-30T10:14:15Z",
+      "jobs": [
+        {
+          "name": "correctness-and-microbench",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Environment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Earlier Python correctness suites (R32, R35-37)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Earlier Node correctness suites (R38-41)",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 42 regression tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 43 regression tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 43 quick correctness benchmark",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 43 full comparison",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 44 regression tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 44 quick comparison",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 44 full comparison",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 45 retrieval and temporal correctness tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 45 gold-ID-blind temporal retrieval evaluation",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 46 lossless history regression tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 46 authentic source-history compression comparison",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 47 packed-manifest tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 47 serialized archive benchmark",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 48 source receipt and FTS bridge tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 48 integrated source-evidence retrieval",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 49 FTS5 detail correctness tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 49 historical index density and phrase benchmark",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 50 tiered retrieval correctness tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 50 tiered historical FTS index experiment",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 51 historical LRU tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 51 synthetic historical-query traces",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 52 LRU source-span lookup tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 52 scan vs point vs batched spans",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 25 original retrieval unit tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 53 independent metric mapping tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 53 SHA-pinned HotpotQA Python full-data reproduction",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 54 fixed heldout policy tests",
+              "conclusion": "success"
+            },
+            {
+              "name": "Round 54 independently heldout HotpotQA dev retrieval",
+              "conclusion": "success"
+            },
+            {
+              "name": "Report Round 43 aggregate",
+              "conclusion": "success"
+            },
+            {
+              "name": "Upload numerical artifacts",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/setup-python@v5",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post Run actions/checkout@v4",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": {
+    "verified_in_ci": [
+      "extension build from the vendored amalgamation",
+      "24 tests",
+      "fail-closed audit (36 MET + 8 LOCATED)",
+      "7 cohort identities + 7 receipt sets",
+      "tables regenerate from raw JSON",
+      "reviewer archive builds, extracts to a new directory and runs its own smoke there"
+    ],
+    "not_in_ci": [
+      "any corpus cohort (no corpus data in CI)",
+      "AP cohort",
+      "Docker image",
+      "TimIR/MonetDB/Lucene, WikECD",
+      "independent human reproduction"
+    ]
+  },
+  "note": "CI success is not a reproduction claim. It shows the offline core and the extracted-archive check pass on a different machine from the one that prepared the artifact."
+}
