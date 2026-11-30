@@ -287,6 +287,22 @@ and this report claims no ACM badge.
 | cold-cache or device-level I/O | **NOT RUN** — no instrumentation |
 | independent human reproduction | **PENDING** — no reviewer |
 
+### 7.1 CI status (actual, not predicted)
+
+Pushed branch `research/round-237-repro-verification`. Two GitHub Actions
+workflows ran and **both passed**:
+
+| workflow | head | conclusion | run |
+|---|---|---|---|
+| R237 artifact checks (new) | `2271506` | **success** | https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46376988494 |
+| CDG research checks (pre-existing suite) | `2271506` | **success** | https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46376988445 |
+| CDG research checks (pre-existing suite) | `c44eae8` | **success** | https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/46376660128 |
+
+The new job installs the hash-locked dependencies and runs `make smoke` on
+`ubuntu-latest`/Python 3.12, so the offline core is verified on a machine that is
+not this one. It does **not** run the corpus cohorts (no corpus data in CI), so CI
+success is not a reproduction claim.
+
 ## 8. Limits and disclosure
 
 * This is **automated re-execution** by the same tooling that produced the
