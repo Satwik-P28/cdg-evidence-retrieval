@@ -1,0 +1,11 @@
+gate,baseline,status,note
+2.1,native Git pack depth 1/8/50 (matched R132 schema),EXECUTED,storage and logical decode measured; entry headers charged; finalized read-only
+2.1,pinned TimIR DAO SQL on MonetDB 11.55.7,NOT_RUN,"a MonetDB 11.55.7 server and the pinned upstream checkout are both absent; R140's committed component result is audited, not re-executed"
+2.1,native Lucene 8.4.1 reference index,NOT_RUN,"no JVM in this image, so neither javac nor the Lucene jars can run"
+2.2,WikECD 0.1.1 native compressor/retriever,NOT_RUN,the WikECD package is not vendored and is not installable offline; R135's mostly-literal setting never established a tuned frontier
+2.2,"licensed, prospectively frozen Wikipedia revision cohort",NOT_RUN,requires a licensed Wikipedia history export that is not present; no selection was frozen because the cohort could not be acquired
+2.2,independent Zstandard-6 screens and bounded CDG arms,EXECUTED,
+2.3,24-cell budget sweep (alpha x beta) on R151/R159 schema,NOT_RUN,"the alpha/beta knobs are not implemented in the frozen R151 writer; a sweep would require new code, which this round does not add. No frontier is claimed."
+0,container image build by digest,NOT_RUN,no Docker CLI or daemon in the verification environment
+1,"AP/NewsEdits 74,364-revision cohort",NOT_RUN,NewsEdits AP database not downloadable here; see artifact/DATA_ACQUISITION.md
+3,independent human review,NOT_RUN,pending; no unaffiliated person has executed the artifact

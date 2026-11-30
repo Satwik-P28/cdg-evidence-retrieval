@@ -1,0 +1,445 @@
+{
+  "description": "five fresh builds per corpus; descriptive only",
+  "corpora": {
+    "flaskdocs": {
+      "corpus": "flaskdocs",
+      "builds": 5,
+      "labels": {
+        "order": "fixed arm order per build (not randomised)",
+        "samples_per_build": "64 source reads, 32 rank queries, 3 batch replays",
+        "cache": "warm and advisory-reopen reported separately; no cold-cache claim"
+      },
+      "arms": {
+        "snapshot_revision": {
+          "append_median_us": {
+            "n": 5,
+            "median": 1386.803,
+            "min": 1246.085,
+            "max": 1760.688
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 3709.203,
+            "min": 2838.104,
+            "max": 4996.064
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 369.41700000000003,
+            "min": 351.8875,
+            "max": 409.172
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 645.942,
+            "min": 622.85,
+            "max": 738.067
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 1631.171,
+            "min": 1236.4724999999999,
+            "max": 1700.7705
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 2069.643,
+            "min": 1762.199,
+            "max": 3030.849
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 89497600,
+            "min": 89497600,
+            "max": 89497600
+          }
+        },
+        "snapshot_quotient": {
+          "append_median_us": {
+            "n": 5,
+            "median": 1517.025,
+            "min": 1454.876,
+            "max": 1656.442
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 4083.83,
+            "min": 3699.339,
+            "max": 4470.455
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 429.92650000000003,
+            "min": 409.217,
+            "max": 519.7225
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 768.643,
+            "min": 728.07,
+            "max": 921.434
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 1747.167,
+            "min": 1467.261,
+            "max": 1951.99
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 2473.374,
+            "min": 2092.576,
+            "max": 2976.554
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 100921344,
+            "min": 100921344,
+            "max": 100921344
+          }
+        },
+        "marginal_revision": {
+          "append_median_us": {
+            "n": 5,
+            "median": 1747.74,
+            "min": 1608.705,
+            "max": 1840.0
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 4550.787,
+            "min": 4084.54,
+            "max": 4940.625
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 437.00199999999995,
+            "min": 416.0295,
+            "max": 571.1385
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 878.948,
+            "min": 818.747,
+            "max": 1749.221
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 1529.1575,
+            "min": 1291.8225,
+            "max": 1712.2289999999998
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 2215.106,
+            "min": 1864.642,
+            "max": 2355.899
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 87896064,
+            "min": 87896064,
+            "max": 87896064
+          }
+        },
+        "marginal_quotient": {
+          "append_median_us": {
+            "n": 5,
+            "median": 1733.501,
+            "min": 1630.758,
+            "max": 1842.5
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 4191.636,
+            "min": 3596.518,
+            "max": 4739.315
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 476.695,
+            "min": 458.985,
+            "max": 509.79550000000006
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 911.607,
+            "min": 905.196,
+            "max": 2045.582
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 1875.8375,
+            "min": 1453.4,
+            "max": 3142.6825
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 2565.48,
+            "min": 1997.768,
+            "max": 4845.729
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 99237888,
+            "min": 99237888,
+            "max": 99237888
+          }
+        }
+      },
+      "byte_determinism": {
+        "snapshot_revision": [
+          5070188
+        ],
+        "snapshot_quotient": [
+          5148012
+        ],
+        "marginal_revision": [
+          3383025
+        ],
+        "marginal_quotient": [
+          3460849
+        ]
+      },
+      "rss_kib": {
+        "n": 5,
+        "median": 50180,
+        "min": 50108,
+        "max": 50220
+      },
+      "durations_s": {
+        "n": 5,
+        "median": 20.47,
+        "min": 19.983,
+        "max": 22.903
+      },
+      "run_ids": [
+        "R237-C2-flask-build1",
+        "R237-C2-flask-build2",
+        "R237-C2-flask-build3",
+        "R237-C2-flask-build4",
+        "R237-C2-flask-build5"
+      ]
+    },
+    "djangodocs": {
+      "corpus": "djangodocs",
+      "builds": 5,
+      "labels": {
+        "order": "fixed arm order per build (not randomised)",
+        "samples_per_build": "64 source reads, 32 rank queries, 3 batch replays",
+        "cache": "warm and advisory-reopen reported separately; no cold-cache claim"
+      },
+      "arms": {
+        "snapshot_revision": {
+          "append_median_us": {
+            "n": 5,
+            "median": 2506.004,
+            "min": 2313.527,
+            "max": 2578.82
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 7456.893,
+            "min": 6914.903,
+            "max": 8714.409
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 608.81,
+            "min": 530.7325000000001,
+            "max": 889.7635
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 1126.888,
+            "min": 855.649,
+            "max": 1993.976
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 1522.604,
+            "min": 1475.6725000000001,
+            "max": 2629.154
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 2081.599,
+            "min": 1903.924,
+            "max": 4235.061
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 129458176,
+            "min": 129458176,
+            "max": 129458176
+          }
+        },
+        "snapshot_quotient": {
+          "append_median_us": {
+            "n": 5,
+            "median": 2290.695,
+            "min": 2179.238,
+            "max": 2637.626
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 7092.378,
+            "min": 6819.004,
+            "max": 8245.99
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 719.8815,
+            "min": 567.806,
+            "max": 1149.324
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 1294.372,
+            "min": 874.79,
+            "max": 2317.164
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 1917.6895,
+            "min": 1579.3175,
+            "max": 2236.3745
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 2995.154,
+            "min": 2278.429,
+            "max": 3468.537
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 142684160,
+            "min": 142684160,
+            "max": 142684160
+          }
+        },
+        "marginal_revision": {
+          "append_median_us": {
+            "n": 5,
+            "median": 2589.762,
+            "min": 2304.706,
+            "max": 3080.888
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 9237.781,
+            "min": 6859.458,
+            "max": 9753.76
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 716.739,
+            "min": 660.096,
+            "max": 1194.6889999999999
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 1243.127,
+            "min": 1160.892,
+            "max": 3302.846
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 2069.826,
+            "min": 1702.1325000000002,
+            "max": 3241.1275
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 5200.961,
+            "min": 2438.867,
+            "max": 11101.969
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 124547072,
+            "min": 124547072,
+            "max": 124547072
+          }
+        },
+        "marginal_quotient": {
+          "append_median_us": {
+            "n": 5,
+            "median": 2556.415,
+            "min": 2263.14,
+            "max": 2981.766
+          },
+          "append_p95_us": {
+            "n": 5,
+            "median": 8329.591,
+            "min": 6656.035,
+            "max": 9130.701
+          },
+          "warm_rank_median_us": {
+            "n": 5,
+            "median": 757.3015,
+            "min": 636.6904999999999,
+            "max": 791.3045
+          },
+          "warm_rank_p95_us": {
+            "n": 5,
+            "median": 1360.853,
+            "min": 1113.644,
+            "max": 1394.415
+          },
+          "reopen_advised_rank_median_us": {
+            "n": 5,
+            "median": 2003.5610000000001,
+            "min": 1721.7510000000002,
+            "max": 2334.2780000000002
+          },
+          "reopen_advised_rank_p95_us": {
+            "n": 5,
+            "median": 3009.246,
+            "min": 2550.574,
+            "max": 4436.2
+          },
+          "ingestion_write_bytes": {
+            "n": 5,
+            "median": 137043968,
+            "min": 137043968,
+            "max": 137043968
+          }
+        }
+      },
+      "byte_determinism": {
+        "snapshot_revision": [
+          11779776
+        ],
+        "snapshot_quotient": [
+          11845312
+        ],
+        "marginal_revision": [
+          6834858
+        ],
+        "marginal_quotient": [
+          6900394
+        ]
+      },
+      "rss_kib": {
+        "n": 5,
+        "median": 180912,
+        "min": 180680,
+        "max": 181008
+      },
+      "durations_s": {
+        "n": 5,
+        "median": 40.756,
+        "min": 38.988,
+        "max": 47.382
+      },
+      "run_ids": [
+        "R237-C2-django-build1",
+        "R237-C2-django-build2",
+        "R237-C2-django-build3",
+        "R237-C2-django-build4",
+        "R237-C2-django-build5"
+      ]
+    }
+  }
+}

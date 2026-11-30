@@ -65,7 +65,9 @@ def is_text(path):
 def redact(text, rel, applied):
     for pattern, label in IDENTITY_PATTERNS:
         for m in set(pattern.findall(text)):
-            applied.setdefault(label, {}).setdefault(m, m)
+            applied.setdefault(label, {}).setdefault(m, dict(original=m, placeholder=f"<{label.upper()}>",
+                                                            files=[]))
+            applied[label][m]["files"] = sorted(set(applied[label][m]["files"] + [rel]))[:5]
             text = text.replace(m, f"<{label.upper()}>")
     return text
 
@@ -93,10 +95,11 @@ def build(out_dir):
                  "The original repository keeps the author's provenance. This reviewer copy",
                  "replaces identity-bearing strings with fixed placeholders so the content can be",
                  "judged without them. No evidence file, measurement or attribution was edited;",
-                 "only identifiers were masked.", "",
-                 "| placeholder | distinct values replaced |", "|---|---:|"]
+                 "only identifiers were masked, consistently within the copy.", "",
+                 "| placeholder | distinct values replaced | example files |", "|---|---:|---|"]
         for label, mapping in sorted(applied.items()):
-            lines.append(f"| `<{label.upper()}>` | {len(mapping)} |")
+            example = sorted({f for v in mapping.values() for f in v["files"]})[:3]
+            lines.append(f"| `<{label.upper()}>` | {len(mapping)} | {', '.join(example)} |")
         lines += ["", "Third-party licences, project names, DOIs and upstream URLs are unchanged.",
                   "No Git metadata, remote URL, commit author identity or local path is included.",
                   "", "This repository was produced with substantial AI-agent assistance; that fact is",

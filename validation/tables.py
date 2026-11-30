@@ -22,7 +22,9 @@ EVID = ROOT / "validation" / "evidence"
 
 
 def load(path, default=None):
-    p = path if path.is_absolute() else ROOT / path
+    p = Path(path)
+    if not p.is_absolute():
+        p = ROOT / p
     if not p.exists():
         return default
     return json.loads(p.read_text())

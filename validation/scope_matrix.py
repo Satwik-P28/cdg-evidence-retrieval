@@ -21,14 +21,22 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "validation" / "evidence" / "gate2-attempts.json"
 
 
+def scrub(text):
+    """Keep failure evidence usable without carrying local absolute paths."""
+    return (text.replace(str(ROOT), "<repo>")
+                .replace(str(Path(sys.executable)), "python")
+                .replace(sys.executable, "python"))
+
+
 def probe(cmd):
     """Run a diagnostic command and keep its real output."""
+    shown = ["python" if c == sys.executable else c for c in cmd]
     if shutil.which(cmd[0]) is None:
-        return dict(command=" ".join(cmd), returncode=None,
+        return dict(command=" ".join(shown), returncode=None,
                     output=f"{cmd[0]}: executable not found")
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-    return dict(command=" ".join(cmd), returncode=p.returncode,
-                output=(p.stdout + p.stderr).strip()[:2000])
+    return dict(command=" ".join(shown), returncode=p.returncode,
+                output=scrub((p.stdout + p.stderr).strip())[:2000])
 
 
 def build():

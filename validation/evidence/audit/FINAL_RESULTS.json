@@ -1,0 +1,994 @@
+{
+  "round": 184,
+  "generated_utc": "2026-11-30T07:47:50+00:00",
+  "git_head": "a67259b544216693de1184ecfa70cd5fcba34976",
+  "environment": {
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64"
+  },
+  "tiers": {
+    "RECOMPUTED": "value re-derived from the raw result file",
+    "LOCATED": "published integer located in a committed result file, not re-derived"
+  },
+  "summary": {
+    "MET": 36,
+    "LOCATED": 8
+  },
+  "claims": [
+    {
+      "id": "M1",
+      "statement": "Full-AP matched snapshot archive is 245,412,623 B (n=74,364).",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-148/results-74364.json",
+      "expected": 245412623,
+      "commit": "cd24e2608ab0cd8608d107011e026db38fff0798",
+      "path": "policies.snapshot.total_archive_bytes",
+      "observed": 245412623,
+      "status": "MET"
+    },
+    {
+      "id": "M2",
+      "statement": "Full-AP bounded-anchor archive is 220,334,630 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-148/results-74364.json",
+      "expected": 220334630,
+      "commit": "cd24e2608ab0cd8608d107011e026db38fff0798",
+      "path": "policies.bounded_anchor.total_archive_bytes",
+      "observed": 220334630,
+      "status": "MET"
+    },
+    {
+      "id": "M3",
+      "statement": "Bounded anchors save 10.22% of the complete archive vs matched snapshots.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-148/results-74364.json",
+      "expected": 10.22,
+      "commit": "cd24e2608ab0cd8608d107011e026db38fff0798",
+      "path": "policies",
+      "observed": 10.218705416795126,
+      "status": "MET"
+    },
+    {
+      "id": "M4",
+      "statement": "Full-AP snapshot source payload is 77,308,655 B and bounded payload 52,029,958 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-148/results-74364.json",
+      "expected": 77308655,
+      "commit": "cd24e2608ab0cd8608d107011e026db38fff0798",
+      "path": "policies.snapshot.source_payload_bytes",
+      "observed": 77308655,
+      "status": "MET"
+    },
+    {
+      "id": "M5",
+      "statement": "Full-AP bounded source payload is 52,029,958 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-148/results-74364.json",
+      "expected": 52029958,
+      "commit": "cd24e2608ab0cd8608d107011e026db38fff0798",
+      "path": "policies.bounded_anchor.source_payload_bytes",
+      "observed": 52029958,
+      "status": "MET"
+    },
+    {
+      "id": "M6",
+      "statement": "Marginal frame selection plus quotient indexing reaches 157,256,231 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-151/results-74364.json",
+      "expected": 157256231,
+      "commit": "b971de51b25ea4ea9fe6dc9b88d02bf479f78c38",
+      "path": "policies.marginal_quotient.total_archive_bytes",
+      "observed": 157256231,
+      "status": "MET"
+    },
+    {
+      "id": "M7",
+      "statement": "That is a 28.63% reduction against the 220,334,630 B bounded archive.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-151/results-74364.json",
+      "expected": 28.63,
+      "commit": "b971de51b25ea4ea9fe6dc9b88d02bf479f78c38",
+      "path": "policies",
+      "observed": 28.62845436507189,
+      "status": "MET"
+    },
+    {
+      "id": "M8",
+      "statement": "Mean logical decoded amplification falls from 1.642834 to 1.337043.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-151/results-74364.json",
+      "expected": 1.337043,
+      "commit": "b971de51b25ea4ea9fe6dc9b88d02bf479f78c38",
+      "path": "policies.marginal_quotient.mean_decode_ratio",
+      "observed": 1.3370432086392583,
+      "status": "MET"
+    },
+    {
+      "id": "M9",
+      "statement": "Maximum observed decoded amplification stays at 2.487654.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-151/results-74364.json",
+      "expected": 2.487654,
+      "commit": "b971de51b25ea4ea9fe6dc9b88d02bf479f78c38",
+      "path": "policies.marginal_quotient.max_decode_ratio",
+      "observed": 2.4876543209876543,
+      "status": "MET"
+    },
+    {
+      "id": "M10",
+      "statement": "Matched fast-revision and quotient median rank receipts are 1.103 ms and 1.128 ms.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-153/results-74364.json",
+      "expected": 1128.0,
+      "commit": "7f6b4e96939afdf4f11cf5e63641d6a7f9ad7121",
+      "path": "policies.quotient.rank_receipt.median_us",
+      "observed": 1128.3110000000001,
+      "status": "MET"
+    },
+    {
+      "id": "M11",
+      "statement": "The fast-revision median rank receipt is 1.103 ms.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-153/results-74364.json",
+      "expected": 1103.0,
+      "commit": "7f6b4e96939afdf4f11cf5e63641d6a7f9ad7121",
+      "path": "policies.fast_revision.rank_receipt.median_us",
+      "observed": 1102.9879999999998,
+      "status": "MET"
+    },
+    {
+      "id": "M12",
+      "statement": "The legacy receipt path costs 21.711 ms median, so it is not a fair latency baseline.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-153/results-74364.json",
+      "expected": 21711.0,
+      "commit": "7f6b4e96939afdf4f11cf5e63641d6a7f9ad7121",
+      "path": "policies.legacy.rank_receipt.median_us",
+      "observed": 21710.8085,
+      "status": "MET"
+    },
+    {
+      "id": "M13",
+      "statement": "CPython snapshot archive is 9,166,848 B at 355 revisions.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-129/results-cpython.json",
+      "expected": 9166848,
+      "commit": "cc7f92418a3c90b0dc1ff9b0ce502414e9cdc100",
+      "path": "result.policies.snapshot.sqlite_bytes",
+      "observed": 9166848,
+      "status": "MET"
+    },
+    {
+      "id": "M14",
+      "statement": "CPython bounded-anchor archive is 5,210,112 B (43.16% reduction).",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-129/results-cpython.json",
+      "expected": 5210112,
+      "commit": "cc7f92418a3c90b0dc1ff9b0ce502414e9cdc100",
+      "path": "result.policies.bounded_anchor.sqlite_bytes",
+      "observed": 5210112,
+      "status": "MET"
+    },
+    {
+      "id": "M15",
+      "statement": "The CPython reduction is 43.16% of the complete archive.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-129/results-cpython.json",
+      "expected": 43.16,
+      "commit": "cc7f92418a3c90b0dc1ff9b0ce502414e9cdc100",
+      "path": "result.policies",
+      "observed": 43.16353887399463,
+      "status": "MET"
+    },
+    {
+      "id": "M16",
+      "statement": "CPython payload falls from 4,406,056 to 745,283 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-129/results-cpython.json",
+      "expected": 745283,
+      "commit": "cc7f92418a3c90b0dc1ff9b0ce502414e9cdc100",
+      "path": "result.policies.bounded_anchor.payload_bytes",
+      "observed": 745283,
+      "status": "MET"
+    },
+    {
+      "id": "M17",
+      "statement": "BIPs snapshot archive is 7,589,888 B and bounded 4,780,032 B (37.02%).",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-129/results-bips.json",
+      "expected": 4780032,
+      "commit": "cc7f92418a3c90b0dc1ff9b0ce502414e9cdc100",
+      "path": "result.policies.bounded_anchor.sqlite_bytes",
+      "observed": 4780032,
+      "status": "MET"
+    },
+    {
+      "id": "M18",
+      "statement": "The BIPs reduction is 37.02% of the complete archive.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-129/results-bips.json",
+      "expected": 37.02,
+      "commit": "cc7f92418a3c90b0dc1ff9b0ce502414e9cdc100",
+      "path": "result.policies",
+      "observed": 37.021046950890444,
+      "status": "MET"
+    },
+    {
+      "id": "M19",
+      "statement": "Full-AP snapshot/quotient is 182,743,823 B and marginal/quotient 157,256,231 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 182743823,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies.snapshot_quotient.total_archive_bytes",
+      "observed": 182743823,
+      "status": "MET"
+    },
+    {
+      "id": "M20",
+      "statement": "The combined snapshot/revision -> marginal/quotient reduction is 35.92%.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 35.92,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": 35.921702364918694,
+      "status": "MET"
+    },
+    {
+      "id": "M21",
+      "statement": "Source coding with the quotient index fixed saves 13.95% on full AP.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 13.95,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": 13.947170186978086,
+      "status": "MET"
+    },
+    {
+      "id": "M21B",
+      "statement": "Source coding with the revision index fixed saves 10.39%: same 25,487,592 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 10.39,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": 10.385607589549295,
+      "status": "MET"
+    },
+    {
+      "id": "M21C",
+      "statement": "Quotient indexing at fixed marginal source coding saves 28.50% on full AP.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-159/results-74364.json",
+      "expected": 28.5,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": 28.495528551272542,
+      "status": "MET"
+    },
+    {
+      "id": "M22",
+      "statement": "CPython R160 snapshot/revision archive is 8,601,555 B and marginal/quotient 4,975,688 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-160/results-cpython.json",
+      "expected": 8601555,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies.snapshot_revision.total_archive_bytes",
+      "observed": 8601555,
+      "status": "MET"
+    },
+    {
+      "id": "M23",
+      "statement": "CPython R160 marginal/quotient archive is 4,975,688 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-160/results-cpython.json",
+      "expected": 4975688,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies.marginal_quotient.total_archive_bytes",
+      "observed": 4975688,
+      "status": "MET"
+    },
+    {
+      "id": "M24",
+      "statement": "BIPs R160 archive falls from 7,033,959 to 4,611,175 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-160/results-bips.json",
+      "expected": 4611175,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies.marginal_quotient.total_archive_bytes",
+      "observed": 4611175,
+      "status": "MET"
+    },
+    {
+      "id": "M25",
+      "statement": "Git-docs R160 archive falls from 8,440,385 to 5,242,971 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-160/results-gitdocs.json",
+      "expected": 5242971,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies.marginal_quotient.total_archive_bytes",
+      "observed": 5242971,
+      "status": "MET"
+    },
+    {
+      "id": "M26",
+      "statement": "Kubernetes-docs R160 archive falls from 2,912,939 to 2,094,000 B.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-160/results-k8sdocs.json",
+      "expected": 2094000,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies.marginal_quotient.total_archive_bytes",
+      "observed": 2094000,
+      "status": "MET"
+    },
+    {
+      "id": "M27",
+      "statement": "No R160 arm exceeds the declared 2.5x logical decoded-amplification bound.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-160/results-gitdocs.json",
+      "expected": true,
+      "commit": "df2e30d87ac4f76c26b90fc0e6aed6c7284e78e1",
+      "path": "policies",
+      "observed": true,
+      "status": "MET"
+    },
+    {
+      "id": "M28",
+      "statement": "R181 pair rejection cuts AP held-out p95 from 388,344 to 105,639 us at ~5% storage.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-181/results-ap-10009.json",
+      "expected": 105639.0,
+      "commit": "d2392303de0940468f495314fa228c2846c9fdbe",
+      "path": "arms.pairs_selective-5%.query.p95_us",
+      "observed": 105638.798,
+      "status": "MET"
+    },
+    {
+      "id": "M29",
+      "statement": "R181 CLARK held-out p95 falls from 168,171 to 72,078 us.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-181/results-clark-1161.json",
+      "expected": 72078.0,
+      "commit": "d2392303de0940468f495314fa228c2846c9fdbe",
+      "path": "arms.pairs_selective-5%.query.p95_us",
+      "observed": 72077.636,
+      "status": "MET"
+    },
+    {
+      "id": "M30",
+      "statement": "The R181 comparison point, trained positions at 5%, reaches only 269,475 us on AP.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-181/results-ap-10009.json",
+      "expected": 269475.0,
+      "commit": "d2392303de0940468f495314fa228c2846c9fdbe",
+      "path": "arms.positions-5%.query.p95_us",
+      "observed": 269474.531,
+      "status": "MET"
+    },
+    {
+      "id": "N1-djangodocs",
+      "statement": "djangodocs: marginal source coding reduces the complete archive by at least 10%.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-206/results-djangodocs.json",
+      "expected": true,
+      "commit": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+      "path": "integrated",
+      "observed": true,
+      "status": "MET"
+    },
+    {
+      "id": "N2-djangodocs",
+      "statement": "djangodocs: every source revision is checked byte-exactly in all four arms.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-206/results-djangodocs.json",
+      "expected": true,
+      "commit": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+      "path": "integrated",
+      "observed": true,
+      "status": "MET"
+    },
+    {
+      "id": "N1-flaskdocs",
+      "statement": "flaskdocs: marginal source coding reduces the complete archive by at least 10%.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-206/results-flaskdocs.json",
+      "expected": true,
+      "commit": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+      "path": "integrated",
+      "observed": true,
+      "status": "MET"
+    },
+    {
+      "id": "N2-flaskdocs",
+      "statement": "flaskdocs: every source revision is checked byte-exactly in all four arms.",
+      "tier": "RECOMPUTED",
+      "source": "experiments/round-206/results-flaskdocs.json",
+      "expected": true,
+      "commit": "5187c502724abed6c465c14d7eed9c1490e7a01a",
+      "path": "integrated",
+      "observed": true,
+      "status": "MET"
+    },
+    {
+      "id": "L1",
+      "statement": "NewsEdits full source-only SQLite falls 300,437,504 -> 132,505,600 B (55.90%).",
+      "tier": "LOCATED",
+      "source": "experiments/round-136/results-ap.json",
+      "expected": 300437504,
+      "commit": "a1e68666cd80426d460ecee6c35fe694a1968db8",
+      "path": "result.policies.snapshot.source_sqlite_bytes",
+      "observed": 300437504,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L2",
+      "statement": "NewsEdits bounded source-only archive is 132,505,600 B.",
+      "tier": "LOCATED",
+      "source": "experiments/round-136/results-ap.json",
+      "expected": 132505600,
+      "commit": "a1e68666cd80426d460ecee6c35fe694a1968db8",
+      "path": "result.policies.bounded_anchor.source_sqlite_bytes",
+      "observed": 132505600,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L3",
+      "statement": "Integrated AP snapshot archive is 312,521,715 B and bounded 223,142,857 B (28.60%).",
+      "tier": "LOCATED",
+      "source": "experiments/round-138/results-74364.json",
+      "expected": 312521715,
+      "commit": "08e616c4a7cbff994f7597da47e59b8d36347bf5",
+      "path": "result.policies.snapshot.total_archive_bytes",
+      "observed": 312521715,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L4",
+      "statement": "Coalesced CDG is 215,190,054 B against depth-one Git 214,888,975 B (0.1401% premium).",
+      "tier": "LOCATED",
+      "source": "experiments/round-142/results-74364.json",
+      "expected": 214888975,
+      "commit": "3699fb6e0fe512bc0d67ee5feb70b9b79cba3701",
+      "path": "policies.git_pack_depth1.total_archive_bytes",
+      "observed": 214888975,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L5",
+      "statement": "The coalesced CDG archive is 215,190,054 B.",
+      "tier": "LOCATED",
+      "source": "experiments/round-142/results-74364.json",
+      "expected": 215190054,
+      "commit": "3699fb6e0fe512bc0d67ee5feb70b9b79cba3701",
+      "path": "policies.bounded_anchor_coalesced.total_archive_bytes",
+      "observed": 215190054,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L6",
+      "statement": "The reversible positional self-index measures 109,293,568 B against 148,455,424 B marginal.",
+      "tier": "LOCATED",
+      "source": "experiments/round-156/results-ap-74364.json",
+      "expected": 109293568,
+      "commit": "0ee084cc3ccf317f8fcc66ff553d95476b57635c",
+      "path": "policies.self_unsharded.sqlite_bytes",
+      "observed": 109293568,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L7",
+      "statement": "BIPs native Git depth-one pack archive is 4,481,814 B.",
+      "tier": "LOCATED",
+      "source": "experiments/round-134/results-bips.json",
+      "expected": 4481814,
+      "commit": "677d64e4eed431e3d85fbf69cba6d6968396f4fa",
+      "path": "result.policies.git_pack_depth1.total_archive_bytes",
+      "observed": 4481814,
+      "status": "LOCATED"
+    },
+    {
+      "id": "L8",
+      "statement": "R149 marginal source payload on full AP is 51,804,679 B.",
+      "tier": "LOCATED",
+      "source": "experiments/round-149/results-74364-original.json",
+      "expected": 51804679,
+      "commit": "64f601a8b9e68de18e72d63423b61f1f7f24f976",
+      "path": "policies.marginal.payload_bytes",
+      "observed": 51804679,
+      "status": "LOCATED"
+    }
+  ],
+  "new_corpus": {
+    "djangodocs": {
+      "revisions": 621,
+      "manifest_sha256": "840b374436bfa1d5367e487395b2534db8e909c1d64a27eb845144e636fe9efe",
+      "arms": {
+        "snapshot_revision": {
+          "total": 11779776,
+          "source": 5963424,
+          "mean_decode": 1.0,
+          "max_decode": 1.0,
+          "max_activation": 1.0
+        },
+        "snapshot_quotient": {
+          "total": 11845312,
+          "source": 5963424,
+          "mean_decode": 1.0,
+          "max_decode": 1.0,
+          "max_activation": 1.0
+        },
+        "marginal_revision": {
+          "total": 6834858,
+          "source": 1018506,
+          "mean_decode": 1.8739098440385695,
+          "max_decode": 2.107619695552343,
+          "max_activation": 1.2590177918596148
+        },
+        "marginal_quotient": {
+          "total": 6900394,
+          "source": 1018506,
+          "mean_decode": 1.8739098440385695,
+          "max_decode": 2.107619695552343,
+          "max_activation": 1.2590177918596148
+        }
+      },
+      "packs": {
+        "git_pack_depth1": {
+          "total": 6624082,
+          "decode": 1.9896829774176377,
+          "max_decode": 2.812739091220104
+        },
+        "git_pack_depth8": {
+          "total": 6380199,
+          "decode": 3.525746352083524,
+          "max_decode": 11.354834696606849
+        },
+        "git_pack_depth50": {
+          "total": 6375930,
+          "decode": 5.509920270858109,
+          "max_decode": 25.53565763692346
+        }
+      }
+    },
+    "flaskdocs": {
+      "revisions": 609,
+      "manifest_sha256": "afd3f992b3cb0e602c50d6e823b764b412931c5f09467011ce02188fd6f4e588",
+      "arms": {
+        "snapshot_revision": {
+          "total": 5070188,
+          "source": 2506060,
+          "mean_decode": 1.0,
+          "max_decode": 1.0,
+          "max_activation": 1.0
+        },
+        "snapshot_quotient": {
+          "total": 5148012,
+          "source": 2506060,
+          "mean_decode": 1.0,
+          "max_decode": 1.0,
+          "max_activation": 1.0
+        },
+        "marginal_revision": {
+          "total": 3383025,
+          "source": 818897,
+          "mean_decode": 1.8589204564453048,
+          "max_decode": 2.3223261250730567,
+          "max_activation": 1.4667931688804554
+        },
+        "marginal_quotient": {
+          "total": 3460849,
+          "source": 818897,
+          "mean_decode": 1.8589204564453048,
+          "max_decode": 2.3223261250730567,
+          "max_activation": 1.4667931688804554
+        }
+      },
+      "packs": {
+        "git_pack_depth1": {
+          "total": 3184306,
+          "decode": 2.072766306826308,
+          "max_decode": 4.9019908116385915
+        },
+        "git_pack_depth8": {
+          "total": 2758620,
+          "decode": 4.29721166104179,
+          "max_decode": 10.822017364159594
+        },
+        "git_pack_depth50": {
+          "total": 2750129,
+          "decode": 6.284221385694933,
+          "max_decode": 23.28000211003851
+        }
+      }
+    }
+  },
+  "poster": {
+    "artefact": "research/POSTER_METRICS.json",
+    "checks": [
+      {
+        "check": "R95 storage saving pct (published to 2 dp)",
+        "recomputed": 36.58,
+        "published": 36.58,
+        "ok": true
+      },
+      {
+        "check": "R95 6MiB gain pp",
+        "recomputed": 10.1064,
+        "published": 10.1064,
+        "ok": true
+      },
+      {
+        "check": "R95 8MiB gain pp",
+        "recomputed": 13.4752,
+        "published": 13.4752,
+        "ok": true
+      },
+      {
+        "check": "R95 6MiB compact R@10 pct",
+        "recomputed": 82.4468,
+        "published": 82.4468,
+        "ok": true
+      },
+      {
+        "check": "R95 8MiB compact R@10 pct",
+        "recomputed": 90.4255,
+        "published": 90.4255,
+        "ok": true
+      },
+      {
+        "check": "R98 storage saving pct",
+        "recomputed": 18.8219,
+        "published": 18.8219,
+        "ok": true
+      },
+      {
+        "check": "R98 6MiB global compact pct",
+        "recomputed": 59.159,
+        "published": 59.159,
+        "ok": true
+      },
+      {
+        "check": "R98 8MiB balanced compact pct",
+        "recomputed": 72.485,
+        "published": 72.485,
+        "ok": true
+      },
+      {
+        "check": "R98 8MiB balanced conv pct",
+        "recomputed": 67.38,
+        "published": 67.38,
+        "ok": true
+      },
+      {
+        "check": "R98 6MiB balanced gain pp",
+        "recomputed": 6.907,
+        "published": 6.907,
+        "ok": true
+      },
+      {
+        "check": "R98 8MiB balanced gain pp",
+        "recomputed": 5.106,
+        "published": 5.105,
+        "ok": true
+      },
+      {
+        "check": "R194 eligible questions",
+        "recomputed": 888,
+        "published": 888,
+        "ok": true
+      },
+      {
+        "check": "R194 group1-brotli5 hits 4096/8192",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R194 group1-brotli5 bytes",
+        "recomputed": 10268672,
+        "published": 10268672,
+        "ok": true
+      },
+      {
+        "check": "R194 group1-zstd9 bytes",
+        "recomputed": 9478144,
+        "published": 9478144,
+        "ok": true
+      },
+      {
+        "check": "R194 group4 hits 4096/8192",
+        "recomputed": 540,
+        "published": 540,
+        "ok": true
+      },
+      {
+        "check": "R194 group4 bytes",
+        "recomputed": 8474624,
+        "published": 8474624,
+        "ok": true
+      },
+      {
+        "check": "R194 group8 hits 4096/8192",
+        "recomputed": 468,
+        "published": 468,
+        "ok": true
+      },
+      {
+        "check": "R194 group8 bytes",
+        "recomputed": 8454144,
+        "published": 8454144,
+        "ok": true
+      },
+      {
+        "check": "R194 whole-paper hits 4096/8192",
+        "recomputed": 13,
+        "published": 13,
+        "ok": true
+      },
+      {
+        "check": "R194 whole-paper empty 4096/8192",
+        "recomputed": 986,
+        "published": 986,
+        "ok": true
+      },
+      {
+        "check": "R194 whole-paper hits 4096/32768",
+        "recomputed": 534,
+        "published": 534,
+        "ok": true
+      },
+      {
+        "check": "R195 eligible questions",
+        "recomputed": 888,
+        "published": 888,
+        "ok": true
+      },
+      {
+        "check": "R195 individual hits",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R195 fixed4 hits",
+        "recomputed": 540,
+        "published": 540,
+        "ok": true
+      },
+      {
+        "check": "R195 greedy2048 hits",
+        "recomputed": 572,
+        "published": 572,
+        "ok": true
+      },
+      {
+        "check": "R195 dp2048 hits",
+        "recomputed": 564,
+        "published": 564,
+        "ok": true
+      },
+      {
+        "check": "R195 dp2048_p4 hits",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 hits",
+        "recomputed": 594,
+        "published": 594,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 decoded",
+        "recomputed": 5308542,
+        "published": 5308542,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 storage pct",
+        "recomputed": 7.56,
+        "published": 7.56,
+        "ok": true
+      },
+      {
+        "check": "R195 dp4096_p4 decode pct",
+        "recomputed": 47.56,
+        "published": 47.56,
+        "ok": true
+      },
+      {
+        "check": "R196 eligible questions",
+        "recomputed": 888,
+        "published": 888,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB compact_individual mean hits",
+        "recomputed": 514.5,
+        "published": 514.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB compact_individual mean docs",
+        "recomputed": 9387.75,
+        "published": 9387.75,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB individual mean hits",
+        "recomputed": 495.75,
+        "published": 495.75,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB individual mean docs",
+        "recomputed": 8575.5,
+        "published": 8575.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB fixed4 mean hits",
+        "recomputed": 478.5,
+        "published": 478.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB fixed4 mean docs",
+        "recomputed": 9611.25,
+        "published": 9611.25,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB greedy2048 mean hits",
+        "recomputed": 503,
+        "published": 503.0,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB greedy2048 mean docs",
+        "recomputed": 9578.5,
+        "published": 9578.5,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096_penalty4 mean hits",
+        "recomputed": 512,
+        "published": 512.0,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096_penalty4 mean docs",
+        "recomputed": 9279.75,
+        "published": 9279.75,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096 mean hits",
+        "recomputed": 458,
+        "published": 458.0,
+        "ok": true
+      },
+      {
+        "check": "R196 6MiB dp4096 mean docs",
+        "recomputed": 9777,
+        "published": 9777.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB compact_individual mean hits",
+        "recomputed": 589,
+        "published": 589.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB compact_individual mean docs",
+        "recomputed": 12755.25,
+        "published": 12755.25,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB individual mean hits",
+        "recomputed": 565.25,
+        "published": 565.25,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB individual mean docs",
+        "recomputed": 11629.5,
+        "published": 11629.5,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB fixed4 mean hits",
+        "recomputed": 538,
+        "published": 538.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB fixed4 mean docs",
+        "recomputed": 13093.75,
+        "published": 13093.75,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB greedy2048 mean hits",
+        "recomputed": 568,
+        "published": 568.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB greedy2048 mean docs",
+        "recomputed": 13080.5,
+        "published": 13080.5,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096_penalty4 mean hits",
+        "recomputed": 586.5,
+        "published": 586.5,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096_penalty4 mean docs",
+        "recomputed": 12620,
+        "published": 12620.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096 mean hits",
+        "recomputed": 502,
+        "published": 502.0,
+        "ok": true
+      },
+      {
+        "check": "R196 8MiB dp4096 mean docs",
+        "recomputed": 13266,
+        "published": 13266.0,
+        "ok": true
+      },
+      {
+        "check": "R196 dp4096_p4 wins vs compact",
+        "recomputed": 1,
+        "published": 1,
+        "ok": true
+      },
+      {
+        "check": "R196 dp4096_p4 non-wins",
+        "recomputed": 7,
+        "published": 7,
+        "ok": true
+      },
+      {
+        "check": "R196 dp4096_p4 single win margin",
+        "recomputed": 1,
+        "published": 1,
+        "ok": true
+      }
+    ],
+    "failed": 0,
+    "recomputed_rounds": [
+      194,
+      195,
+      196
+    ],
+    "transcribed_rounds": [
+      95,
+      98,
+      205
+    ],
+    "note": "R95/R98/R205 aggregates transcribed from committed reports; hosted log endpoint 403"
+  },
+  "unverified": [
+    "AP at 74,364 revisions re-run in this environment: not re-executed; only committed JSON audited",
+    "hosted CI log archives: HTTP 403 without repository admin rights; R95/R98/R205 aggregates are transcribed, not re-derived",
+    "R205 hosted adaptive planner: companion adapter unverified, no superiority claimed",
+    "cold-cache and physical-device IO: no instrumentation without root",
+    "independent human reproduction: none; all reruns are automated",
+    "PISA / FastPFor / full TimIR / WikECD service parity: not executed in this round"
+  ]
+}

@@ -13,7 +13,7 @@
       "status": "NOT_RUN",
       "artifact": "experiments/round-140/results-*.json (historical, audited only)",
       "probe": {
-        "command": "/workspace/chats/e7b88fc3a830283a08277382/.venv/bin/python -c import pymonetdb",
+        "command": "python -c import pymonetdb",
         "returncode": 1,
         "output": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'pymonetdb'"
       },
@@ -37,7 +37,7 @@
       "status": "NOT_RUN",
       "artifact": "experiments/round-135/results-*.json (historical, audited only)",
       "probe": {
-        "command": "/workspace/chats/e7b88fc3a830283a08277382/.venv/bin/python -c import WikECD",
+        "command": "python -c import WikECD",
         "returncode": 1,
         "output": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\nModuleNotFoundError: No module named 'WikECD'"
       },
