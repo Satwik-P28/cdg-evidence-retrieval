@@ -1,0 +1,323 @@
+{
+  "bips": {
+    "articles": 80,
+    "corpus": "bips",
+    "partitions": {
+      "dev": {
+        "arms": {
+          "bounded_anchor": {
+            "activated_bytes": 2156475,
+            "decode_amplification": 1.8778369569819044,
+            "decoded_bytes": 14593255,
+            "depth_counts": {
+              "0": 40,
+              "1": 176
+            },
+            "payload_bytes": 335066,
+            "pre_vacuum_sqlite_bytes": 3960832,
+            "raw_bytes": 7771311,
+            "revisions": 216,
+            "sqlite_bytes": 2854912,
+            "wal_bytes_before_checkpoint": 37434352
+          },
+          "snapshot": {
+            "activated_bytes": 2104423,
+            "decode_amplification": 1.0,
+            "decoded_bytes": 7771311,
+            "depth_counts": {
+              "0": 216
+            },
+            "payload_bytes": 2104423,
+            "pre_vacuum_sqlite_bytes": 5918720,
+            "raw_bytes": 7771311,
+            "revisions": 216,
+            "sqlite_bytes": 4820992,
+            "wal_bytes_before_checkpoint": 39811592
+          }
+        },
+        "articles": 40,
+        "hypothetical_adjacent_diff": {
+          "bytes": 327356,
+          "disclosure": "experimental composition written in R240; not upstream WikECD",
+          "max_decode_ratio": 19.704105037198225,
+          "scope": "anchor text plus compressed adjacent unified diffs, per article"
+        }
+      },
+      "eval": {
+        "arms": {
+          "bounded_anchor": {
+            "activated_bytes": 982232,
+            "decode_amplification": 1.800040942492228,
+            "decoded_bytes": 5478052,
+            "depth_counts": {
+              "0": 41,
+              "1": 138
+            },
+            "payload_bytes": 233348,
+            "pre_vacuum_sqlite_bytes": 1949696,
+            "raw_bytes": 3043293,
+            "revisions": 179,
+            "sqlite_bytes": 1499136,
+            "wal_bytes_before_checkpoint": 20583552
+          },
+          "snapshot": {
+            "activated_bytes": 946869,
+            "decode_amplification": 1.0,
+            "decoded_bytes": 3043293,
+            "depth_counts": {
+              "0": 179
+            },
+            "payload_bytes": 946869,
+            "pre_vacuum_sqlite_bytes": 2789376,
+            "raw_bytes": 3043293,
+            "revisions": 179,
+            "sqlite_bytes": 2338816,
+            "wal_bytes_before_checkpoint": 21939032
+          }
+        },
+        "articles": 40,
+        "hypothetical_adjacent_diff": {
+          "bytes": 234155,
+          "disclosure": "experimental composition written in R240; not upstream WikECD",
+          "max_decode_ratio": 15.073394746943029,
+          "scope": "anchor text plus compressed adjacent unified diffs, per article"
+        }
+      }
+    },
+    "source": "wikecd-bips.json",
+    "wikecd": {
+      "dev": {
+        "cdg_payload_bytes": 335066,
+        "config": "x-exact-b2",
+        "max_decode_ratio": 1.0,
+        "ratio_wikecd_over_cdg": 4.974139423277802,
+        "raw_bytes": 7771311,
+        "raw_bytes_match": true,
+        "serialized_bytes": 1666665
+      },
+      "eval": {
+        "cdg_payload_bytes": 233348,
+        "config": "x-exact-b2",
+        "max_decode_ratio": 1.0,
+        "ratio_wikecd_over_cdg": 1.8437398220683272,
+        "raw_bytes": 3043293,
+        "raw_bytes_match": true,
+        "serialized_bytes": 430233
+      }
+    }
+  },
+  "cpython": {
+    "articles": 80,
+    "corpus": "cpython",
+    "partitions": {
+      "dev": {
+        "arms": {
+          "bounded_anchor": {
+            "activated_bytes": 2286164,
+            "decode_amplification": 1.8549232732252858,
+            "decoded_bytes": 14550506,
+            "depth_counts": {
+              "0": 40,
+              "1": 152
+            },
+            "payload_bytes": 374564,
+            "pre_vacuum_sqlite_bytes": 2920448,
+            "raw_bytes": 7844263,
+            "revisions": 192,
+            "sqlite_bytes": 2785280,
+            "wal_bytes_before_checkpoint": 26310352
+          },
+          "snapshot": {
+            "activated_bytes": 2231186,
+            "decode_amplification": 1.0,
+            "decoded_bytes": 7844263,
+            "depth_counts": {
+              "0": 192
+            },
+            "payload_bytes": 2231186,
+            "pre_vacuum_sqlite_bytes": 4866048,
+            "raw_bytes": 7844263,
+            "revisions": 192,
+            "sqlite_bytes": 4816896,
+            "wal_bytes_before_checkpoint": 28568112
+          }
+        },
+        "articles": 40,
+        "hypothetical_adjacent_diff": {
+          "bytes": 332600,
+          "disclosure": "experimental composition written in R240; not upstream WikECD",
+          "max_decode_ratio": 16.554930171278,
+          "scope": "anchor text plus compressed adjacent unified diffs, per article"
+        }
+      },
+      "eval": {
+        "arms": {
+          "bounded_anchor": {
+            "activated_bytes": 2232847,
+            "decode_amplification": 1.856383783096489,
+            "decoded_bytes": 14497806,
+            "depth_counts": {
+              "0": 40,
+              "1": 123
+            },
+            "payload_bytes": 370719,
+            "pre_vacuum_sqlite_bytes": 3076096,
+            "raw_bytes": 7809703,
+            "revisions": 163,
+            "sqlite_bytes": 2629632,
+            "wal_bytes_before_checkpoint": 23109112
+          },
+          "snapshot": {
+            "activated_bytes": 2174870,
+            "decode_amplification": 1.0,
+            "decoded_bytes": 7809703,
+            "depth_counts": {
+              "0": 163
+            },
+            "payload_bytes": 2174870,
+            "pre_vacuum_sqlite_bytes": 4866048,
+            "raw_bytes": 7809703,
+            "revisions": 163,
+            "sqlite_bytes": 4554752,
+            "wal_bytes_before_checkpoint": 25136152
+          }
+        },
+        "articles": 40,
+        "hypothetical_adjacent_diff": {
+          "bytes": 314748,
+          "disclosure": "experimental composition written in R240; not upstream WikECD",
+          "max_decode_ratio": 25.48414752999939,
+          "scope": "anchor text plus compressed adjacent unified diffs, per article"
+        }
+      }
+    },
+    "source": "wikecd-cpython.json",
+    "wikecd": {
+      "dev": {
+        "cdg_payload_bytes": 374564,
+        "config": "x-exact-b2",
+        "max_decode_ratio": 1.0,
+        "ratio_wikecd_over_cdg": 5.134003801753505,
+        "raw_bytes": 7844263,
+        "raw_bytes_match": true,
+        "serialized_bytes": 1923013
+      },
+      "eval": {
+        "cdg_payload_bytes": 370719,
+        "config": "x-exact-b2",
+        "max_decode_ratio": 1.0,
+        "ratio_wikecd_over_cdg": 5.2012521613405305,
+        "raw_bytes": 7809703,
+        "raw_bytes_match": true,
+        "serialized_bytes": 1928203
+      }
+    }
+  },
+  "wikipedia": {
+    "articles": 9,
+    "corpus": "wikipedia",
+    "partitions": {
+      "dev": {
+        "arms": {
+          "bounded_anchor": {
+            "activated_bytes": 11837693,
+            "decode_amplification": 1.939251916909371,
+            "decoded_bytes": 70890242,
+            "depth_counts": {
+              "0": 4,
+              "1": 396
+            },
+            "payload_bytes": 961751,
+            "pre_vacuum_sqlite_bytes": 12984320,
+            "raw_bytes": 36555458,
+            "revisions": 400,
+            "sqlite_bytes": 12136448,
+            "wal_bytes_before_checkpoint": 107618552
+          },
+          "snapshot": {
+            "activated_bytes": 11321323,
+            "decode_amplification": 1.0,
+            "decoded_bytes": 36555458,
+            "depth_counts": {
+              "0": 400
+            },
+            "payload_bytes": 11321323,
+            "pre_vacuum_sqlite_bytes": 23531520,
+            "raw_bytes": 36555458,
+            "revisions": 400,
+            "sqlite_bytes": 22761472,
+            "wal_bytes_before_checkpoint": 118182232
+          }
+        },
+        "articles": 4,
+        "hypothetical_adjacent_diff": {
+          "bytes": 379741,
+          "disclosure": "experimental composition written in R240; not upstream WikECD",
+          "max_decode_ratio": 103.89762803700609,
+          "scope": "anchor text plus compressed adjacent unified diffs, per article"
+        }
+      },
+      "eval": {
+        "arms": {
+          "bounded_anchor": {
+            "activated_bytes": 15915837,
+            "decode_amplification": 1.930996364016318,
+            "decoded_bytes": 99499867,
+            "depth_counts": {
+              "0": 5,
+              "1": 495
+            },
+            "payload_bytes": 1251066,
+            "pre_vacuum_sqlite_bytes": 18161664,
+            "raw_bytes": 51527734,
+            "revisions": 500,
+            "sqlite_bytes": 16986112,
+            "wal_bytes_before_checkpoint": 162179712
+          },
+          "snapshot": {
+            "activated_bytes": 15310514,
+            "decode_amplification": 1.0,
+            "decoded_bytes": 51527734,
+            "depth_counts": {
+              "0": 500
+            },
+            "payload_bytes": 15310514,
+            "pre_vacuum_sqlite_bytes": 32432128,
+            "raw_bytes": 51527734,
+            "revisions": 500,
+            "sqlite_bytes": 31256576,
+            "wal_bytes_before_checkpoint": 176467872
+          }
+        },
+        "articles": 5,
+        "hypothetical_adjacent_diff": {
+          "bytes": 629617,
+          "disclosure": "experimental composition written in R240; not upstream WikECD",
+          "max_decode_ratio": 98.77360005569608,
+          "scope": "anchor text plus compressed adjacent unified diffs, per article"
+        }
+      }
+    },
+    "source": "wikecd-wikipedia.json",
+    "wikecd": {
+      "dev": {
+        "cdg_payload_bytes": 961751,
+        "config": "x-exact-b2",
+        "max_decode_ratio": 1.0,
+        "ratio_wikecd_over_cdg": 11.499716662628893,
+        "raw_bytes": 36555458,
+        "raw_bytes_match": true,
+        "serialized_bytes": 11059864
+      },
+      "eval": {
+        "cdg_payload_bytes": 1251066,
+        "config": "x-exact-b2",
+        "max_decode_ratio": 1.0,
+        "ratio_wikecd_over_cdg": 11.932077923946458,
+        "raw_bytes": 51527734,
+        "raw_bytes_match": true,
+        "serialized_bytes": 14927817
+      }
+    }
+  }
+}

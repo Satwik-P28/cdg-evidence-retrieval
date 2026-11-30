@@ -1,0 +1,78 @@
+{
+  "arms": {
+    "bounded_anchor": {
+      "activated_bytes": 1747757,
+      "build_s": 0.8337459730000774,
+      "decode_amplification": 1.7027324475753813,
+      "decoded_bytes": 11993511,
+      "depth_counts": {
+        "0": 78,
+        "1": 73
+      },
+      "exact_reconstructions": 151,
+      "max_activation_ratio": 1.0908169844340057,
+      "max_decode_ratio": 2.098344099143645,
+      "max_score_error": 0.0,
+      "payload_bytes": 549939,
+      "policy": "bounded_anchor",
+      "pre_vacuum_sqlite_bytes": 2936832,
+      "ranked_hits": 1669,
+      "receipt_checks": 320,
+      "sqlite_bytes": 2695168,
+      "wal_bytes_before_checkpoint": 20352832
+    },
+    "snapshot": {
+      "activated_bytes": 1727681,
+      "build_s": 0.9884699429999273,
+      "decode_amplification": 1.0,
+      "decoded_bytes": 7043685,
+      "depth_counts": {
+        "0": 151
+      },
+      "exact_reconstructions": 151,
+      "max_activation_ratio": 1.0,
+      "max_decode_ratio": 1.0,
+      "max_score_error": 0.0,
+      "payload_bytes": 1727681,
+      "policy": "snapshot",
+      "pre_vacuum_sqlite_bytes": 3964928,
+      "ranked_hits": 1669,
+      "receipt_checks": 320,
+      "sqlite_bytes": 3952640,
+      "wal_bytes_before_checkpoint": 21667112
+    }
+  },
+  "complete_archive_reduction_pct": 31.813471502590673,
+  "corpus": "pgsqldocs",
+  "cutoffs": [
+    77,
+    104,
+    128,
+    151
+  ],
+  "documents": 77,
+  "limits": [
+    "policy, thresholds, collector rule and query plan are the frozen ones; nothing was tuned on these corpora",
+    "complete archive is one post-VACUUM SQLite file; external receipt exports are counted separately",
+    "timings are single-process descriptive measurements",
+    "no deletion or rename support; only observed first-parent commit states are cutoffs"
+  ],
+  "manifest_sha256": "3ede7e46f95640f40b766c6cd7b7dc1926b82e5d368f6add85981138397956ab",
+  "payload_reduction_pct": 68.16895017077806,
+  "phase": 7,
+  "queries": 80,
+  "raw_bytes": 7043685,
+  "revisions": 151,
+  "round": 240,
+  "spec": {
+    "cohort": 80,
+    "license": "PostgreSQL licence",
+    "pathspec": "doc/src/sgml/",
+    "pin": "e6671a7489e933d5e8a5e0380a9e4fb0602d9141",
+    "repo": "postgres/postgres",
+    "suffix": [
+      ".sgml"
+    ],
+    "window": 400
+  }
+}

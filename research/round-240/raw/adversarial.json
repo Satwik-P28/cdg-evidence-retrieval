@@ -1,0 +1,294 @@
+{
+  "controls": [
+    {
+      "control": "missing_ranked_hit",
+      "corruption": "drop the last hit",
+      "detail": "AssertionError: ordered rank mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "extra_ranked_hit",
+      "corruption": "append an unseen hit",
+      "detail": "AssertionError: ordered rank mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "reordered_ties",
+      "corruption": "swap two equal-score hits",
+      "detail": "AssertionError: ordered rank mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "incorrect_score_sign",
+      "corruption": "negate every score",
+      "detail": "AssertionError: score mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "perturbed_scores",
+      "corruption": "add 1e-3 to one score",
+      "detail": "AssertionError: score mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "nan_score",
+      "corruption": "replace a score with NaN",
+      "detail": "accepted silently (nan)",
+      "detected": false,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DEFECT"
+    },
+    {
+      "control": "infinity_score",
+      "corruption": "replace a score with -inf",
+      "detail": "AssertionError: score mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "nan_score_hardened",
+      "corruption": "replace a score with NaN",
+      "detail": "AssertionError: nonfinite score at generation 1",
+      "detected": true,
+      "note": "hardened predicate proposed by R240",
+      "path": "adversarial.strict_verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "duplicate_hit",
+      "corruption": "repeat one generation",
+      "detail": "AssertionError: ordered rank mismatch",
+      "detected": true,
+      "note": "",
+      "path": "rank_replay.verify",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "receipt_score_tamper",
+      "corruption": "flip a hit score",
+      "detail": "ValueError: commitment mismatch",
+      "detected": true,
+      "note": "",
+      "path": "active_rank.replay",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "receipt_body_digest_tamper",
+      "corruption": "flip the commitment digest",
+      "detail": "ValueError: commitment mismatch",
+      "detected": true,
+      "note": "",
+      "path": "active_rank.replay",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "receipt_cutoff_tamper",
+      "corruption": "change the cutoff",
+      "detail": "ValueError: commitment mismatch",
+      "detected": true,
+      "note": "",
+      "path": "active_rank.replay",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "receipt_source_tamper",
+      "corruption": "alter a hit source digest",
+      "detail": "ValueError: commitment mismatch",
+      "detected": true,
+      "note": "",
+      "path": "active_rank.replay",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "receipt_recomputed_commitment",
+      "corruption": "tamper body and recompute its digest",
+      "detail": "ValueError: active rank receipt mismatch",
+      "detected": true,
+      "note": "",
+      "path": "active_rank.replay",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "origin_row_tamper",
+      "corruption": "rewrite a Git origin row",
+      "detail": "AssertionError: origin mismatch",
+      "detected": true,
+      "note": "",
+      "path": "budget_archive.assert_origin",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "input_manifest_tamper",
+      "corruption": "change the asserted manifest",
+      "detail": "AssertionError: manifest mismatch",
+      "detected": true,
+      "note": "",
+      "path": "budget_archive.assert_origin",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "missing_archive_row",
+      "corruption": "delete one generation",
+      "detail": "IntegrityError: FOREIGN KEY constraint failed",
+      "detected": true,
+      "note": "",
+      "path": "budget_archive.audit",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "duplicate_content_multiplicity",
+      "corruption": "none (positive control)",
+      "detail": "[{\"duplicate_content_documents\": 5, \"note\": \"identical contents are stored once and still count per revision\"}]",
+      "detected": true,
+      "note": "multiplicity is counted per active revision",
+      "path": "budget_archive.audit",
+      "verdict": "INFO"
+    },
+    {
+      "control": "evidence_manifest_digest",
+      "corruption": "alter a frozen dataset digest",
+      "detail": "returned exit code 1",
+      "detected": true,
+      "note": "",
+      "path": "verify_evidence.main",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "evidence_query_plan_digest",
+      "corruption": "alter a frozen query-plan digest",
+      "detail": "returned exit code 1",
+      "detected": true,
+      "note": "",
+      "path": "verify_evidence.main",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "reproduction_arm_missing",
+      "corruption": "remove one arm from a recorded result",
+      "detail": "KeyError: 'marginal_quotient'",
+      "detected": true,
+      "note": "",
+      "path": "verify_reproduction.main",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "reproduction_altered_total",
+      "corruption": "add 4 KiB to a recorded byte total",
+      "detail": "KeyError: 'marginal_quotient'",
+      "detected": true,
+      "note": "",
+      "path": "verify_reproduction.main",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "reproduction_missing_metadata",
+      "corruption": "delete metadata.json from a run",
+      "detail": "KeyError: 'marginal_quotient'",
+      "detected": true,
+      "note": "",
+      "path": "verify_reproduction.main",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "missing_result_file",
+      "corruption": "declare a result path that the subprocess never writes",
+      "detail": "usage: run_record.py [-h] --id ID [--result RESULT] [--note NOTE]\n                     [--seed SEED]\n                     ...\nrun_record.py: error: run id already exists, refusing to overwrite: /workspace/chats/7ea3cea23e918d0ec812d8e2/validation/evidence/runs/R240-CTRL",
+      "detected": true,
+      "note": "",
+      "path": "run_record.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "stale_run_id_overwrite",
+      "corruption": "reuse an existing run id",
+      "detail": "usage: run_record.py [-h] --id ID [--result RESULT] [--note NOTE]\n                     [--seed SEED]\n                     ...\nrun_record.py: error: run id already exists, refusing to overwrite: /workspace/chats/7ea3cea23e918d0ec812d8e2/validation/evidence/runs/R237-C1-django",
+      "detected": true,
+      "note": "",
+      "path": "run_record.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "comparator_missing_hit",
+      "corruption": "drop a reference hit",
+      "detail": "verdict=FAIL failures=1 stderr=",
+      "detected": true,
+      "note": "",
+      "path": "reference/compare.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "comparator_extra_hit",
+      "corruption": "add an unseen reference hit",
+      "detail": "verdict=FAIL failures=1 stderr=",
+      "detected": true,
+      "note": "",
+      "path": "reference/compare.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "comparator_nan_score",
+      "corruption": "set a reference score to NaN",
+      "detail": "verdict=FAIL failures=2 stderr=",
+      "detected": true,
+      "note": "",
+      "path": "reference/compare.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "comparator_df_mismatch",
+      "corruption": "increment a document frequency",
+      "detail": "verdict=FAIL failures=2 stderr=",
+      "detected": true,
+      "note": "",
+      "path": "reference/compare.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "comparator_sign_flip",
+      "corruption": "drop the sign of a score",
+      "detail": "verdict=FAIL failures=4 stderr=",
+      "detected": true,
+      "note": "",
+      "path": "reference/compare.py",
+      "verdict": "DETECTED"
+    },
+    {
+      "control": "comparator_tie_order",
+      "corruption": "swap two ranked positions",
+      "detail": "verdict=FAIL failures=1 stderr=",
+      "detected": true,
+      "note": "",
+      "path": "reference/compare.py",
+      "verdict": "DETECTED"
+    }
+  ],
+  "defects": 1,
+  "detected": 29,
+  "info": 1,
+  "limits": [
+    "controls exercise the verification code paths, not the archive writer's crash behaviour",
+    "a DEFECT means the production predicate accepted a corrupted input; it is a finding, not a pass",
+    "the reference comparator is R240 code, not a frozen publication path"
+  ],
+  "phase": 6,
+  "round": 240,
+  "verdict": "FAIL_WITH_DEFECTS"
+}

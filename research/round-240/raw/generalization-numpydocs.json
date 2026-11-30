@@ -1,0 +1,78 @@
+{
+  "arms": {
+    "bounded_anchor": {
+      "activated_bytes": 659163,
+      "build_s": 1.195948314999896,
+      "decode_amplification": 1.709539225728628,
+      "decoded_bytes": 3222743,
+      "depth_counts": {
+        "0": 81,
+        "1": 99
+      },
+      "exact_reconstructions": 180,
+      "max_activation_ratio": 1.3928571428571428,
+      "max_decode_ratio": 2.265868263473054,
+      "max_score_error": 0.0,
+      "payload_bytes": 225148,
+      "policy": "bounded_anchor",
+      "pre_vacuum_sqlite_bytes": 1282048,
+      "ranked_hits": 1574,
+      "receipt_checks": 320,
+      "sqlite_bytes": 1191936,
+      "wal_bytes_before_checkpoint": 17266952
+    },
+    "snapshot": {
+      "activated_bytes": 635604,
+      "build_s": 1.083083041000009,
+      "decode_amplification": 1.0,
+      "decoded_bytes": 1885153,
+      "depth_counts": {
+        "0": 180
+      },
+      "exact_reconstructions": 180,
+      "max_activation_ratio": 1.0,
+      "max_decode_ratio": 1.0,
+      "max_score_error": 0.0,
+      "payload_bytes": 635604,
+      "policy": "snapshot",
+      "pre_vacuum_sqlite_bytes": 1781760,
+      "ranked_hits": 1574,
+      "receipt_checks": 320,
+      "sqlite_bytes": 1740800,
+      "wal_bytes_before_checkpoint": 18025032
+    }
+  },
+  "complete_archive_reduction_pct": 31.529411764705884,
+  "corpus": "numpydocs",
+  "cutoffs": [
+    80,
+    114,
+    140,
+    180
+  ],
+  "documents": 80,
+  "limits": [
+    "policy, thresholds, collector rule and query plan are the frozen ones; nothing was tuned on these corpora",
+    "complete archive is one post-VACUUM SQLite file; external receipt exports are counted separately",
+    "timings are single-process descriptive measurements",
+    "no deletion or rename support; only observed first-parent commit states are cutoffs"
+  ],
+  "manifest_sha256": "cce285ce93624c7733fd480d2258643e4e9d48dbb6a65e8a1010b92751b84a33",
+  "payload_reduction_pct": 64.57731543539688,
+  "phase": 7,
+  "queries": 80,
+  "raw_bytes": 1885153,
+  "revisions": 180,
+  "round": 240,
+  "spec": {
+    "cohort": 80,
+    "license": "BSD-3-Clause (NumPy LICENSE.txt)",
+    "pathspec": "doc/source/",
+    "pin": "483470dbe09da4e36e58b2e93f179193d7eec6f3",
+    "repo": "numpy/numpy",
+    "suffix": [
+      ".rst"
+    ],
+    "window": 400
+  }
+}

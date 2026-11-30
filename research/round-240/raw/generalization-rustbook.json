@@ -1,0 +1,78 @@
+{
+  "arms": {
+    "bounded_anchor": {
+      "activated_bytes": 2061824,
+      "build_s": 0.7496626439997272,
+      "decode_amplification": 1.858210422702643,
+      "decoded_bytes": 10007238,
+      "depth_counts": {
+        "0": 56,
+        "1": 365
+      },
+      "exact_reconstructions": 421,
+      "max_activation_ratio": 1.490871613663133,
+      "max_decode_ratio": 2.472094877416783,
+      "max_score_error": 0.0,
+      "payload_bytes": 459688,
+      "policy": "bounded_anchor",
+      "pre_vacuum_sqlite_bytes": 3112960,
+      "ranked_hits": 1565,
+      "receipt_checks": 320,
+      "sqlite_bytes": 2899968,
+      "wal_bytes_before_checkpoint": 46481872
+    },
+    "snapshot": {
+      "activated_bytes": 1867779,
+      "build_s": 0.9771248170000035,
+      "decode_amplification": 1.0,
+      "decoded_bytes": 5385417,
+      "depth_counts": {
+        "0": 421
+      },
+      "exact_reconstructions": 421,
+      "max_activation_ratio": 1.0,
+      "max_decode_ratio": 1.0,
+      "max_score_error": 0.0,
+      "payload_bytes": 1867779,
+      "policy": "snapshot",
+      "pre_vacuum_sqlite_bytes": 4681728,
+      "ranked_hits": 1565,
+      "receipt_checks": 320,
+      "sqlite_bytes": 4456448,
+      "wal_bytes_before_checkpoint": 48360592
+    }
+  },
+  "complete_archive_reduction_pct": 34.9264705882353,
+  "corpus": "rustbook",
+  "cutoffs": [
+    52,
+    150,
+    258,
+    421
+  ],
+  "documents": 52,
+  "limits": [
+    "policy, thresholds, collector rule and query plan are the frozen ones; nothing was tuned on these corpora",
+    "complete archive is one post-VACUUM SQLite file; external receipt exports are counted separately",
+    "timings are single-process descriptive measurements",
+    "no deletion or rename support; only observed first-parent commit states are cutoffs"
+  ],
+  "manifest_sha256": "57901795655895ca61e88974b08e8e3986b5fee117deac4b2fe86348d5f751dd",
+  "payload_reduction_pct": 75.38852294623722,
+  "phase": 7,
+  "queries": 80,
+  "raw_bytes": 5385417,
+  "revisions": 421,
+  "round": 240,
+  "spec": {
+    "cohort": 60,
+    "license": "MIT OR Apache-2.0",
+    "pathspec": "src/",
+    "pin": "c976903459e37407cfa6964530ea3469957b3549",
+    "repo": "rust-lang/book",
+    "suffix": [
+      ".md"
+    ],
+    "window": 400
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "all_deterministic_outputs_match": true,
+  "deterministic_match": {
+    "archive_bytes": true,
+    "correlation_id": true,
+    "fixture_sha256": true,
+    "receipts": true,
+    "rejected": true,
+    "sources": true
+  },
+  "environment": {
+    "cflags": "",
+    "cpus": 2,
+    "distro": [
+      "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"",
+      "VERSION_ID=\"24.04\""
+    ],
+    "docker": "not installed",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "git": "git version 2.43.0",
+    "machine": "x86_64",
+    "memory_bytes": 4100808704,
+    "node": "v24.22.1",
+    "python": "3.12.3 3.45.1 CPython",
+    "release": "7.0.0-38-generic",
+    "system": "Linux"
+  },
+  "executed": [
+    "fresh tree copy without Git metadata or prebuilt binaries",
+    "fresh interpreter and virtual environment",
+    "C extension rebuilt from source with gcc",
+    "fixture regenerated and compared",
+    "production archive, ranking, receipts and source reconstruction re-run"
+  ],
+  "extension": {
+    "baseline_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+    "bold_patch": {
+      "exists": true,
+      "sha256": "96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a"
+    },
+    "exists": true,
+    "path": "/tmp/r240-env2/artifact/build/cdgfts.so",
+    "sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+    "sha256_matches_baseline": true
+  },
+  "fixture": {
+    "committed_sha256": "3f3b260a750995bca68ca3a3bc2a4d4e43b3efec986811a13fbcf449a802c939",
+    "identical": true,
+    "rebuilt_sha256": "3f3b260a750995bca68ca3a3bc2a4d4e43b3efec986811a13fbcf449a802c939"
+  },
+  "not_executed": [
+    "a second Linux distribution",
+    "a container built from the Dockerfile",
+    "ARM64",
+    "a GitHub-hosted runner (workflow definition included, not run)"
+  ],
+  "phase": 8,
+  "round": 240,
+  "source_commit": "4af4e4a6b42b388bff37cf6ca4185d1ae96f1c15",
+  "steps": [
+    {
+      "command": "rsync -a --exclude .git --exclude .venv --exclude corpora --exclude __pycache__ /workspace/chats/7ea3cea23e918d0ec812d8e2/ /tmp/r240-env2/",
+      "cwd": "/workspace/chats/7ea3cea23e918d0ec812d8e2",
+      "returncode": 0,
+      "seconds": 0.282,
+      "stderr_tail": [],
+      "stdout_tail": []
+    },
+    {
+      "command": "/usr/bin/python3 -m venv /tmp/r240-env2/.venv-fresh",
+      "cwd": "/tmp/r240-env2",
+      "returncode": 0,
+      "seconds": 4.364,
+      "stderr_tail": [],
+      "stdout_tail": []
+    },
+    {
+      "command": "/tmp/r240-env2/.venv-fresh/bin/python -m pip install -q --disable-pip-version-check zstandard==0.25.0",
+      "cwd": "/tmp/r240-env2",
+      "returncode": 0,
+      "seconds": 1.254,
+      "stderr_tail": [],
+      "stdout_tail": []
+    },
+    {
+      "command": "make -f artifact/Makefile clean",
+      "cwd": "/tmp/r240-env2",
+      "returncode": 0,
+      "seconds": 0.005,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "rm -rf /tmp/r240-env2/artifact/build /tmp/r240-env2/validation/evidence/audit"
+      ]
+    },
+    {
+      "command": "bash artifact/scripts/build_extensions.sh",
+      "cwd": "/tmp/r240-env2",
+      "returncode": 0,
+      "seconds": 0.366,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "extension_load_ok sqlite=3.45.1",
+        "sqlite_amalgamation_sha256=5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4",
+        "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4  /tmp/r240-env2/artifact/build/cdgfts.so",
+        "96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a  /tmp/r240-env2/artifact/build/cdgbp.so",
+        "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      ]
+    },
+    {
+      "command": "/tmp/r240-env2/.venv-fresh/bin/python experiments/round-240/reference/gen_fixture.py --out /tmp/r240-env2/fixture-rebuilt.json",
+      "cwd": "/tmp/r240-env2",
+      "returncode": 0,
+      "seconds": 0.149,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "FIXTURE revisions=31 documents=12 cutoffs=[7, 15, 23, 31] sha256=3f3b260a750995bca68ca3a3bc2a4d4e43b3efec986811a13fbcf449a802c939"
+      ]
+    },
+    {
+      "command": "/tmp/r240-env2/.venv-fresh/bin/python experiments/round-240/reference/production_run.py --fixture /tmp/r240-env2/fixture-rebuilt.json --db /tmp/r240-env2/production.sqlite --extension /tmp/r240-env2/artifact/build/cdgfts.so --out /tmp/r240-env2/production-rebuilt.json",
+      "cwd": "/tmp/r240-env2",
+      "returncode": 0,
+      "seconds": 0.452,
+      "stderr_tail": [],
+      "stdout_tail": [
+        "PRODUCTION receipts=44 rejected=8 sources=31 archive=69632",
+        "CORRELATION PROD-3f3b260a7509"
+      ]
+    }
+  ],
+  "timing_note": "timings in this file are single-run wall clock and are not compared",
+  "working_tree_dirty": true
+}

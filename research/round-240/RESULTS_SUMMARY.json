@@ -1,0 +1,2106 @@
+{
+  "adversarial": {
+    "defect_controls": [
+      "nan_score"
+    ],
+    "defects": 1,
+    "detected": 29,
+    "verdict": "FAIL_WITH_DEFECTS"
+  },
+  "corpora": {
+    "bips": {
+      "budget": {
+        "cells": 24,
+        "control_match": true,
+        "exact_small_instance": {
+          "1.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,2.00": {
+            "docs": 65,
+            "gap_pct": 0.05207263246640075
+          },
+          "3.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.05207263246640075
+          },
+          "4.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.05207263246640075
+          }
+        },
+        "nonmonotonic_pairs": 0,
+        "smallest_cell": [
+          2.5,
+          1.25,
+          4780032
+        ]
+      },
+      "codecs": {
+        "arms": {
+          "cdc-gear": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 578190
+          },
+          "ckpt-1-zstd": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 3051292
+          },
+          "ckpt-2-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.2849036882186056,
+            "total": 1650415
+          },
+          "ckpt-4-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.2849036882186056,
+            "total": 928430
+          },
+          "ckpt-8-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.2849036882186056,
+            "total": 619657
+          },
+          "fixed-16k": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 830463
+          },
+          "git-pack-d1-w10-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.7182971014492754,
+            "total": 630900
+          },
+          "git-pack-d1-w10-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.7182971014492754,
+            "total": 568932
+          },
+          "git-pack-d1-w10-l6-seg64": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.1381153305203937,
+            "total": 1893406
+          },
+          "git-pack-d1-w10-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.7182971014492754,
+            "total": 573710
+          },
+          "git-pack-d1-w250-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.431000836353499,
+            "total": 608394
+          },
+          "git-pack-d1-w250-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.431000836353499,
+            "total": 550138
+          },
+          "git-pack-d1-w250-l6-seg64": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.4092556453861165,
+            "total": 1883789
+          },
+          "git-pack-d1-w250-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.431000836353499,
+            "total": 549482
+          },
+          "git-pack-d1-w50-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.431000836353499,
+            "total": 613184
+          },
+          "git-pack-d1-w50-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.431000836353499,
+            "total": 553739
+          },
+          "git-pack-d1-w50-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.431000836353499,
+            "total": 553080
+          },
+          "git-pack-d16-w10-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.2748167888074617,
+            "total": 636968
+          },
+          "git-pack-d16-w10-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.2748167888074617,
+            "total": 565336
+          },
+          "git-pack-d16-w10-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.2748167888074617,
+            "total": 564593
+          },
+          "git-pack-d16-w250-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 2.4335098968497353,
+            "total": 547601
+          },
+          "git-pack-d16-w250-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 2.4335098968497353,
+            "total": 490384
+          },
+          "git-pack-d16-w250-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 2.4335098968497353,
+            "total": 489729
+          },
+          "git-pack-d16-w50-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.7195048309178744,
+            "total": 571128
+          },
+          "git-pack-d16-w50-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.7195048309178744,
+            "total": 502283
+          },
+          "git-pack-d16-w50-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.7195048309178744,
+            "total": 519684
+          },
+          "git-pack-d2-w10-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.3853754940711462,
+            "total": 593978
+          },
+          "git-pack-d2-w10-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.3853754940711462,
+            "total": 532806
+          },
+          "git-pack-d2-w10-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.2748167888074617,
+            "total": 530568
+          },
+          "git-pack-d2-w250-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 2.4335098968497353,
+            "total": 553863
+          },
+          "git-pack-d2-w250-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 2.4335098968497353,
+            "total": 496625
+          },
+          "git-pack-d2-w250-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 2.4335098968497353,
+            "total": 495969
+          },
+          "git-pack-d2-w50-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.7195048309178744,
+            "total": 566883
+          },
+          "git-pack-d2-w50-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.7195048309178744,
+            "total": 508151
+          },
+          "git-pack-d2-w50-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.7195048309178744,
+            "total": 507493
+          },
+          "git-pack-d4-w10-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.2748167888074617,
+            "total": 632471
+          },
+          "git-pack-d4-w10-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.2748167888074617,
+            "total": 548544
+          },
+          "git-pack-d4-w10-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.2748167888074617,
+            "total": 557001
+          },
+          "git-pack-d4-w250-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 2.4335098968497353,
+            "total": 549205
+          },
+          "git-pack-d4-w250-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 2.4335098968497353,
+            "total": 491979
+          },
+          "git-pack-d4-w250-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 2.4335098968497353,
+            "total": 491323
+          },
+          "git-pack-d4-w50-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.7195048309178744,
+            "total": 571007
+          },
+          "git-pack-d4-w50-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.7195048309178744,
+            "total": 503878
+          },
+          "git-pack-d4-w50-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.7195048309178744,
+            "total": 525480
+          },
+          "git-pack-d50-w10-l1": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 1.2748167888074617,
+            "total": 621369
+          },
+          "git-pack-d50-w10-l6": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 1.2748167888074617,
+            "total": 555980
+          },
+          "git-pack-d50-w10-l6-seg64": {
+            "causal": true,
+            "depth": 3,
+            "max_decode": 2.1779653070792313,
+            "total": 1887181
+          },
+          "git-pack-d50-w10-l9": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 1.2748167888074617,
+            "total": 555377
+          },
+          "git-pack-d50-w250-l1": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 2.4335098968497353,
+            "total": 546856
+          },
+          "git-pack-d50-w250-l6": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 2.4335098968497353,
+            "total": 489647
+          },
+          "git-pack-d50-w250-l6-seg64": {
+            "causal": true,
+            "depth": 3,
+            "max_decode": 2.4092556453861165,
+            "total": 1877288
+          },
+          "git-pack-d50-w250-l9": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 2.4335098968497353,
+            "total": 488992
+          },
+          "git-pack-d50-w50-l1": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 1.7195048309178744,
+            "total": 581947
+          },
+          "git-pack-d50-w50-l6": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 1.7195048309178744,
+            "total": 520014
+          },
+          "git-pack-d50-w50-l9": {
+            "causal": false,
+            "depth": 9,
+            "max_decode": 1.7195048309178744,
+            "total": 510170
+          },
+          "git-pack-d8-w10-l1": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.2748167888074617,
+            "total": 632118
+          },
+          "git-pack-d8-w10-l6": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.2748167888074617,
+            "total": 557005
+          },
+          "git-pack-d8-w10-l6-seg64": {
+            "causal": true,
+            "depth": 3,
+            "max_decode": 2.177121425222691,
+            "total": 1904393
+          },
+          "git-pack-d8-w10-l9": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.2748167888074617,
+            "total": 556086
+          },
+          "git-pack-d8-w250-l1": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 2.4335098968497353,
+            "total": 547965
+          },
+          "git-pack-d8-w250-l6": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 2.4335098968497353,
+            "total": 490752
+          },
+          "git-pack-d8-w250-l6-seg64": {
+            "causal": true,
+            "depth": 3,
+            "max_decode": 2.4092556453861165,
+            "total": 1877517
+          },
+          "git-pack-d8-w250-l9": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 2.4335098968497353,
+            "total": 490096
+          },
+          "git-pack-d8-w50-l1": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.7195048309178744,
+            "total": 571805
+          },
+          "git-pack-d8-w50-l6": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.7195048309178744,
+            "total": 511965
+          },
+          "git-pack-d8-w50-l9": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.7195048309178744,
+            "total": 520841
+          },
+          "xdelta-anchors-1.0x": {
+            "causal": true,
+            "depth": 7,
+            "max_decode": 7.368172484599589,
+            "total": 1665056
+          },
+          "xdelta-ckpt-20": {
+            "causal": true,
+            "depth": 19,
+            "max_decode": 19.704105037198225,
+            "total": 482448
+          },
+          "xdelta-ckpt-5": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 5.83048581191502,
+            "total": 790425
+          },
+          "xdelta-prev": {
+            "causal": true,
+            "depth": 19,
+            "max_decode": 19.704105037198225,
+            "total": 482448
+          },
+          "zstd-dict-all": {
+            "causal": false,
+            "depth": 0,
+            "max_decode": null,
+            "total": 2298068
+          },
+          "zstd-dict-dev": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 2455699
+          },
+          "zstd-snap-L19": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 2938454
+          },
+          "zstd-snap-L6": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 3051292
+          }
+        },
+        "cdg_bounded": {
+          "payload": 568414,
+          "total": 4780032
+        },
+        "raw_bytes": 10814604
+      },
+      "wikecd": {
+        "cdg_payload": {
+          "bounded_anchor": 568414,
+          "snapshot": 3051292
+        },
+        "cells": 42,
+        "tuned": "x-exact-b2",
+        "tuned_eval_bytes": 430233,
+        "upstream_best": {
+          "config": {
+            "budget_mult": 2,
+            "id": "x-exact-b2",
+            "solver": "exact",
+            "strategy": "exact"
+          },
+          "config_id": "x-exact-b2",
+          "dev_bytes": 1666665,
+          "eval_bytes": 430233,
+          "reason": "best cell restricted to unmodified upstream behaviour"
+        },
+        "version": "0.1.1"
+      }
+    },
+    "cpython": {
+      "budget": {
+        "cells": 24,
+        "control_match": true,
+        "exact_small_instance": {
+          "1.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "1.50,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "2.50,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "3.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,1.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,1.25": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,1.50": {
+            "docs": 65,
+            "gap_pct": 0.0
+          },
+          "4.00,2.00": {
+            "docs": 65,
+            "gap_pct": 0.0
+          }
+        },
+        "nonmonotonic_pairs": 0,
+        "smallest_cell": [
+          2.5,
+          1.25,
+          5210112
+        ]
+      },
+      "codecs": {
+        "arms": {
+          "cdc-gear": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 866823
+          },
+          "ckpt-1-zstd": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 4406056
+          },
+          "ckpt-2-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.0362958359229335,
+            "total": 2357525
+          },
+          "ckpt-4-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.0362958359229335,
+            "total": 1358408
+          },
+          "ckpt-8-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.0468631258971546,
+            "total": 886004
+          },
+          "fixed-16k": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 1391105
+          },
+          "git-pack-d1-w10-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.4695094271101292,
+            "total": 858182
+          },
+          "git-pack-d1-w10-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.4695094271101292,
+            "total": 743279
+          },
+          "git-pack-d1-w10-l6-seg64": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 1.4713252428653572,
+            "total": 2290738
+          },
+          "git-pack-d1-w10-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.4695094271101292,
+            "total": 756438
+          },
+          "git-pack-d1-w250-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 11.723352622736606,
+            "total": 820806
+          },
+          "git-pack-d1-w250-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 11.723352622736606,
+            "total": 711926
+          },
+          "git-pack-d1-w250-l6-seg64": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 10.968639163711032,
+            "total": 2277851
+          },
+          "git-pack-d1-w250-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 11.723352622736606,
+            "total": 709978
+          },
+          "git-pack-d1-w50-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.4695094271101292,
+            "total": 843076
+          },
+          "git-pack-d1-w50-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.4695094271101292,
+            "total": 730387
+          },
+          "git-pack-d1-w50-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.4695094271101292,
+            "total": 728352
+          },
+          "git-pack-d16-w10-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.4703265441999818,
+            "total": 823335
+          },
+          "git-pack-d16-w10-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.4703265441999818,
+            "total": 701222
+          },
+          "git-pack-d16-w10-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.4703265441999818,
+            "total": 665421
+          },
+          "git-pack-d16-w250-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 11.929998133283554,
+            "total": 722031
+          },
+          "git-pack-d16-w250-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 11.929998133283554,
+            "total": 616662
+          },
+          "git-pack-d16-w250-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 11.929998133283554,
+            "total": 614738
+          },
+          "git-pack-d16-w50-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.4703265441999818,
+            "total": 763644
+          },
+          "git-pack-d16-w50-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.4703265441999818,
+            "total": 651428
+          },
+          "git-pack-d16-w50-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 1.4703265441999818,
+            "total": 635220
+          },
+          "git-pack-d2-w10-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.4703265441999818,
+            "total": 798602
+          },
+          "git-pack-d2-w10-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.4703265441999818,
+            "total": 716655
+          },
+          "git-pack-d2-w10-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.4703265441999818,
+            "total": 713458
+          },
+          "git-pack-d2-w250-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 11.925891357102856,
+            "total": 737308
+          },
+          "git-pack-d2-w250-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 11.925891357102856,
+            "total": 631724
+          },
+          "git-pack-d2-w250-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 11.925891357102856,
+            "total": 629800
+          },
+          "git-pack-d2-w50-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.4703265441999818,
+            "total": 761644
+          },
+          "git-pack-d2-w50-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.4703265441999818,
+            "total": 652248
+          },
+          "git-pack-d2-w50-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.4703265441999818,
+            "total": 650234
+          },
+          "git-pack-d4-w10-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.4703265441999818,
+            "total": 783691
+          },
+          "git-pack-d4-w10-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.4703265441999818,
+            "total": 669680
+          },
+          "git-pack-d4-w10-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.4703265441999818,
+            "total": 701237
+          },
+          "git-pack-d4-w250-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 11.927384730259474,
+            "total": 725125
+          },
+          "git-pack-d4-w250-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 11.927384730259474,
+            "total": 619686
+          },
+          "git-pack-d4-w250-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 11.927384730259474,
+            "total": 617762
+          },
+          "git-pack-d4-w50-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.4703265441999818,
+            "total": 767676
+          },
+          "git-pack-d4-w50-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.4703265441999818,
+            "total": 640242
+          },
+          "git-pack-d4-w50-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.4703265441999818,
+            "total": 653460
+          },
+          "git-pack-d50-w10-l1": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 1.4703265441999818,
+            "total": 803596
+          },
+          "git-pack-d50-w10-l6": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 1.4703265441999818,
+            "total": 700118
+          },
+          "git-pack-d50-w10-l6-seg64": {
+            "causal": true,
+            "depth": 5,
+            "max_decode": 1.4713252428653572,
+            "total": 2282821
+          },
+          "git-pack-d50-w10-l9": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 1.4703265441999818,
+            "total": 697803
+          },
+          "git-pack-d50-w250-l1": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 11.929998133283554,
+            "total": 720970
+          },
+          "git-pack-d50-w250-l6": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 11.929998133283554,
+            "total": 615619
+          },
+          "git-pack-d50-w250-l6-seg64": {
+            "causal": true,
+            "depth": 5,
+            "max_decode": 10.968639163711032,
+            "total": 2269934
+          },
+          "git-pack-d50-w250-l9": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 11.929998133283554,
+            "total": 613697
+          },
+          "git-pack-d50-w50-l1": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 1.4703265441999818,
+            "total": 763498
+          },
+          "git-pack-d50-w50-l6": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 1.4703265441999818,
+            "total": 650385
+          },
+          "git-pack-d50-w50-l9": {
+            "causal": false,
+            "depth": 11,
+            "max_decode": 1.4703265441999818,
+            "total": 649411
+          },
+          "git-pack-d8-w10-l1": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.4703265441999818,
+            "total": 823712
+          },
+          "git-pack-d8-w10-l6": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.4703265441999818,
+            "total": 667070
+          },
+          "git-pack-d8-w10-l6-seg64": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 1.4713252428653572,
+            "total": 2282955
+          },
+          "git-pack-d8-w10-l9": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.4703265441999818,
+            "total": 665761
+          },
+          "git-pack-d8-w250-l1": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 11.927384730259474,
+            "total": 722849
+          },
+          "git-pack-d8-w250-l6": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 11.927384730259474,
+            "total": 617454
+          },
+          "git-pack-d8-w250-l6-seg64": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 10.968639163711032,
+            "total": 2270068
+          },
+          "git-pack-d8-w250-l9": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 11.927384730259474,
+            "total": 615531
+          },
+          "git-pack-d8-w50-l1": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.4703265441999818,
+            "total": 747233
+          },
+          "git-pack-d8-w50-l6": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.4703265441999818,
+            "total": 653317
+          },
+          "git-pack-d8-w50-l9": {
+            "causal": false,
+            "depth": 7,
+            "max_decode": 1.4703265441999818,
+            "total": 651261
+          },
+          "xdelta-anchors-1.0x": {
+            "causal": true,
+            "depth": 8,
+            "max_decode": 8.998579545454545,
+            "total": 2558302
+          },
+          "xdelta-ckpt-20": {
+            "causal": true,
+            "depth": 19,
+            "max_decode": 19.58616654301252,
+            "total": 650247
+          },
+          "xdelta-ckpt-5": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 5.0646866057417155,
+            "total": 1154932
+          },
+          "xdelta-prev": {
+            "causal": true,
+            "depth": 25,
+            "max_decode": 25.48414752999939,
+            "total": 616933
+          },
+          "zstd-dict-all": {
+            "causal": false,
+            "depth": 0,
+            "max_decode": null,
+            "total": 3694439
+          },
+          "zstd-dict-dev": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 3629735
+          },
+          "zstd-snap-L19": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 4139291
+          },
+          "zstd-snap-L6": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 4406056
+          }
+        },
+        "cdg_bounded": {
+          "payload": 745283,
+          "total": 5210112
+        },
+        "raw_bytes": 15653966
+      },
+      "wikecd": {
+        "cdg_payload": {
+          "bounded_anchor": 745283,
+          "snapshot": 4406056
+        },
+        "cells": 42,
+        "tuned": "x-exact-b2",
+        "tuned_eval_bytes": 1928203,
+        "upstream_best": {
+          "config": {
+            "budget_mult": 2,
+            "id": "x-exact-b2",
+            "solver": "exact",
+            "strategy": "exact"
+          },
+          "config_id": "x-exact-b2",
+          "dev_bytes": 1923013,
+          "eval_bytes": 1928203,
+          "reason": "best cell restricted to unmodified upstream behaviour"
+        },
+        "version": "0.1.1"
+      }
+    },
+    "flaskdocs": {
+      "budget": {
+        "cells": 24,
+        "control_match": true,
+        "exact_small_instance": {
+          "1.00,1.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.00,1.25": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.00,1.50": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.00,2.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.50,1.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.50,1.25": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.50,1.50": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "1.50,2.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.00,1.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.00,1.25": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.00,1.50": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.00,2.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.50,1.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.50,1.25": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.50,1.50": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "2.50,2.00": {
+            "docs": 5,
+            "gap_pct": 2.5933609958506225
+          },
+          "3.00,1.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "3.00,1.25": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "3.00,1.50": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "3.00,2.00": {
+            "docs": 5,
+            "gap_pct": 2.5933609958506225
+          },
+          "4.00,1.00": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "4.00,1.25": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "4.00,1.50": {
+            "docs": 5,
+            "gap_pct": 0.0
+          },
+          "4.00,2.00": {
+            "docs": 5,
+            "gap_pct": 2.5933609958506225
+          }
+        },
+        "nonmonotonic_pairs": 3,
+        "smallest_cell": [
+          2.5,
+          1.25,
+          3600384
+        ]
+      },
+      "codecs": {
+        "arms": {
+          "cdc-gear": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 230737
+          },
+          "ckpt-1-zstd": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 2549223
+          },
+          "ckpt-2-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 63.354166666666664,
+            "total": 1342696
+          },
+          "ckpt-4-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 63.354166666666664,
+            "total": 741627
+          },
+          "ckpt-8-zstd": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 63.354166666666664,
+            "total": 440371
+          },
+          "fixed-16k": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": 1.0,
+            "total": 255161
+          },
+          "git-pack-d1-w10-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 1.894646645993145,
+            "total": 751541
+          },
+          "git-pack-d1-w10-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.1602972399150744,
+            "total": 705665
+          },
+          "git-pack-d1-w10-l6-seg64": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.1073900148294613,
+            "total": 920551
+          },
+          "git-pack-d1-w10-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 2.1602972399150744,
+            "total": 708330
+          },
+          "git-pack-d1-w250-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 4.25114854517611,
+            "total": 737881
+          },
+          "git-pack-d1-w250-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 4.25114854517611,
+            "total": 701012
+          },
+          "git-pack-d1-w250-l6-seg64": {
+            "causal": true,
+            "depth": 1,
+            "max_decode": 2.1073900148294613,
+            "total": 900797
+          },
+          "git-pack-d1-w250-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 4.25114854517611,
+            "total": 700725
+          },
+          "git-pack-d1-w50-l1": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 4.25114854517611,
+            "total": 741540
+          },
+          "git-pack-d1-w50-l6": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 4.25114854517611,
+            "total": 704073
+          },
+          "git-pack-d1-w50-l9": {
+            "causal": false,
+            "depth": 1,
+            "max_decode": 4.25114854517611,
+            "total": 703784
+          },
+          "git-pack-d16-w10-l1": {
+            "causal": false,
+            "depth": 12,
+            "max_decode": 2.070791791950203,
+            "total": 413384
+          },
+          "git-pack-d16-w10-l6": {
+            "causal": false,
+            "depth": 12,
+            "max_decode": 2.070791791950203,
+            "total": 383188
+          },
+          "git-pack-d16-w10-l9": {
+            "causal": false,
+            "depth": 12,
+            "max_decode": 2.070791791950203,
+            "total": 383163
+          },
+          "git-pack-d16-w250-l1": {
+            "causal": false,
+            "depth": 10,
+            "max_decode": 4.277182235834609,
+            "total": 276985
+          },
+          "git-pack-d16-w250-l6": {
+            "causal": false,
+            "depth": 10,
+            "max_decode": 4.277182235834609,
+            "total": 259536
+          },
+          "git-pack-d16-w250-l9": {
+            "causal": false,
+            "depth": 10,
+            "max_decode": 4.277182235834609,
+            "total": 259375
+          },
+          "git-pack-d16-w50-l1": {
+            "causal": false,
+            "depth": 10,
+            "max_decode": 3.260330578512397,
+            "total": 306015
+          },
+          "git-pack-d16-w50-l6": {
+            "causal": false,
+            "depth": 10,
+            "max_decode": 3.260330578512397,
+            "total": 283568
+          },
+          "git-pack-d16-w50-l9": {
+            "causal": false,
+            "depth": 10,
+            "max_decode": 3.260330578512397,
+            "total": 287943
+          },
+          "git-pack-d2-w10-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.7508535752609502,
+            "total": 440805
+          },
+          "git-pack-d2-w10-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.7508535752609502,
+            "total": 412303
+          },
+          "git-pack-d2-w10-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 1.7508535752609502,
+            "total": 412227
+          },
+          "git-pack-d2-w250-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 4.277182235834609,
+            "total": 347945
+          },
+          "git-pack-d2-w250-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 4.277182235834609,
+            "total": 329183
+          },
+          "git-pack-d2-w250-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 4.277182235834609,
+            "total": 329019
+          },
+          "git-pack-d2-w50-l1": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 3.2133194588969825,
+            "total": 370042
+          },
+          "git-pack-d2-w50-l6": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 3.2133194588969825,
+            "total": 349497
+          },
+          "git-pack-d2-w50-l9": {
+            "causal": false,
+            "depth": 2,
+            "max_decode": 3.2133194588969825,
+            "total": 349110
+          },
+          "git-pack-d4-w10-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.8570871134523461,
+            "total": 439569
+          },
+          "git-pack-d4-w10-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.8570871134523461,
+            "total": 407555
+          },
+          "git-pack-d4-w10-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 1.8570871134523461,
+            "total": 407303
+          },
+          "git-pack-d4-w250-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 4.277182235834609,
+            "total": 288644
+          },
+          "git-pack-d4-w250-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 4.277182235834609,
+            "total": 270994
+          },
+          "git-pack-d4-w250-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 4.277182235834609,
+            "total": 270832
+          },
+          "git-pack-d4-w50-l1": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 3.2486992715920917,
+            "total": 311578
+          },
+          "git-pack-d4-w50-l6": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 3.2486992715920917,
+            "total": 294802
+          },
+          "git-pack-d4-w50-l9": {
+            "causal": false,
+            "depth": 4,
+            "max_decode": 3.2486992715920917,
+            "total": 296040
+          },
+          "git-pack-d50-w10-l1": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 2.0795484517592446,
+            "total": 414550
+          },
+          "git-pack-d50-w10-l6": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 2.0795484517592446,
+            "total": 388861
+          },
+          "git-pack-d50-w10-l6-seg64": {
+            "causal": true,
+            "depth": 6,
+            "max_decode": 1.9848914069877244,
+            "total": 882584
+          },
+          "git-pack-d50-w10-l9": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 2.0795484517592446,
+            "total": 393138
+          },
+          "git-pack-d50-w250-l1": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 4.277182235834609,
+            "total": 275717
+          },
+          "git-pack-d50-w250-l6": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 4.277182235834609,
+            "total": 258322
+          },
+          "git-pack-d50-w250-l6-seg64": {
+            "causal": true,
+            "depth": 6,
+            "max_decode": 2.115546218487395,
+            "total": 859575
+          },
+          "git-pack-d50-w250-l9": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 4.277182235834609,
+            "total": 258163
+          },
+          "git-pack-d50-w50-l1": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 3.260330578512397,
+            "total": 302033
+          },
+          "git-pack-d50-w50-l6": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 3.260330578512397,
+            "total": 286458
+          },
+          "git-pack-d50-w50-l9": {
+            "causal": false,
+            "depth": 18,
+            "max_decode": 3.260330578512397,
+            "total": 282020
+          },
+          "git-pack-d8-w10-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 2.0003165057762304,
+            "total": 439646
+          },
+          "git-pack-d8-w10-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 2.0003165057762304,
+            "total": 410416
+          },
+          "git-pack-d8-w10-l6-seg64": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 1.9848914069877244,
+            "total": 883284
+          },
+          "git-pack-d8-w10-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 2.0003165057762304,
+            "total": 387116
+          },
+          "git-pack-d8-w250-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 4.277182235834609,
+            "total": 278817
+          },
+          "git-pack-d8-w250-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 4.277182235834609,
+            "total": 261332
+          },
+          "git-pack-d8-w250-l6-seg64": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 2.115546218487395,
+            "total": 860275
+          },
+          "git-pack-d8-w250-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 4.277182235834609,
+            "total": 261171
+          },
+          "git-pack-d8-w50-l1": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 3.2570239334027056,
+            "total": 305072
+          },
+          "git-pack-d8-w50-l6": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 3.2570239334027056,
+            "total": 285391
+          },
+          "git-pack-d8-w50-l9": {
+            "causal": false,
+            "depth": 8,
+            "max_decode": 3.2570239334027056,
+            "total": 284886
+          },
+          "xdelta-anchors-1.0x": {
+            "causal": true,
+            "depth": 29,
+            "max_decode": 1681.1075268817203,
+            "total": 1004940
+          },
+          "xdelta-ckpt-20": {
+            "causal": true,
+            "depth": 19,
+            "max_decode": 1681.1075268817203,
+            "total": 331609
+          },
+          "xdelta-ckpt-5": {
+            "causal": true,
+            "depth": 4,
+            "max_decode": 198.22916666666666,
+            "total": 662759
+          },
+          "xdelta-prev": {
+            "causal": true,
+            "depth": 62,
+            "max_decode": 1681.1075268817203,
+            "total": 249884
+          },
+          "zstd-dict-all": {
+            "causal": false,
+            "depth": 0,
+            "max_decode": null,
+            "total": 1107819
+          },
+          "zstd-dict-dev": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 1398101
+          },
+          "zstd-snap-L19": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 2480737
+          },
+          "zstd-snap-L6": {
+            "causal": true,
+            "depth": 0,
+            "max_decode": null,
+            "total": 2549223
+          }
+        },
+        "cdg_bounded": {
+          "payload": 837500,
+          "total": 3776512
+        },
+        "raw_bytes": 7117786
+      }
+    },
+    "numpydocs": {
+      "generalization": {
+        "documents": 80,
+        "manifest_sha256": "cce285ce93624c7733fd480d2258643e4e9d48dbb6a65e8a1010b92751b84a33",
+        "max_decode": 2.265868263473054,
+        "raw_bytes": 1885153,
+        "reduction_pct": 31.529411764705884,
+        "revisions": 180
+      }
+    },
+    "pgsqldocs": {
+      "generalization": {
+        "documents": 77,
+        "manifest_sha256": "3ede7e46f95640f40b766c6cd7b7dc1926b82e5d368f6add85981138397956ab",
+        "max_decode": 2.098344099143645,
+        "raw_bytes": 7043685,
+        "reduction_pct": 31.813471502590673,
+        "revisions": 151
+      }
+    },
+    "rustbook": {
+      "generalization": {
+        "documents": 52,
+        "manifest_sha256": "57901795655895ca61e88974b08e8e3986b5fee117deac4b2fe86348d5f751dd",
+        "max_decode": 2.472094877416783,
+        "raw_bytes": 5385417,
+        "reduction_pct": 34.9264705882353,
+        "revisions": 421
+      }
+    },
+    "wikipedia": {
+      "wikecd": {
+        "cdg_payload": {
+          "bounded_anchor": 2212817,
+          "snapshot": 26631837
+        },
+        "cells": 42,
+        "tuned": "x-exact-b2",
+        "tuned_eval_bytes": 14927817,
+        "upstream_best": {
+          "config": {
+            "budget_mult": 2,
+            "id": "x-exact-b2",
+            "solver": "exact",
+            "strategy": "exact"
+          },
+          "config_id": "x-exact-b2",
+          "dev_bytes": 11059864,
+          "eval_bytes": 14927817,
+          "reason": "best cell restricted to unmodified upstream behaviour"
+        },
+        "version": "0.1.1"
+      }
+    }
+  },
+  "files": {
+    "tables/budget_frontier.csv": 72,
+    "tables/external_baselines.csv": 225,
+    "tables/generalization.csv": 6,
+    "tables/wikecd_frontier.csv": 252
+  },
+  "missing": [],
+  "reference": {
+    "comparisons": 44,
+    "failure_count": 0,
+    "failures": [],
+    "fixture_sha256": "3f3b260a750995bca68ca3a3bc2a4d4e43b3efec986811a13fbcf449a802c939",
+    "generator": "gen_fixture.py",
+    "predicates": {
+      "P1": {
+        "detail": [],
+        "failed": 0,
+        "passed": 1
+      },
+      "P10": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P11": {
+        "detail": [],
+        "failed": 0,
+        "passed": 1
+      },
+      "P12": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P13": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P2": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P3": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P4": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P5": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P6": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P7": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P8": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      },
+      "P9": {
+        "detail": [],
+        "failed": 0,
+        "passed": 44
+      }
+    },
+    "prefix_commitment": {
+      "prefix_differ": 44,
+      "prefix_equal": 0
+    },
+    "production_correlation": "PROD-3f3b260a7509",
+    "reference_correlation": "REF-3f3b260a7509",
+    "reference_fixture_sha256": "3f3b260a750995bca68ca3a3bc2a4d4e43b3efec986811a13fbcf449a802c939",
+    "seed": 240,
+    "tolerance": 1e-09,
+    "verdict": "PASS"
+  },
+  "round": 240,
+  "wikecd_tuning": {
+    "bips": {
+      "cell_count": 42,
+      "cells_considered": [
+        "h-auto-bdef",
+        "h-auto-b2",
+        "h-auto-b8",
+        "h-auto-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-greedy-bdef",
+        "h-greedy-b2",
+        "h-greedy-b8",
+        "h-greedy-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-fptas-bdef",
+        "h-fptas-b2",
+        "h-fptas-b8",
+        "h-fptas-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-sparse-bdef",
+        "h-sparse-b2",
+        "h-sparse-b8",
+        "h-sparse-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "c-auto-bdef",
+        "c-auto-b2",
+        "c-auto-b8",
+        "c-auto-b32",
+        "c-greedy-bdef",
+        "c-greedy-b2",
+        "c-greedy-b8",
+        "c-greedy-b32",
+        "c-fptas-bdef",
+        "c-fptas-b2",
+        "c-fptas-b8",
+        "c-fptas-b32",
+        "c-sparse-bdef",
+        "c-sparse-b2",
+        "c-sparse-b8",
+        "c-sparse-b32",
+        "cx-exact-bdef",
+        "cx-exact-b2"
+      ],
+      "config": {
+        "budget_mult": 2,
+        "id": "x-exact-b2",
+        "solver": "exact",
+        "strategy": "exact"
+      },
+      "config_id": "x-exact-b2",
+      "corpus": "bips",
+      "criterion": "total serialized artifact bytes, then max decode ratio",
+      "dev_bytes": 1666665,
+      "eval_bytes": 430233,
+      "selected_on": "dev (odd-indexed articles, sorted by title)",
+      "upstream_only": {
+        "config": {
+          "budget_mult": 2,
+          "id": "x-exact-b2",
+          "solver": "exact",
+          "strategy": "exact"
+        },
+        "config_id": "x-exact-b2",
+        "dev_bytes": 1666665,
+        "eval_bytes": 430233,
+        "reason": "best cell restricted to unmodified upstream behaviour"
+      }
+    },
+    "cpython": {
+      "cell_count": 42,
+      "cells_considered": [
+        "h-auto-bdef",
+        "h-auto-b2",
+        "h-auto-b8",
+        "h-auto-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-greedy-bdef",
+        "h-greedy-b2",
+        "h-greedy-b8",
+        "h-greedy-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-fptas-bdef",
+        "h-fptas-b2",
+        "h-fptas-b8",
+        "h-fptas-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-sparse-bdef",
+        "h-sparse-b2",
+        "h-sparse-b8",
+        "h-sparse-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "c-auto-bdef",
+        "c-auto-b2",
+        "c-auto-b8",
+        "c-auto-b32",
+        "c-greedy-bdef",
+        "c-greedy-b2",
+        "c-greedy-b8",
+        "c-greedy-b32",
+        "c-fptas-bdef",
+        "c-fptas-b2",
+        "c-fptas-b8",
+        "c-fptas-b32",
+        "c-sparse-bdef",
+        "c-sparse-b2",
+        "c-sparse-b8",
+        "c-sparse-b32",
+        "cx-exact-bdef",
+        "cx-exact-b2"
+      ],
+      "config": {
+        "budget_mult": 2,
+        "id": "x-exact-b2",
+        "solver": "exact",
+        "strategy": "exact"
+      },
+      "config_id": "x-exact-b2",
+      "corpus": "cpython",
+      "criterion": "total serialized artifact bytes, then max decode ratio",
+      "dev_bytes": 1923013,
+      "eval_bytes": 1928203,
+      "selected_on": "dev (odd-indexed articles, sorted by title)",
+      "upstream_only": {
+        "config": {
+          "budget_mult": 2,
+          "id": "x-exact-b2",
+          "solver": "exact",
+          "strategy": "exact"
+        },
+        "config_id": "x-exact-b2",
+        "dev_bytes": 1923013,
+        "eval_bytes": 1928203,
+        "reason": "best cell restricted to unmodified upstream behaviour"
+      }
+    },
+    "wikipedia": {
+      "cell_count": 42,
+      "cells_considered": [
+        "h-auto-bdef",
+        "h-auto-b2",
+        "h-auto-b8",
+        "h-auto-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-greedy-bdef",
+        "h-greedy-b2",
+        "h-greedy-b8",
+        "h-greedy-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-fptas-bdef",
+        "h-fptas-b2",
+        "h-fptas-b8",
+        "h-fptas-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "h-sparse-bdef",
+        "h-sparse-b2",
+        "h-sparse-b8",
+        "h-sparse-b32",
+        "x-exact-bdef",
+        "x-exact-b2",
+        "c-auto-bdef",
+        "c-auto-b2",
+        "c-auto-b8",
+        "c-auto-b32",
+        "c-greedy-bdef",
+        "c-greedy-b2",
+        "c-greedy-b8",
+        "c-greedy-b32",
+        "c-fptas-bdef",
+        "c-fptas-b2",
+        "c-fptas-b8",
+        "c-fptas-b32",
+        "c-sparse-bdef",
+        "c-sparse-b2",
+        "c-sparse-b8",
+        "c-sparse-b32",
+        "cx-exact-bdef",
+        "cx-exact-b2"
+      ],
+      "config": {
+        "budget_mult": 2,
+        "id": "x-exact-b2",
+        "solver": "exact",
+        "strategy": "exact"
+      },
+      "config_id": "x-exact-b2",
+      "corpus": "wikipedia",
+      "criterion": "total serialized artifact bytes, then max decode ratio",
+      "dev_bytes": 11059864,
+      "eval_bytes": 14927817,
+      "selected_on": "dev (odd-indexed articles, sorted by title)",
+      "upstream_only": {
+        "config": {
+          "budget_mult": 2,
+          "id": "x-exact-b2",
+          "solver": "exact",
+          "strategy": "exact"
+        },
+        "config_id": "x-exact-b2",
+        "dev_bytes": 11059864,
+        "eval_bytes": 14927817,
+        "reason": "best cell restricted to unmodified upstream behaviour"
+      }
+    }
+  }
+}

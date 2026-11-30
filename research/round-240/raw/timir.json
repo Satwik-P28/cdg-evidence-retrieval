@@ -1,0 +1,202 @@
+{
+  "baseline": "TimIR",
+  "build": {
+    "command": "cd backend && JAVA_HOME=<jdk> mvn -B -DskipTests package",
+    "full_service": {
+      "reason": "Spring boot service needs MariaDB (JDBC) and MonetDB; no Docker, no MariaDB, no MonetDB and no root in this environment",
+      "recorded_ci_digest": "monetdb/monetdb@sha256:a71e6e8c8402beadc51aebf944b465ee5b185c7ae4a9e6808b5d9133ee921786",
+      "required_components": [
+        "spring.datasource.url=jdbc:mysql://...",
+        "db_url=jdbc:monetdb://.../demo"
+      ],
+      "status": "NOT_EXECUTED"
+    },
+    "jdk11": {
+      "jar_bytes": 60915189,
+      "jar_sha256": "245be8660cd73290063c19ecf924d9bfe9b1b1e0ae70c1a076e614048042f0e1",
+      "log": "research/round-240/logs/timir-build-jdk11.log",
+      "status": "PASSED"
+    },
+    "jdk17": {
+      "log": "research/round-240/logs/timir-build-jdk17.log",
+      "reason": "Lombok's annotation processor cannot access com.sun.tools.javac.processing on JDK 17 (module access)",
+      "stage": "compile",
+      "status": "FAILED"
+    },
+    "root_aggregator_reason": "com.fasterxml.jackson:jackson-base:jar:2.10.3 is pom-only and the aggregator resolves it as a jar dependency; upstream CI builds the backend module directly, which resolves",
+    "root_aggregator_status": "FAILED",
+    "upstream_pin": "90df24ba022f18280c30ffcf68fcbd0f4b7685a6"
+  },
+  "capabilities": {
+    "content_archive": {
+      "evidence": "documents are indexed as non-stored Lucene fields (content TextField with Field.Store.NO) and retrieved from MonetDB; the service stores no verbatim source copy of its own",
+      "present": false
+    },
+    "limits": [
+      "capability statements come from reading the pinned source, not from running the service",
+      "the Lucene measurement uses upstream's schema and searcher configuration but not upstream's ingestion pipeline"
+    ],
+    "result_commitment": {
+      "commits_to": [
+        "ordered result names"
+      ],
+      "does_not_commit_to": [
+        "scores",
+        "document frequencies",
+        "the cutoff itself as a value",
+        "source bytes",
+        "the query plan"
+      ],
+      "file": "backend/src/main/java/at/ac/tuwien/lucombonet/Service/Implementation/SearchService.java",
+      "line": 136,
+      "mechanism": "MD5 over the concatenation of the result names, hex encoded",
+      "present": true
+    },
+    "source_provenance": {
+      "evidence": "the only MessageDigest use in backend/src/main/java is the result-name MD5 above; no document content digest is computed or stored",
+      "present": false
+    }
+  },
+  "component_recount": {
+    "declared_total": 576,
+    "file": [
+      "experiments/round-140/results-bips.json",
+      "experiments/round-140/results-gitdocs.json"
+    ],
+    "note": "this is a recount of committed evidence, not a new execution",
+    "per_corpus": {
+      "bips": {
+        "comparisons": 288,
+        "max_score_error": 0.0005877712579811512,
+        "rank_exact": 288,
+        "recounted_comparisons": 288,
+        "repeat_checks": 288,
+        "results_with_md5": 288
+      },
+      "gitdocs": {
+        "comparisons": 288,
+        "max_score_error": 0.0008007524284111278,
+        "rank_exact": 288,
+        "recounted_comparisons": 288,
+        "repeat_checks": 288,
+        "results_with_md5": 288
+      }
+    },
+    "recount_checks": 576,
+    "recounted_exact": 576,
+    "status": "RECOUNTED"
+  },
+  "licence": "MIT (upstream LICENSE)",
+  "lucene": {
+    "bips": {
+      "classpath": [
+        "/workspace/homes/7ea3cea23e918d0ec812d8e2/.m2/repository/org/apache/lucene/lucene-core/8.4.1/lucene-core-8.4.1.jar",
+        "/workspace/homes/7ea3cea23e918d0ec812d8e2/.m2/repository/org/apache/lucene/lucene-analyzers-common/8.4.1/lucene-analyzers-common-8.4.1.jar"
+      ],
+      "cutoffs": [
+        {
+          "cutoff": 40,
+          "documents": 40,
+          "index_bytes": 204940
+        },
+        {
+          "cutoff": 200,
+          "documents": 80,
+          "index_bytes": 556623
+        },
+        {
+          "cutoff": 400,
+          "documents": 80,
+          "index_bytes": 563256
+        }
+      ],
+      "scope": "Lucene segments only; MonetDB dictionary/postings excluded, so this understates the upstream system's retained storage"
+    },
+    "cpython": {
+      "classpath": [
+        "/workspace/homes/7ea3cea23e918d0ec812d8e2/.m2/repository/org/apache/lucene/lucene-core/8.4.1/lucene-core-8.4.1.jar",
+        "/workspace/homes/7ea3cea23e918d0ec812d8e2/.m2/repository/org/apache/lucene/lucene-analyzers-common/8.4.1/lucene-analyzers-common-8.4.1.jar"
+      ],
+      "cutoffs": [
+        {
+          "cutoff": 40,
+          "documents": 40,
+          "index_bytes": 282211
+        },
+        {
+          "cutoff": 200,
+          "documents": 80,
+          "index_bytes": 601382
+        },
+        {
+          "cutoff": 400,
+          "documents": 80,
+          "index_bytes": 605784
+        }
+      ],
+      "scope": "Lucene segments only; MonetDB dictionary/postings excluded, so this understates the upstream system's retained storage"
+    }
+  },
+  "phase": 1,
+  "pin": "90df24ba022f18280c30ffcf68fcbd0f4b7685a6",
+  "round": 240,
+  "toolchain": {
+    "docker": {
+      "cmd": "docker --version",
+      "first_lines": [
+        "not installed"
+      ],
+      "returncode": null
+    },
+    "gcc": {
+      "cmd": "gcc --version",
+      "first_lines": [
+        "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "Copyright (C) 2023 Free Software Foundation, Inc.",
+        "This is free software; see the source for copying conditions.  There is NO"
+      ],
+      "returncode": 0
+    },
+    "jdk11": {
+      "cmd": "/tmp/jdk11/bin/java -version",
+      "first_lines": [
+        "openjdk version \"11.0.33.1\" 2026-11-17",
+        "OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)",
+        "OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)"
+      ],
+      "returncode": 0
+    },
+    "maven": {
+      "cmd": "/tmp/apache-maven-3.9.9/bin/mvn -v",
+      "first_lines": [
+        "Apache Maven 3.9.9 (8e8579a9e76f7d015ee5ec7bfcdc97d260186937)",
+        "Maven home: /tmp/apache-maven-3.9.9",
+        "Java version: 11.0.33.1, vendor: Eclipse Adoptium, runtime: /tmp/jdk11"
+      ],
+      "returncode": 0
+    },
+    "monetdb": {
+      "cmd": "mclient --version",
+      "first_lines": [
+        "not installed"
+      ],
+      "returncode": null
+    },
+    "platform": {
+      "distro": [
+        "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"",
+        "NAME=\"Ubuntu\"",
+        "VERSION_ID=\"24.04\""
+      ],
+      "libc": [
+        "glibc",
+        "2.39"
+      ],
+      "machine": "x86_64",
+      "release": "7.0.0-38-generic",
+      "system": "Linux"
+    },
+    "python": "3.12.3"
+  },
+  "upstream": "https://github.com/MoritzStaudinger/TimIR"
+}

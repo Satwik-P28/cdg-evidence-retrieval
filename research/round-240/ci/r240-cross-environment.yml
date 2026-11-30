@@ -1,0 +1,64 @@
+# R240 cross-environment workflow.
+#
+# STATUS: written, NOT executed in round 240. Nothing in
+# research/round-240/CROSS_ENVIRONMENT_REPORT.md is derived from this file. It exists so
+# a reader with runner access can settle what this round could not: a second Linux
+# distribution, a clean install of every dependency, and (on the ARM job) a different
+# architecture. Do not cite the workflow as evidence until a run exists.
+name: r240-cross-environment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [research/round-240-external-baseline-verification]
+
+jobs:
+  cross-env:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: toolchain
+        run: |
+          uname -a
+          cat /etc/os-release
+          gcc --version | head -1
+          python3 -V
+          sqlite3 --version || true
+      - name: build extensions from source
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q zstandard==0.25.0
+          PYTHON=.venv/bin/python bash artifact/scripts/build_extensions.sh
+          sha256sum artifact/build/cdgfts.so artifact/build/cdgbp.so
+      - name: fixture pipeline and independent reference
+        run: |
+          set -euo pipefail
+          .venv/bin/python experiments/round-240/reference/gen_fixture.py --out /tmp/fixture.json
+          .venv/bin/python experiments/round-240/reference/production_run.py \
+            --fixture /tmp/fixture.json --db /tmp/prod.sqlite \
+            --extension artifact/build/cdgfts.so --out /tmp/production.json
+          node experiments/round-240/reference/reference.mjs /tmp/fixture.json /tmp/reference.json
+          .venv/bin/python experiments/round-240/reference/compare.py \
+            --production /tmp/production.json --reference /tmp/reference.json \
+            --fixture /tmp/fixture.json --out /tmp/reference-compare.json
+      - name: adversarial controls (expected to report one defect)
+        run: |
+          .venv/bin/python experiments/round-240/adversarial.py \
+            --extension artifact/build/cdgfts.so --out /tmp/adversarial.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: r240-${{ matrix.os }}
+          path: |
+            /tmp/production.json
+            /tmp/reference.json
+            /tmp/reference-compare.json
+            /tmp/adversarial.json

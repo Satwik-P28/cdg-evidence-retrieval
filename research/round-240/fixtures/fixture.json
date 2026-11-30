@@ -1,0 +1,408 @@
+{
+  "cutoffs": [
+    7,
+    15,
+    23,
+    31
+  ],
+  "documents": [
+    {
+      "path": "empty.txt",
+      "revisions": [
+        {
+          "bytes_b64": "",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "YWxwaGE=",
+          "ord": 2
+        }
+      ]
+    },
+    {
+      "path": "one.txt",
+      "revisions": [
+        {
+          "bytes_b64": "YQ==",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "YWI=",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "YWJj",
+          "ord": 2
+        }
+      ]
+    },
+    {
+      "path": "revert.txt",
+      "revisions": [
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8gY2hhcmxpZQ==",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "YWxwaGEgZGVsdGEgY2hhcmxpZQ==",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8gY2hhcmxpZQ==",
+          "ord": 2
+        }
+      ]
+    },
+    {
+      "path": "repeat.txt",
+      "revisions": [
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8=",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8=",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8=",
+          "ord": 2
+        }
+      ]
+    },
+    {
+      "path": "dup.txt",
+      "revisions": [
+        {
+          "bytes_b64": "c2hhcmVkIGNvbnRlbnQgYWJvdXQgYWxwaGE=",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "c2hhcmVkIGNvbnRlbnQgYWJvdXQgYWxwaGEgYW5kIGJyYXZv",
+          "ord": 1
+        }
+      ]
+    },
+    {
+      "path": "dup2.txt",
+      "revisions": [
+        {
+          "bytes_b64": "c2hhcmVkIGNvbnRlbnQgYWJvdXQgYWxwaGE=",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "c2hhcmVkIGNvbnRlbnQgYWJvdXQgYWxwaGEgYW5kIGJyYXZv",
+          "ord": 1
+        }
+      ]
+    },
+    {
+      "path": "unicode_nfc.txt",
+      "revisions": [
+        {
+          "bytes_b64": "Y2Fmw6kgbmHDr3ZlIHLDqXN1bcOp",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "Y2Fmw6kgbmHDr3ZlIHLDqXN1bcOpIGFscGhh",
+          "ord": 1
+        }
+      ]
+    },
+    {
+      "path": "unicode_nfd.txt",
+      "revisions": [
+        {
+          "bytes_b64": "Y2FmZcyBIG5hacyIdmUgcmXMgXN1bWXMgQ==",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "Y2FmZcyBIG5hacyIdmUgcmXMgXN1bWXMgSBhbHBoYQ==",
+          "ord": 1
+        }
+      ]
+    },
+    {
+      "path": "repetitive.txt",
+      "revisions": [
+        {
+          "bytes_b64": "ZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hv",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "ZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGVjaG8gZWNobyBlY2hvIGFscGhh",
+          "ord": 1
+        }
+      ]
+    },
+    {
+      "path": "random.txt",
+      "revisions": [
+        {
+          "bytes_b64": "dGFuZ28gYnJhdm8gYnJhdm8ga2lsbyBlY2hvIHRhbmdvIHlhbmtlZSBxdWViZWMgdW5pZm9ybSB6dWx1IGtpbG8gYnJhdm8gbGltYSBkZWx0YSBob3RlbCBhbHBoYSB5YW5rZWUgbGltYSBvc2NhciBqdWxpZXQgenVsdSB2aWN0b3Igcm9tZW8gdGFuZ28gdGFuZ28gZm94dHJvdCBxdWViZWMgaG90ZWwgaG90ZWwgcm9tZW8genVsdSB6dWx1IGFscGhhIG1pa2UgcXVlYmVjIHVuaWZvcm0gc2llcnJhIG5vdmVtYmVyIHRhbmdvIGNoYXJsaWUgbGltYSB4cmF5IHlhbmtlZSB6dWx1IGp1bGlldCBhbHBoYSBjaGFybGllIHBhcGEgdmljdG9yIGtpbG8gcm9tZW8gZm94dHJvdCBraWxvIGhvdGVsIGJyYXZvIGNoYXJsaWUgdW5pZm9ybSBnb2xmIHNpZXJyYSB1bmlmb3JtIGJyYXZvIHdoaXNrZXkgYWxwaGEgYnJhdm8gbm92ZW1iZXIgY2hhcmxpZSBhbHBoYSB2aWN0b3IgcGFwYSBlY2hvIGxpbWEgZm94dHJvdCBwYXBhIG5vdmVtYmVyIGRlbHRhIGRlbHRhIGZveHRyb3QganVsaWV0IGtpbG8gcm9tZW8gb3NjYXIgbm92ZW1iZXIgZWNobyBzaWVycmEgeWFua2VlIHRhbmdvIHp1bHUgcm9tZW8ga2lsbyB6dWx1IHJvbWVvIHhyYXkganVsaWV0IGluZGlhIHF1ZWJlYyByb21lbyB4cmF5IGdvbGYgeHJheSB3aGlza2V5IGJyYXZvIHp1bHUgbm92ZW1iZXIganVsaWV0IHNpZXJyYSBpbmRpYSBmb3h0cm90IHJvbWVvIHZpY3RvciBvc2NhciBvc2NhciBjaGFybGllIGxpbWEgdGFuZ28gaG90ZWwgZGVsdGEgbm92ZW1iZXIgZGVsdGEgd2hpc2tleSBkZWx0YQ==",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "enVsdSBraWxvIGp1bGlldCBjaGFybGllIHF1ZWJlYyBzaWVycmEgdGFuZ28gcm9tZW8gZ29sZiBjaGFybGllIG9zY2FyIGxpbWEgbWlrZSBub3ZlbWJlciBqdWxpZXQgdGFuZ28ga2lsbyB6dWx1IHZpY3RvciBqdWxpZXQgbGltYSBsaW1hIHhyYXkgcGFwYSB3aGlza2V5IGxpbWEgeWFua2VlIGluZGlhIGdvbGYgenVsdSBhbHBoYSB1bmlmb3JtIHRhbmdvIGhvdGVsIGdvbGYgcXVlYmVjIHNpZXJyYSB2aWN0b3IgbWlrZSBraWxvIHBhcGEgeWFua2VlIHRhbmdvIGp1bGlldCBlY2hvIHlhbmtlZSBxdWViZWMgY2hhcmxpZSByb21lbyBsaW1hIGNoYXJsaWUgdmljdG9yIHZpY3RvciBmb3h0cm90IHJvbWVvIHdoaXNrZXkgeWFua2VlIGJyYXZvIGVjaG8gdmljdG9yIGtpbG8gdW5pZm9ybSBzaWVycmEgZm94dHJvdCB1bmlmb3JtIHp1bHUgaW5kaWEgcm9tZW8gdmljdG9yIGJyYXZvIHNpZXJyYSBraWxvIHp1bHUgY2hhcmxpZSBhbHBoYSBicmF2byB5YW5rZWUgZ29sZiBraWxvIHdoaXNrZXkgcm9tZW8gcGFwYSBtaWtlIGdvbGYgZGVsdGEgdmljdG9yIHJvbWVvIHBhcGEgcXVlYmVjIHVuaWZvcm0ga2lsbyBsaW1hIGhvdGVsIHZpY3RvciBxdWViZWMgbm92ZW1iZXIgdmljdG9yIGVjaG8gYWxwaGEgZGVsdGEgZm94dHJvdCBraWxvIHdoaXNrZXkgbGltYSBqdWxpZXQgd2hpc2tleSBkZWx0YSBicmF2byB6dWx1IHBhcGEgZWNobyBvc2NhciBqdWxpZXQgdW5pZm9ybSB3aGlza2V5IGxpbWEgcXVlYmVjIGxpbWEgeHJheSBhbHBoYQ==",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "b3NjYXIgbm92ZW1iZXIgd2hpc2tleSBxdWViZWMgbGltYSB1bmlmb3JtIHBhcGEgZWNobyBmb3h0cm90IHNpZXJyYSBlY2hvIG5vdmVtYmVyIGJyYXZvIHBhcGEga2lsbyB5YW5rZWUgdW5pZm9ybSBicmF2byBqdWxpZXQgdGFuZ28gd2hpc2tleSBtaWtlIHNpZXJyYSBicmF2byBpbmRpYSB5YW5rZWUgdGFuZ28gZWNobyB4cmF5IGtpbG8gc2llcnJhIGhvdGVsIHF1ZWJlYyBvc2NhciBob3RlbCBpbmRpYSB2aWN0b3IgYWxwaGEgbm92ZW1iZXIgeWFua2VlIG5vdmVtYmVyIGluZGlhIHp1bHUgZ29sZiBjaGFybGllIHVuaWZvcm0geHJheSBmb3h0cm90IHhyYXkgcXVlYmVjIGJyYXZvIHp1bHUgY2hhcmxpZSB6dWx1IGJyYXZvIGFscGhhIGJyYXZvIGxpbWEgYnJhdm8ganVsaWV0IHJvbWVvIHBhcGEgbm92ZW1iZXIgdmljdG9yIHF1ZWJlYyBpbmRpYSBsaW1hIHRhbmdvIGdvbGYgYWxwaGEgdW5pZm9ybSBwYXBhIG1pa2UgYWxwaGEgaW5kaWEgdmljdG9yIGVjaG8gYWxwaGEgcGFwYSB4cmF5IGZveHRyb3QgbWlrZSBpbmRpYSBlY2hvIG1pa2Ugd2hpc2tleSBzaWVycmEgcXVlYmVjIHRhbmdvIHlhbmtlZSBtaWtlIGp1bGlldCBvc2NhciBlY2hvIHdoaXNrZXkgYWxwaGEgcGFwYSBzaWVycmEgcXVlYmVjIGp1bGlldCBpbmRpYSBob3RlbCB0YW5nbyBzaWVycmEganVsaWV0IHJvbWVvIHRhbmdvIGVjaG8gbGltYSBnb2xmIGVjaG8gaW5kaWEgbGltYSB5YW5rZWUgbGltYSBkZWx0YSB2aWN0b3IgdW5pZm9ybSBlY2hvIG5vdmVtYmVy",
+          "ord": 2
+        }
+      ]
+    },
+    {
+      "path": "large.txt",
+      "revisions": [
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8=",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8gd29yZDAgd29yZDEgd29yZDIgd29yZDMgd29yZDQgd29yZDUgd29yZDYgd29yZDcgd29yZDggd29yZDkgd29yZDEwIHdvcmQxMSB3b3JkMTIgd29yZDEzIHdvcmQxNCB3b3JkMTUgd29yZDE2IHdvcmQxNyB3b3JkMTggd29yZDE5IHdvcmQyMCB3b3JkMjEgd29yZDIyIHdvcmQyMyB3b3JkMjQgd29yZDI1IHdvcmQyNiB3b3JkMjcgd29yZDI4IHdvcmQyOSB3b3JkMzAgd29yZDMxIHdvcmQzMiB3b3JkMzMgd29yZDM0IHdvcmQzNSB3b3JkMzYgd29yZDM3IHdvcmQzOCB3b3JkMzkgd29yZDQwIHdvcmQ0MSB3b3JkNDIgd29yZDQzIHdvcmQ0NCB3b3JkNDUgd29yZDQ2IHdvcmQ0NyB3b3JkNDggd29yZDQ5IHdvcmQ1MCB3b3JkNTEgd29yZDUyIHdvcmQ1MyB3b3JkNTQgd29yZDU1IHdvcmQ1NiB3b3JkNTcgd29yZDU4IHdvcmQ1OSB3b3JkNjAgd29yZDYxIHdvcmQ2MiB3b3JkNjMgd29yZDY0IHdvcmQ2NSB3b3JkNjYgd29yZDY3IHdvcmQ2OCB3b3JkNjkgd29yZDcwIHdvcmQ3MSB3b3JkNzIgd29yZDczIHdvcmQ3NCB3b3JkNzUgd29yZDc2IHdvcmQ3NyB3b3JkNzggd29yZDc5IHdvcmQ4MCB3b3JkODEgd29yZDgyIHdvcmQ4MyB3b3JkODQgd29yZDg1IHdvcmQ4NiB3b3JkODcgd29yZDg4IHdvcmQ4OSB3b3JkOTAgd29yZDkxIHdvcmQ5MiB3b3JkOTMgd29yZDk0IHdvcmQ5NSB3b3JkOTYgd29yZDk3IHdvcmQ5OCB3b3JkOTkgd29yZDEwMCB3b3JkMTAxIHdvcmQxMDIgd29yZDEwMyB3b3JkMTA0IHdvcmQxMDUgd29yZDEwNiB3b3JkMTA3IHdvcmQxMDggd29yZDEwOSB3b3JkMTEwIHdvcmQxMTEgd29yZDExMiB3b3JkMTEzIHdvcmQxMTQgd29yZDExNSB3b3JkMTE2IHdvcmQxMTcgd29yZDExOCB3b3JkMTE5IHdvcmQxMjAgd29yZDEyMSB3b3JkMTIyIHdvcmQxMjMgd29yZDEyNCB3b3JkMTI1IHdvcmQxMjYgd29yZDEyNyB3b3JkMTI4IHdvcmQxMjkgd29yZDEzMCB3b3JkMTMxIHdvcmQxMzIgd29yZDEzMyB3b3JkMTM0IHdvcmQxMzUgd29yZDEzNiB3b3JkMTM3IHdvcmQxMzggd29yZDEzOSB3b3JkMTQwIHdvcmQxNDEgd29yZDE0MiB3b3JkMTQzIHdvcmQxNDQgd29yZDE0NSB3b3JkMTQ2IHdvcmQxNDcgd29yZDE0OCB3b3JkMTQ5IHdvcmQxNTAgd29yZDE1MSB3b3JkMTUyIHdvcmQxNTMgd29yZDE1NCB3b3JkMTU1IHdvcmQxNTYgd29yZDE1NyB3b3JkMTU4IHdvcmQxNTkgd29yZDE2MCB3b3JkMTYxIHdvcmQxNjIgd29yZDE2MyB3b3JkMTY0IHdvcmQxNjUgd29yZDE2NiB3b3JkMTY3IHdvcmQxNjggd29yZDE2OSB3b3JkMTcwIHdvcmQxNzEgd29yZDE3MiB3b3JkMTczIHdvcmQxNzQgd29yZDE3NSB3b3JkMTc2IHdvcmQxNzcgd29yZDE3OCB3b3JkMTc5IHdvcmQxODAgd29yZDE4MSB3b3JkMTgyIHdvcmQxODMgd29yZDE4NCB3b3JkMTg1IHdvcmQxODYgd29yZDE4NyB3b3JkMTg4IHdvcmQxODkgd29yZDE5MCB3b3JkMTkxIHdvcmQxOTIgd29yZDE5MyB3b3JkMTk0IHdvcmQxOTUgd29yZDE5NiB3b3JkMTk3IHdvcmQxOTggd29yZDE5OSB3b3JkMjAwIHdvcmQyMDEgd29yZDIwMiB3b3JkMjAzIHdvcmQyMDQgd29yZDIwNSB3b3JkMjA2IHdvcmQyMDcgd29yZDIwOCB3b3JkMjA5IHdvcmQyMTAgd29yZDIxMSB3b3JkMjEyIHdvcmQyMTMgd29yZDIxNCB3b3JkMjE1IHdvcmQyMTYgd29yZDIxNyB3b3JkMjE4IHdvcmQyMTkgd29yZDIyMCB3b3JkMjIxIHdvcmQyMjIgd29yZDIyMyB3b3JkMjI0IHdvcmQyMjUgd29yZDIyNiB3b3JkMjI3IHdvcmQyMjggd29yZDIyOSB3b3JkMjMwIHdvcmQyMzEgd29yZDIzMiB3b3JkMjMzIHdvcmQyMzQgd29yZDIzNSB3b3JkMjM2IHdvcmQyMzcgd29yZDIzOCB3b3JkMjM5IHdvcmQyNDAgd29yZDI0MSB3b3JkMjQyIHdvcmQyNDMgd29yZDI0NCB3b3JkMjQ1IHdvcmQyNDYgd29yZDI0NyB3b3JkMjQ4IHdvcmQyNDkgd29yZDI1MCB3b3JkMjUxIHdvcmQyNTIgd29yZDI1MyB3b3JkMjU0IHdvcmQyNTUgd29yZDI1NiB3b3JkMjU3IHdvcmQyNTggd29yZDI1OSB3b3JkMjYwIHdvcmQyNjEgd29yZDI2MiB3b3JkMjYzIHdvcmQyNjQgd29yZDI2NSB3b3JkMjY2IHdvcmQyNjcgd29yZDI2OCB3b3JkMjY5IHdvcmQyNzAgd29yZDI3MSB3b3JkMjcyIHdvcmQyNzMgd29yZDI3NCB3b3JkMjc1IHdvcmQyNzYgd29yZDI3NyB3b3JkMjc4IHdvcmQyNzkgd29yZDI4MCB3b3JkMjgxIHdvcmQyODIgd29yZDI4MyB3b3JkMjg0IHdvcmQyODUgd29yZDI4NiB3b3JkMjg3IHdvcmQyODggd29yZDI4OSB3b3JkMjkwIHdvcmQyOTEgd29yZDI5MiB3b3JkMjkzIHdvcmQyOTQgd29yZDI5NSB3b3JkMjk2IHdvcmQyOTcgd29yZDI5OCB3b3JkMjk5IHdvcmQzMDAgd29yZDMwMSB3b3JkMzAyIHdvcmQzMDMgd29yZDMwNCB3b3JkMzA1IHdvcmQzMDYgd29yZDMwNyB3b3JkMzA4IHdvcmQzMDkgd29yZDMxMCB3b3JkMzExIHdvcmQzMTIgd29yZDMxMyB3b3JkMzE0IHdvcmQzMTUgd29yZDMxNiB3b3JkMzE3IHdvcmQzMTggd29yZDMxOSB3b3JkMzIwIHdvcmQzMjEgd29yZDMyMiB3b3JkMzIzIHdvcmQzMjQgd29yZDMyNSB3b3JkMzI2IHdvcmQzMjcgd29yZDMyOCB3b3JkMzI5IHdvcmQzMzAgd29yZDMzMSB3b3JkMzMyIHdvcmQzMzMgd29yZDMzNCB3b3JkMzM1IHdvcmQzMzYgd29yZDMzNyB3b3JkMzM4IHdvcmQzMzkgd29yZDM0MCB3b3JkMzQxIHdvcmQzNDIgd29yZDM0MyB3b3JkMzQ0IHdvcmQzNDUgd29yZDM0NiB3b3JkMzQ3IHdvcmQzNDggd29yZDM0OSB3b3JkMzUwIHdvcmQzNTEgd29yZDM1MiB3b3JkMzUzIHdvcmQzNTQgd29yZDM1NSB3b3JkMzU2IHdvcmQzNTcgd29yZDM1OCB3b3JkMzU5IHdvcmQzNjAgd29yZDM2MSB3b3JkMzYyIHdvcmQzNjMgd29yZDM2NCB3b3JkMzY1IHdvcmQzNjYgd29yZDM2NyB3b3JkMzY4IHdvcmQzNjkgd29yZDM3MCB3b3JkMzcxIHdvcmQzNzIgd29yZDM3MyB3b3JkMzc0IHdvcmQzNzUgd29yZDM3NiB3b3JkMzc3IHdvcmQzNzggd29yZDM3OSB3b3JkMzgwIHdvcmQzODEgd29yZDM4MiB3b3JkMzgzIHdvcmQzODQgd29yZDM4NSB3b3JkMzg2IHdvcmQzODcgd29yZDM4OCB3b3JkMzg5IHdvcmQzOTAgd29yZDM5MSB3b3JkMzkyIHdvcmQzOTMgd29yZDM5NCB3b3JkMzk1IHdvcmQzOTYgd29yZDM5NyB3b3JkMzk4IHdvcmQzOTk=",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "YWxwaGE=",
+          "ord": 2
+        }
+      ]
+    },
+    {
+      "path": "phrases.txt",
+      "revisions": [
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8gY2hhcmxpZSBkZWx0YQ==",
+          "ord": 0
+        },
+        {
+          "bytes_b64": "YWxwaGEgYnJhdm8gZWNobyBkZWx0YQ==",
+          "ord": 1
+        },
+        {
+          "bytes_b64": "YWxwaGEgY2hhcmxpZSBlY2hvIGRlbHRh",
+          "ord": 2
+        }
+      ]
+    }
+  ],
+  "generator": "gen_fixture.py",
+  "ingestion": [
+    {
+      "ord": 0,
+      "path": "empty.txt"
+    },
+    {
+      "ord": 0,
+      "path": "one.txt"
+    },
+    {
+      "ord": 0,
+      "path": "revert.txt"
+    },
+    {
+      "ord": 0,
+      "path": "repeat.txt"
+    },
+    {
+      "ord": 0,
+      "path": "dup.txt"
+    },
+    {
+      "ord": 0,
+      "path": "dup2.txt"
+    },
+    {
+      "ord": 0,
+      "path": "unicode_nfc.txt"
+    },
+    {
+      "ord": 0,
+      "path": "unicode_nfd.txt"
+    },
+    {
+      "ord": 0,
+      "path": "repetitive.txt"
+    },
+    {
+      "ord": 0,
+      "path": "random.txt"
+    },
+    {
+      "ord": 0,
+      "path": "large.txt"
+    },
+    {
+      "ord": 0,
+      "path": "phrases.txt"
+    },
+    {
+      "ord": 1,
+      "path": "empty.txt"
+    },
+    {
+      "ord": 1,
+      "path": "one.txt"
+    },
+    {
+      "ord": 1,
+      "path": "revert.txt"
+    },
+    {
+      "ord": 1,
+      "path": "repeat.txt"
+    },
+    {
+      "ord": 1,
+      "path": "dup.txt"
+    },
+    {
+      "ord": 1,
+      "path": "dup2.txt"
+    },
+    {
+      "ord": 1,
+      "path": "unicode_nfc.txt"
+    },
+    {
+      "ord": 1,
+      "path": "unicode_nfd.txt"
+    },
+    {
+      "ord": 1,
+      "path": "repetitive.txt"
+    },
+    {
+      "ord": 1,
+      "path": "random.txt"
+    },
+    {
+      "ord": 1,
+      "path": "large.txt"
+    },
+    {
+      "ord": 1,
+      "path": "phrases.txt"
+    },
+    {
+      "ord": 2,
+      "path": "empty.txt"
+    },
+    {
+      "ord": 2,
+      "path": "one.txt"
+    },
+    {
+      "ord": 2,
+      "path": "revert.txt"
+    },
+    {
+      "ord": 2,
+      "path": "repeat.txt"
+    },
+    {
+      "ord": 2,
+      "path": "random.txt"
+    },
+    {
+      "ord": 2,
+      "path": "large.txt"
+    },
+    {
+      "ord": 2,
+      "path": "phrases.txt"
+    }
+  ],
+  "note": "accepted queries are distinct quoted phrases with AND/OR; the two rejected entries document the contract boundary and must be refused by both systems",
+  "queries": [
+    {
+      "op": "AND",
+      "phrases": [
+        "alpha"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "charlie"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "echo"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "caf\u00e9"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "cafe\u0301"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "zulu"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "absent"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "alpha",
+        "bravo"
+      ]
+    },
+    {
+      "op": "OR",
+      "phrases": [
+        "alpha",
+        "bravo"
+      ]
+    },
+    {
+      "op": "OR",
+      "phrases": [
+        "echo",
+        "delta"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "shared content",
+        "alpha"
+      ]
+    },
+    {
+      "op": "AND",
+      "phrases": [
+        "alpha",
+        "alpha"
+      ]
+    },
+    {
+      "op": "XOR",
+      "phrases": [
+        "alpha"
+      ]
+    }
+  ],
+  "seed": 240
+}

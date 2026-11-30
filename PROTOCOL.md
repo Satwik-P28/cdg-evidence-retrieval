@@ -277,4 +277,73 @@ Recorded before measurement so that a missing row cannot later be read as a pass
 
 ## 12. Amendments
 
-(none at freeze)
+### Amendment 1 — 2026-11-30, after the first Phase 4 pass, before the final Phase 10 documents
+
+Recorded because the protocol's §5 grid could not be executed as written, and because
+one baseline needed a disclosed composition. The timing matters and is stated plainly:
+the exact-reference problem in item 1 was discovered *by looking at the first Phase 4
+output*, which is a measurement. The correction was then fixed before re-running, it is
+the more conservative option (it made CDG look no better, and on 65/65 cpython documents
+exactly equal), and the superseded output is discarded rather than kept alongside. No
+hypothesis was changed, and no acceptance threshold was moved.
+
+1. **Exact optimisation restricted to small histories.** §5 asks for an exhaustive or
+exact reference "for small histories". The DP originally written for this round encoded
+the last four *revision* decisions as state, which is wrong: the frozen policy's
+candidate set is the four most recent *anchor* revisions, which can reach further back
+than four revisions. Rather than patch an exact method that was not exact, the reference
+is an exhaustive enumeration over every legal assignment for documents with at most six
+revisions (`EXACT_MAX_REVISIONS = 6`), and the report states how many documents that
+covers (65 of 80 on cpython and bips, 5 of 80 on flaskdocs). Documents above the limit
+are outside the exact reference and are not extrapolated.
+
+2. **The pre-amendment DP output is preserved but not used.** Its first results showed
+"negative gaps" (greedy beating the "optimum"), which is the signature of an inexact
+reference, and those numbers are superseded. The current raw files carry only the
+exhaustive results and their `scope` field.
+
+3. **WikECD corrected-planner cells are labelled compositions.** §3 of the protocol asks
+for a competitive WikECD frontier and for the R135 weakness to be corrected. Two things
+were done: the published grid was run unmodified (24 upstream cells), and a
+corrected-planner composition (16 cells, ids `c-*`/`cx-*`) was added. The composition
+changes only partition selection; it is **not** upstream WikECD and every file that
+contains it says so. It also produced no different outcome, because the rejection of
+deltas happens inside the upstream compressor's value model, not in the planner.
+
+4. **An additional disclosed composition was added for the WikECD comparison.** §3 asks
+for a competitive frontier that includes configurations where the baseline wins. Because
+all upstream cells collapse to a literal-only store, an adjacent-diff composition
+("what a repaired value model could reach") was measured as well, is labelled
+`hypothetical_adjacent_diff`, and is never reported as an upstream result. It is smaller
+than CDG on every corpus and partition at 15–104× worst-case decoded work.
+
+5. **`prefix_sha256` is out of scope for reference agreement.** §6 asks the reference to
+reproduce the canonical receipt. The chain rule for `prefix_sha256` is not in the
+published specification, so the reference cannot reproduce it and does not claim to;
+agreement is required on every other field, and the gap is reported as a specification
+defect.
+
+6. **Phase 8 scope reduced by the environment, not by choice.** No Docker daemon, no
+second distribution and no ARM64 host were available. Phase 8 therefore executes a
+fresh-directory rebuild (no `.git`, no venv, no prebuilt extension) plus a second
+toolchain build of the TimIR pin, and records the missing targets as not executed. A CI
+workflow is written but **not** executed, and no conclusion is drawn from it.
+
+7. **Phase 1 TimIR scope.** The service could not be started (no MariaDB, no MonetDB, no
+Docker, no root). The protocol's allowed fallback is taken: the backend is compiled, the
+576 comparisons are recounted from committed raw records, Lucene-side retained bytes are
+measured in this environment, and the capability claims are read from the pinned source
+with file and line. No full-service number is reported.
+
+### Amendment 2 — 2026-11-30, after the reference and adversarial phases
+
+1. The `nan_score` control exposed a genuine defect in the frozen `rank_replay.verify`
+(NaN comparison is `False`, so NaN is accepted). The frozen module is **not** edited
+post hoc; a hardened predicate `strict_verify` is added in `adversarial.py`, the control
+is re-run against it, and the defect is reported as a defect in
+`ADVERSARIAL_VALIDATION_REPORT.md` §2.
+
+2. Partition-matched WikECD comparison was added (`wikecd_partition_cdg.py`) because
+comparing a partition total against a whole-corpus total would have overstated CDG
+roughly twofold. Both halves are archived separately; the halves are disjoint and do not
+sum to the corpus total.
