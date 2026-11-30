@@ -88,7 +88,33 @@ any arm is built, and `validation/verify_reproduction.py --corpora <dir>`
 recomputes it independently from the checkout (all four matched: `dataset_source:
 "recomputed from checkout"`).
 
-### 2.4 Packaging
+### 2.4 Blob and tree verification
+
+Every ingested source blob is re-read from Git and checked inside each arm: the
+per-revision SHA-256 in the version row and the Git blob SHA-1 in the origin row
+(`source_checks` equals the revision count for every arm), and independent tree
+snapshots compare the active path set to `git ls-tree`:
+
+| cohort | tree snapshots | path checks | deleted paths excluded | timestamp regressions |
+|---|---:|---:|---:|---:|
+| flaskdocs | 16 | 608 | 22 | 0 |
+| djangodocs | 17 | 2,703 | 1 | 0 |
+| cpython | 16 | 1,280 | — | — |
+| bips | 17 | 1,360 | — | — |
+| gitdocs | 17 | 2,720 | — | — |
+| k8sdocs | 17 | 2,397 | — | — |
+
+For the two unseen corpora this is exactly the 608/2,703 path checks the
+manuscript reports.
+
+The repository's own `MANIFEST.json` was checked as well: 246 entries, 241 still
+match size and SHA-256, 0 missing, 5 changed (`.gitignore`, `LICENSE-NOTE.md`,
+`README.md`, `docs/focus-project-description.md`, `docs/research-decisions.md`).
+Those five changed in commits after the manifest was generated on 2026-11-12; the
+manifest is stale, not tampered evidence, and it is left untouched. It also lists
+only 11 experiment files, so it is not a complete record of later rounds.
+
+### 2.5 Packaging
 
 `artifact/` holds: licence status and third-party notices, data acquisition with
 pins, the vendored SQLite amalgamation with its SHA-256, an offline extension
