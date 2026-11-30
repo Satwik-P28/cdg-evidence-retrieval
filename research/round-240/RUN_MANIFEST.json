@@ -1,0 +1,120 @@
+{
+  "base_commit": "03257b6c35f94230c39a81a730dd383ebf52dfd8",
+  "branch": "research/round-240-external-baseline-verification",
+  "evidence_commit": "3afbb28",
+  "extensions": {
+    "cdgbp.so": "96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a",
+    "cdgfts.so": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4"
+  },
+  "files": {
+    "RESULTS_SUMMARY.json": {
+      "bytes": 56443,
+      "command": ".venv/bin/python experiments/round-240/synthesis.py",
+      "sha256": "e6e3bc5865c61bed1176bdb6a5605420b424fd337ce4f9d4226178ac170f18de"
+    },
+    "adversarial.json": {
+      "bytes": 9262,
+      "command": ".venv/bin/python experiments/round-240/adversarial.py --extension artifact/build/cdgfts.so --out ...",
+      "sha256": "92b088f794aae1888749c0694b9b4419376581bbc1df3d3059f5206a39b959d9"
+    },
+    "budget-bips.json": {
+      "bytes": 24310,
+      "command": ".venv/bin/python experiments/round-240/budget_frontier.py --corpus bips --out ...",
+      "sha256": "fddb912f99056bd688e9a1ee4cce816602b80a7f445f569db0f83776c5bce571"
+    },
+    "budget-cpython.json": {
+      "bytes": 24093,
+      "command": ".venv/bin/python experiments/round-240/budget_frontier.py --corpus cpython --out ...",
+      "sha256": "b4ad109aeb8f96e61ef45614ffb15cb156ad14d1fad418ffeb8ef3e4d06858b4"
+    },
+    "budget-flaskdocs.json": {
+      "bytes": 24830,
+      "command": ".venv/bin/python experiments/round-240/budget_frontier.py --corpus flaskdocs --out ...",
+      "sha256": "991d805268516dc3c9dd7fe4fcdb617744e955944cc506dfacbc98c5a9342f19"
+    },
+    "codecs-bips.json": {
+      "bytes": 38430,
+      "command": ".venv/bin/python experiments/round-240/external_codecs.py --corpus bips --out ...",
+      "sha256": "066d3bc476ba83eaf342dca6dc7797681e7f9193cffa41c9cc91c505c6da644e"
+    },
+    "codecs-cpython.json": {
+      "bytes": 38463,
+      "command": ".venv/bin/python experiments/round-240/external_codecs.py --corpus cpython --out ...",
+      "sha256": "172fbc6a4a48b5d0e071acc8676cec132c4ab6af79610a28d262f85b8e797ffd"
+    },
+    "codecs-flaskdocs.json": {
+      "bytes": 38321,
+      "command": ".venv/bin/python experiments/round-240/external_codecs.py --corpus flaskdocs --out ...",
+      "sha256": "eead9e49ac508717ff214e82c15f1c91756ab2068531502a5e11ec86c2c0e4e6"
+    },
+    "cross-environment.json": {
+      "bytes": 4763,
+      "command": "python3 experiments/round-240/cross_environment.py --out ...",
+      "sha256": "1204e58f97da08c9e65f9ef832231e113d50395b8e08e285fc2d81eb8066b804"
+    },
+    "extraction-test.json": {
+      "bytes": 650,
+      "command": "bash research/round-240/reviewer/extract_test.sh /tmp/r240-extract ...",
+      "sha256": "71a5796588b74074dc8afea7a84fb97115117de0a1ad48bf895462b6937e3333"
+    },
+    "generalization-numpydocs.json": {
+      "bytes": 2262,
+      "command": ".venv/bin/python experiments/round-240/generalization.py --corpus numpydocs --out ...",
+      "sha256": "7a04d6d99d7d0cee2d455e6e8ee4dd860b7b9c9fb873fb718c0119eea4d69bca"
+    },
+    "generalization-pgsqldocs.json": {
+      "bytes": 2264,
+      "command": ".venv/bin/python experiments/round-240/generalization.py --corpus pgsqldocs --out ...",
+      "sha256": "655ab3103d697eda999e9fd8736b4c9545aa48646b0aa25d44ebf59081828014"
+    },
+    "generalization-rustbook.json": {
+      "bytes": 2245,
+      "command": ".venv/bin/python experiments/round-240/generalization.py --corpus rustbook --out ...",
+      "sha256": "eeb9d9b8905046bd64d6b71837db2385cf85a1919761ad165cedbe74ce43b9e6"
+    },
+    "production-fixture.json": {
+      "bytes": 82502,
+      "command": ".venv/bin/python experiments/round-240/reference/production_run.py --fixture research/round-240/fixtures/fixture.json --db /tmp/prod.sqlite --extension artifact/build/cdgfts.so --out ...",
+      "sha256": "6989ffd773294efb10279a5c51dac6662f702adc00039759fba1b681c1ec6a1c"
+    },
+    "reference-compare.json": {
+      "bytes": 1539,
+      "command": ".venv/bin/python experiments/round-240/reference/compare.py --production ... --reference ... --fixture ... --out ...",
+      "sha256": "597a186a4320e95583d8073893aa33e0fd02f76cee2f38da4b4884377444a54c"
+    },
+    "reference-fixture.json": {
+      "bytes": 82946,
+      "command": "node experiments/round-240/reference/reference.mjs research/round-240/fixtures/fixture.json ...",
+      "sha256": "9d24dc125c926ddcd9a829967f8d1ad4572ada73f11b7b32b5756418f3590b53"
+    },
+    "timir.json": {
+      "bytes": 6806,
+      "command": "experiments/round-240/timir_phase1.py --out research/round-240/raw/timir.json",
+      "sha256": "6fafd5de3fc3fb6fdcba7a662992044c54f6ac06c55a782aede19829e03674aa"
+    },
+    "wikecd-bips.json": {
+      "bytes": 1930577,
+      "command": "/tmp/venv-baselines/bin/python experiments/round-240/wikecd_frontier.py --corpus bips --kind git --out ...",
+      "sha256": "6c46f416275c88a5d592a058045ceaeb907b6741a13bda369f5e74d35946380c"
+    },
+    "wikecd-cpython.json": {
+      "bytes": 1958922,
+      "command": "/tmp/venv-baselines/bin/python experiments/round-240/wikecd_frontier.py --corpus cpython --kind git --out ...",
+      "sha256": "eba03fad4eac6fcf6764b337f28867f3654ae41521f31108978da2abee660adc"
+    },
+    "wikecd-partition-cdg.json": {
+      "bytes": 10212,
+      "command": ".venv/bin/python experiments/round-240/wikecd_partition_cdg.py --out ...",
+      "sha256": "830773e3a180955a7f2be9dc734d032e5818e9986ef57b6b5915aa717d19e473"
+    },
+    "wikecd-wikipedia.json": {
+      "bytes": 281092,
+      "command": "/tmp/venv-baselines/bin/python experiments/round-240/wikecd_frontier.py --corpus wikipedia --kind wiki --depth 100 --out ...",
+      "sha256": "e0d5a353dcec00a9cef3de79def1db41439c64b2fd80f8af4cc9e5a4d1c409e5"
+    }
+  },
+  "protocol_commit": "4af4e4a6b42b388bff37cf6ca4185d1ae96f1c15",
+  "round": 240,
+  "timir_jar_sha256": "245be8660cd73290063c19ecf924d9bfe9b1b1e0ae70c1a076e614048042f0e1",
+  "timir_upstream": "90df24ba022f18280c30ffcf68fcbd0f4b7685a6"
+}

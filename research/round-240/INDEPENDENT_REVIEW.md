@@ -12,8 +12,8 @@ systems researcher would attack first, and what this round can and cannot answer
 ## Would I accept the central claim as stated?
 
 The manuscript claims storage reduction at a bounded reconstruction budget, with exact
-source reconstruction and exact historical ranking. On four of the five corpora measured
-in this round the numbers hold up under independent re-derivation: same archive
+source reconstruction and exact historical ranking. On every corpus measured in this round
+that exercises the policy (cpython, bips, flaskdocs, rustbook, numpydocs, pgsqldocs) the numbers hold up under independent re-derivation: same archive
 conventions, same frozen policy, exact readback, exact scores, receipts replay. I would
 accept **that** claim for those corpora.
 
