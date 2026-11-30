@@ -183,8 +183,10 @@ new directory and **its own smoke executed on a machine that is not the machine 
 prepared it**. No corpus data is in CI, so no cohort ran there: CI success is not a
 reproduction claim and is not reported as one elsewhere in this file.
 
-These conclusions were read back from the GitHub Actions API after the push, not
-predicted; the full job and step records are in `validation/evidence/ci-r238.json`.
+The follow-up documentation head `c78f9da` re-ran both workflows and both passed again
+(`46398331798`, `46398331721`). These conclusions were read back from the GitHub
+Actions API after each push, not predicted; the full job and step records are in
+`validation/evidence/ci-r238.json`.
 
 ## 7. How to re-run
 
