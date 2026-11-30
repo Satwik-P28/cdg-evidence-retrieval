@@ -59,8 +59,9 @@ R240 rebuilds the packfile arm at object level with explicit
 depth $\{1,2,4,8,16,50\}$, window $\{10,50,250\}$ and compression level $\{1,6,9\}$ on
 three corpora. The resulting packs are smaller than our archive on every corpus:
 $602{,}797$ bytes against $745{,}283$ on CPython, $476{,}888$ against $568{,}414$ on
-BIPs, and $240{,}207$ against $837{,}500$ on Flask documentation, at worst-case
-single-request decoded ratios of $11.93\times$, $2.43\times$ and $4.28\times$.
+BIPs, and $240{,}207$ against $837{,}500$ on Flask documentation ($641{,}979$ for the best
+budget cell), at worst-case single-request decoded ratios of $11.93\times$,
+$2.43\times$ and $4.28\times$.
 Pack selection is offline: it sees revisions that an online archive has not yet
 received. On the (storage, decode) plane the two systems do not dominate each other,
 and we do not claim a storage advantage over packfiles. The magnitudes here supersede
