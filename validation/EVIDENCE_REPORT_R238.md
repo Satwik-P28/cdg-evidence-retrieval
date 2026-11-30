@@ -56,7 +56,19 @@ broken rather than quietly edited.
 `{"EXACT_MATCH": 29, "ORACLE_OK": 5}`, exit 0 — this includes R237's runs, which
 remain valid evidence.
 
-### 3.1 R238 runs
+### 3.1 Two generations, identical bytes
+
+R238 ran every cohort twice: `R238-C1-*` while the round's tooling was still being
+written, and `R238-C2-*` on the clean tree at **`86bad676a873`** after the commit.
+All seven cohorts and both oracles produced identical byte totals in both
+generations, and the AP four-arm table is identical to the byte between generations
+(245,412,623 / 182,743,823 / 219,925,031 / 157,256,231).
+
+One honest detail about `dirty`: `run_record.py` sets it from `git status`, so each
+generation's *first* run is clean and every later run sees the earlier runs'
+untracked directories under `validation/evidence/runs/`. For all eight C2 runs, every
+recorded dirty entry is such an evidence directory — zero code or document paths —
+so the measured code is exactly `86bad676a873`.
 
 | run | corpus | rev | duration | verdict |
 |---|---|---:|---:|---|
@@ -69,6 +81,8 @@ remain valid evidence.
 | `R238-C1-oracle-flaskdocs` | flaskdocs | 609 | 4.43 s | ORACLE_OK (0 mismatches) |
 | `R238-C1-oracle-djangodocs` | djangodocs | 621 | 8.39 s | ORACLE_OK (0 mismatches) |
 | `R238-AP-74364` | ap-74364 | 74,364 | 707.58 s | EXACT_MATCH (4 arms + 3 chains) |
+| `R238-C2-*` | all six + both oracles | same | 9.9–33.1 s | identical totals to C1 |
+| `R238-C2-AP74364` | ap-74364 | 74,364 | 776.82 s | EXACT_MATCH; result SHA-256 `d9032646639e5de1f24e45920c2a35c7e6e5318018acc03d5722e52bf27d2437` |
 
 ### 3.2 AP, byte-exact
 
@@ -177,9 +191,11 @@ make -f artifact/Makefile ap                       # AP at 74,364 revisions (~12
 
 * Automated re-execution by the same tooling, on the same machine class, by the same
   agent. **Not** independent reproduction; no human has executed the handoff.
-* The AP run recorded here was made on a tree that was being edited (its metadata
-  says `dirty: true`); a clean-tree generation is recorded separately in
-  `validation/evidence/runs/R238-C2-*` and is the one to cite for code identity.
+* The first AP generation (`R238-AP-74364`) was made while this round's documents
+  were being written, so its metadata says `dirty: true` with tooling paths listed.
+  Cite `R238-C2-AP74364` for code identity: it ran at `86bad676a873` with only
+  untracked evidence directories in its dirty list, and reproduced the same four
+  byte totals.
 * Byte totals are deterministic and were reproduced. Timing and I/O counters are
   descriptive, single-machine, non-randomised and not confidence intervals.
 * AP text is derived sentence text on a synthetic round-robin schedule with synthetic

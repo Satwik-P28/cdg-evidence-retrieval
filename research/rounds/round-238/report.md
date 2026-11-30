@@ -100,10 +100,13 @@ all four matched: `dataset_source: "recomputed from checkout"`.
 | flaskdocs | 160 | 0 | 0 | 0 | 8/8 detected |
 | djangodocs | 160 | 0 | 0 | 0 | 8/8 detected |
 
-## 3. AP at 74,364 revisions — executed, byte-exact
+## 3. AP at 74,364 revisions — executed, byte-exact, twice
 
 `R238-AP-74364`, 707.6 s, exit 0, four arms, one fresh database build per arm,
 74,364 source readbacks and 256 native rank checks and 64 receipt replays per arm.
+A second generation, `R238-C2-AP74364` (776.8 s) on the clean tree at `86bad676a873`,
+reproduced all four totals and both payload totals to the byte. That repetition is
+what makes the AP number a reproduction rather than a single execution.
 
 | arm | payload B | complete B | append median µs | append p95 µs |
 |---|---:|---:|---:|---:|
