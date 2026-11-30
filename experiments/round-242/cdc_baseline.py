@@ -67,21 +67,26 @@ def load(corpus):
         digest = collector.sha(collector.canonical(manifest)).hex()
         if digest != frozen["manifest_sha256"]:
             raise SystemExit("manifest drift " + corpus)
+        manifest["manifest_sha256"] = digest
         return [(p, i, raw) for p, i, raw in events], manifest
     if corpus == "flaskdocs":
         import corpus as r206
         events, manifest = r206.collect(corpus, ROOT / "corpora" / "flask")
         frozen = json.loads((ROOT / "experiments" / "round-206" / "results-flaskdocs.json").read_text())
         import heldout_archive as h
-        if h.sha(h.canonical(manifest)).hex() != frozen["manifest_sha256"]:
+        digest = h.sha(h.canonical(manifest)).hex()
+        if digest != frozen["manifest_sha256"]:
             raise SystemExit("manifest drift flaskdocs")
+        manifest["manifest_sha256"] = digest
         return events, manifest
     if corpus == "k8sdocs":
         import heldout_archive as h
         events, manifest = h.collect(ROOT / "corpora" / "k8s", corpus, window=800, cohort=160)
         frozen = json.loads((ROOT / "experiments" / "round-132" / "results-k8sdocs-800-132.json").read_text())
-        if h.sha(h.canonical(manifest)).hex() != frozen["manifest_sha256"]:
+        digest = h.sha(h.canonical(manifest)).hex()
+        if digest != frozen["manifest_sha256"]:
             raise SystemExit("manifest drift k8sdocs")
+        manifest["manifest_sha256"] = digest
         return events, manifest
     raise SystemExit("unknown corpus " + corpus)
 

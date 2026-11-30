@@ -224,3 +224,32 @@ eviction is never called a guaranteed cold cache.
 ## 12. Amendments
 
 None at freeze time.
+
+## Amendments and deviations recorded after execution (2026-11-30)
+
+Protocols are frozen before measurement; these entries record where execution departed
+from the frozen text, so a reader can tell a designed choice from a forced one.
+
+1. **Wikipedia fetch, skipped revisions.** The first fetch attempt aborted on a revision
+   whose main-slot content the API withholds. The fetch harness was amended to skip such
+   revisions and record each skip in the manifest, and the amended rule was applied to
+   every article. Three revisions are recorded as skipped (two Rsync, one Digital
+   preservation); none was replaced.
+2. **WikECD diagnostic budget.** The frozen probe compares the default budget and R240's
+   largest grid cell. A budget of 10^9 was added as an explicitly non-upstream
+   diagnostic, heuristic solver only, to show what the planner does when a byte-scale
+   weight is affordable. It is not used for any comparative claim.
+3. **Hybrid grid.** The grouped-16 cell was removed because the hybrid is defined only
+   for independently addressable frames. The removal is recorded in the generator and in
+   `HYBRID_REPRESENTATION_REPORT.md`; no cell was replaced.
+4. **Manifest digest stamping.** The corrected runners initially wrote
+   `manifest_sha256: null`. The loader now returns the frozen collector digest, and the
+   existing result files were stamped with that digest after asserting that the
+   revision count and raw byte total were unchanged. No arm value was modified; the
+   stamp is recorded inside each file.
+5. **L10 not executed.** The paired, counterbalanced, five-repetition timing experiment
+   was not possible on this host. Only the timing fields already recorded by the
+   corrected runs are reported, as descriptive numbers.
+6. **TimIR.** No JVM is present on this host, so the native attempt stops at the
+   environment probe. The capability matrix and the R140 component recount are the
+   substitutes; no service run is claimed.

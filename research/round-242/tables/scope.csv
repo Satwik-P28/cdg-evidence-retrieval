@@ -1,0 +1,10 @@
+operation,status,detail
+document_deletion,UNSUPPORTED_BY_DESIGN,no deletion API exists; a direct SQL deletion is REJECTED by the schema: IntegrityError by the archive audit
+document_rename,UNSUPPORTED_BY_DESIGN,"no rename operation; appending identical bytes under a new path creates a second document (audit=2, distinct documents=2). The archive does not silently merge them"
+reappearance_after_deletion,UNSUPPORTED_BY_DESIGN,"deletion is not supported, so reappearance is not expressible; appending a path again continues its ordinal sequence (covered by the rename/re-append test)"
+out_of_order_ingestion,UNSUPPORTED_BY_DESIGN,"the writer derives the ordinal from the existing row count ((2, 1)); a caller cannot inject a gap or a lower ordinal, so out-of-order ingestion is structurally impossible rather than rejected"
+merge_commit_parent,SUPPORTED_INSUFFICIENTLY_TESTED,"the archive stores an opaque commit id and does not model parent sets; a merge id is accepted as an origin (accepted). History selection is the collector's first-parent rule, not the archive's"
+concurrent_reader,SUPPORTED_AND_VERIFIED,a reader holding a transaction sees 1 revision(s) while a writer commits the second; a fresh connection sees 2
+concurrent_writer,SUPPORTED_AND_VERIFIED,"two processes appended under SQLite's write lock; audit after reopen reports 3 revisions; children: [[0, ""APPENDED 3 0"", """"], [0, ""APPENDED 2 0"", """"]]"
+interrupted_transaction,SUPPORTED_AND_VERIFIED,os._exit at 10 declared stages; reopen+reconcile+audit+retry passed at every stage
+corrupted_persistent_state,SUPPORTED_AND_VERIFIED,truncated sidecar and a flipped frame byte are both rejected

@@ -56,3 +56,31 @@ L17, L20.
 3. If a limitation cannot be resolved with the available resources, it is reported as
    unresolved in `FINAL_CLAIM_LEDGER.md`, and the manuscript claim that depends on it
    is weakened or withdrawn rather than left standing.
+
+## Resolution status after executed work (R242, 2026-11-30)
+
+Closed means the acceptance criterion above is met by a committed raw file and executed
+code, not by prose. Evidence paths are relative to `research/round-242/`.
+
+| id | status | evidence and residual gap |
+|---|---|---|
+| L1 | **CLOSED** | `CORRECTED_CDC_RESULTS.md`, `raw/cdc-*.json`: every arm reconstructs every revision from disk; the whole-store control measures 4,084–68,042× decompressor output. Residual: three documentation corpora. |
+| L2 | **CLOSED** | `tables/cdc.csv`: CDG is smaller than every individually addressable CDC arm on all three corpora; the only smaller arm is the whole-store control on flaskdocs at 68,042× work. |
+| L3 | **CLOSED** | `CORRECTED_GIT_RESULTS.md`: instruction-level parse, fixture checks pass, 10.4–23.3× worst decode at depths 9–18. Residual: segmented flaskdocs decode is unmeasured (field 0). |
+| L4 | **CLOSED** | `INDEPENDENT_REFERENCE_REPORT.md`: specification published; 0 failures on 954 entries, 1,354 receipts, 2,308 prefix comparisons. |
+| L5 | **CLOSED** | `raw/defect-audit.json` D3: frozen verifier accepts NaN, `strict_verify` rejects it; 133 files scanned, 0 non-finite. Frozen module untouched. |
+| L6 | **CLOSED** | `WIKECD_INVESTIGATION.md`: value is a length heuristic and the default budget is in revision-count units; deltas are structurally unaffordable. |
+| L7 | **CLOSED AS CAPABILITY RESTRICTION** | `TEMPORAL_BASELINE_REPORT.md`: no JVM/MonetDB on this host; capability matrix and R140 recount only. No service claim. |
+| L8 | **CLOSED** | `PORTABILITY_REPORT.md`: clean extraction, byte-identical extensions, identical reference; R238 archive receipt PASS. |
+| L9 | **PARTIAL** | `GENERALIZATION_REPORT.md`: 8 new articles, 480 revisions, CDG 3.34% vs gear 4.57% vs literal 30.60%; one of eight articles contradicts the direction; retrieval not re-run on this family. |
+| L10 | **OPEN** | `PERFORMANCE_METHODOLOGY_REPORT.md`: one run per arm, no cache control, no counterbalanced repetitions. Descriptive only. |
+| L11 | **CLOSED** | `FORMAL_SCOPE_AND_CORRECTNESS.md`: 9 operations classified, 4 verified, 1 insufficiently tested, 4 unsupported, 0 incorrectly accepted; 10-stage `os._exit` recovery passes. |
+| L12 | **PARTIAL** | `NOVELTY_REASSESSMENT.md`: nearest systems named and claims re-scoped; no systematic external literature search was run in R242. |
+| L13 | **CLOSED** | No approximation guarantee is stated; the exact scope is unchanged. |
+| L14 | **CLOSED (negative)** | `HYBRID_REPRESENTATION_REPORT.md`: 9/9 cells rejected because CDG is smaller; the hybrid is not adopted. |
+| L15 | **PARTIAL** | `raw/properties.json`: properties for 11 corpora; the association with arm outcomes is exploratory and no causal model is claimed. |
+| L16 | **CLOSED** | WikECD is described in the manuscript delta as a literal-only implementation; the comparison is against a literal store, not its algorithm. |
+| L17 | **CLOSED VIA DELTA** | `PUBLICATION_DELTA.md` states the exact query grammar and the absence of a semantic-quality claim. |
+| L18 | **PENDING** | No unaffiliated human has run the package. The reviewer template exists; this round did not and cannot satisfy it. |
+| L19 | **OPEN** | A workflow is committed but no CI conclusion was observed; no second compiler or architecture was run. |
+| L20 | **OPEN** | The index/source split under corrected accounting is not recomputed for every corpus; the abstract sentence remains unsupported as written and is qualified in `PUBLICATION_DELTA.md`. |

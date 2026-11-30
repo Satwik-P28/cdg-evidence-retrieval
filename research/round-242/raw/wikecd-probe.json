@@ -1,0 +1,328 @@
+{
+  "code": {
+    "WikECD.compression.compressor": {
+      "lines": {
+        "default_budget": "time_budget = n * n",
+        "nonpositive_filter": "if v > 0 and w > 0",
+        "size_only_input": "optimal_partition_indices(sizes, time_budget=time_budget",
+        "value_definition": "return [diffs[i-1] - sizes[i-1] for i in range(1, len(sizes))]"
+      },
+      "path": "/tmp/venv-wikecd/lib/python3.12/site-packages/WikECD/compression/compressor.py",
+      "sha256": "a895d034c3bc242fa84a158282dd5ccf6b4b4bcba5aeee46b8a1bf19def442b0"
+    },
+    "WikECD.compression.diff_utils": {
+      "lines": {
+        "default_budget": "time_budget = n * n",
+        "nonpositive_filter": "if v > 0 and w > 0",
+        "size_only_input": "optimal_partition_indices(sizes, time_budget=time_budget",
+        "value_definition": "return [diffs[i-1] - sizes[i-1] for i in range(1, len(sizes))]"
+      },
+      "path": "/tmp/venv-wikecd/lib/python3.12/site-packages/WikECD/compression/diff_utils.py",
+      "sha256": "b34ce1a7f23d6184b94e8f9cfecc80bf61974fb8258472836f5634e419678d9f"
+    },
+    "WikECD.compression.partitioner": {
+      "lines": {
+        "default_budget": "time_budget = n * n",
+        "nonpositive_filter": "if v > 0 and w > 0",
+        "size_only_input": "optimal_partition_indices(sizes, time_budget=time_budget",
+        "value_definition": "return [diffs[i-1] - sizes[i-1] for i in range(1, len(sizes))]"
+      },
+      "path": "/tmp/venv-wikecd/lib/python3.12/site-packages/WikECD/compression/partitioner.py",
+      "sha256": "1d458ffc4d33f5e28bcda491e95a0916136586bb0aef350124807a992be4368d"
+    }
+  },
+  "finding": "the published planner receives only revision lengths; its value is 2*|size_i - size_{i-1}| - size_{i-1}, so a content edit that keeps the size roughly constant has a non-positive value and is filtered out before the planner runs. This is a property of the published heuristic, not of the input representation, and no exposed parameter changes it",
+  "histories": [
+    {
+      "name": "constant-size-content-edit",
+      "ndiff_bytes_per_transition": [
+        114525,
+        114569,
+        114569
+      ],
+      "published_values": [
+        -111427,
+        -111438,
+        -111434
+      ],
+      "runs": {
+        "exact-2n2": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144498
+        },
+        "exact-32n2": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144499
+        },
+        "exact-default": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144493
+        },
+        "heuristic-2n2": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144505
+        },
+        "heuristic-32n2": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144506
+        },
+        "heuristic-budget-1e9-diagnostic": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144507
+        },
+        "heuristic-default": {
+          "anchors": 4,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 4,
+          "patches": 0,
+          "serialized_bytes": 144497
+        }
+      },
+      "size_diffs": [
+        54,
+        16,
+        12
+      ],
+      "sizes": [
+        111481,
+        111454,
+        111446,
+        111452
+      ],
+      "time_weights": [
+        111535,
+        111470,
+        111458
+      ]
+    },
+    {
+      "name": "size-swing",
+      "ndiff_bytes_per_transition": [
+        85260,
+        85260,
+        85260,
+        85260,
+        85260
+      ],
+      "published_values": [
+        98490,
+        42210,
+        98490,
+        42210,
+        98490
+      ],
+      "runs": {
+        "exact-2n2": {
+          "anchors": 6,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 6,
+          "patches": 0,
+          "serialized_bytes": 3523
+        },
+        "exact-32n2": {
+          "anchors": 6,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 6,
+          "patches": 0,
+          "serialized_bytes": 3525
+        },
+        "exact-default": {
+          "anchors": 6,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 6,
+          "patches": 0,
+          "serialized_bytes": 3521
+        },
+        "heuristic-2n2": {
+          "anchors": 6,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 6,
+          "patches": 0,
+          "serialized_bytes": 3527
+        },
+        "heuristic-32n2": {
+          "anchors": 6,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 6,
+          "patches": 0,
+          "serialized_bytes": 3529
+        },
+        "heuristic-budget-1e9-diagnostic": {
+          "anchors": 1,
+          "deltas": 5,
+          "ndiff_bytes": 426300,
+          "partitions": 1,
+          "patches": 5,
+          "serialized_bytes": 3243
+        },
+        "heuristic-default": {
+          "anchors": 6,
+          "deltas": 0,
+          "ndiff_bytes": 0,
+          "partitions": 6,
+          "patches": 0,
+          "serialized_bytes": 3525
+        }
+      },
+      "size_diffs": [
+        112560,
+        112560,
+        112560,
+        112560,
+        112560
+      ],
+      "sizes": [
+        14070,
+        70350,
+        14070,
+        70350,
+        14070,
+        70350
+      ],
+      "time_weights": [
+        126630,
+        182910,
+        126630,
+        182910,
+        126630
+      ]
+    },
+    {
+      "name": "upstream-own-test-shape",
+      "ndiff_bytes_per_transition": [
+        7,
+        15
+      ],
+      "published_values": [
+        1,
+        0
+      ],
+      "runs": {
+        "exact-2n2": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 286
+        },
+        "exact-32n2": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 287
+        },
+        "exact-default": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 284
+        },
+        "heuristic-2n2": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 289
+        },
+        "heuristic-32n2": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 290
+        },
+        "heuristic-budget-1e9-diagnostic": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 290
+        },
+        "heuristic-default": {
+          "anchors": 2,
+          "deltas": 1,
+          "ndiff_bytes": 7,
+          "partitions": 2,
+          "patches": 1,
+          "serialized_bytes": 287
+        }
+      },
+      "size_diffs": [
+        2,
+        2
+      ],
+      "sizes": [
+        1,
+        2,
+        3
+      ],
+      "time_weights": [
+        3,
+        4
+      ]
+    }
+  ],
+  "installed_version": "0.1.1",
+  "limits": [
+    "two synthetic histories, not Wikipedia; the native-article result is R240's",
+    "a corrected value model is a separate composition and is not attributed to upstream"
+  ],
+  "module_paths": {
+    "WikECD.compression.compressor": "/tmp/venv-wikecd/lib/python3.12/site-packages/WikECD/compression/compressor.py",
+    "WikECD.compression.diff_utils": "/tmp/venv-wikecd/lib/python3.12/site-packages/WikECD/compression/diff_utils.py",
+    "WikECD.compression.partitioner": "/tmp/venv-wikecd/lib/python3.12/site-packages/WikECD/compression/partitioner.py"
+  },
+  "phase": 6,
+  "role": "probe",
+  "round": 242,
+  "verdict": {
+    "default_budget_vs_byte_weight": {
+      "default_budget": 36,
+      "fits": false,
+      "smallest_weight": 126630
+    },
+    "delta_on_content_edit": 0,
+    "delta_on_content_edit_with_large_budget": 0,
+    "delta_on_size_swing": 0,
+    "delta_on_size_swing_with_large_budget": 5,
+    "delta_on_upstream_own_test_shape": 1
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "confirmed": [
+    "D1_cdc_accounting",
+    "D3_nan_verifier",
+    "D2_git_delta_sizes",
+    "D5_factorial_and_pack_detection",
+    "D6_driver_arguments",
+    "D7_new_result_verification",
+    "D8_adversarial_controls"
+  ],
+  "items": [
+    {
+      "detail": "the R240 arm charges 200000 requested bytes over 200 revisions (max_decode_ratio 1.000, always <=1 by construction), while serving one revision requires decompressing the single 200015-byte frame into 200000 bytes: 200x the charged per-revision output",
+      "evidence": {
+        "arm_max_decode_ratio": 1.0,
+        "index": 10400,
+        "retained": 200015,
+        "whole_frame_output": 200000
+      },
+      "item": "D1_cdc_accounting",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "frozen rank_replay.verify: ACCEPTED; hardened strict_verify: REJECTED: nonfinite score at generation 1; 133 committed result files scanned, 0 nonfinite scores",
+      "evidence": {
+        "nonfinite": [],
+        "scanned": 133
+      },
+      "item": "D3_nan_verifier",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "verify-pack's size column is the delta representation length for a deltified object, not the reconstructed length; 1 of 1 delta objects disagree with cat-file (example [{'oid': 'c24b5240932db6bddd91a9aecd36e95ffb2e8f0e', 'verify_pack_size': 10, 'cat_file_size': 10240, 'delta_instruction_bytes': 10, 'delta_declared_result': 10240}])",
+      "evidence": {
+        "objects": [
+          {
+            "cat_file_size": 10240,
+            "delta_declared_result": 10240,
+            "delta_instruction_bytes": 10,
+            "oid": "c24b5240932db6bddd91a9aecd36e95ffb2e8f0e",
+            "verify_pack_size": 10
+          }
+        ],
+        "r240_reads": "experiments/round-240/external_codecs.py::arm_git_offline uses parts[2] as the chain size"
+      },
+      "item": "D2_git_delta_sizes",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "the production chain recomputes exactly for 31/31 ledger rows from the published rule; the R240 reference used its own domain separator and therefore differed in 44/44 receipts, which is a reference defect and a specification gap, not a production inconsistency",
+      "evidence": {
+        "recomputed": 31,
+        "rows": 31,
+        "rule": "SEED=SHA256('CDG-R119-prefix-commitment-v1'); entry=SHA256('CDG-R119-entry-v1\\0'||prev||canonical([g,article,ordinal,digest_hex,dl,total]))"
+      },
+      "item": "D4_prefix_commitment",
+      "verdict": "RESOLVED_BY_SPEC"
+    },
+    {
+      "detail": "scope matrix rows: 10 total; factorial row status=NOT_RUN; pack-arm rows=1. The 24-cell sweep was executed by R240 and no row represents its arms, so a missing or altered R240 factorial/pack result cannot fail the gate",
+      "evidence": {
+        "factorial": [
+          {
+            "artifact": null,
+            "baseline": "24-cell budget sweep (alpha x beta) on R151/R159 schema",
+            "gate": "2.3",
+            "note": "the alpha/beta knobs are not implemented in the frozen R151 writer; a sweep would require new code, which this round does not add. No frontier is claimed.",
+            "status": "NOT_RUN"
+          }
+        ],
+        "pack_rows": [
+          {
+            "artifact": "experiments/round-206/results-{djangodocs,flaskdocs}.json external_packs; fresh rerun in validation/evidence/runs/R237-G1-*",
+            "baseline": "native Git pack depth 1/8/50 (matched R132 schema)",
+            "gate": "2.1",
+            "note": "storage and logical decode measured; entry headers charged; finalized read-only",
+            "status": "EXECUTED"
+          }
+        ]
+      },
+      "item": "D5_factorial_and_pack_detection",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "all 8 documented drivers answer --help; a real run_record invocation with arguments after `--` exits 2",
+      "evidence": {
+        "checks": [
+          {
+            "exit": 0,
+            "script": "validation/run_record.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-240/budget_frontier.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-240/external_codecs.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-240/generalization.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-240/adversarial.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-240/reference/production_run.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-242/cdc_baseline.py",
+            "stderr": ""
+          },
+          {
+            "exit": 0,
+            "script": "experiments/round-242/git_packs.py",
+            "stderr": ""
+          }
+        ],
+        "recorder_exit": 2,
+        "recorder_stderr": "usage: run_record.py [-h] --id ID [--result RESULT] [--note NOTE]\n                     [--seed SEED]\n                     ...\nrun_record.py: error: run id already exists, refusing to overwrite: /workspace/chats/7f17572f5ce6e446b4461b12/validation/evidence/runs/R242-AUDIT-D6\n"
+      },
+      "item": "D6_driver_arguments",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "verify_reproduction.classify() returns (None, None) for an R240 factorial result: newly generated results are not verifiable, so a missing or altered new arm cannot fail the gate",
+      "evidence": {
+        "r240_corpus": null,
+        "r240_kind": null
+      },
+      "item": "D7_new_result_verification",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "R240 control suite exits 0 with detected=29 defects=1 info=1 verdict=FAIL_WITH_DEFECTS",
+      "evidence": {
+        "defects": [
+          {
+            "control": "nan_score",
+            "corruption": "replace a score with NaN",
+            "detail": "accepted silently (nan)",
+            "detected": false,
+            "note": "",
+            "path": "rank_replay.verify",
+            "verdict": "DEFECT"
+          }
+        ],
+        "detected": 29
+      },
+      "item": "D8_adversarial_controls",
+      "verdict": "DEFECT_CONFIRMED"
+    },
+    {
+      "detail": "R238 archive receipt: verdict=PASS checks=[{'check': 'archive_build_exit_zero', 'ok': True, 'detail': '{\\n  \"archive\": \"/tmp/r238-archive-yk4nmfbl/dist/reviewer-archive-c78f9da98c81.tar.gz\",\\n  \"sha256\": \"3acfbdac2edc6860d04fc1a6092649e02bdb95987a196751a54e9df39bd50cd2\",\\n  \"files\": 1266,\\n  \"text_files_scanned\": 1266,\\n  \"leaks\": [],\\n  \"anonymity\": \"PASS\"\\n}\\n{\"archive\": \"/tmp/r238-archive-yk4nmfbl/dist/reviewer-archive-c78f9da98c81.tar.gz\", \"sha256\": \"3acfbdac2edc6860d04fc1a6092649e02bdb95987a196751a54e9df39bd50cd2\", \"files\": 1266, \"text_files_scanned\": 1266, \"anonymity\": \"PASS\"}\\n'}, {'check': 'archive_exists', 'ok': True, 'detail': '/tmp/r238-archive-yk4nmfbl/dist/reviewer-archive-c78f9da98c81.tar.gz'}, {'check': 'sidecar_matches_tarball', 'ok': True, 'detail': 'sidecar=3acfbdac2edc6860d04fc1a6092649e02bdb95987a196751a54e9df39bd50cd2 recomputed=3acfbdac2edc6860d04fc1a6092649e02bdb95987a196751a54e9df39bd50cd2'}, {'check': 'required_members_present', 'ok': True, 'detail': 'missing=[]'}, {'check': 'no_git_or_traversal', 'ok': True, 'detail': 'offending=[]'}, {'check': 'no_links', 'ok': True, 'detail': 'symlinks=[]'}, {'check': 'extraction_root', 'ok': True, 'detail': '/tmp/r238-archive-yk4nmfbl/extract/cdg-review'}, {'check': 'pinned_files_identical', 'ok': True, 'detail': '[]'}, {'check': 'extracted_smoke_exit_zero', 'ok': True, 'detail': 'bash /tmp/r238-archive-yk4nmfbl/extract/cdg-review/artifact/scripts/build_extensions.sh\\nextension_load_ok sqlite=3.45.1\\nsqlite_amalgamation_sha256=5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4\\n6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4  /tmp/r238-archive-yk4nmfbl/extract/cdg-review/artifact/build/cdgfts.so\\n96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a  /tmp/r238-archive-yk4nmfbl/extract/cdg-review/artifact/build/cdgbp.so\\ngcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python -m pytest -q /tmp/r238-archive-yk4nmfbl/extract/cdg-review/experiments/round-206/tests\\n........................                                                 [100%]\\n24 passed in 1.28s\\nmkdir -p /tmp/r238-archive-yk4nmfbl/extract/cdg-review/validation/evidence/audit\\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-yk4nmfbl/extract/cdg-review/experiments/round-206/audit.py --out /tmp/r238-archive-yk4nmfbl/extract/cdg-review/validation/evidence/audit/FINAL_RESULTS.json\\n{\"MET\": 36, \"LOCATED\": 8}\\n/workspace/chats/7f17572f5ce6e446b4461b12/.venv/bin/python /tmp/r238-archive-yk4nmfbl/extract/cdg-review/validation/verify_evidence.py\\n{\"cohorts\": 7, \"receipts\": 7, \"problems\": [], \"cohorts_without_plan\": [\"ap-74364\"]}\\nSMOKE_OK\\n'}, {'check': 'extracted_smoke_marker', 'ok': True, 'detail': 'SMOKE_OK not printed'}]; R242 runs its own extracted-archive test in PORTABILITY_REPORT.md",
+      "evidence": {
+        "receipt": "validation/evidence/archive-verification.json"
+      },
+      "item": "D9_extracted_archive",
+      "verdict": "PASS"
+    }
+  ],
+  "limits": [
+    "D9 is executed by the extracted-archive test, not by this script",
+    "the audit reads the frozen R240 files; it does not rewrite them"
+  ],
+  "phase": 1,
+  "resolved": [
+    "D4_prefix_commitment",
+    "D9_extracted_archive"
+  ],
+  "round": 242
+}

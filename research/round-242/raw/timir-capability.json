@@ -1,0 +1,129 @@
+{
+  "attempt": {
+    "detail": "no JVM, no Maven, no Docker daemon, no MonetDB and no root on this host; the pinned backend cannot be compiled or started",
+    "outcome": "BLOCKED",
+    "step": "compile and start the pinned backend"
+  },
+  "baseline": "TimIR",
+  "capabilities": {
+    "content_archive": {
+      "evidence": "documents are indexed as non-stored Lucene fields (content TextField with Field.Store.NO) and retrieved from MonetDB; the service stores no verbatim source copy of its own",
+      "present": false
+    },
+    "limits": [
+      "capability statements come from reading the pinned source, not from running the service",
+      "the Lucene measurement uses upstream's schema and searcher configuration but not upstream's ingestion pipeline"
+    ],
+    "result_commitment": {
+      "commits_to": [
+        "ordered result names"
+      ],
+      "does_not_commit_to": [
+        "scores",
+        "document frequencies",
+        "the cutoff itself as a value",
+        "source bytes",
+        "the query plan"
+      ],
+      "file": "backend/src/main/java/at/ac/tuwien/lucombonet/Service/Implementation/SearchService.java",
+      "line": 136,
+      "mechanism": "MD5 over the concatenation of the result names, hex encoded",
+      "present": true
+    },
+    "source_provenance": {
+      "evidence": "the only MessageDigest use in backend/src/main/java is the result-name MD5 above; no document content digest is computed or stored",
+      "present": false
+    }
+  },
+  "environment": {
+    "docker": null,
+    "java": null,
+    "javac": null,
+    "machine": "x86_64",
+    "monetdbd": null,
+    "mvn": null,
+    "release": "7.0.0-38-generic",
+    "system": "Linux",
+    "uid": 133364754
+  },
+  "kind": "temporal",
+  "limits": [
+    "capability statements are read from the pinned source, not observed in a running service",
+    "the R240 jar build was not re-run in this environment",
+    "timings are descriptive single-host measurements"
+  ],
+  "phase": 5,
+  "prior_build": {
+    "aggregator": {
+      "reason": "pom-only jackson-base resolved as a jar",
+      "status": "FAILED"
+    },
+    "jdk11": {
+      "jar_bytes": 60915189,
+      "jar_sha256": "245be8660cd73290063c19ecf924d9bfe9b1b1e0ae70c1a076e614048042f0e1",
+      "status": "PASSED"
+    },
+    "jdk17": {
+      "reason": "Lombok cannot access com.sun.tools.javac.processing",
+      "status": "FAILED"
+    },
+    "round": 240
+  },
+  "recount": {
+    "bips": {
+      "comparisons": 288,
+      "dictionary": 11506,
+      "documents": 80,
+      "lucene_version": "8.4.1",
+      "manifest_sha256": "4108f00c68c7c62ca43e7d460f79ef137528eb2c956447e57354fb69a164239b",
+      "monet_version": [
+        [
+          "11.55.7"
+        ]
+      ],
+      "postings": 282357,
+      "query_us": {
+        "median_us": 2881.9055,
+        "p95_us": 3141.914,
+        "samples": 288
+      },
+      "rank_exact": 288,
+      "repeat_checks": 288,
+      "revisions": 395
+    },
+    "gitdocs": {
+      "comparisons": 288,
+      "dictionary": 8909,
+      "documents": 160,
+      "lucene_version": "8.4.1",
+      "manifest_sha256": "bc37ab840d0cdc16753cb1bf3945657fe85de671cefe13f2376d8409241d6404",
+      "monet_version": [
+        [
+          "11.55.7"
+        ]
+      ],
+      "postings": 365828,
+      "query_us": {
+        "median_us": 2396.3025,
+        "p95_us": 2700.148,
+        "samples": 288
+      },
+      "rank_exact": 288,
+      "repeat_checks": 288,
+      "revisions": 667
+    }
+  },
+  "round": 242,
+  "upstream_pin": "90df24ba022f18280c30ffcf68fcbd0f4b7685a6",
+  "verdict": {
+    "capability_matrix": true,
+    "component_recount": true,
+    "manuscript_may_claim": "component-level reproduction of the pinned SQL/Lucene scoring path, 288/288 exact rankings on two corpora",
+    "manuscript_may_not_claim": [
+      "service reproduction",
+      "native ingestion",
+      "native retrieval over a shared history"
+    ],
+    "service_run": false
+  }
+}

@@ -1,0 +1,9 @@
+D1_cdc_accounting                  DEFECT_CONFIRMED         the R240 arm charges 200000 requested bytes over 200 revisions (max_decode_ratio 1.000, always <=1 by construction), while serving one revision requires decompressing the single 20
+D3_nan_verifier                    DEFECT_CONFIRMED         frozen rank_replay.verify: ACCEPTED; hardened strict_verify: REJECTED: nonfinite score at generation 1; 133 committed result files scanned, 0 nonfinite scores
+D2_git_delta_sizes                 DEFECT_CONFIRMED         verify-pack's size column is the delta representation length for a deltified object, not the reconstructed length; 1 of 1 delta objects disagree with cat-file (example [{'oid': 'c2
+D4_prefix_commitment               RESOLVED_BY_SPEC         the production chain recomputes exactly for 31/31 ledger rows from the published rule; the R240 reference used its own domain separator and therefore differed in 44/44 receipts, wh
+D5_factorial_and_pack_detection    DEFECT_CONFIRMED         scope matrix rows: 10 total; factorial row status=NOT_RUN; pack-arm rows=1. The 24-cell sweep was executed by R240 and no row represents its arms, so a missing or altered R240 fact
+D6_driver_arguments                DEFECT_CONFIRMED         all 8 documented drivers answer --help; a real run_record invocation with arguments after `--` exits 2
+D7_new_result_verification         DEFECT_CONFIRMED         verify_reproduction.classify() returns (None, None) for an R240 factorial result: newly generated results are not verifiable, so a missing or altered new arm cannot fail the gate
+D8_adversarial_controls            DEFECT_CONFIRMED         R240 control suite exits 0 with detected=29 defects=1 info=1 verdict=FAIL_WITH_DEFECTS
+D9_extracted_archive               PASS                     R238 archive receipt: verdict=PASS checks=[{'check': 'archive_build_exit_zero', 'ok': True, 'detail': '{\n  "archive": "/tmp/r238-archive-yk4nmfbl/dist/reviewer-archive-c78f9da98c8

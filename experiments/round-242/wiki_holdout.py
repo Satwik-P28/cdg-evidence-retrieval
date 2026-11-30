@@ -73,16 +73,19 @@ def gear_arm(events, target=512, level=6):
     with tempfile.NamedTemporaryFile(dir="/tmp", delete=False) as fh:
         fh.write(image)
         path = fh.name
+    exact = 0
     try:
         image = Path(path).read_bytes()
         for idx, (_a, _i, raw) in enumerate(events):
             got, _c = cdc.reconstruct_v3(image, idx, None)
             if got != raw:
                 raise AssertionError("gear reconstruction %d" % idx)
+            exact += 1
     finally:
         Path(path).unlink(missing_ok=True)
     out = dict(stats)
     out["arm"] = "gear-512"
+    out["reconstructed"] = exact
     return out
 
 

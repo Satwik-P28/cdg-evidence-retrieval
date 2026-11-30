@@ -1,0 +1,177 @@
+{
+  "counts": {
+    "SUPPORTED_AND_VERIFIED": 4,
+    "SUPPORTED_INSUFFICIENTLY_TESTED": 1,
+    "UNSUPPORTED_BY_DESIGN": 4
+  },
+  "kind": "scope",
+  "limits": [
+    "no power-loss/power-fail claim: os._exit is process death, not a VFS or disk fault",
+    "no deletion, rename, merge-parent-set or out-of-order API exists to verify",
+    "reader isolation is tested with two local SQLite connections, not a network server"
+  ],
+  "phase": 8,
+  "round": 242,
+  "rows": [
+    {
+      "detail": "no deletion API exists; a direct SQL deletion is REJECTED by the schema: IntegrityError by the archive audit",
+      "evidence": {
+        "direct_sql": "REJECTED by the schema: IntegrityError"
+      },
+      "operation": "document_deletion",
+      "status": "UNSUPPORTED_BY_DESIGN"
+    },
+    {
+      "detail": "no rename operation; appending identical bytes under a new path creates a second document (audit=2, distinct documents=2). The archive does not silently merge them",
+      "evidence": {
+        "documents": 2,
+        "revisions": 2
+      },
+      "operation": "document_rename",
+      "status": "UNSUPPORTED_BY_DESIGN"
+    },
+    {
+      "detail": "deletion is not supported, so reappearance is not expressible; appending a path again continues its ordinal sequence (covered by the rename/re-append test)",
+      "evidence": {},
+      "operation": "reappearance_after_deletion",
+      "status": "UNSUPPORTED_BY_DESIGN"
+    },
+    {
+      "detail": "the writer derives the ordinal from the existing row count ((2, 1)); a caller cannot inject a gap or a lower ordinal, so out-of-order ingestion is structurally impossible rather than rejected",
+      "evidence": {
+        "assignment": [
+          2,
+          1
+        ],
+        "rows": [
+          [
+            "a",
+            0
+          ],
+          [
+            "a",
+            1
+          ]
+        ]
+      },
+      "operation": "out_of_order_ingestion",
+      "status": "UNSUPPORTED_BY_DESIGN"
+    },
+    {
+      "detail": "the archive stores an opaque commit id and does not model parent sets; a merge id is accepted as an origin (accepted). History selection is the collector's first-parent rule, not the archive's",
+      "evidence": {
+        "accepted": true
+      },
+      "operation": "merge_commit_parent",
+      "status": "SUPPORTED_INSUFFICIENTLY_TESTED"
+    },
+    {
+      "detail": "a reader holding a transaction sees 1 revision(s) while a writer commits the second; a fresh connection sees 2",
+      "evidence": {
+        "after": 2,
+        "before": 1,
+        "during": 1
+      },
+      "operation": "concurrent_reader",
+      "status": "SUPPORTED_AND_VERIFIED"
+    },
+    {
+      "detail": "two processes appended under SQLite's write lock; audit after reopen reports 3 revisions; children: [[0, \"APPENDED 3 0\", \"\"], [0, \"APPENDED 2 0\", \"\"]]",
+      "evidence": {
+        "children": [
+          [
+            0,
+            "APPENDED 3 0",
+            ""
+          ],
+          [
+            0,
+            "APPENDED 2 0",
+            ""
+          ]
+        ],
+        "revisions": 3
+      },
+      "operation": "concurrent_writer",
+      "status": "SUPPORTED_AND_VERIFIED"
+    },
+    {
+      "detail": "os._exit at 10 declared stages; reopen+reconcile+audit+retry passed at every stage",
+      "evidence": {
+        "stages": [
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "before_write"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "partial_write"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "written"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "synced"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "source"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "index"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "ledger"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "meta"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "commit"
+          },
+          {
+            "detail": "",
+            "exit_code": 77,
+            "ok": true,
+            "stage": "reuse"
+          }
+        ]
+      },
+      "operation": "interrupted_transaction",
+      "status": "SUPPORTED_AND_VERIFIED"
+    },
+    {
+      "detail": "truncated sidecar and a flipped frame byte are both rejected",
+      "evidence": {
+        "flipped_frame_byte": "REJECTED: ValueError",
+        "truncated_sidecar": "REJECTED: ValueError"
+      },
+      "operation": "corrupted_persistent_state",
+      "status": "SUPPORTED_AND_VERIFIED"
+    }
+  ]
+}

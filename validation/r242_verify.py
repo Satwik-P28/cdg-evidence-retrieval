@@ -55,7 +55,9 @@ def classify(data):
     if not isinstance(data, dict):
         return None
     if data.get("round") == 242 and data.get("phase") == 2 and "arms" in data:
-        return "cdc"
+        return "cdc-tuning" if data.get("corpus") == "k8sdocs" else "cdc"
+    if data.get("round") == 242 and data.get("phase") == 1 and "items" in data:
+        return "defect-audit"
     if data.get("round") == 242 and data.get("phase") == 4 and "arms" in data:
         return "git"
     if data.get("round") == 242 and data.get("phase") == 2 and "cells" in data:
@@ -68,6 +70,18 @@ def classify(data):
         return "reference"
     if data.get("round") == 242 and data.get("phase") == 8:
         return "scope"
+    if data.get("round") == 242 and data.get("phase") == 5 and "capabilities" in data:
+        return "temporal"
+    if data.get("round") == 242 and data.get("phase") == 6 and "histories" in data:
+        return "wikecd"
+    if data.get("round") == 242 and data.get("phase") == 9 and "totals" in data:
+        return "generalization"
+    if data.get("round") == 242 and data.get("phase") == 9 and "rows" in data:
+        return "properties"
+    if data.get("round") == 242 and data.get("phase") == 10 and "corpora" in data:
+        return "performance"
+    if data.get("round") == 242 and data.get("phase") == 11 and "steps" in data:
+        return "portability"
     return None
 
 
@@ -115,6 +129,28 @@ def check_cdc(data, errors):
             errors.append("cdc: missing target %d" % t)
 
 
+def check_cdc_tuning(data, errors):
+    arms = data.get("arms", [])
+    if len(arms) < 5:
+        errors.append("cdc-tuning: expected the level grid, found %d arms" % len(arms))
+    tuned = [a for a in arms if a.get("mode") != "cdg-bounded-anchor"]
+    keys = {(a.get("mode"), a.get("chunker"), a.get("target"), a.get("level")) for a in tuned}
+    if len(keys) != len(tuned):
+        errors.append("cdc-tuning: duplicate arm key")
+    for a in tuned:
+        if a.get("retained_bytes") is None or a.get("reconstructed") != data.get("revisions"):
+            errors.append("cdc-tuning: level %s is not fully reconstructed" % a.get("level"))
+
+
+def check_defect_audit(data, errors):
+    items = data.get("items", [])
+    if len(items) < 9:
+        errors.append("defect-audit: expected nine audited items, found %d" % len(items))
+    for item in items:
+        if item.get("verdict") == "UNRESOLVED":
+            errors.append("defect-audit: %s is unresolved" % item.get("item"))
+
+
 def check_git(data, errors):
     fixture = data.get("fixture", {})
     for key in ("sizes_match", "delta_result_size_ok", "delta_base_size_ok"):
@@ -154,6 +190,72 @@ def check_scope(data, errors):
             errors.append("scope %s: unclassified status %r" % (row.get("operation"), row.get("status")))
 
 
+def check_temporal(data, errors):
+    if data.get("verdict", {}).get("service_run") is not False:
+        errors.append("temporal: a service run is claimed without one")
+    if not data.get("verdict", {}).get("capability_matrix"):
+        errors.append("temporal: no capability matrix")
+    for corpus, row in data.get("recount", {}).items():
+        if row.get("rank_exact") != row.get("comparisons"):
+            errors.append("temporal: %s recount is not rank-exact" % corpus)
+
+
+def check_wikecd(data, errors):
+    if len(data.get("histories", [])) != 3:
+        errors.append("wikecd: expected 3 synthetic histories")
+    verdict = data.get("verdict", {})
+    if verdict.get("delta_on_size_swing_with_large_budget", 0) <= 0:
+        errors.append("wikecd: the diagnostic budget did not select a delta on the size-swing history")
+    if verdict.get("delta_on_content_edit", 0) != 0:
+        errors.append("wikecd: a content edit with non-positive published value selected a delta")
+    for module, info in data.get("code", {}).items():
+        digest = info.get("sha256", "")
+        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            errors.append("wikecd: bad module digest for %s" % module)
+
+
+def check_generalization(data, errors):
+    totals = data.get("totals", {})
+    raw = totals.get("raw_bytes", 0)
+    if raw <= 0:
+        errors.append("generalization: no raw bytes")
+    verdict = data.get("verdict", {})
+    for key in ("cdg_smaller_than_literal", "cdg_smaller_than_gear", "gear_smaller_than_literal"):
+        if not verdict.get(key):
+            errors.append("generalization: %s is false" % key)
+    revisions = sum(a.get("revisions", 0) for a in data.get("articles", []))
+    exact = data.get("exact_reconstruction", {})
+    if exact.get("literal") != revisions or exact.get("gear_512") != revisions:
+        errors.append("generalization: exact reconstruction %s/%s of %d" %
+                      (exact.get("literal"), exact.get("gear_512"), revisions))
+
+
+def check_properties(data, errors):
+    rows = data.get("rows", [])
+    if len(rows) < 11:
+        errors.append("properties: expected every measured corpus, found %d" % len(rows))
+    for row in rows:
+        if row.get("revisions", 0) <= 0 or row.get("raw_bytes", 0) <= 0:
+            errors.append("properties: empty row %s" % row.get("corpus"))
+
+
+def check_performance(data, errors):
+    if data.get("method", {}).get("repetitions") != 1:
+        errors.append("performance: repetitions must state the single-run design")
+    if not data.get("corpora"):
+        errors.append("performance: no corpora summarized")
+
+
+def check_portability(data, errors):
+    for step in data.get("steps", []):
+        if step.get("exit") != 0:
+            errors.append("portability: step %s exited %s" % (step.get("step"), step.get("exit")))
+    if not data.get("equality", {}).get("reference_matches_development"):
+        errors.append("portability: clean-extraction reference differs from the development file")
+    if not data.get("extension_sha256", {}).get("byte_identical"):
+        errors.append("portability: rebuilt extensions are not byte-identical")
+
+
 def projection(kind, data):
     if kind == "cdc":
         return {"corpus": data.get("corpus"), "raw_bytes": data.get("raw_bytes"),
@@ -174,7 +276,11 @@ def verify_file(path, errors, twin=None):
         return None
     data = json.loads(path.read_text())
     checker = {"cdc": check_cdc, "git": check_git, "hybrid": check_hybrid,
-               "scope": check_scope}.get(kind)
+               "scope": check_scope, "wikecd": check_wikecd,
+               "generalization": check_generalization, "performance": check_performance,
+               "portability": check_portability, "cdc-tuning": check_cdc_tuning,
+               "defect-audit": check_defect_audit, "properties": check_properties,
+               "temporal": check_temporal}.get(kind)
     if checker:
         checker(data, errors)
     if twin is not None:

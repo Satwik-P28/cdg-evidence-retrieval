@@ -1,0 +1,369 @@
+{
+  "corpora": {
+    "bips": {
+      "cdc_arms": 66,
+      "cdc_by_mode": {
+        "grouped-16": {
+          "arms": 21,
+          "ingest_s_max": 4.660340612999789,
+          "ingest_s_median": 2.339775158999828,
+          "ingest_s_min": 0.09059085100011544,
+          "peak_rss_kib_max": 80468,
+          "retrieve_median_us_median": 153.463,
+          "retrieve_p95_us_max": 681.873
+        },
+        "grouped-256": {
+          "arms": 21,
+          "ingest_s_max": 4.4129261519999545,
+          "ingest_s_median": 2.2980256359999203,
+          "ingest_s_min": 0.05698810300009427,
+          "peak_rss_kib_max": 80468,
+          "retrieve_median_us_median": 991.239,
+          "retrieve_p95_us_max": 2947.326
+        },
+        "individual": {
+          "arms": 21,
+          "ingest_s_max": 4.519976707000069,
+          "ingest_s_median": 2.335076769999887,
+          "ingest_s_min": 0.11485058299990669,
+          "peak_rss_kib_max": 80468,
+          "retrieve_median_us_median": 50.561,
+          "retrieve_p95_us_max": 1555.92
+        },
+        "whole": {
+          "arms": 2,
+          "ingest_s_max": 2.333214474999977,
+          "ingest_s_median": 1.1996921710000379,
+          "ingest_s_min": 0.06616986700009875,
+          "peak_rss_kib_max": 81284,
+          "retrieve_median_us_median": 2660.216,
+          "retrieve_p95_us_max": 3485.716
+        }
+      },
+      "cdc_measured_arms": 65,
+      "documents": 80,
+      "git_arms": [
+        {
+          "causal": false,
+          "name": "git-pack-offline-d1-w10-l6",
+          "retained": 553997
+        },
+        {
+          "causal": false,
+          "name": "git-pack-offline-d8-w250-l9",
+          "retained": 490096
+        },
+        {
+          "causal": false,
+          "name": "git-pack-offline-d50-w250-l9",
+          "retained": 488992
+        },
+        {
+          "causal": true,
+          "name": "git-pack-seg64-d50-w250-l9",
+          "retained": 1874005
+        },
+        {
+          "causal": true,
+          "name": "git-pack-seg256-d50-w250-l9",
+          "retained": 887155
+        }
+      ],
+      "hybrid_cells": [
+        {
+          "admitted": false,
+          "cdg": 607847,
+          "chunker": "gear",
+          "hybrid": 1321581,
+          "pure": 1526729,
+          "target": 1024
+        },
+        {
+          "admitted": false,
+          "cdg": 607847,
+          "chunker": "gear",
+          "hybrid": 1460746,
+          "pure": 1987609,
+          "target": 4096
+        },
+        {
+          "admitted": false,
+          "cdg": 607847,
+          "chunker": "fixed",
+          "hybrid": 2274417,
+          "pure": 3485555,
+          "target": 4096
+        }
+      ],
+      "ingest_mib_per_s": {
+        "grouped-16": 4.407949215647287,
+        "grouped-256": 4.488030905893973,
+        "individual": 4.416818414456154,
+        "whole": 8.596880371659916
+      },
+      "raw_bytes": 10814604,
+      "retrieval_median_us_range": [
+        34.851,
+        2912.816
+      ],
+      "retrieval_p95_us_range": [
+        150.343,
+        3485.716
+      ],
+      "revisions": 395
+    },
+    "cpython": {
+      "cdc_arms": 66,
+      "cdc_by_mode": {
+        "grouped-16": {
+          "arms": 21,
+          "ingest_s_max": 8.02883453100003,
+          "ingest_s_median": 3.6036646359999622,
+          "ingest_s_min": 0.14045331900001656,
+          "peak_rss_kib_max": 101836,
+          "retrieve_median_us_median": 248.015,
+          "retrieve_p95_us_max": 1301.945
+        },
+        "grouped-256": {
+          "arms": 21,
+          "ingest_s_max": 7.229406300000051,
+          "ingest_s_median": 3.5654257879999705,
+          "ingest_s_min": 0.10090316799994525,
+          "peak_rss_kib_max": 101836,
+          "retrieve_median_us_median": 1620.871,
+          "retrieve_p95_us_max": 5875.061
+        },
+        "individual": {
+          "arms": 21,
+          "ingest_s_max": 8.312326137000014,
+          "ingest_s_median": 3.6606684189999896,
+          "ingest_s_min": 0.16884893799999645,
+          "peak_rss_kib_max": 101836,
+          "retrieve_median_us_median": 109.162,
+          "retrieve_p95_us_max": 1714.852
+        },
+        "whole": {
+          "arms": 2,
+          "ingest_s_max": 3.3162203940000836,
+          "ingest_s_median": 1.7102037719999998,
+          "ingest_s_min": 0.10418714999991607,
+          "peak_rss_kib_max": 102476,
+          "retrieve_median_us_median": 4789.396000000001,
+          "retrieve_p95_us_max": 6428.912
+        }
+      },
+      "cdc_measured_arms": 65,
+      "documents": 80,
+      "git_arms": [
+        {
+          "causal": false,
+          "name": "git-pack-offline-d1-w10-l6",
+          "retained": 788866
+        },
+        {
+          "causal": false,
+          "name": "git-pack-offline-d8-w250-l9",
+          "retained": 615531
+        },
+        {
+          "causal": false,
+          "name": "git-pack-offline-d50-w250-l9",
+          "retained": 613697
+        },
+        {
+          "causal": true,
+          "name": "git-pack-seg64-d50-w250-l9",
+          "retained": 2262692
+        },
+        {
+          "causal": true,
+          "name": "git-pack-seg256-d50-w250-l9",
+          "retained": 1045028
+        }
+      ],
+      "hybrid_cells": [
+        {
+          "admitted": false,
+          "cdg": 779812,
+          "chunker": "gear",
+          "hybrid": 1457431,
+          "pure": 1601381,
+          "target": 1024
+        },
+        {
+          "admitted": false,
+          "cdg": 779812,
+          "chunker": "gear",
+          "hybrid": 1719217,
+          "pure": 2255102,
+          "target": 4096
+        },
+        {
+          "admitted": false,
+          "cdg": 779812,
+          "chunker": "fixed",
+          "hybrid": 2734687,
+          "pure": 3994605,
+          "target": 4096
+        }
+      ],
+      "ingest_mib_per_s": {
+        "grouped-16": 4.142667765185694,
+        "grouped-256": 4.187097477766042,
+        "individual": 4.078158307540698,
+        "whole": 8.729243595713857
+      },
+      "raw_bytes": 15653966,
+      "retrieval_median_us_range": [
+        72.271,
+        5212.389
+      ],
+      "retrieval_p95_us_range": [
+        256.974,
+        6428.912
+      ],
+      "revisions": 355
+    },
+    "flaskdocs": {
+      "cdc_arms": 66,
+      "cdc_by_mode": {
+        "grouped-16": {
+          "arms": 21,
+          "ingest_s_max": 3.012834309000027,
+          "ingest_s_median": 1.5801588450001418,
+          "ingest_s_min": 0.06764320599995699,
+          "peak_rss_kib_max": 69684,
+          "retrieve_median_us_median": 115.922,
+          "retrieve_p95_us_max": 446.778
+        },
+        "grouped-256": {
+          "arms": 21,
+          "ingest_s_max": 3.2463058150001416,
+          "ingest_s_median": 1.5768333529999836,
+          "ingest_s_min": 0.027344008999989455,
+          "peak_rss_kib_max": 69684,
+          "retrieve_median_us_median": 382.477,
+          "retrieve_p95_us_max": 979.198
+        },
+        "individual": {
+          "arms": 21,
+          "ingest_s_max": 3.360396751999815,
+          "ingest_s_median": 1.5444489870001235,
+          "ingest_s_min": 0.09322507199999563,
+          "peak_rss_kib_max": 69684,
+          "retrieve_median_us_median": 37.991,
+          "retrieve_p95_us_max": 428.868
+        },
+        "whole": {
+          "arms": 2,
+          "ingest_s_max": 1.4795988149999175,
+          "ingest_s_median": 0.7529247869999836,
+          "ingest_s_min": 0.026250759000049584,
+          "peak_rss_kib_max": 69684,
+          "retrieve_median_us_median": 889.312,
+          "retrieve_p95_us_max": 1047.88
+        }
+      },
+      "cdc_measured_arms": 65,
+      "documents": 38,
+      "git_arms": [
+        {
+          "causal": false,
+          "name": "git-pack-offline-d1-w10-l6",
+          "retained": 747638
+        },
+        {
+          "causal": false,
+          "name": "git-pack-offline-d8-w250-l9",
+          "retained": 261171
+        },
+        {
+          "causal": false,
+          "name": "git-pack-offline-d50-w250-l9",
+          "retained": 258163
+        },
+        {
+          "causal": true,
+          "name": "git-pack-seg64-d50-w250-l9",
+          "retained": 858800
+        },
+        {
+          "causal": true,
+          "name": "git-pack-seg256-d50-w250-l9",
+          "retained": 419439
+        }
+      ],
+      "hybrid_cells": [
+        {
+          "admitted": false,
+          "cdg": 879533,
+          "chunker": "gear",
+          "hybrid": 1035104,
+          "pure": 1345246,
+          "target": 1024
+        },
+        {
+          "admitted": false,
+          "cdg": 879533,
+          "chunker": "gear",
+          "hybrid": 1179941,
+          "pure": 1844738,
+          "target": 4096
+        },
+        {
+          "admitted": false,
+          "cdg": 879533,
+          "chunker": "fixed",
+          "hybrid": 1548004,
+          "pure": 2476102,
+          "target": 4096
+        }
+      ],
+      "ingest_mib_per_s": {
+        "grouped-16": 4.295802108347764,
+        "grouped-256": 4.304861820027755,
+        "individual": 4.3951271651003605,
+        "whole": 9.015574749402061
+      },
+      "raw_bytes": 7117786,
+      "retrieval_median_us_range": [
+        25.311,
+        989.369
+      ],
+      "retrieval_p95_us_range": [
+        71.411,
+        1047.88
+      ],
+      "revisions": 609
+    }
+  },
+  "limits": [
+    "descriptive single-run measurements on one 2-vCPU host, not a benchmark and not a speedup claim",
+    "medians across arms mix different amounts of work (66 arms per corpus), so the per-mode table is the only comparable view",
+    "page cache is warm after the first arm; no cache drop and no repetition is available on this host",
+    "the CDG accounting arm is not timed: it reports storage and decode accounting, not a reader implementation",
+    "the Git arm times pack parsing and inflation once per corpus, not a steady-state query path",
+    "no confidence interval is claimed; a repeated, randomized-order measurement remains P2 and incomplete"
+  ],
+  "method": {
+    "clock": "time.perf_counter / perf_counter_ns on this host",
+    "ingest": "wall time from the start of store construction to the serialized image in memory",
+    "process": "one CPython 3.12 process per corpus; arms run sequentially",
+    "repetitions": 1,
+    "retrieval": "every revision reconstructed from the serialized image with no warm frame cache; the per-request time is stored, and only median/IQR/p95 are reported",
+    "rss": "process high-water mark (ru_maxrss), not an isolated arm measurement"
+  },
+  "phase": 10,
+  "round": 242,
+  "sources": [
+    "research/round-242/raw/cdc-cpython.json",
+    "research/round-242/raw/cdc-bips.json",
+    "research/round-242/raw/cdc-flaskdocs.json",
+    "research/round-242/raw/git-cpython.json",
+    "research/round-242/raw/git-bips.json",
+    "research/round-242/raw/git-flaskdocs.json",
+    "research/round-242/raw/hybrid-cpython.json",
+    "research/round-242/raw/hybrid-bips.json",
+    "research/round-242/raw/hybrid-flaskdocs.json"
+  ]
+}

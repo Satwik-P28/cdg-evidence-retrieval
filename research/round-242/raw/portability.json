@@ -1,0 +1,99 @@
+{
+  "digests": {
+    "development_reference": "ff2c8f09cb72c1b0a58319330bfa49ce910ffdc943d6f1cd070682e03e5c1282",
+    "fixture": "ac5e9718f375ee5bf2c53b69c666738ea48da39747d2b915101e6f35bced8ec1",
+    "production": "00e199efc07b5d17641cb3cf897f681406d1b700ed1a45f6ed65f08894ffb97f",
+    "reference": "ff2c8f09cb72c1b0a58319330bfa49ce910ffdc943d6f1cd070682e03e5c1282"
+  },
+  "environment": {
+    "docker": "not installed",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "machine": "x86_64",
+    "node": "v24.22.1",
+    "python": "3.12.3",
+    "release": "7.0.0-38-generic",
+    "sqlite": "3.45.1 vendored amalgamation",
+    "system": "Linux"
+  },
+  "equality": {
+    "fixture_bytes": 1945951,
+    "production_bytes": 3581751,
+    "reference_matches_development": true
+  },
+  "extension_sha256": {
+    "byte_identical": true,
+    "clean_extraction": {
+      "cdgbp": "96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a",
+      "cdgfts": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4"
+    },
+    "development": {
+      "cdgbp": "96ce3e05142770f755926cd9d8edd7a8cd608763313323042cb69636b3a1850a",
+      "cdgfts": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4"
+    }
+  },
+  "limits": [
+    "same host, same OS release and same compiler as the development build; this is not a second distribution or architecture",
+    "no Docker daemon and no root, so no container build",
+    "the clean copy was produced by git archive of the committed tree; uncommitted working-tree changes are not part of the test",
+    "the GitHub workflow written for this round was not observed to run, so no CI outcome is claimed"
+  ],
+  "phase": 11,
+  "provenance": {
+    "log": "research/round-242/logs/portability.log",
+    "tool": "experiments/round-242/portability.py (summary)"
+  },
+  "reference_counts": {
+    "histories": 100,
+    "ledger_entries": 954,
+    "negative_controls": 200,
+    "negative_controls_detected": 200,
+    "prefix_comparisons": 2308,
+    "prefix_failures": 0,
+    "ranking_comparisons": 1354,
+    "ranking_failures": 0,
+    "receipt_comparisons": 1354,
+    "receipt_failures": 0,
+    "source_checks": 954,
+    "source_failures": 0
+  },
+  "round": 242,
+  "source_commit": "bc11ba793f1457662e5bc1f5cb0db5d23ad1dcda",
+  "steps": [
+    {
+      "detail": "git archive HEAD extracted into /tmp/r242-clean, no .git, no venv, no prebuilt extension, no corpora",
+      "exit": 0,
+      "step": "git_archive_extract"
+    },
+    {
+      "detail": "python3 -m venv .venv",
+      "exit": 0,
+      "step": "python_venv"
+    },
+    {
+      "detail": "pip install zstandard==0.25.0 from the project lock",
+      "exit": 0,
+      "step": "install_zstandard"
+    },
+    {
+      "detail": "PYTHON=.venv/bin/python bash artifact/scripts/build_extensions.sh",
+      "exit": 0,
+      "step": "build_extensions"
+    },
+    {
+      "detail": "100 histories, 954 revisions, 1,367,238 B",
+      "exit": 0,
+      "step": "gen_histories"
+    },
+    {
+      "detail": "954 ledger entries, 1354 receipts",
+      "exit": 0,
+      "step": "production_histories"
+    },
+    {
+      "detail": "VERDICT PASS failures=0",
+      "exit": 0,
+      "step": "node_reference_v2"
+    }
+  ],
+  "verdict": "PASS"
+}
