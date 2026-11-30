@@ -532,3 +532,26 @@ outside the historical-cutoff problem entirely.
   storage, 2.18x vs 2.49x P95.
 * **N50** No external codec/index implementation was executable offline; no external number
   is reported or estimated.
+
+## R233–R245 (advancement sprint)
+
+Full entries with measurements: `research/advancement/NEGATIVE_RESULTS_UPDATE.md`.
+
+* **N51** Exact-content anchor dedup does not reduce projection storage on the available
+  corpora: 0 duplicate anchor contents among 120 AP and 40 Flask anchors. Inapplicability,
+  not refutation.
+* **N52** Per-term isolation is not free: 10,422 frames cost 370,775 B over 299,243 B of
+  payload on AP, and the complete archive at k=1 is only 10.84% below the control.
+* **N53** No cross-domain or prospective validation was possible (no network dataset access);
+  both corpora are previously examined, tier 3 at best.
+* **N54** No native/external codec or index comparison was possible offline; every byte and
+  latency number is pure-Python delta-varint + zstd.
+* **N55** The projection does not match the compact control's tail latency at >=20% fewer
+  bytes: SL64 (-20.00%) is 2.43x the control's P95, SL16 (-19.08%) is 1.79x.
+* **N56** Term slicing does not remove the projection's latency penalty: it removes most of
+  the activation cost (169 kB -> 10.5 kB per term; zero-cache 124,968 -> 6,562 us) and about a
+  fifth of the 4 MiB P95 penalty, leaving per-occurrence projection work concentrated in
+  multi-term phrases (6.18x the control's median for long phrases vs 1.66x for unigrams).
+* **P1** (positive, with a lesson) The first term-sliced reader decoded the anchor block once
+  per document instead of once per term call, activating 1.17 MB per term at zero cache. A
+  per-term activation contract is a property of the reader, not only of the format.

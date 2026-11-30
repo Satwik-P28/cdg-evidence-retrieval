@@ -453,3 +453,39 @@ python3 -m venv /tmp/v && /tmp/v/bin/pip install zstandard==0.25.0 pytest==9.2.0
 
 Full package: `research/final/FINAL_REPRODUCE.md`. Method and results:
 `research/rounds/round-224` … `round-232`.
+
+## 16. R233–R245: term-sliced checkpoints and the advancement sprint
+
+Dependencies: `zstandard==0.25.0` and `pytest==9.2.0` only, Python 3.12. Every command runs
+from the repository root. The packaged form of this section is
+`research/advancement/REPRODUCTION_PACKAGE/` (`run.sh`, `verify.sh`, pinned
+`requirements.txt`, clean-environment check).
+
+```bash
+# 1. build and verify the four layouts on both corpora (independent token-stream oracle)
+/tmp/v/bin/python experiments/round-235/slice.py --corpus experiments/round-207/corpora/ap.sqlite \
+  --out-dir experiments/round-235/out-ap --layouts PB,SL1,SL4,SL16,SL64,SC --verify PB,SL1,SL16,SC
+/tmp/v/bin/python experiments/round-235/slice.py --corpus experiments/round-207/corpora/flaskdocs.sqlite \
+  --out-dir experiments/round-235/out-flaskdocs --layouts PB,SL1,SL16,SC --verify all
+
+# 2. benchmark (own driver; 'proj-P' needs R224's k8 archive linked into the pos dir)
+ln -sf ../../round-224/out-ap/k8/proj-P.sqlite experiments/round-235/out-ap/proj-P.sqlite
+/tmp/v/bin/python experiments/round-235/bench_slice.py --driver \
+  --arms pos_compact_fast,proj-P,slice-PB,slice-SL1,slice-SL4,slice-SL16,slice-SL64 --budgets 0,4 \
+  --out experiments/round-235/out-ap/bench-slices-ap.json
+
+# 3. output-sensitivity (R236): length-controlled, then real-corpus correlation
+/tmp/v/bin/python experiments/round-236/lengthscale.py
+/tmp/v/bin/python experiments/round-236/outsensitive.py
+
+# 4. tests (64: 20 R235 + 19 R224 + 25 R219)
+PYTHONPATH=experiments/round-224:experiments/round-219:experiments/round-213:experiments/round-214:experiments/round-217:experiments/round-218:experiments/round-212 \
+  /tmp/v/bin/python -m pytest experiments/round-235/tests experiments/round-224/tests \
+  experiments/round-219/tests -q
+```
+
+Wall clock: build+verify AP 2.5 min, Flask 20 s, benchmark 16 arm/budget processes ~4 min,
+R236 ~35 s, tests 2 s. Expected: `PB` = 1,019,904 B (AP) and 274,432 B (Flask), 9,028,300 and
+930,657 verification cells per layout with 0 diffs, parity 0 and false negatives 0 in every
+arm. Results: `research/rounds/round-235`, `round-236`; synthesis
+`research/advancement/RESEARCH_ADVANCEMENT_REPORT.md`.

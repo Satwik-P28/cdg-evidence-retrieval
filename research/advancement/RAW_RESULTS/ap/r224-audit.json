@@ -1,0 +1,318 @@
+{
+ "accounting": [
+  {
+   "effect": "every reported candidates_median/verified_median is 2x the per-query value in cache-summary.json; no conclusion used them, but the column is wrong",
+   "finding": "candidates and verified are appended as st[k] + st[k]",
+   "id": "A1",
+   "where": "experiments/round-219/bench.py: measure()"
+  },
+  {
+   "effect": "a 4 MiB budget admits 65,536 arm-A entries while the index has 13,180 terms, so arms A/B/C/J are effectively uncapped at 4 MiB; their bounded-budget numbers are not memory-bounded and cannot be compared with charged arms",
+   "finding": "whole-term position blobs are charged as charge_postings(rows=0)=64 B and charge_positions(positions=0)=96 B",
+   "id": "A2",
+   "where": "experiments/round-219/positions.py: _postings/_term_chain"
+  },
+  {
+   "effect": "the compact control was charged an avoidable O(k*m) Python cost; fixing it takes its 4 MiB P95 from 3,851 to 1,833 us (this round), so the R219 T3 margin of 1.13x understated the control",
+   "finding": "the phrase path rebuilds set(other_positions) inside the loop over candidate positions",
+   "id": "A3",
+   "where": "experiments/round-219/bench.py: CompactArm.lookup"
+  },
+  {
+   "effect": "E8's 4 MiB decompress share (120,674 us of 131,288 us median) is a per-document, per-term chain walk: 120 active documents x 2 blobs per replayed revision",
+   "finding": "arm E decodes the whole document checkpoint vector per (term, doc, seq) and then (K-1) alignment and exception blobs",
+   "id": "A4",
+   "where": "experiments/round-219/positions.py: PosIndex.term_vector"
+  },
+  {
+   "effect": "it bounds the *depth* of the chain, not the bytes; arm E's bound is K-1=7 revisions but every replayed revision decodes a document-wide vector, which is why depth alone does not bound work",
+   "finding": "max_replay is seq - checkpoint in revisions, not records decoded",
+   "id": "A5",
+   "where": "experiments/round-219/bench.py: measure()"
+  }
+ ],
+ "disjointness": {
+  "documents_dev": 100,
+  "documents_holdout": 20,
+  "identical_revision_hashes": 0,
+  "identical_token_sequences": 0,
+  "instances": 696,
+  "instances_whose_active_set_contains_a_holdout_document": 696,
+  "note": "the frozen split is document-disjoint in content but the R217-R219 AP workload queries every document, so the holdout documents were inside every measured active snapshot; they are tier 2, not untouched validation",
+  "revisions_dev": 564,
+  "revisions_holdout": 121,
+  "token_5gram_jaccard": 0.006543411833698571
+ },
+ "headline": {
+  "checks": {
+   "e8_vs_armA_complete_pct": -26.417704011065005,
+   "e8_vs_pos_compact_complete_pct": -18.778625954198475,
+   "e8_vs_pos_compact_index_pct": -32.28346456692913,
+   "tf_compact_premium_pct": -14.233576642335766
+  },
+  "rows": {
+   "pos-A": {
+    "complete_bytes": 2961408,
+    "index_bytes": 1839104,
+    "premium_pct": 63.86861313868613
+   },
+   "pos-B": {
+    "complete_bytes": 3022848,
+    "index_bytes": 1900544,
+    "premium_pct": 69.34306569343066
+   },
+   "pos-C": {
+    "complete_bytes": 2686976,
+    "index_bytes": 1564672,
+    "premium_pct": 39.416058394160586
+   },
+   "pos-D": {
+    "complete_bytes": 2727936,
+    "index_bytes": 1605632,
+    "premium_pct": 43.065693430656935
+   },
+   "pos-E": {
+    "complete_bytes": 2179072,
+    "index_bytes": 1056768,
+    "premium_pct": -5.839416058394161
+   },
+   "pos-E4": {
+    "complete_bytes": 2322432,
+    "index_bytes": 1200128,
+    "premium_pct": 6.934306569343065
+   },
+   "pos-E8": {
+    "complete_bytes": 2179072,
+    "index_bytes": 1056768,
+    "premium_pct": -5.839416058394161
+   },
+   "pos-F": {
+    "complete_bytes": 3600384,
+    "index_bytes": 2478080,
+    "premium_pct": 120.8029197080292
+   },
+   "pos-G": {
+    "complete_bytes": 2727936,
+    "index_bytes": 1605632,
+    "premium_pct": 43.065693430656935
+   },
+   "pos-H": {
+    "complete_bytes": 6217728,
+    "index_bytes": 5095424,
+    "premium_pct": 354.014598540146
+   },
+   "pos-I": {
+    "complete_bytes": 2236416,
+    "index_bytes": 1114112,
+    "premium_pct": -0.7299270072992701
+   },
+   "pos-J8": {
+    "complete_bytes": 2895872,
+    "index_bytes": 1773568,
+    "premium_pct": 58.02919708029197
+   },
+   "pos_compact": {
+    "complete_bytes": 2682880,
+    "index_bytes": 1560576,
+    "premium_pct": 39.051094890510946
+   },
+   "source_cold": {
+    "complete_bytes": 1122304,
+    "index_bytes": 0,
+    "premium_pct": -100.0
+   },
+   "source_lru": {
+    "complete_bytes": 1122304,
+    "index_bytes": 0,
+    "premium_pct": -100.0
+   },
+   "temporal-events": {
+    "complete_bytes": 1527808,
+    "index_bytes": 405504,
+    "premium_pct": -63.86861313868613
+   },
+   "tf_compact": {
+    "complete_bytes": 2084864,
+    "index_bytes": 962560,
+    "premium_pct": -14.233576642335766
+   }
+  },
+  "source_bytes": 1122304
+ },
+ "latency": {
+  "pos_compact@4 vs source_lru@4 median": {
+   "a": 3851.151000162645,
+   "a_median": 565.8850000145321,
+   "b": 101787.23099988929,
+   "b_median": 52780.306499926155,
+   "ratio_p95": 26.430340175077667
+  },
+  "pos_compact@4 vs source_lru@4 p95": {
+   "a": 3851.151000162645,
+   "a_median": 565.8850000145321,
+   "b": 101787.23099988929,
+   "b_median": 52780.306499926155,
+   "ratio_p95": 26.430340175077667
+  },
+  "pos_compact@4 vs source_lru@inf p95": {
+   "a": 3851.151000162645,
+   "a_median": 565.8850000145321,
+   "b": 4350.782000074105,
+   "b_median": 3721.8970003323193,
+   "ratio_p95": 1.1297354998259894
+  },
+  "stage_residual": {
+   "pos-A@0": {
+    "residual": 225.9560005768435,
+    "stage_sum": 8259.207999344653,
+    "total": 8485.163999921497
+   },
+   "pos-A@4": {
+    "residual": 182.91549986315658,
+    "stage_sum": 1829.9655000646453,
+    "total": 2012.880999927802
+   },
+   "pos-A@inf": {
+    "residual": 72.1850001355051,
+    "stage_sum": 301.6849998402904,
+    "total": 373.8699999757955
+   },
+   "pos-E4@0": {
+    "residual": 45.913496705907164,
+    "stage_sum": 158529.5155032327,
+    "total": 158575.4289999386
+   },
+   "pos-E4@4": {
+    "residual": 388.3555104948755,
+    "stage_sum": 109962.7484895791,
+    "total": 110351.10400007397
+   },
+   "pos-E4@inf": {
+    "residual": 143.15000066744688,
+    "stage_sum": 606.449999168035,
+    "total": 749.5999998354819
+   },
+   "pos-E8@0": {
+    "residual": 123.12099806877086,
+    "stage_sum": 217590.08200206154,
+    "total": 217713.2030001303
+   },
+   "pos-E8@4": {
+    "residual": 457.07650269831356,
+    "stage_sum": 130830.706997358,
+    "total": 131287.7835000563
+   },
+   "pos-E8@inf": {
+    "residual": 234.42000019713305,
+    "stage_sum": 638.83049983815,
+    "total": 873.250500035283
+   },
+   "pos-J4@0": {
+    "residual": 1132.580998728372,
+    "stage_sum": 8423.438001045724,
+    "total": 9556.018999774096
+   },
+   "pos-J4@4": {
+    "residual": 660.1449999834585,
+    "stage_sum": 1971.0409997060196,
+    "total": 2631.185999689478
+   },
+   "pos-J4@inf": {
+    "residual": 174.5205013321538,
+    "stage_sum": 393.00499884120654,
+    "total": 567.5255001733603
+   },
+   "pos-J8@0": {
+    "residual": 1034.3259982619202,
+    "stage_sum": 7459.718000973226,
+    "total": 8494.043999235146
+   },
+   "pos-J8@4": {
+    "residual": 1298.5205007680634,
+    "stage_sum": 2303.006499005278,
+    "total": 3601.5269997733412
+   },
+   "pos-J8@inf": {
+    "residual": 223.1600001323386,
+    "stage_sum": 468.8699996222567,
+    "total": 692.0299997545953
+   },
+   "pos_compact@0": {
+    "residual": 321.3899999536807,
+    "stage_sum": 2247.3509998235386,
+    "total": 2568.7409997772193
+   },
+   "pos_compact@4": {
+    "residual": 102.5149999804853,
+    "stage_sum": 463.3700000340468,
+    "total": 565.8850000145321
+   },
+   "pos_compact@inf": {
+    "residual": 58.82949994884257,
+    "stage_sum": 425.24049990788626,
+    "total": 484.0699998567288
+   },
+   "source_cold@0": {
+    "residual": -347.38499834929826,
+    "stage_sum": 43099.772498180755,
+    "total": 42752.38749983146
+   },
+   "source_cold@4": {
+    "residual": -133.21100163921074,
+    "stage_sum": 42627.753001625024,
+    "total": 42494.54199998581
+   },
+   "source_cold@inf": {
+    "residual": -303.33900213008747,
+    "stage_sum": 42072.95100218289,
+    "total": 41769.6120000528
+   },
+   "source_lru@0": {
+    "residual": -262.31100173390587,
+    "stage_sum": 47414.440501370336,
+    "total": 47152.12949963643
+   },
+   "source_lru@4": {
+    "residual": -453.77899937193433,
+    "stage_sum": 53234.08549929809,
+    "total": 52780.306499926155
+   },
+   "source_lru@inf": {
+    "residual": -9.710000313134515,
+    "stage_sum": 3731.607000645454,
+    "total": 3721.8970003323193
+   },
+   "temporal-events@0": {
+    "residual": 6793.018996859246,
+    "stage_sum": 100980.03450320903,
+    "total": 107773.05350006827
+   },
+   "temporal-events@4": {
+    "residual": 3959.037999948123,
+    "stage_sum": 12879.003999842098,
+    "total": 16838.04199979022
+   },
+   "temporal-events@inf": {
+    "residual": 36.47549988272658,
+    "stage_sum": 10294.084000179282,
+    "total": 10330.559500062009
+   },
+   "tf_compact@0": {
+    "residual": 137.94550000056915,
+    "stage_sum": 1237.3700003536214,
+    "total": 1375.3155003541906
+   },
+   "tf_compact@4": {
+    "residual": 40.694499148230534,
+    "stage_sum": 766.095500694064,
+    "total": 806.7899998422945
+   },
+   "tf_compact@inf": {
+    "residual": 35.31950005708495,
+    "stage_sum": 752.2009998410795,
+    "total": 787.5204998981644
+   }
+  }
+ },
+ "longhist": null
+}
