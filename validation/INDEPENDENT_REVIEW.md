@@ -18,13 +18,17 @@ follow it without help, and their failures are as informative as their successes
 2. **Record the environment** you used (OS, Python, SQLite version and compile
    options, Git, compiler). The evidence files record these per run; compare.
 3. **Execute, in this order**: `make smoke` → `make audit` → `make
-   reviewer-archive` → `make reproduce-small` → `make reproduce-all`.
-   `make reproduce-all` is expected to exit **3** with six cohorts matched and AP
-   not executed. An exit 0 there would mean the AP cohort was faked or skipped
-   silently, and is a finding.
-4. **Check three numbers yourself**, from raw JSON, without trusting the report:
+   reviewer-archive` → `make verify-archive` → `make reproduce-small` →
+   `make reproduce-all`.
+   `make reproduce-all` exits **3** when the AP database is absent and **0** when it
+   ran. Both are honest outcomes; what is a finding is exit 0 with no AP run
+   directory, or a skip reported as a pass. Since R238 the AP cohort is executable:
+   `.venv/bin/python validation/acquire_ap.py --out corpora/ap` fetches the public
+   release and **fails closed** unless the decompressed database hashes to
+   `005cf42b…`.
+4. **Check four numbers yourself**, from raw JSON, without trusting the report:
    Flask complete archive for `marginal_revision` = 3,383,025 B; Django = 6,834,858 B;
-   audit summary `{"MET": 36, "LOCATED": 8}`.
+   AP `marginal_quotient` = 157,256,231 B; audit summary `{"MET": 36, "LOCATED": 8}`.
 5. **Try to break it.** At minimum: corrupt one byte of `experiments/round-206/results-flaskdocs.json`
    and confirm `audit.py` exits nonzero; delete one cohort file and confirm
    `verify_evidence.py` exits nonzero; tamper with one arm's
@@ -37,7 +41,9 @@ follow it without help, and their failures are as informative as their successes
 
 ## What the reviewer must not be asked to accept
 
-* That the AP/NewsEdits cohort re-ran. It did not.
+* That the AP/NewsEdits cohort was re-run **by a reviewer**. The author's tooling ran
+  it at R238 (`validation/evidence/runs/R238-*`); your run would be the independent
+  one, and until then it is automated re-execution.
 * That TimIR, MonetDB, Lucene or WikECD were re-executed. They were not.
 * That the container image builds. It was never built here.
 * That any timing is a confidence interval. The numbers are descriptive.
@@ -54,7 +60,11 @@ follow it without help, and their failures are as informative as their successes
 * R160's result JSON contains a field named `manifest_sha256` that is a prefix-set
   manifest, not the dataset manifest. The dataset manifest is asserted inside the
   run; `validation/verify_reproduction.py --corpora <dir>` recomputes it.
-* Firewalls: `make reproduce-*` clones GitHub. `make smoke`/`make audit` are offline.
+* Firewalls: `make reproduce-*` clones GitHub and `validation/acquire_ap.py` needs
+  Google Drive. `make smoke`/`make audit`/`make verify-archive` are offline once the
+  hash-locked dependencies are installed.
+* AP needs roughly 1 GB of temporary space and about 12 minutes on a 2-vCPU machine.
+  A failure there is a finding, not a reason to skip the cohort silently.
 
 ## Reviewer report (to be completed by the reviewer, not the author)
 
@@ -84,3 +94,7 @@ Signature:
 ```
 
 **Status: PENDING — no human reviewer has executed this artifact.**
+
+Last updated by R238, which extended the handoff (AP is now executable, and the
+archive is verified from its own extraction) without changing its status. No
+signature exists below because no unaffiliated person has run it.

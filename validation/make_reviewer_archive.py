@@ -31,8 +31,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 
-SKIP_PREFIXES = ("validation/evidence/runs/", "dist/", ".git/")
+# `archive-verification.json` is the receipt this build's own verifier writes; excluding
+# it keeps the tarball digest stable whether or not that receipt exists yet.
+SKIP_PREFIXES = ("validation/evidence/runs/", "dist/", ".git/",
+                 "validation/evidence/archive-verification.json")
 SKIP_SUFFIXES = (".so", ".pyc")
+
+# An archive that silently omits one of these is not reviewable, so the build
+# aborts instead of producing a smaller tarball that looks complete.
+REQUIRED = ("README.md", "artifact/Makefile", "artifact/requirements.lock",
+            "artifact/vendor/sqlite-amalgamation-3450100.zip",
+            "artifact/scripts/build_extensions.sh",
+            "experiments/round-206/audit.py", "validation/EVIDENCE_REPORT.md",
+            "validation/REPRODUCE.md", "validation/cohort_manifest.json",
+            "research/AI_RESEARCH_DISCLOSURE.md", "LICENSE-NOTE.md")
 
 IDENTITY_PATTERNS = [
     (re.compile(r"Satwik[-A-Za-z0-9_]*"), "author-handle"),
@@ -124,10 +136,23 @@ def build(out_dir):
 
 
 def audit(tar_path, verbose=False):
+    """Scan every member, including non-UTF-8 ones.
+
+    A file that is not valid UTF-8 used to be skipped, which made binary files an
+    unscanned channel for an identity. They are decoded as latin-1 (a total map
+    over bytes) so the byte patterns are still matched, and a member name is
+    scanned too. Links and absolute paths are structural failures, not warnings.
+    """
     leaks = []
     checked = 0
     with tarfile.open(tar_path, "r:gz") as tar:
         for member in tar.getmembers():
+            if member.issym() or member.islnk():
+                leaks.append((member.name, "link member"))
+                continue
+            if member.name.startswith("/") or ".." in member.name.split("/"):
+                leaks.append((member.name, "absolute or traversing path"))
+                continue
             if not member.isfile():
                 continue
             if member.name.startswith("cdg-review/.git/") or "/.git/" in member.name:
@@ -137,11 +162,15 @@ def audit(tar_path, verbose=False):
             try:
                 text = data.decode("utf-8")
             except UnicodeDecodeError:
-                continue
+                text = data.decode("latin-1")
             checked += 1
             for pattern, label in IDENTITY_PATTERNS:
                 for hit in pattern.findall(text):
                     leaks.append((member.name, f"{label}: {hit}"))
+                for hit in pattern.findall(member.name):
+                    leaks.append((member.name, f"{label} in path: {hit}"))
+            if member.size == 0:
+                leaks.append((member.name, "empty member"))
     return checked, leaks
 
 
@@ -150,9 +179,25 @@ def main(argv=None):
     p.add_argument("--out", type=Path, default=DIST)
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
+    missing = [rel for rel in REQUIRED if not (ROOT / rel).is_file()]
+    if missing:
+        print(json.dumps(dict(archive=None, anonymity="NOT_BUILT", missing_required=missing)))
+        for rel in missing:
+            print("MISSING_REQUIRED", rel)
+        return 2
     tar_path, digest, count = build(a.out)
     checked, leaks = audit(tar_path)
-    result = dict(archive=str(tar_path.relative_to(ROOT)), sha256=digest, files=count,
+    if checked == 0:
+        print(json.dumps(dict(archive=str(tar_path), sha256=digest, anonymity="NOT_VERIFIED")))
+        print("NO_TEXT_SCANNED")
+        return 2
+    try:
+        archive_name = str(tar_path.relative_to(ROOT))
+    except ValueError:
+        # --out outside the repository is legitimate (the verifier builds into a
+        # temporary directory); the path is reported as given instead of raising.
+        archive_name = str(tar_path)
+    result = dict(archive=archive_name, sha256=digest, files=count,
                   text_files_scanned=checked, leaks=leaks,
                   anonymity="PASS" if not leaks else "FAIL")
     if a.json:

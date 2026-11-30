@@ -43,21 +43,36 @@ Selection is the frozen R129/R132 rule (last *W* first-parent path-touch commits
 salted-SHA256 cohort from the earliest commit's tree, paths missing from any
 observed snapshot excluded and reported). It is not tuned per corpus.
 
-## The AP (NewsEdits) cohort, and why it is not re-executed here
+## The AP (NewsEdits) cohort
 
-`experiments/round-136/download_source.py` selects one public NewsEdits artifact
-(`ap-matched-sentences.db[.gz]`) from a Google Drive folder, using `gdown`, and
-records the file id in `source.json`. The 74,364-revision run needs that database,
-about an hour of the original runner, and several GB of workspace; none of it is
-available in this verification environment.
+The AP cohort is a public Google Drive artifact, so it *is* acquirable; R237's
+report said it was unavailable because the data had not been fetched, not because
+it was restricted. Acquire and verify it with:
 
-Consequences, stated in the evidence report:
+```bash
+.venv/bin/pip install gdown
+.venv/bin/python validation/acquire_ap.py --out corpora/ap \
+    --receipt validation/evidence/ap-acquisition.json
+```
 
-* the `ap-74364` input identity (`e12f3c39…`) and its two-arm receipt set are
-  verified as committed artifacts, **not** re-derived;
-* no AP number in this artifact is presented as newly executed;
-* `make reproduce-all` exits nonzero and says so rather than substituting a
-  smaller proxy cohort for the full one.
+That picks the single `matched-sentences/ap-matched-sentences.db.gz` in the
+upstream folder (file id `17hPEVAkTPb72vFSKhhX-v342JkDExUHZ`), decompresses it and
+**fails closed** unless the decompressed database hashes to
+`005cf42b35f6b42700e16bf69d9a9e7cbd541d74faa0cd3b4c5b666e5c319e1e`, the
+`SOURCE_SHA` frozen in `experiments/round-138/news_retrieval.py`. Observed at R238:
+184,920,586 B gzip -> 425,648,128 B database, 12,841 eligible articles, 74,364
+versions, 2,385,991 sentence rows. Only that receipt is committed; the database
+stays in gitignored `corpora/`.
+
+`experiments/round-136/download_source.py` is the historical collector. It passes
+`remaining_ok=`, which gdown 6.x removed, so it raises `TypeError` against the
+current package; `validation/acquire_ap.py` is the version that works, and it also
+adds the identity assertion the historical script did not make.
+
+Then `make -f artifact/Makefile ap` (or `make reproduce-all`, which runs AP when
+the database is present and exits **3** when it is not). The run needs about an
+hour and a temp directory of roughly 1 GB for the four archives plus the scratch
+database.
 
 Do not redistribute the NewsEdits text: it derives from copyrighted wire stories.
 Download it from the upstream release and keep it outside the repository.

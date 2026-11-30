@@ -1859,10 +1859,581 @@
       },
       "negative_control_ok": true,
       "verdict": "ORACLE_OK"
+    },
+    {
+      "run_id": "R238-AP-74364",
+      "kind": "ap",
+      "corpus": 74364,
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 707.578,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319",
+      "dataset_observed": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319",
+      "dataset_source": "result file",
+      "dataset_match": true,
+      "plan_expected": null,
+      "plan_observed": null,
+      "plan_match": null,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 245412623,
+          "total_observed": 245412623,
+          "total_match": true,
+          "source_expected": 77308655,
+          "source_observed": 77308655,
+          "source_match": true,
+          "source_checks": 74364,
+          "rank_checks": 256,
+          "receipt_checks": 64,
+          "receipt_match": true,
+          "receipt_basis": "asserted in-run: identical issued receipt set across arms (R159 records no commitment digest)",
+          "chain_file": "experiments/round-148/results-74364.json",
+          "chain_policy": "snapshot",
+          "chain_expected": 245412623,
+          "chain_match": true
+        },
+        "snapshot_quotient": {
+          "total_expected": 182743823,
+          "total_observed": 182743823,
+          "total_match": true,
+          "source_expected": 77308655,
+          "source_observed": 77308655,
+          "source_match": true,
+          "source_checks": 74364,
+          "rank_checks": 256,
+          "receipt_checks": 64,
+          "receipt_match": true,
+          "receipt_basis": "asserted in-run: identical issued receipt set across arms (R159 records no commitment digest)"
+        },
+        "marginal_revision": {
+          "total_expected": 219925031,
+          "total_observed": 219925031,
+          "total_match": true,
+          "source_expected": 51804679,
+          "source_observed": 51804679,
+          "source_match": true,
+          "source_checks": 74364,
+          "rank_checks": 256,
+          "receipt_checks": 64,
+          "receipt_match": true,
+          "receipt_basis": "asserted in-run: identical issued receipt set across arms (R159 records no commitment digest)",
+          "chain_file": "experiments/round-151/results-74364.json",
+          "chain_policy": "marginal_revision",
+          "chain_expected": 219925031,
+          "chain_match": true
+        },
+        "marginal_quotient": {
+          "total_expected": 157256231,
+          "total_observed": 157256231,
+          "total_match": true,
+          "source_expected": 51804679,
+          "source_observed": 51804679,
+          "source_match": true,
+          "source_checks": 74364,
+          "rank_checks": 256,
+          "receipt_checks": 64,
+          "receipt_match": true,
+          "receipt_basis": "asserted in-run: identical issued receipt set across arms (R159 records no commitment digest)",
+          "chain_file": "experiments/round-151/results-74364.json",
+          "chain_policy": "marginal_quotient",
+          "chain_expected": 157256231,
+          "chain_match": true
+        }
+      },
+      "packs": {},
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-bips",
+      "kind": "r160",
+      "corpus": "bips",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 18.81,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "4108f00c68c7c62ca43e7d460f79ef137528eb2c956447e57354fb69a164239b",
+      "dataset_observed": "4108f00c68c7c62ca43e7d460f79ef137528eb2c956447e57354fb69a164239b",
+      "dataset_source": "recomputed from checkout",
+      "dataset_match": true,
+      "plan_expected": "f3eacc33de71ca3cde35ca525b1430f0f42d970b71c04229f55e8a3678f5e017",
+      "plan_observed": "f3eacc33de71ca3cde35ca525b1430f0f42d970b71c04229f55e8a3678f5e017",
+      "plan_match": true,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 7033959,
+          "total_observed": 7033959,
+          "total_match": true,
+          "source_expected": 3044423,
+          "source_observed": 3044423,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 395,
+          "rank_checks": 320
+        },
+        "snapshot_quotient": {
+          "total_expected": 7087207,
+          "total_observed": 7087207,
+          "total_match": true,
+          "source_expected": 3044423,
+          "source_observed": 3044423,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 395,
+          "rank_checks": 320
+        },
+        "marginal_revision": {
+          "total_expected": 4557927,
+          "total_observed": 4557927,
+          "total_match": true,
+          "source_expected": 568391,
+          "source_observed": 568391,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 395,
+          "rank_checks": 320
+        },
+        "marginal_quotient": {
+          "total_expected": 4611175,
+          "total_observed": 4611175,
+          "total_match": true,
+          "source_expected": 568391,
+          "source_observed": 568391,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 395,
+          "rank_checks": 320
+        }
+      },
+      "packs": {},
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-cpython",
+      "kind": "r160",
+      "corpus": "cpython",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 21.75,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "b385e695dd75995df21ee467c3c2bec67415a27300446c0bffdc24c3e76eac83",
+      "dataset_observed": "b385e695dd75995df21ee467c3c2bec67415a27300446c0bffdc24c3e76eac83",
+      "dataset_source": "recomputed from checkout",
+      "dataset_match": true,
+      "plan_expected": "8a4f7f1b9ca9ccc52aa77a6f1d8b4d7c6b4f741156fa6e27a280d5d96ee95858",
+      "plan_observed": "8a4f7f1b9ca9ccc52aa77a6f1d8b4d7c6b4f741156fa6e27a280d5d96ee95858",
+      "plan_match": true,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 8601555,
+          "total_observed": 8601555,
+          "total_match": true,
+          "source_expected": 4353971,
+          "source_observed": 4353971,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 355,
+          "rank_checks": 320
+        },
+        "snapshot_quotient": {
+          "total_expected": 8585171,
+          "total_observed": 8585171,
+          "total_match": true,
+          "source_expected": 4353971,
+          "source_observed": 4353971,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 355,
+          "rank_checks": 320
+        },
+        "marginal_revision": {
+          "total_expected": 4992072,
+          "total_observed": 4992072,
+          "total_match": true,
+          "source_expected": 744488,
+          "source_observed": 744488,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 355,
+          "rank_checks": 320
+        },
+        "marginal_quotient": {
+          "total_expected": 4975688,
+          "total_observed": 4975688,
+          "total_match": true,
+          "source_expected": 744488,
+          "source_observed": 744488,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 355,
+          "rank_checks": 320
+        }
+      },
+      "packs": {},
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-djangodocs",
+      "kind": "r206",
+      "corpus": "djangodocs",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 50.143,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "840b374436bfa1d5367e487395b2534db8e909c1d64a27eb845144e636fe9efe",
+      "dataset_observed": "840b374436bfa1d5367e487395b2534db8e909c1d64a27eb845144e636fe9efe",
+      "dataset_source": "result file",
+      "dataset_match": true,
+      "plan_expected": "014b4f0bd367ca506b1e7e85ad5142b60c93bb2909174adcc7c2063e43805a29",
+      "plan_observed": "014b4f0bd367ca506b1e7e85ad5142b60c93bb2909174adcc7c2063e43805a29",
+      "plan_match": true,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 11779776,
+          "total_observed": 11779776,
+          "total_match": true,
+          "source_expected": 5963424,
+          "source_observed": 5963424,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 621,
+          "rank_checks": 320
+        },
+        "snapshot_quotient": {
+          "total_expected": 11845312,
+          "total_observed": 11845312,
+          "total_match": true,
+          "source_expected": 5963424,
+          "source_observed": 5963424,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 621,
+          "rank_checks": 320
+        },
+        "marginal_revision": {
+          "total_expected": 6834858,
+          "total_observed": 6834858,
+          "total_match": true,
+          "source_expected": 1018506,
+          "source_observed": 1018506,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 621,
+          "rank_checks": 320
+        },
+        "marginal_quotient": {
+          "total_expected": 6900394,
+          "total_observed": 6900394,
+          "total_match": true,
+          "source_expected": 1018506,
+          "source_observed": 1018506,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 621,
+          "rank_checks": 320
+        }
+      },
+      "packs": {
+        "snapshot": {
+          "expected": 12746752,
+          "observed": 12746752,
+          "match": true
+        },
+        "bounded_anchor": {
+          "expected": 7344128,
+          "observed": 7344128,
+          "match": true
+        },
+        "git_pack_depth1": {
+          "expected": 6624082,
+          "observed": 6624082,
+          "match": true
+        },
+        "git_pack_depth8": {
+          "expected": 6380199,
+          "observed": 6380199,
+          "match": true
+        },
+        "git_pack_depth50": {
+          "expected": 6375930,
+          "observed": 6375930,
+          "match": true
+        }
+      },
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-flaskdocs",
+      "kind": "r206",
+      "corpus": "flaskdocs",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": false,
+      "duration_s": 24.193,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "afd3f992b3cb0e602c50d6e823b764b412931c5f09467011ce02188fd6f4e588",
+      "dataset_observed": "afd3f992b3cb0e602c50d6e823b764b412931c5f09467011ce02188fd6f4e588",
+      "dataset_source": "result file",
+      "dataset_match": true,
+      "plan_expected": "33898d1d17df1a331bae876600da1d4ce1e1798b6145e058e04b9ea217b59a08",
+      "plan_observed": "33898d1d17df1a331bae876600da1d4ce1e1798b6145e058e04b9ea217b59a08",
+      "plan_match": true,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 5070188,
+          "total_observed": 5070188,
+          "total_match": true,
+          "source_expected": 2506060,
+          "source_observed": 2506060,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 609,
+          "rank_checks": 320
+        },
+        "snapshot_quotient": {
+          "total_expected": 5148012,
+          "total_observed": 5148012,
+          "total_match": true,
+          "source_expected": 2506060,
+          "source_observed": 2506060,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 609,
+          "rank_checks": 320
+        },
+        "marginal_revision": {
+          "total_expected": 3383025,
+          "total_observed": 3383025,
+          "total_match": true,
+          "source_expected": 818897,
+          "source_observed": 818897,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 609,
+          "rank_checks": 320
+        },
+        "marginal_quotient": {
+          "total_expected": 3460849,
+          "total_observed": 3460849,
+          "total_match": true,
+          "source_expected": 818897,
+          "source_observed": 818897,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 609,
+          "rank_checks": 320
+        }
+      },
+      "packs": {
+        "snapshot": {
+          "expected": 6045696,
+          "observed": 6045696,
+          "match": true
+        },
+        "bounded_anchor": {
+          "expected": 3776512,
+          "observed": 3776512,
+          "match": true
+        },
+        "git_pack_depth1": {
+          "expected": 3184306,
+          "observed": 3184306,
+          "match": true
+        },
+        "git_pack_depth8": {
+          "expected": 2758620,
+          "observed": 2758620,
+          "match": true
+        },
+        "git_pack_depth50": {
+          "expected": 2750129,
+          "observed": 2750129,
+          "match": true
+        }
+      },
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-gitdocs",
+      "kind": "r160",
+      "corpus": "gitdocs",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 37.338,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "bc37ab840d0cdc16753cb1bf3945657fe85de671cefe13f2376d8409241d6404",
+      "dataset_observed": "bc37ab840d0cdc16753cb1bf3945657fe85de671cefe13f2376d8409241d6404",
+      "dataset_source": "recomputed from checkout",
+      "dataset_match": true,
+      "plan_expected": "b7ee4514ba5d225fbf63ae551cdca9b1e237abf2b50e515db112be2e2186c59f",
+      "plan_observed": "b7ee4514ba5d225fbf63ae551cdca9b1e237abf2b50e515db112be2e2186c59f",
+      "plan_match": true,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 8440385,
+          "total_observed": 8440385,
+          "total_match": true,
+          "source_expected": 4176417,
+          "source_observed": 4176417,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 667,
+          "rank_checks": 320
+        },
+        "snapshot_quotient": {
+          "total_expected": 8534593,
+          "total_observed": 8534593,
+          "total_match": true,
+          "source_expected": 4176417,
+          "source_observed": 4176417,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 667,
+          "rank_checks": 320
+        },
+        "marginal_revision": {
+          "total_expected": 5148763,
+          "total_observed": 5148763,
+          "total_match": true,
+          "source_expected": 884795,
+          "source_observed": 884795,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 667,
+          "rank_checks": 320
+        },
+        "marginal_quotient": {
+          "total_expected": 5242971,
+          "total_observed": 5242971,
+          "total_match": true,
+          "source_expected": 884795,
+          "source_observed": 884795,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 667,
+          "rank_checks": 320
+        }
+      },
+      "packs": {},
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-k8sdocs",
+      "kind": "r160",
+      "corpus": "k8sdocs",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 22.141,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "dataset_expected": "971413e777598b0f084c901dac6910dd3b790b5d4be0f1ff12e30109108ef8a3",
+      "dataset_observed": "971413e777598b0f084c901dac6910dd3b790b5d4be0f1ff12e30109108ef8a3",
+      "dataset_source": "recomputed from checkout",
+      "dataset_match": true,
+      "plan_expected": "caf16ca5db09191e9ed7bd53fb741cf0438f5190afdc383d31399a1d47b678eb",
+      "plan_observed": "caf16ca5db09191e9ed7bd53fb741cf0438f5190afdc383d31399a1d47b678eb",
+      "plan_match": true,
+      "arms": {
+        "snapshot_revision": {
+          "total_expected": 2912939,
+          "total_observed": 2912939,
+          "total_match": true,
+          "source_expected": 1225355,
+          "source_observed": 1225355,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 378,
+          "rank_checks": 320
+        },
+        "snapshot_quotient": {
+          "total_expected": 2970283,
+          "total_observed": 2970283,
+          "total_match": true,
+          "source_expected": 1225355,
+          "source_observed": 1225355,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 378,
+          "rank_checks": 320
+        },
+        "marginal_revision": {
+          "total_expected": 2036656,
+          "total_observed": 2036656,
+          "total_match": true,
+          "source_expected": 349072,
+          "source_observed": 349072,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 378,
+          "rank_checks": 320
+        },
+        "marginal_quotient": {
+          "total_expected": 2094000,
+          "total_observed": 2094000,
+          "total_match": true,
+          "source_expected": 349072,
+          "source_observed": 349072,
+          "source_match": true,
+          "receipt_match": true,
+          "source_checks": 378,
+          "rank_checks": 320
+        }
+      },
+      "packs": {},
+      "verdict": "EXACT_MATCH"
+    },
+    {
+      "run_id": "R238-C1-oracle-djangodocs",
+      "kind": "oracle",
+      "corpus": "djangodocs",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 8.39,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "queries": 160,
+      "rank_mismatches": 0,
+      "score_errors": 0,
+      "df_checks": 224,
+      "df_errors": 0,
+      "negative_control": {
+        "queries": 8,
+        "detected": 8,
+        "must_detect": 8
+      },
+      "negative_control_ok": true,
+      "verdict": "ORACLE_OK"
+    },
+    {
+      "run_id": "R238-C1-oracle-flaskdocs",
+      "kind": "oracle",
+      "corpus": "flaskdocs",
+      "code_head": "bcbe63aa4019205021df15a7082390d308a67b28",
+      "code_dirty": true,
+      "duration_s": 4.427,
+      "exit_code": 0,
+      "extension_sha256": "6e432d94b5e9a9bff48307a7deec865e8f6d34394965595c8da429e04f53a9b4",
+      "queries": 160,
+      "rank_mismatches": 0,
+      "score_errors": 0,
+      "df_checks": 224,
+      "df_errors": 0,
+      "negative_control": {
+        "queries": 8,
+        "detected": 8,
+        "must_detect": 8
+      },
+      "negative_control_ok": true,
+      "verdict": "ORACLE_OK"
     }
   ],
   "summary": {
-    "EXACT_MATCH": 22,
-    "ORACLE_OK": 3
+    "EXACT_MATCH": 29,
+    "ORACLE_OK": 5
   }
 }

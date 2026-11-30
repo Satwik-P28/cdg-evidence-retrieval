@@ -219,3 +219,23 @@ PYTHONPATH=experiments/adaptive:experiments/round-196 python -m pytest -q experi
 
 The full regression this sprint ran: **63** tests over R179–R183 plus R206 (50 + 13), **26** over the
 poster rounds, and **3** adaptive-planner tests — 92 passed, 0 failed.
+
+### R238: the AP cohort and the referee archive
+
+`research/rounds/round-238/report.md` records the run. Summary of what changed:
+
+* **AP is executable.** `validation/acquire_ap.py` fetches the public NewsEdits AP
+  release and refuses a database that does not hash to the frozen `SOURCE_SHA`.
+  All four AP arms at 74,364 revisions re-executed byte-exactly (245,412,623 /
+  182,743,823 / 219,925,031 / 157,256,231 B).
+* **Every executable cohort re-ran** from fresh pinned checkouts: Flask, Django,
+  CPython, BIPs, Git, K8s, plus the independent oracle. Byte totals and receipt
+  commitments matched; the four R160 dataset digests were recomputed from the
+  checkouts, not read from the result files.
+* **The referee archive verifies itself**: `make -f artifact/Makefile verify-archive`
+  builds it, extracts it elsewhere, compares pinned evidence by digest and runs the
+  extracted copy's own `smoke`.
+
+Unchanged: no manuscript number needed correction, the external baselines and the
+container image are still not run, and independent human reproduction is still
+outstanding. R238 is automated re-execution by the author's tooling.

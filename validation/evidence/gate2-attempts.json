@@ -78,9 +78,11 @@
     {
       "gate": "1",
       "baseline": "AP/NewsEdits 74,364-revision cohort",
-      "status": "NOT_RUN",
-      "artifact": "experiments/round-148/151/159 results-74364.json (audited only)",
-      "note": "NewsEdits AP database not downloadable here; see artifact/DATA_ACQUISITION.md"
+      "status": "EXECUTED",
+      "artifact": "validation/evidence/runs/R238-AP-74364/result.json",
+      "revisions": 74364,
+      "manifest_sha256": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319",
+      "note": "re-acquired upstream, decompressed database matched the frozen SOURCE_SHA, then measured; see validation/evidence/ap-acquisition.json"
     },
     {
       "gate": "3",

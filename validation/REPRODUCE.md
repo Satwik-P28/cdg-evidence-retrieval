@@ -144,8 +144,65 @@ plus document frequencies, plus a negative control that must detect a dropped hi
 
 ## 6. What is *not* reproduced, stated plainly
 
-* AP/NewsEdits at 74,364 revisions (data and runtime unavailable).
+* AP/NewsEdits at 74,364 revisions — **R237 only**; see §7, where R238 executes it.
 * TimIR/MonetDB/Lucene and WikECD component baselines (no JVM, no MonetDB server, no WikECD package).
 * The Docker image (no daemon or CLI in this environment). `artifact/docker-build-attempt.log` holds the attempt.
 * Cold-cache or device-level I/O (no root instrumentation; the harness only reports process-accounted I/O).
 * Independent human reproduction. Everything above is an automated re-execution by the same tooling.
+
+---
+
+# R238 (appended; nothing above was edited)
+
+Base `200d50281825f96a5f7e1eb7260a2a47c5238f0d`, branch
+`research/round-238-deadline-repro`. R238 supersedes R237 on two points — the AP
+cohort now executes, and the reviewer archive is verified from its own extraction —
+and leaves every other R237 statement standing.
+
+## 7.1 AP acquisition
+
+```bash
+.venv/bin/pip install gdown
+.venv/bin/python validation/acquire_ap.py --out corpora/ap \
+    --receipt validation/evidence/ap-acquisition.json
+```
+
+Fails closed unless the decompressed database hashes to
+`005cf42b35f6b42700e16bf69d9a9e7cbd541d74faa0cd3b4c5b666e5c319e1e` (observed:
+425,648,128 B, 12,841 articles, 74,364 versions). `experiments/round-136/download_source.py`
+is historical and raises `TypeError` against gdown 6.x (`remaining_ok` was removed).
+
+## 7.2 Full re-execution
+
+```bash
+bash validation/r238_full_rerun.sh "$PWD/corpora" R238-C2   # six cohorts + two oracles
+make -f artifact/Makefile ap                                # AP at 74,364 revisions
+.venv/bin/python validation/verify_reproduction.py --corpora "$PWD/corpora"
+```
+
+Each cohort is a separate `run_record` id; ids are never reused, so a second
+generation (`R238-C2-*`) sits beside the first (`R238-C1-*`) instead of replacing it.
+Expected: `{"EXACT_MATCH": 29, "ORACLE_OK": 5}` on the AP-inclusive matrix, exit 0.
+R159's AP run records no query-plan digest — that absence is a property of the R159
+harness, reported as `plan_match: null`, not silently treated as a pass.
+
+## 7.3 Archive
+
+```bash
+make -f artifact/Makefile reviewer-archive
+make -f artifact/Makefile verify-archive
+```
+
+`verify-archive` builds the tarball, extracts it to a temporary directory, compares
+eight pinned evidence files by digest inside and outside the archive, and runs the
+extracted copy's own `smoke`. Receipt:
+`validation/evidence/archive-verification.json`. It cannot re-execute a cohort: no
+corpus data is in the archive.
+
+## 7.4 Corrections to R237's text
+
+| R237 statement | corrected by R238 |
+|---|---|
+| "The NewsEdits AP database is not present and is not obtainable in this environment" | not present, but obtainable: it is a public Google Drive release. R238 acquired it and executed the cohort. |
+| "`make reproduce-all` exits 3 … AP not executed" | exits 0 when the database is present; exit 3 now means AP genuinely did not run. |
+| reviewer archive "extracted to a different directory and run there" (one manual check) | now a repeatable fail-closed target, `make verify-archive`, plus a CI job. |

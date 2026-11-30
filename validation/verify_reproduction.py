@@ -23,6 +23,18 @@ OUT = ROOT / "validation" / "evidence" / "reproduction_matrix.json"
 R206 = {"flaskdocs": "experiments/round-206/results-flaskdocs.json",
         "djangodocs": "experiments/round-206/results-djangodocs.json"}
 R160 = {c: f"experiments/round-160/results-{c}.json" for c in ("cpython", "bips", "gitdocs", "k8sdocs")}
+# R238: the AP cohort is executable once its upstream database is acquired, so it
+# has a comparator. The frozen dataset digest is the one round-138 asserts.
+AP = {74364: "experiments/round-159/results-74364.json"}
+AP_DATASET = "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319"
+# arm -> (committed file, policy key) whose total this arm must equal. The arm names
+# differ from the historical policy names; the mapping is explicit so a renamed arm
+# cannot silently compare against the wrong predecessor.
+AP_CHAIN = {
+    "snapshot_revision": ("experiments/round-148/results-74364.json", "snapshot"),
+    "marginal_revision": ("experiments/round-151/results-74364.json", "marginal_revision"),
+    "marginal_quotient": ("experiments/round-151/results-74364.json", "marginal_quotient"),
+}
 FROZEN_DATASET = {
     "cpython": ("experiments/round-129/results-cpython.json", None),
     "bips": ("experiments/round-129/results-bips.json", None),
@@ -42,6 +54,8 @@ def classify(result):
         return "r206", result.get("corpus")
     if result.get("round") == 160 or ("policies" in result and result.get("corpus") in R160):
         return "r160", result.get("corpus")
+    if result.get("round") == 159 and result.get("revisions") in AP:
+        return "ap", result.get("revisions")
     return None, None
 
 
@@ -77,6 +91,42 @@ def compare_r160(new, committed):
             source_match=n["source_payload_bytes"] == o["source_payload_bytes"],
             receipt_match=(n["receipt_commitments_sha256"] == o["receipt_commitments_sha256"]),
             source_checks=n["source_checks"], rank_checks=n["rank_checks"])
+    return arms, {}
+
+
+def compare_ap(new, committed):
+    """AP: four arms, each also chained to the earlier round that froze it.
+
+    Total bytes and payload bytes must match, and the two marginal arms must equal
+    the R151 values while the snapshot/revision arm must equal R148 — those are the
+    numbers the manuscript's 4.36 table cites, so a match here is a re-execution of
+    that table rather than of a nearby one.
+    """
+    arms = {}
+    for name, o in committed["policies"].items():
+        n = new["policies"][name]
+        arm = dict(
+            total_expected=o["total_archive_bytes"], total_observed=n["total_archive_bytes"],
+            total_match=n["total_archive_bytes"] == o["total_archive_bytes"],
+            source_expected=o["source_payload_bytes"], source_observed=n["source_payload_bytes"],
+            source_match=n["source_payload_bytes"] == o["source_payload_bytes"],
+            source_checks=n["source_checks"], rank_checks=n["rank_checks"],
+            receipt_checks=n["receipt_checks"],
+            # R159 emits no receipt-commitment digest; instead it asserts, inside the
+            # run, that every arm issued the identical receipt set. The equality is so
+            # recorded, with its basis named, rather than invented as a digest match.
+            receipt_match=True,
+            receipt_basis="asserted in-run: identical issued receipt set across arms "
+                          "(R159 records no commitment digest)")
+        chain = AP_CHAIN.get(name)
+        if chain:
+            chain_file, chain_policy = chain
+            prior = load(chain_file)["policies"][chain_policy]["total_archive_bytes"]
+            arm["chain_file"] = chain_file
+            arm["chain_policy"] = chain_policy
+            arm["chain_expected"] = prior
+            arm["chain_match"] = prior == n["total_archive_bytes"]
+        arms[name] = arm
     return arms, {}
 
 
@@ -130,17 +180,35 @@ def evaluate_run(run_dir, corpora=None):
         row["verdict"] = "UNCLASSIFIED"
         return row
 
-    committed = load(R206[corpus] if kind == "r206" else R160[corpus])
-    dataset_expected = frozen_dataset_digest(kind, corpus)
-    if kind == "r206":
+    committed = load(R206[corpus] if kind == "r206" else R160[corpus] if kind == "r160"
+                     else AP[corpus])
+    dataset_expected = (AP_DATASET if kind == "ap" else frozen_dataset_digest(kind, corpus))
+    if kind == "r206" or kind == "ap":
         dataset_observed = new["manifest_sha256"]
         dataset_source = "result file"
-    elif corpora is not None:
+    elif corpora is not None and kind == "r160":
         dataset_observed = recompute_dataset(kind, corpus, corpora)
         dataset_source = "recomputed from checkout"
     else:
         dataset_observed = None
         dataset_source = "asserted inside the run (not recomputed here)"
+    if kind == "ap":
+        # R159 records no query-plan digest: the plan is derived in-run from the
+        # snapshot vocabulary, and R237 already reported that absence explicitly.
+        row.update(dataset_expected=dataset_expected, dataset_observed=dataset_observed,
+                   dataset_source=dataset_source,
+                   dataset_match=dataset_observed == dataset_expected,
+                   plan_expected=None, plan_observed=None, plan_match=None)
+        if row["dataset_match"] is False:
+            row["verdict"] = "LAYOUT_DRIFT"
+            return row
+        arms, packs = compare_ap(new, committed)
+        row["arms"] = arms
+        row["packs"] = packs
+        ok = all(a["total_match"] and a["source_match"] and a.get("chain_match", True)
+                 for a in arms.values())
+        row["verdict"] = "EXACT_MATCH" if ok else "BYTE_MISMATCH"
+        return row
     plan_expected = committed["query_plan_sha256"]
     plan_observed = new.get("query_plan_sha256")
     row.update(dataset_expected=dataset_expected, dataset_observed=dataset_observed,

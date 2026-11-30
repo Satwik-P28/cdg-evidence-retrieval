@@ -1,0 +1,1787 @@
+{
+  "round": 159,
+  "revisions": 74364,
+  "manifest_sha256": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319",
+  "kernel": "7.0.0-38-generic",
+  "machine": "x86_64",
+  "filesystem": 4096,
+  "policies": {
+    "snapshot_revision": {
+      "total_archive_bytes": 245412623,
+      "allocated_bytes": 245415936,
+      "source_payload_bytes": 77308655,
+      "append": {
+        "median_us": 1091.3145,
+        "p95_us": 3647.946,
+        "samples": 74364
+      },
+      "ingestion_process_io": {
+        "rchar": 5911160265,
+        "wchar": 12343241727,
+        "syscr": 1531400,
+        "syscw": 5511680,
+        "read_bytes": 131198976,
+        "write_bytes": 13172023296,
+        "cancelled_write_bytes": 21504000
+      },
+      "finalization_process_io": {
+        "rchar": 503894197,
+        "wchar": 505120528,
+        "syscr": 123121,
+        "syscw": 205504,
+        "read_bytes": 56991744,
+        "write_bytes": 506138624,
+        "cancelled_write_bytes": 1982464
+      },
+      "source_checks": 74364,
+      "rank_checks": 256,
+      "receipt_checks": 64,
+      "workloads": {
+        "warm_source": {
+          "elapsed_us": {
+            "total": 1696.302,
+            "median_us": 26.221,
+            "p95_us": 33.271,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 128,
+            "median_us": 2.0,
+            "p95_us": 2,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 127862,
+            "median_us": 2160.0,
+            "p95_us": 3092,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 256,
+            "median_us": 4.0,
+            "p95_us": 4,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "warm_rank": {
+          "elapsed_us": {
+            "total": 79918.2,
+            "median_us": 886.9839999999999,
+            "p95_us": 8955.645,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 460,
+            "median_us": 20.0,
+            "p95_us": 20,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 38285755,
+            "median_us": 746086.0,
+            "p95_us": 3252081,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 9751,
+            "median_us": 199.0,
+            "p95_us": 811,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "warm_batch": {
+          "elapsed_us": {
+            "total": 1845386.389,
+            "median_us": 608851.038,
+            "p95_us": 608851.038,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 4716,
+            "median_us": 1572,
+            "p95_us": 1572,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 829346589,
+            "median_us": 276448863,
+            "p95_us": 276448863,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 205965,
+            "median_us": 68655,
+            "p95_us": 68655,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        },
+        "reopen_advised_source": {
+          "elapsed_us": {
+            "total": 22098.801,
+            "median_us": 340.1065,
+            "p95_us": 402.419,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 128,
+            "median_us": 2.0,
+            "p95_us": 2,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 1177462,
+            "median_us": 18560.0,
+            "p95_us": 19492,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 576,
+            "median_us": 9.0,
+            "p95_us": 9,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 6144000,
+            "median_us": 94208.0,
+            "p95_us": 98304,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "reopen_advised_rank": {
+          "elapsed_us": {
+            "total": 196173.651,
+            "median_us": 6068.707,
+            "p95_us": 11161.718,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 460,
+            "median_us": 20.0,
+            "p95_us": 20,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 49533883,
+            "median_us": 1106416.5,
+            "p95_us": 3309441,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 12529,
+            "median_us": 288.5,
+            "p95_us": 826,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 254758912,
+            "median_us": 7329792.0,
+            "p95_us": 18792448,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "reopen_advised_batch": {
+          "elapsed_us": {
+            "total": 2009896.7850000001,
+            "median_us": 682212.469,
+            "p95_us": 682212.469,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 4716,
+            "median_us": 1572,
+            "p95_us": 1572,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 829408077,
+            "median_us": 276469359,
+            "p95_us": 276469359,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 205983,
+            "median_us": 68661,
+            "p95_us": 68661,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 128409600,
+            "median_us": 42803200,
+            "p95_us": 42803200,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        }
+      },
+      "advice_errors": []
+    },
+    "snapshot_quotient": {
+      "total_archive_bytes": 182743823,
+      "allocated_bytes": 182755328,
+      "source_payload_bytes": 77308655,
+      "append": {
+        "median_us": 1115.062,
+        "p95_us": 3782.864,
+        "samples": 74364
+      },
+      "ingestion_process_io": {
+        "rchar": 4801622901,
+        "wchar": 10428290247,
+        "syscr": 1309360,
+        "syscw": 4603372,
+        "read_bytes": 0,
+        "write_bytes": 10898325504,
+        "cancelled_write_bytes": 10563584
+      },
+      "finalization_process_io": {
+        "rchar": 317038774,
+        "wchar": 317550924,
+        "syscr": 77467,
+        "syscw": 129075,
+        "read_bytes": 0,
+        "write_bytes": 317988864,
+        "cancelled_write_bytes": 1982464
+      },
+      "source_checks": 74364,
+      "rank_checks": 256,
+      "receipt_checks": 64,
+      "workloads": {
+        "warm_source": {
+          "elapsed_us": {
+            "total": 1686.229,
+            "median_us": 26.677,
+            "p95_us": 32.42,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 128,
+            "median_us": 2.0,
+            "p95_us": 2,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 127926,
+            "median_us": 2161.0,
+            "p95_us": 3093,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 256,
+            "median_us": 4.0,
+            "p95_us": 4,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "warm_rank": {
+          "elapsed_us": {
+            "total": 46859.723,
+            "median_us": 593.8125,
+            "p95_us": 3109.667,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 460,
+            "median_us": 20.0,
+            "p95_us": 20,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 29237723,
+            "median_us": 486875.5,
+            "p95_us": 2281622,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 7542,
+            "median_us": 136.0,
+            "p95_us": 566,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "warm_batch": {
+          "elapsed_us": {
+            "total": 1826126.517,
+            "median_us": 598374.195,
+            "p95_us": 598374.195,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 4716,
+            "median_us": 1572,
+            "p95_us": 1572,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 792470304,
+            "median_us": 264156768,
+            "p95_us": 264156768,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 196962,
+            "median_us": 65654,
+            "p95_us": 65654,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        },
+        "reopen_advised_source": {
+          "elapsed_us": {
+            "total": 30503.779,
+            "median_us": 457.45799999999997,
+            "p95_us": 594.767,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 128,
+            "median_us": 2.0,
+            "p95_us": 2,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 118326,
+            "median_us": 2011.0,
+            "p95_us": 2943,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 1177526,
+            "median_us": 18561.0,
+            "p95_us": 19493,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 576,
+            "median_us": 9.0,
+            "p95_us": 9,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 6144000,
+            "median_us": 94208.0,
+            "p95_us": 98304,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "reopen_advised_rank": {
+          "elapsed_us": {
+            "total": 258618.15,
+            "median_us": 7788.2815,
+            "p95_us": 17061.138,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 460,
+            "median_us": 20.0,
+            "p95_us": 20,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 487195,
+            "median_us": 17684.5,
+            "p95_us": 25115,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 43844571,
+            "median_us": 1069553.5,
+            "p95_us": 2705433,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 11140,
+            "median_us": 279.5,
+            "p95_us": 680,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 251949056,
+            "median_us": 5277696.0,
+            "p95_us": 18735104,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "reopen_advised_batch": {
+          "elapsed_us": {
+            "total": 1942372.011,
+            "median_us": 649462.547,
+            "p95_us": 649462.547,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 4716,
+            "median_us": 1572,
+            "p95_us": 1572,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5075088,
+            "median_us": 1691696,
+            "p95_us": 1691696,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 792519504,
+            "median_us": 264173168,
+            "p95_us": 264173168,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 196977,
+            "median_us": 65659,
+            "p95_us": 65659,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 133619712,
+            "median_us": 44539904,
+            "p95_us": 44539904,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        }
+      },
+      "advice_errors": []
+    },
+    "marginal_revision": {
+      "total_archive_bytes": 219925031,
+      "allocated_bytes": 219930624,
+      "source_payload_bytes": 51804679,
+      "append": {
+        "median_us": 1410.6605,
+        "p95_us": 4700.473,
+        "samples": 74364
+      },
+      "ingestion_process_io": {
+        "rchar": 6384322501,
+        "wchar": 12316031679,
+        "syscr": 1911533,
+        "syscw": 5512021,
+        "read_bytes": 0,
+        "write_bytes": 12782313472,
+        "cancelled_write_bytes": 21495808
+      },
+      "finalization_process_io": {
+        "rchar": 503890103,
+        "wchar": 505141040,
+        "syscr": 123120,
+        "syscw": 205517,
+        "read_bytes": 233484288,
+        "write_bytes": 508125184,
+        "cancelled_write_bytes": 4083712
+      },
+      "source_checks": 74364,
+      "rank_checks": 256,
+      "receipt_checks": 64,
+      "workloads": {
+        "warm_source": {
+          "elapsed_us": {
+            "total": 5016.677,
+            "median_us": 38.408500000000004,
+            "p95_us": 116.042,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 176,
+            "median_us": 2.0,
+            "p95_us": 4,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 138133,
+            "median_us": 2248.5,
+            "p95_us": 3470,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 304,
+            "median_us": 4.0,
+            "p95_us": 6,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "warm_rank": {
+          "elapsed_us": {
+            "total": 90302.007,
+            "median_us": 1885.7085,
+            "p95_us": 6283.168,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 628,
+            "median_us": 20.0,
+            "p95_us": 34,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 38286508,
+            "median_us": 746613.0,
+            "p95_us": 3248725,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 9914,
+            "median_us": 207.0,
+            "p95_us": 818,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "warm_batch": {
+          "elapsed_us": {
+            "total": 2080566.046,
+            "median_us": 694047.233,
+            "p95_us": 694047.233,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 6408,
+            "median_us": 2136,
+            "p95_us": 2136,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 835130007,
+            "median_us": 278376669,
+            "p95_us": 278376669,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 209019,
+            "median_us": 69673,
+            "p95_us": 69673,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        },
+        "reopen_advised_source": {
+          "elapsed_us": {
+            "total": 28580.816,
+            "median_us": 429.90999999999997,
+            "p95_us": 610.476,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 176,
+            "median_us": 2.0,
+            "p95_us": 4,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 1200021,
+            "median_us": 18693.5,
+            "p95_us": 20783,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 627,
+            "median_us": 9.0,
+            "p95_us": 11,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 6266880,
+            "median_us": 98304.0,
+            "p95_us": 102400,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "reopen_advised_rank": {
+          "elapsed_us": {
+            "total": 270584.328,
+            "median_us": 8496.253,
+            "p95_us": 14151.338,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 628,
+            "median_us": 20.0,
+            "p95_us": 34,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 49530540,
+            "median_us": 1108474.0,
+            "p95_us": 3306085,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 12691,
+            "median_us": 302.5,
+            "p95_us": 833,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 248213504,
+            "median_us": 6291456.0,
+            "p95_us": 18841600,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "reopen_advised_batch": {
+          "elapsed_us": {
+            "total": 2585802.675,
+            "median_us": 834992.976,
+            "p95_us": 834992.976,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 6408,
+            "median_us": 2136,
+            "p95_us": 2136,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 835191495,
+            "median_us": 278397165,
+            "p95_us": 278397165,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 209037,
+            "median_us": 69679,
+            "p95_us": 69679,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 122929152,
+            "median_us": 40976384,
+            "p95_us": 40976384,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        }
+      },
+      "advice_errors": []
+    },
+    "marginal_quotient": {
+      "total_archive_bytes": 157256231,
+      "allocated_bytes": 157257728,
+      "source_payload_bytes": 51804679,
+      "append": {
+        "median_us": 1140.065,
+        "p95_us": 3854.962,
+        "samples": 74364
+      },
+      "ingestion_process_io": {
+        "rchar": 5281740039,
+        "wchar": 10403348759,
+        "syscr": 1710774,
+        "syscw": 4604240,
+        "read_bytes": 0,
+        "write_bytes": 10874417152,
+        "cancelled_write_bytes": 10563584
+      },
+      "finalization_process_io": {
+        "rchar": 317046967,
+        "wchar": 317579628,
+        "syscr": 77469,
+        "syscw": 129090,
+        "read_bytes": 15507456,
+        "write_bytes": 318021632,
+        "cancelled_write_bytes": 1982464
+      },
+      "source_checks": 74364,
+      "rank_checks": 256,
+      "receipt_checks": 64,
+      "workloads": {
+        "warm_source": {
+          "elapsed_us": {
+            "total": 2287.551,
+            "median_us": 29.2265,
+            "p95_us": 55.72,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 176,
+            "median_us": 2.0,
+            "p95_us": 4,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 138133,
+            "median_us": 2248.5,
+            "p95_us": 3470,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 304,
+            "median_us": 4.0,
+            "p95_us": 6,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "warm_rank": {
+          "elapsed_us": {
+            "total": 61274.488,
+            "median_us": 886.4915000000001,
+            "p95_us": 5114.738,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 628,
+            "median_us": 20.0,
+            "p95_us": 34,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 29234348,
+            "median_us": 490334.0,
+            "p95_us": 2281623,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 7704,
+            "median_us": 147.5,
+            "p95_us": 574,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "warm_batch": {
+          "elapsed_us": {
+            "total": 1826116.5129999998,
+            "median_us": 596047.845,
+            "p95_us": 596047.845,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 6408,
+            "median_us": 2136,
+            "p95_us": 2136,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 798204567,
+            "median_us": 266068189,
+            "p95_us": 266068189,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 200004,
+            "median_us": 66668,
+            "p95_us": 66668,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        },
+        "reopen_advised_source": {
+          "elapsed_us": {
+            "total": 12753.62,
+            "median_us": 184.861,
+            "p95_us": 242.933,
+            "samples": 64
+          },
+          "sidecar_pread_calls": {
+            "total": 176,
+            "median_us": 2.0,
+            "p95_us": 4,
+            "samples": 64
+          },
+          "sidecar_requested_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "sidecar_returned_bytes": {
+            "total": 128469,
+            "median_us": 2097.5,
+            "p95_us": 3319,
+            "samples": 64
+          },
+          "rchar": {
+            "total": 1200021,
+            "median_us": 18693.5,
+            "p95_us": 20783,
+            "samples": 64
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "syscr": {
+            "total": 627,
+            "median_us": 9.0,
+            "p95_us": 11,
+            "samples": 64
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "read_bytes": {
+            "total": 6266880,
+            "median_us": 98304.0,
+            "p95_us": 102400,
+            "samples": 64
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 64
+          }
+        },
+        "reopen_advised_rank": {
+          "elapsed_us": {
+            "total": 219489.022,
+            "median_us": 4343.559499999999,
+            "p95_us": 16507.427,
+            "samples": 32
+          },
+          "sidecar_pread_calls": {
+            "total": 628,
+            "median_us": 20.0,
+            "p95_us": 34,
+            "samples": 32
+          },
+          "sidecar_requested_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "sidecar_returned_bytes": {
+            "total": 508364,
+            "median_us": 18420.5,
+            "p95_us": 27504,
+            "samples": 32
+          },
+          "rchar": {
+            "total": 43841196,
+            "median_us": 1071610.0,
+            "p95_us": 2706893,
+            "samples": 32
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "syscr": {
+            "total": 11302,
+            "median_us": 293.5,
+            "p95_us": 688,
+            "samples": 32
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "read_bytes": {
+            "total": 213794816,
+            "median_us": 3514368.0,
+            "p95_us": 17510400,
+            "samples": 32
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0.0,
+            "p95_us": 0,
+            "samples": 32
+          }
+        },
+        "reopen_advised_batch": {
+          "elapsed_us": {
+            "total": 1987076.8399999999,
+            "median_us": 638988.712,
+            "p95_us": 638988.712,
+            "samples": 3
+          },
+          "sidecar_pread_calls": {
+            "total": 6408,
+            "median_us": 2136,
+            "p95_us": 2136,
+            "samples": 3
+          },
+          "sidecar_requested_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "sidecar_returned_bytes": {
+            "total": 5279748,
+            "median_us": 1759916,
+            "p95_us": 1759916,
+            "samples": 3
+          },
+          "rchar": {
+            "total": 798253767,
+            "median_us": 266084589,
+            "p95_us": 266084589,
+            "samples": 3
+          },
+          "wchar": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "syscr": {
+            "total": 200019,
+            "median_us": 66673,
+            "p95_us": 66673,
+            "samples": 3
+          },
+          "syscw": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "read_bytes": {
+            "total": 142331904,
+            "median_us": 47443968,
+            "p95_us": 47443968,
+            "samples": 3
+          },
+          "write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          },
+          "cancelled_write_bytes": {
+            "total": 0,
+            "median_us": 0,
+            "p95_us": 0,
+            "samples": 3
+          }
+        }
+      },
+      "advice_errors": []
+    }
+  },
+  "limitations": [
+    "Linux /proc/self/io read_bytes/write_bytes are process storage-layer accounting, not device-sector or exclusive filesystem measurements",
+    "rchar/syscr include measurement and other process reads; sidecar pread counts are exact Python requests, not physical disk IO",
+    "reopen with POSIX_FADV_DONTNEED is best effort, excludes connection open and does not establish cold cache",
+    "warm primes same workload in a 2 MiB SQLite page cache; OS cache may persist or evict",
+    "same runner sequential builds, 64 source and 32 rank samples, three batches; descriptive timing",
+    "rank-only workload excludes origin-prefix verification; batch includes it",
+    "synthetic AP schedule; no power-loss durability or independent human reproduction"
+  ]
+}

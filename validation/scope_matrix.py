@@ -39,6 +39,29 @@ def probe(cmd):
                 output=scrub((p.stdout + p.stderr).strip())[:2000])
 
 
+def ap_row():
+    """The AP row is derived from evidence, never asserted.
+
+    If an R238 AP run captured a result, the cohort is EXECUTED and the row names
+    the run. If not, it stays NOT_RUN with the probe that shows what is missing.
+    """
+    runs = sorted((ROOT / "validation" / "evidence" / "runs").glob("R238-AP-*/result.json"))
+    if runs:
+        row = json.loads(runs[-1].read_text())
+        return dict(gate="1", baseline="AP/NewsEdits 74,364-revision cohort",
+                    status="EXECUTED",
+                    artifact=str(runs[-1].relative_to(ROOT)),
+                    revisions=row.get("revisions"),
+                    manifest_sha256=row.get("manifest_sha256"),
+                    note="re-acquired upstream, decompressed database matched the frozen "
+                         "SOURCE_SHA, then measured; see validation/evidence/ap-acquisition.json")
+    return dict(gate="1", baseline="AP/NewsEdits 74,364-revision cohort", status="NOT_RUN",
+                artifact="experiments/round-148/151/159 results-74364.json (audited only)",
+                probe=probe([sys.executable, str(ROOT / "validation" / "acquire_ap.py"),
+                             "--help"]),
+                note="no AP database under corpora/ap; run validation/acquire_ap.py first")
+
+
 def build():
     rows = [
         dict(gate="2.1", baseline="native Git pack depth 1/8/50 (matched R132 schema)",
@@ -74,9 +97,7 @@ def build():
              artifact="artifact/Dockerfile, artifact/docker-build-attempt.log",
              probe=probe(["docker", "--version"]),
              note="no Docker CLI or daemon in the verification environment"),
-        dict(gate="1", baseline="AP/NewsEdits 74,364-revision cohort", status="NOT_RUN",
-             artifact="experiments/round-148/151/159 results-74364.json (audited only)",
-             note="NewsEdits AP database not downloadable here; see artifact/DATA_ACQUISITION.md"),
+        ap_row(),
         dict(gate="3", baseline="independent human review", status="NOT_RUN",
              artifact="validation/INDEPENDENT_REVIEW.md",
              note="pending; no unaffiliated person has executed the artifact"),

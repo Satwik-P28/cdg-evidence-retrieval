@@ -7,5 +7,5 @@ gate,baseline,status,note
 2.2,independent Zstandard-6 screens and bounded CDG arms,EXECUTED,
 2.3,24-cell budget sweep (alpha x beta) on R151/R159 schema,NOT_RUN,"the alpha/beta knobs are not implemented in the frozen R151 writer; a sweep would require new code, which this round does not add. No frontier is claimed."
 0,container image build by digest,NOT_RUN,no Docker CLI or daemon in the verification environment
-1,"AP/NewsEdits 74,364-revision cohort",NOT_RUN,NewsEdits AP database not downloadable here; see artifact/DATA_ACQUISITION.md
+1,"AP/NewsEdits 74,364-revision cohort",EXECUTED,"re-acquired upstream, decompressed database matched the frozen SOURCE_SHA, then measured; see validation/evidence/ap-acquisition.json"
 3,independent human review,NOT_RUN,pending; no unaffiliated person has executed the artifact
