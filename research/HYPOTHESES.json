@@ -1,5 +1,5 @@
 {
-  "updated": "R272 checkpoint",
+  "updated": "2026-12-01",
   "hypotheses": [
     {
       "id": "H269-PARTITION",
@@ -48,6 +48,51 @@
       "statement": "The CI 196/200 negative-control result is caused by inert frame mutations.",
       "status": "speculative",
       "evidence": "inert rate 0.6%-1.35% predicts 1-3 of 200; CI artifact not available, committed reference says 200/200"
+    },
+    {
+      "id": "H290-SPARSE",
+      "statement": "A nonzero sparse dual layout is exact and strictly cheaper than the dense R270 layout.",
+      "status": "established",
+      "evidence": "24 (history,m) cells 0 mismatches; 400 randomized unit cases; body -66..-78%; mul_add 1083->26 at m=1"
+    },
+    {
+      "id": "H290-PRIMARY-E",
+      "statement": "A front-coded sorted prefix array of shared primary contexts is the smallest exact primary representation.",
+      "status": "established",
+      "evidence": "2-4x smaller than shared contexts, 180-450x faster, 84 arm-cells exact, on CPython and tz"
+    },
+    {
+      "id": "H290-SELECTIVE",
+      "statement": "Materializing hot primary prefixes at a fixed budget reduces storage or latency.",
+      "status": "contradicted",
+      "evidence": "arm F 0.01-0.1% larger than B in every cell, 0.87-1.75x median time; both rankings"
+    },
+    {
+      "id": "H291-MATCHED",
+      "statement": "Charging every retained cost still beats a matched FTS5 index on the same revisions.",
+      "status": "established with caveat",
+      "evidence": "34-57% smaller on 4 CPython histories; FTS5 does not reproduce project phrase semantics (6/30-6/40 agreement)"
+    },
+    {
+      "id": "H292-FTS5-MAPPING",
+      "statement": "The R291 FTS5 disagreement is a reference-row mapping defect, not a tokenizer difference.",
+      "status": "supported",
+      "evidence": "628/628 presence and reference agreement on six histories; R291 mapping replayed at 29/628; CORRECTION.md \u00a73",
+      "falsifier": "any reference-positive query that still disagrees under explicit row ids"
+    },
+    {
+      "id": "H292-GROUPED-PRIMARY",
+      "statement": "Grouped sparse multiplicities are a better exact primary representation than the front-coded prefix array once both are reconstructed from their payloads.",
+      "status": "supported on one cell",
+      "evidence": "africa L=4: G 85,410 B vs E 124,345 B, both exact; D smaller still (67,722 B)",
+      "falsifier": "a cell where G is larger than E, or where G's query cost is higher"
+    },
+    {
+      "id": "H292-ARCHIVE-FRONTIER",
+      "statement": "A complete archive with all dependencies charged remains smaller than exact conventional historical indexes on both storage and latency.",
+      "status": "open",
+      "evidence": "storage side supported on two cells (26-34% vs sources+gap postings); latency side unmeasured",
+      "falsifier": "matched latency for compressed gap postings that is equal or better at lower storage"
     }
   ]
 }

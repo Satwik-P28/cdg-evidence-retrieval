@@ -1,21 +1,210 @@
 {
-  "updated": "R272 checkpoint",
-  "status": "inherited, not re-measured",
-  "source": "research/round-251/raw/phasec-controls.json (complete archive vs index-only vs median query ms, AP 1000 revisions)",
-  "axes": {"storage": "complete archive bytes", "time": "median resident query ms"},
+ "updated": "2026-12-01",
+ "status": "inherited, not re-measured",
+ "source": "research/round-253/REPORT.md, research/round-251/raw/phasec-controls.json and timing-ap.json",
+ "axes": {
+  "storage": "complete archive bytes",
+  "time": "median resident query ms"
+ },
+ "points": [
+  {
+   "name": "transport",
+   "complete_bytes": 1764121,
+   "index_only_bytes": 744630,
+   "median_ms": 3.1203,
+   "round": "R251"
+  },
+  {
+   "name": "gap-comp",
+   "complete_bytes": 1963428,
+   "index_only_bytes": 935473,
+   "median_ms": 2.8387,
+   "round": "R251"
+  },
+  {
+   "name": "gap-dict",
+   "complete_bytes": 2004380,
+   "index_only_bytes": 976425,
+   "median_ms": null,
+   "round": "R251"
+  },
+  {
+   "name": "signed",
+   "complete_bytes": 2102151,
+   "index_only_bytes": 1074196,
+   "median_ms": 3.8243,
+   "round": "R251"
+  },
+  {
+   "name": "fts5-history",
+   "complete_bytes": 2150259,
+   "index_only_bytes": 1122304,
+   "median_ms": 1.2313,
+   "round": "R251"
+  },
+  {
+   "name": "r173-blocked-best-zstd",
+   "complete_bytes": 2177676,
+   "index_only_bytes": 1149721,
+   "median_ms": 0.767,
+   "round": "R251"
+  },
+  {
+   "name": "gap-dedup",
+   "complete_bytes": 2481778,
+   "index_only_bytes": 1453823,
+   "median_ms": null,
+   "round": "R251"
+  }
+ ],
+ "frontier_storage_vs_time": [
+  {
+   "name": "transport",
+   "complete_bytes": 1764121,
+   "median_ms": 3.1203
+  },
+  {
+   "name": "gap-comp",
+   "complete_bytes": 1963428,
+   "median_ms": 2.8387
+  },
+  {
+   "name": "fts5-history",
+   "complete_bytes": 2150259,
+   "median_ms": 1.2313
+  },
+  {
+   "name": "r173-blocked-best-zstd",
+   "complete_bytes": 2177676,
+   "median_ms": 0.767
+  }
+ ],
+ "changes_this_campaign": [
+  "R290 measured complete archives on a different corpus and appended them as a separate, explicitly non-comparable section; the inherited AP points above and their frontier are unchanged.",
+  "No inherited point was re-measured, re-classified or removed in this campaign."
+ ],
+ "per_corpus_r290": {
+  "status": "measured this campaign",
+  "comparable_to_points_above": false,
+  "why": "The points above are complete archives on the AP corpus under the R251 protocol. R290 measures 63-revision single-document archives on real Git histories, with primary-kernel latency only. Absolute bytes and kernel-only latency cannot be placed on those axes, so this section is kept separate.",
+  "corpus": "eggert/tz (africa, europe) and python/cpython Doc/reference, 64-revision windows",
+  "axes": {
+   "storage": "complete archive bytes: compressed source + catalog + four dual plans (m=1,2,4,8) + primary representation",
+   "time": "primary arm E median ms per query, resident, one thread; the dual kernel is excluded"
+  },
   "points": [
-    {"name": "transport", "complete_bytes": 1764121, "index_only_bytes": 744630, "median_ms": 3.1203, "round": "R251"},
-    {"name": "gap-comp", "complete_bytes": 1963428, "index_only_bytes": 935473, "median_ms": 2.8387, "round": "R251"},
-    {"name": "gap-dict", "complete_bytes": 2004380, "index_only_bytes": 976425, "median_ms": null, "round": "R251"},
-    {"name": "signed", "complete_bytes": 2102151, "index_only_bytes": 1074196, "median_ms": 3.8243, "round": "R251"},
-    {"name": "fts5-history", "complete_bytes": 2150259, "index_only_bytes": 1122304, "median_ms": 1.2313, "round": "R251"},
-    {"name": "r173-blocked-best-zstd", "complete_bytes": 2177676, "index_only_bytes": 1149721, "median_ms": 0.7670, "round": "R251"},
-    {"name": "gap-dedup", "complete_bytes": 2481778, "index_only_bytes": 1453823, "median_ms": null, "round": "R251"}
+   {
+    "name": "r290-complete-E-datamodel",
+    "complete_bytes": 3175793,
+    "primary_ms": 0.0056,
+    "round": "R290"
+   },
+   {
+    "name": "r290-complete-E-expressions",
+    "complete_bytes": 1825305,
+    "primary_ms": 0.0086,
+    "round": "R290"
+   },
+   {
+    "name": "r290-complete-E-lexical",
+    "complete_bytes": 1048499,
+    "primary_ms": 0.004,
+    "round": "R290"
+   },
+   {
+    "name": "r290-complete-E-simple_stmts",
+    "complete_bytes": 923148,
+    "primary_ms": 0.0044,
+    "round": "R290"
+   }
   ],
-  "frontier_storage_vs_time": [
-    {"name": "transport", "complete_bytes": 1764121, "median_ms": 3.1203},
-    {"name": "r173-blocked-best-zstd", "complete_bytes": 2177676, "median_ms": 0.7670}
+  "matched_baseline": {
+   "name": "fts5-contentless",
+   "detail": "fts5(body, content='') over the same revisions and reference, optimize applied; complete = source + index",
+   "complete_bytes": {
+    "datamodel": 7439937,
+    "expressions": 4168961,
+    "lexical_analysis": 1592285,
+    "simple_stmts": 1444318
+   },
+   "match_median_ms": {
+    "datamodel": 0.0642,
+    "expressions": 0.0478,
+    "lexical_analysis": 0.0245,
+    "simple_stmts": 0.0243
+   }
+  },
+  "not_measured": [
+   "tz complete archives (r291 stage cut by the deadline)",
+   "dual-kernel plus primary total per query",
+   "any batch size other than 1"
   ],
-  "changes_this_campaign": [],
-  "note": "The dual slab plan has no complete-archive measurement (no source, no positional fallback, per-family per-m auxiliary files), so it is not a point on this frontier. R270 reports exactness and structural counts only."
+  "note": "R290 storage dominates the matched baseline on all four histories (34-57% smaller), but the baseline does not reproduce the project tokenizer's phrase semantics, and the two latency columns have different scopes. No latency border is claimed and no point here is ranked against the AP frontier."
+ },
+ "note": "Measured two-axis frontier only; untimed arms not classified. R254 shared-persist has storage-only measurements and no matched timing. Dual plan has no complete-archive measurement on the AP corpus. The per_corpus_r290 section is separate and must not be merged into frontier_storage_vs_time.",
+ "per_corpus_r292": {
+  "note": "R292 measured complete archives on two cells of the R290 frozen histories; kept separate from the AP frontier because the corpus and protocol differ, as in per_corpus_r290.",
+  "cells": [
+   {
+    "history": "tz-64:africa",
+    "versions": 63,
+    "reference_tokens": 9814,
+    "archive_grouped_bytes": 1237686,
+    "archive_E_bytes": 1256197,
+    "archive_GD_bytes": 1237927,
+    "archive_D_bytes": 1369765,
+    "sources_plus_gap_postings_bytes": 1960522,
+    "source_plus_contentless_fts5_bytes": 2756608,
+    "contentful_fts5_bytes": 6963200,
+    "latency": "not measured on this cell",
+    "lengths": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "L": 8,
+    "queries": 56,
+    "positional_gap_bytes": 510095,
+    "exact_wrong": 0
+   },
+   {
+    "history": "tz-64:europe",
+    "versions": 63,
+    "reference_tokens": 31406,
+    "archive_grouped_bytes": 3414112,
+    "archive_E_bytes": 3543260,
+    "sources_plus_gap_postings_bytes": 5167608,
+    "source_plus_contentless_fts5_bytes": 7802880,
+    "contentful_fts5_bytes": 18972672,
+    "grouped_p50_ms": 0.056,
+    "E_p50_ms": 0.082,
+    "gap_postings_p50_ms": 391.4363,
+    "gap_postings_bytes_with_sources": 5138453,
+    "contentful_fts5_counts_p50_ms": 50.9317,
+    "contentless_fts5_presence_p50_ms": 0.2628,
+    "archive_p95_ms": 1.2319,
+    "archive_p99_ms": 2.2791,
+    "queries": 61,
+    "reps": 5,
+    "lengths": [
+     1,
+     2,
+     4,
+     8
+    ],
+    "L": 8,
+    "archive_GD_bytes": 3414068,
+    "archive_GD_p50_ms": 0.0565,
+    "exact_wrong": 0,
+    "primary_bytes": {
+     "G": 348857,
+     "GD": 348812,
+     "E": 478005
+    }
+   }
+  ],
+  "frontier_change": "advanced with caveat: on tz-64:europe the complete archive (3,414,112 B, p50 0.056 ms, exact counts) is 34% smaller and ~7,000x faster than sources + compressed gap postings (5,138,453 B, p50 391.4 ms) and 5.6x smaller / ~900x faster than the contentful FTS5 count index. Not a dominance claim over positional indexes: the positional arm is an untuned SQLite self-join and the archive remains larger than gap postings alone.",
+  "source": "research/round-292/REPORT.md \u00a76; raw/r292-storage-smoke.json; logs/round292/runset.log"
+ }
 }
