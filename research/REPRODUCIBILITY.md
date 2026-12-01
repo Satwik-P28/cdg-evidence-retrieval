@@ -199,3 +199,67 @@ research/rounds/round-177/report.md
 Test counts actually executed: R173 27 passed (26 + 1 skip without the native kernel),
 R174 8 passed, R175 13 passed, R176 16 passed, R177 7 synthetic suites × all cutoffs
 (261 rank checks) + 2 corruption probes + 9 coefficient cases.
+
+## R268–R272 checkpoint (appended)
+
+## Environment (verified on this host)
+
+| item | value |
+|---|---|
+| CPU | 2 cores |
+| RAM | 3.9 GB total (`free -m`), 2.5 GB budget honoured |
+| OS | Linux x86-64 container |
+| Python | 3.12.3 (`.venv`, PEP-668 externally managed system Python) |
+| zstandard | 0.25.0 |
+| rapidfuzz | 3.14.6 |
+| sqlite | 3.45.1 with FTS5 |
+| node | v24.22.1 (only used by the inherited R242 reference; CI pins 22.23.5) |
+| Lean | absent (`lean`, `elan`, `lake` not found) |
+
+## Inputs and hashes
+
+| input | hash / note |
+|---|---|
+| `corpora/ap/ap.db` | sha256 `005cf42b35f6b42700e16bf69d9a9e7cbd541d74faa0cd3b4c5b666e5c319e1e` (gitignored, 425,648,128 B) |
+| `research/round-242/raw/production-histories.json` | committed, 3,581,751 B, 100 histories / 954 frames |
+| `research/round-251/raw/*.json` | committed, inputs to `accounting.py` |
+| `research/round-251/HOLDOUT_MANIFEST.json` | committed, sha256 `441b45ba…1c1f9ba` (R251 holdout, not reused here) |
+
+## Commands (in order)
+
+```
+.venv/bin/python experiments/round-268/accounting.py
+.venv/bin/python experiments/round-268/r242_mutation_audit.py --seed 268
+.venv/bin/python experiments/round-268/theorems.py --max-len 4 --max-phrase 4 --max-halo 4
+.venv/bin/python experiments/round-268/test_algebra.py
+.venv/bin/python experiments/round-268/run.py --stages r270,r271 --lengths 1,2,4 --per-class 3
+```
+
+All commands exit 0; `test_algebra.py` prints `checks=14 failures=0`; the
+theorems run prints `PASS`; the pipeline prints `fail=0` for every `m`.
+
+## Determinism
+
+* Query phrases are sampled with a SHA-256 ordering keyed by
+  `article|m|268`; there is no Python `hash()` in any sampling path.
+* `regimes.py` uses `hash()` only to mint placeholder content ids; it does not
+  affect measurements.
+* The pipeline is single-process; determinism of the *measurements* is limited to
+  exactness checks, since timings are wall-clock.
+
+## What is not reproducible here
+
+* The R242 CI run: needs node 22.23.5 and a compiled `artifact/build/cdgfts.so`,
+  neither of which is present, plus the CI artifact holding the 196/200 counts.
+* R260–R267: no source, raw data or manifests exist on any ref, so none of their
+  numbers could be re-derived or corrected in this campaign.
+* R251/R255 comparisons are inherited, not re-run.
+
+## Resource measurements
+
+| stage | wall clock | peak RSS |
+|---|---:|---:|
+| `theorems.py` (max-len 4) | 22.3 s | 17 MB |
+| `run.py` (r270 + r271, all families) | 30.0 s | 115 MB |
+| `r242_mutation_audit.py` | ≈ 30 s | < 100 MB |
+| AP corpus load | 26.2 s | — |

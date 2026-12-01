@@ -1,0 +1,30 @@
+# Claim ledger
+
+Categories: **E** established, **P** preliminary, **T** theoretically justified,
+**S** speculative, **X** contradicted, **Sup** superseded. A claim is only as
+strong as the evidence string beside it.
+
+| id | claim | cat | evidence | scope / caveat |
+|---|---|---|---|---|
+| C1 | Every occurrence of a phrase is either secondary in exactly one copied interval or primary, and the rank difference `rank(a+l-m+1)-rank(a)` counts exactly the secondary occurrences. | T | PROOFS.md Thm 2–3; 9.58M exhaustive checks | token equality; byte equality needs byte-verified copies |
+| C2 | Signed endpoint rows reproduce the copied count exactly and depend only on `(intervals, m)`. | T | PROOFS.md Thm 4; exhaustive + AP run | exact integers |
+| C3 | The dual slab representation with temporal differences reproduces the copied count exactly. | T | PROOFS.md Thm 5–6; exhaustive + AP run | requires slabs at all endpoints |
+| C4 | `(F-1)(m-1)` with `F` = copied intervals is false; with `S` = maximal segments it holds. | E | counterexample + T3b; PROOFS.md Thm 7 | correction of R269's statement |
+| C5 | `H_L` contains every primary match of length ≤ L and has at most `min(n, |Lit|+2(L-1)(S-1))` positions. | T | PROOFS.md Thm 8 | requires the secondary filter |
+| C6 | On AP (1,000 revisions, 817 non-initial versions) primal, differential and dual kernels agree with independent scans on every one of 5,209 queries. | P | 20,836 checks, 0 failures | AP only; small families (mean 4.5 versions); no holdout |
+| C7 | All 14,658 copied intervals used in R270 are byte-exact, so token-equal copies did not silently substitute different bytes. | E | `run.py` interval byte check, 0 failures | AP text only |
+| C8 | Storage repetitiveness does not determine computational repetitiveness. | T | R271 regimes: same `F`/`K_row`, 8× `K_dual`; 16× `K_row`, smaller `K_dual` | constructed families; no complexity theorem |
+| C9 | Differential rows can cost more than full rows. | P | `fragmented-shift`: `K_delta` 135 > `K_row` 128 | reproduces R260 |
+| C10 | The CDG frame format provides no compressed-frame integrity: 26–49% of single-byte mutations yield valid frames for different bytes, rejected only by the stored source digest. | E | 4,770 + 960 mutations on 954 committed frames | R242 evidence; writers may change |
+| C11 | The R242 CI 196/200 discrepancy comes from inert frame mutations. | S | inert rate 0.6–1.35% predicts 1–3 of 200 | CI artifact unavailable; committed run says 200/200 |
+| C12 | A precomputed analytical selector approaches the oracle kernel choice. | X | median 1.0 but p95 ≈ 5, max 33 at 2–40 µs | scale too small; dual under-picked |
+| C13 | The dual plan is smaller than existing archives. | — | not measured | no complete-archive measurement exists; do not claim |
+| C14 | Halo/boundary counting is a competitive retrieval path. | X | 5–13× slower than copied kernels | confirms R255 |
+| C15 | Residue certificates are competitive. | X Sup | 13–14% larger under one codec | R250 verdict stands |
+| C16 | Formal verification of the core has been achieved. | X | no Lean toolchain; no proof scripts | proofs are on paper + exhaustive tests |
+
+## Not claimed
+
+World-class status, storage superiority, ranking completeness, authentication,
+update-cost improvement, cold-I/O behaviour, generalisation beyond AP, or any
+result for R273–R285.

@@ -1,0 +1,58 @@
+# Failures and rejected mechanisms
+
+Every entry is preserved as measured; nothing here was rewritten to make the
+narrative cleaner.
+
+## F1 — Residue certificates (R247–R250)
+
+Modular positional certificates bound phrase frequencies soundly but are 13–14%
+larger than exact postings under one codec on every tested layout, and slower.
+Status: rejected. Modulus tuning is not a research priority.
+
+## F2 — Temporal certificate comparison (R249)
+
+The original comparison gave independent snapshots no compression while sparse
+and XOR corrections received DEFLATE. Re-evaluated under one codec in R251, the
+savings survive but shrink; the defect is recorded in
+`research/round-249/` and re-presented in `research/round-268/REPORT.md` §2.2.
+
+## F3 — R242 negative controls (R242, re-audited R268)
+
+The declared control mutates frame byte 4, which is always malformed on the
+committed evidence (954/954). It therefore never tests the interesting class.
+A stratified sweep shows that 26% (and 49% under random flips) of single-byte
+mutations produce *valid* frames that decode to *different* source bytes; the
+codec does not detect them because no content checksum is written. The 196/200
+CI result remains unexplained (hypothesis: inert flips). `research/round-268/REPORT.md` §2.1.
+
+## F4 — `(F-1)(m-1)` boundary bound as stated (R269)
+
+False when `F` counts copied intervals; counterexample `A = "aa"`,
+`B = "aaaa"`, copies `(0,0,2)`,`(0,3,2)`, `m = 2`. Corrected to `S = number of
+maximal segments`. The corollary `|H_L| <= min(n, |Lit| + 2(L-1)(S-1))` was
+checked under the corrected reading.
+
+## F5 — Halo primary kernel as the retrieval path (R255, re-measured R270)
+
+The halo is 11.5% larger than the literal region and the boundary-scan kernel is
+5–13× slower than the copied-count kernels on AP. Count-only transport through
+boundary scans is not competitive on its own; the copied kernels must carry the
+query and the halo must serve only uncopied material.
+
+## F6 — Bounded differential rows as a default (R260, reproduced R271)
+
+In the `fragmented-shift` regime `K_delta = 135 > K_row = 128`: differential
+correction can exceed the cost of full rows. No blanket preference is justified;
+the choice must be measured per history.
+
+## F7 — Analytical dispatch (R272)
+
+Median regret is 1.0 but the tail is 5× at p95 and 33× at max, at 2–40 µs per
+query. The measurement scale is below the resolution at which the selector's
+estimates matter, and only `touched`/`visited` carry query information. Recorded
+as a null result, not as a tuned selector.
+
+## F8 — Persistent coverage-vector tree (R267, inherited)
+
+Larger compressed plans and ~2× enumeration time. Not revisited in this
+campaign; no new evidence motivates it.

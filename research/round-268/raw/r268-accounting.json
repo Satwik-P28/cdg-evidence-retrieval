@@ -1,0 +1,393 @@
+{
+  "round": 268,
+  "r249": {
+    "source": "research/round-251/raw/phasea-temporal.json",
+    "codec": "qcodec zstd level 3, one flag+varint per record",
+    "note": "Every layout uses qcodec's single codec, level and framing. Bytes read and decompressor output are summed over every version, not only the final one.",
+    "kinds": {
+      "exact": [
+        {
+          "layout": "record-delta",
+          "archive_bytes": 742913,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1550.81,
+          "max_read_bytes": 6274,
+          "max_depth": 8,
+          "total_decompressed_bytes": 1835827,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.4883
+        },
+        {
+          "layout": "dedup-comp",
+          "archive_bytes": 761616,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1530.36,
+          "max_read_bytes": 6265,
+          "max_depth": 0,
+          "total_decompressed_bytes": 1823669,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5006
+        },
+        {
+          "layout": "sparse-comp",
+          "archive_bytes": 780487,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1535.35,
+          "max_read_bytes": 6270,
+          "max_depth": 5,
+          "total_decompressed_bytes": 1831603,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.513
+        },
+        {
+          "layout": "xor-comp",
+          "archive_bytes": 784979,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1551.51,
+          "max_read_bytes": 6308,
+          "max_depth": 5,
+          "total_decompressed_bytes": 3968185,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.516
+        },
+        {
+          "layout": "ckpt-k8",
+          "archive_bytes": 798822,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1529.13,
+          "max_read_bytes": 6270,
+          "max_depth": 5,
+          "total_decompressed_bytes": 1824911,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5251
+        },
+        {
+          "layout": "dedup-raw",
+          "archive_bytes": 912046,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1841.16,
+          "max_read_bytes": 7472,
+          "max_depth": 0,
+          "total_decompressed_bytes": 0,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5995
+        },
+        {
+          "layout": "ckpt-k4",
+          "archive_bytes": 920866,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1526.4,
+          "max_read_bytes": 6270,
+          "max_depth": 3,
+          "total_decompressed_bytes": 1824911,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.6053
+        },
+        {
+          "layout": "ckpt-k2",
+          "archive_bytes": 1103563,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1523.69,
+          "max_read_bytes": 6263,
+          "max_depth": 1,
+          "total_decompressed_bytes": 1824911,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.7254
+        },
+        {
+          "layout": "dict-comp",
+          "archive_bytes": 1338041,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1337.04,
+          "max_read_bytes": 6241,
+          "max_depth": 0,
+          "total_decompressed_bytes": 1826162,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.8795
+        },
+        {
+          "layout": "ckpt-k1",
+          "archive_bytes": 1521363,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1520.36,
+          "max_read_bytes": 6255,
+          "max_depth": 0,
+          "total_decompressed_bytes": 1823669,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 1.0
+        },
+        {
+          "layout": "full-comp",
+          "archive_bytes": 1521363,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1520.36,
+          "max_read_bytes": 6255,
+          "max_depth": 0,
+          "total_decompressed_bytes": 1823669,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 1.0
+        },
+        {
+          "layout": "full-raw",
+          "archive_bytes": 1832162,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1831.16,
+          "max_read_bytes": 7462,
+          "max_depth": 0,
+          "total_decompressed_bytes": 0,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 1.2043
+        }
+      ],
+      "residue": [
+        {
+          "layout": "record-delta",
+          "archive_bytes": 843487,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1753.22,
+          "max_read_bytes": 5798,
+          "max_depth": 8,
+          "total_decompressed_bytes": 2315838,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.4889
+        },
+        {
+          "layout": "dedup-comp",
+          "archive_bytes": 866302,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1734.38,
+          "max_read_bytes": 5789,
+          "max_depth": 0,
+          "total_decompressed_bytes": 2298493,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5021
+        },
+        {
+          "layout": "sparse-comp",
+          "archive_bytes": 887793,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1750.69,
+          "max_read_bytes": 5794,
+          "max_depth": 7,
+          "total_decompressed_bytes": 2317411,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5145
+        },
+        {
+          "layout": "xor-comp",
+          "archive_bytes": 890206,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1760.9,
+          "max_read_bytes": 5832,
+          "max_depth": 7,
+          "total_decompressed_bytes": 5034224,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5159
+        },
+        {
+          "layout": "ckpt-k8",
+          "archive_bytes": 910391,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1745.2,
+          "max_read_bytes": 5794,
+          "max_depth": 7,
+          "total_decompressed_bytes": 2311747,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.5276
+        },
+        {
+          "layout": "ckpt-k4",
+          "archive_bytes": 1047952,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1736.26,
+          "max_read_bytes": 5794,
+          "max_depth": 3,
+          "total_decompressed_bytes": 2305339,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.6074
+        },
+        {
+          "layout": "dedup-raw",
+          "archive_bytes": 1149173,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 2313.49,
+          "max_read_bytes": 7633,
+          "max_depth": 0,
+          "total_decompressed_bytes": 0,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.666
+        },
+        {
+          "layout": "ckpt-k2",
+          "archive_bytes": 1254304,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1730.44,
+          "max_read_bytes": 5787,
+          "max_depth": 1,
+          "total_decompressed_bytes": 2302135,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.727
+        },
+        {
+          "layout": "dict-comp",
+          "archive_bytes": 1509701,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1508.7,
+          "max_read_bytes": 5802,
+          "max_depth": 0,
+          "total_decompressed_bytes": 2298493,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 0.875
+        },
+        {
+          "layout": "ckpt-k1",
+          "archive_bytes": 1725382,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1724.38,
+          "max_read_bytes": 5779,
+          "max_depth": 0,
+          "total_decompressed_bytes": 2298493,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 1.0
+        },
+        {
+          "layout": "full-comp",
+          "archive_bytes": 1725382,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 1724.38,
+          "max_read_bytes": 5779,
+          "max_depth": 0,
+          "total_decompressed_bytes": 2298493,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 1.0
+        },
+        {
+          "layout": "full-raw",
+          "archive_bytes": 2304493,
+          "versions": 1000,
+          "series": 183,
+          "mean_read_bytes": 2303.49,
+          "max_read_bytes": 7623,
+          "max_depth": 0,
+          "total_decompressed_bytes": 0,
+          "reconstruct_ok": true,
+          "relative_to_full_comp": 1.3356
+        }
+      ]
+    }
+  },
+  "r250": {
+    "source": "research/round-251/raw/phasec-controls.json",
+    "rows": [
+      {
+        "arm": "gap-comp",
+        "complete_bytes": 1963428,
+        "source_only_bytes": 1027955,
+        "index_only_bytes": 935473,
+        "components": {
+          "head_df": 64892,
+          "lexicon": 127841,
+          "node_header": 8464,
+          "position_payload": 734276,
+          "source_payload": 1027955
+        },
+        "correct": true
+      },
+      {
+        "arm": "gap-dict",
+        "complete_bytes": 2004380,
+        "source_only_bytes": 1027955,
+        "index_only_bytes": 976425,
+        "components": {
+          "dictionary": 32768,
+          "head_df": 64892,
+          "lexicon": 127841,
+          "node_header": 8464,
+          "position_payload": 742460,
+          "source_payload": 1027955
+        },
+        "correct": true
+      },
+      {
+        "arm": "signed",
+        "complete_bytes": 2102151,
+        "source_only_bytes": 1027955,
+        "index_only_bytes": 1074196,
+        "components": {
+          "head_df": 64892,
+          "lexicon": 127841,
+          "position_payload": 245967,
+          "shift_runs": 56755,
+          "source_payload": 1027955,
+          "window_text": 578741
+        },
+        "correct": true
+      },
+      {
+        "arm": "fts5-history",
+        "complete_bytes": 2150259,
+        "source_only_bytes": 1027955,
+        "index_only_bytes": 1122304,
+        "components": {
+          "position_payload": 1122304,
+          "source_payload": 1027955
+        },
+        "correct": true
+      },
+      {
+        "arm": "r173-blocked-best-zstd",
+        "complete_bytes": 2177676,
+        "source_only_bytes": 1027955,
+        "index_only_bytes": 1149721,
+        "components": {
+          "head_df": 64892,
+          "lexicon": 127841,
+          "position_directory": 164276,
+          "position_payload": 792712,
+          "source_payload": 1027955
+        },
+        "correct": true
+      },
+      {
+        "arm": "gap-dedup",
+        "complete_bytes": 2481778,
+        "source_only_bytes": 1027955,
+        "index_only_bytes": 1453823,
+        "components": {
+          "head_df": 64892,
+          "lexicon": 127841,
+          "node_header": 8464,
+          "position_payload": 542051,
+          "record_directory": 0,
+          "record_store": 710575,
+          "source_payload": 1027955
+        },
+        "correct": true
+      }
+    ],
+    "note": "index_only = complete - source_payload; no arm is compared outside its functionality class"
+  }
+}

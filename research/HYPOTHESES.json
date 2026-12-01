@@ -1,0 +1,21 @@
+{
+  "updated": "R272 checkpoint",
+  "hypotheses": [
+    {"id": "H269-PARTITION", "statement": "Every occurrence is secondary in exactly one copied interval or primary; the rank difference counts exactly the secondary ones.",
+     "status": "established", "evidence": "research/round-268/PROOFS.md Thm 2-3; theorems.py 40,816 decompositions / 9.58M checks / 0 failures"},
+    {"id": "H269-BOUND", "statement": "Distinct boundary-crossing starts are bounded by (F-1)(m-1) where F is the number of copied intervals.",
+     "status": "contradicted", "evidence": "counterexample A=aa, B=aaaa, copies (0,0,2),(0,3,2): 2 crossing starts vs bound 1; corrected with S = maximal segments"},
+    {"id": "H269-HALO", "statement": "H_L contains every primary match of length <= L, with |H_L| <= min(n, |Lit| + 2(L-1)(S-1)).",
+     "status": "theoretically justified", "evidence": "PROOFS.md Thm 8; machine-checked on all small instances"},
+    {"id": "H270-KERNELS", "statement": "Primal, differential and dual kernels produce identical exact copied counts on real revision histories when queries run from serialized plans.",
+     "status": "preliminary", "evidence": "AP 1,000 revisions, 817 non-initial versions, 5,209 queries, 20,836 checks, 0 failures"},
+    {"id": "H271-DIVERGENCE", "statement": "Storage repetitiveness does not determine computational repetitiveness.",
+     "status": "theoretically justified", "evidence": "constructed regimes: staggered vs uniform (same F and K_row, K_dual 8x) and fragmented (16x K_row, smaller K_dual)"},
+    {"id": "H272-SELECTOR", "statement": "A precomputed analytical selector approaches the oracle kernel choice.",
+     "status": "contradicted", "evidence": "median regret 1.0 but p95 4.9-5.2 and max 33 at 2-40 us; noise-dominated, under-picks differential"},
+    {"id": "H268-FRAME-INTEGRITY", "statement": "Corrupted compressed frames are rejected because the codec detects them.",
+     "status": "contradicted", "evidence": "no zstd checksum in 954/954 frames; 1,253/4,770 stratified mutations are valid frames for different bytes; only the stored source digest rejects them"},
+    {"id": "H268-R242-196", "statement": "The CI 196/200 negative-control result is caused by inert frame mutations.",
+     "status": "speculative", "evidence": "inert rate 0.6%-1.35% predicts 1-3 of 200; CI artifact not available, committed reference says 200/200"}
+  ]
+}

@@ -1,0 +1,318 @@
+{
+  "round": 270,
+  "lengths": [
+    1,
+    2,
+    4
+  ],
+  "per_class": 3,
+  "m": {
+    "1": {
+      "queries": 1617,
+      "checks": 6468,
+      "failures": [],
+      "failure_count": 0,
+      "seconds": 1.0651745796203613,
+      "stored_plan_bytes": 36019,
+      "plan_body_bytes": 59491,
+      "measures": {
+        "versions": 817,
+        "intervals": 14658,
+        "literal_tokens": 235013,
+        "halo_tokens": 262008,
+        "reference_tokens": 124161,
+        "K_row": 27460,
+        "K_delta": 23173,
+        "K_dual": 19720,
+        "slabs": 10530,
+        "unique_vectors": 1451
+      },
+      "median_kernel_ms": {
+        "primal": 0.009110000064538326,
+        "differential": 0.017630000002100132,
+        "dual": 0.00588000057177851,
+        "halo": 0.04651000017474871
+      },
+      "selector": {
+        "queries": 1617,
+        "picks": {
+          "primal": 145,
+          "differential": 460,
+          "dual": 1012
+        },
+        "oracle_counts": {
+          "primal": 217,
+          "differential": 151,
+          "dual": 1249
+        },
+        "chosen_median_ms": 0.007380000170087442,
+        "oracle_median_ms": 0.005419999979494605,
+        "regret_median": 1.0,
+        "regret_p95": 5.302755102977387,
+        "regret_max": 18.147622710346674
+      },
+      "by_frequency": {
+        "absent": {
+          "queries": 500,
+          "median_ms": {
+            "primal": 0.014405000001715962,
+            "differential": 0.03500500042719068,
+            "dual": 0.005985000370856142
+          },
+          "median_occurrences": 0.0,
+          "median_visited": 0.0,
+          "oracle_regret": 1.0
+        },
+        "f=1": {
+          "queries": 362,
+          "median_ms": {
+            "primal": 0.006930000381544232,
+            "differential": 0.011449999874457717,
+            "dual": 0.004829999852518085
+          },
+          "median_occurrences": 1.0,
+          "median_visited": 3.0,
+          "oracle_regret": 1.0
+        },
+        "f=2-4": {
+          "queries": 295,
+          "median_ms": {
+            "primal": 0.010370000381954014,
+            "differential": 0.020250000488886144,
+            "dual": 0.0070000005507608876
+          },
+          "median_occurrences": 3,
+          "median_visited": 6,
+          "oracle_regret": 1.0
+        },
+        "f=5-16": {
+          "queries": 250,
+          "median_ms": {
+            "primal": 0.01191000001199427,
+            "differential": 0.024339999981748406,
+            "dual": 0.01009499965221039
+          },
+          "median_occurrences": 8.0,
+          "median_visited": 16.0,
+          "oracle_regret": 1.0
+        },
+        "f>16": {
+          "queries": 210,
+          "median_ms": {
+            "primal": 0.004345000434113899,
+            "differential": 0.0067099999796482734,
+            "dual": 0.0025350000214530155
+          },
+          "median_occurrences": 37.0,
+          "median_visited": 5.0,
+          "oracle_regret": 1.0
+        }
+      }
+    },
+    "2": {
+      "queries": 1788,
+      "checks": 7152,
+      "failures": [],
+      "failure_count": 0,
+      "seconds": 1.0075793266296387,
+      "stored_plan_bytes": 28042,
+      "plan_body_bytes": 35165,
+      "measures": {
+        "versions": 817,
+        "intervals": 14658,
+        "literal_tokens": 235013,
+        "halo_tokens": 262008,
+        "reference_tokens": 124161,
+        "K_row": 10630,
+        "K_delta": 7703,
+        "K_dual": 8350,
+        "slabs": 4176,
+        "unique_vectors": 918
+      },
+      "median_kernel_ms": {
+        "primal": 0.004790000275534112,
+        "differential": 0.008614999842393445,
+        "dual": 0.0031800000215298496,
+        "halo": 0.03468999966571573
+      },
+      "selector": {
+        "queries": 1788,
+        "picks": {
+          "primal": 93,
+          "differential": 485,
+          "dual": 1210
+        },
+        "oracle_counts": {
+          "primal": 192,
+          "differential": 97,
+          "dual": 1499
+        },
+        "chosen_median_ms": 0.004764999630424427,
+        "oracle_median_ms": 0.0030950000109442044,
+        "regret_median": 1.0,
+        "regret_p95": 4.948147359670049,
+        "regret_max": 34.12572521970439
+      },
+      "by_frequency": {
+        "absent": {
+          "queries": 934,
+          "median_ms": {
+            "primal": 0.0067099999796482734,
+            "differential": 0.015544999769190326,
+            "dual": 0.003410000317671802
+          },
+          "median_occurrences": 0.0,
+          "median_visited": 0.0,
+          "oracle_regret": 1.0
+        },
+        "f=1": {
+          "queries": 652,
+          "median_ms": {
+            "primal": 0.004074999651493272,
+            "differential": 0.00657499958833796,
+            "dual": 0.0027849996513396036
+          },
+          "median_occurrences": 1.0,
+          "median_visited": 4.0,
+          "oracle_regret": 1.0
+        },
+        "f=2-4": {
+          "queries": 119,
+          "median_ms": {
+            "primal": 0.004819999958272092,
+            "differential": 0.006960000064282212,
+            "dual": 0.004010000338894315
+          },
+          "median_occurrences": 2,
+          "median_visited": 5,
+          "oracle_regret": 1.0
+        },
+        "f=5-16": {
+          "queries": 45,
+          "median_ms": {
+            "primal": 0.003950000063923653,
+            "differential": 0.005879999662283808,
+            "dual": 0.002750000021478627
+          },
+          "median_occurrences": 8,
+          "median_visited": 5,
+          "oracle_regret": 1.0
+        },
+        "f>16": {
+          "queries": 38,
+          "median_ms": {
+            "primal": 0.0041800003600656055,
+            "differential": 0.0058950004131475,
+            "dual": 0.002130000211764127
+          },
+          "median_occurrences": 26.5,
+          "median_visited": 4.0,
+          "oracle_regret": 1.0
+        }
+      }
+    },
+    "4": {
+      "queries": 1804,
+      "checks": 7216,
+      "failures": [],
+      "failure_count": 0,
+      "seconds": 1.0417804718017578,
+      "stored_plan_bytes": 24399,
+      "plan_body_bytes": 26317,
+      "measures": {
+        "versions": 817,
+        "intervals": 14658,
+        "literal_tokens": 235013,
+        "halo_tokens": 262008,
+        "reference_tokens": 124161,
+        "K_row": 5276,
+        "K_delta": 3168,
+        "K_dual": 3739,
+        "slabs": 2039,
+        "unique_vectors": 587
+      },
+      "median_kernel_ms": {
+        "primal": 0.0035500002013577614,
+        "differential": 0.006149999535409734,
+        "dual": 0.002030000359809492,
+        "halo": 0.03100499998254236
+      },
+      "selector": {
+        "queries": 1804,
+        "picks": {
+          "primal": 127,
+          "differential": 492,
+          "dual": 1185
+        },
+        "oracle_counts": {
+          "primal": 166,
+          "differential": 104,
+          "dual": 1534
+        },
+        "chosen_median_ms": 0.0029799994081258774,
+        "oracle_median_ms": 0.0019899998733308166,
+        "regret_median": 1.0,
+        "regret_p95": 4.999999235718833,
+        "regret_max": 16.99999640312907
+      },
+      "by_frequency": {
+        "absent": {
+          "queries": 1173,
+          "median_ms": {
+            "primal": 0.004069999704370275,
+            "differential": 0.0076500000432133675,
+            "dual": 0.002040000254055485
+          },
+          "median_occurrences": 0,
+          "median_visited": 0,
+          "oracle_regret": 1.0
+        },
+        "f=1": {
+          "queries": 602,
+          "median_ms": {
+            "primal": 0.003440000000409782,
+            "differential": 0.0052400000640773214,
+            "dual": 0.00199999976757681
+          },
+          "median_occurrences": 1.0,
+          "median_visited": 4.0,
+          "oracle_regret": 1.0
+        },
+        "f=2-4": {
+          "queries": 24,
+          "median_ms": {
+            "primal": 0.0036400001590664033,
+            "differential": 0.005804999545944156,
+            "dual": 0.00227999998969608
+          },
+          "median_occurrences": 2.0,
+          "median_visited": 4.0,
+          "oracle_regret": 1.0
+        },
+        "f=5-16": {
+          "queries": 5,
+          "median_ms": {
+            "primal": 0.002980000317620579,
+            "differential": 0.004929999704472721,
+            "dual": 0.002249999852210749
+          },
+          "median_occurrences": 7,
+          "median_visited": 4,
+          "oracle_regret": 1.0
+        }
+      }
+    }
+  },
+  "corpus": {
+    "corpus": "AP split_sentences, 1000 revisions",
+    "revisions": 1000,
+    "families": 183,
+    "versions": 817,
+    "intervals": 14658,
+    "intervals_byte_verified": 14658,
+    "interval_byte_failures": [],
+    "load_seconds": 26.157146215438843,
+    "align_seconds": 0.48239636421203613,
+    "reference_tokens": 124161
+  }
+}

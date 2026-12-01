@@ -1,0 +1,422 @@
+{
+  "round": 271,
+  "cases": [
+    {
+      "case": "uniform",
+      "m1": {
+        "versions": 8,
+        "intervals": 8,
+        "literal_tokens": 0,
+        "halo_tokens": 0,
+        "reference_tokens": 32,
+        "K_row": 16,
+        "K_delta": 2,
+        "K_dual": 8,
+        "slabs": 1,
+        "unique_vectors": 1,
+        "stored_bytes": 64,
+        "body_bytes": 62,
+        "median_ms": {
+          "primal": 0.004980000085197389,
+          "differential": 0.009049999789567664,
+          "dual": 0.0016499998309882358,
+          "halo": 0.001190000148199033
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "m2": {
+        "versions": 8,
+        "intervals": 8,
+        "literal_tokens": 0,
+        "halo_tokens": 0,
+        "reference_tokens": 32,
+        "K_row": 16,
+        "K_delta": 2,
+        "K_dual": 16,
+        "slabs": 2,
+        "unique_vectors": 2,
+        "stored_bytes": 74,
+        "body_bytes": 72,
+        "median_ms": {
+          "primal": 0.005029999556427356,
+          "differential": 0.008800000614428427,
+          "dual": 0.0018299997464055195,
+          "halo": 0.001190000148199033
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "failures": []
+    },
+    {
+      "case": "staggered",
+      "m1": {
+        "versions": 8,
+        "intervals": 8,
+        "literal_tokens": 0,
+        "halo_tokens": 0,
+        "reference_tokens": 32,
+        "K_row": 16,
+        "K_delta": 16,
+        "K_dual": 64,
+        "slabs": 8,
+        "unique_vectors": 8,
+        "stored_bytes": 112,
+        "body_bytes": 133,
+        "median_ms": {
+          "primal": 0.005109999619890004,
+          "differential": 0.011150000318593811,
+          "dual": 0.0025099998310906813,
+          "halo": 0.0011599995559663512
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "m2": {
+        "versions": 8,
+        "intervals": 8,
+        "literal_tokens": 0,
+        "halo_tokens": 0,
+        "reference_tokens": 32,
+        "K_row": 16,
+        "K_delta": 16,
+        "K_dual": 72,
+        "slabs": 9,
+        "unique_vectors": 9,
+        "stored_bytes": 115,
+        "body_bytes": 143,
+        "median_ms": {
+          "primal": 0.005170000804355368,
+          "differential": 0.011189999895577785,
+          "dual": 0.002470000254106708,
+          "halo": 0.001190000148199033
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "failures": []
+    },
+    {
+      "case": "fragmented",
+      "m1": {
+        "versions": 8,
+        "intervals": 128,
+        "literal_tokens": 128,
+        "halo_tokens": 256,
+        "reference_tokens": 32,
+        "K_row": 256,
+        "K_delta": 32,
+        "K_dual": 16,
+        "slabs": 32,
+        "unique_vectors": 2,
+        "stored_bytes": 82,
+        "body_bytes": 135,
+        "median_ms": {
+          "primal": 0.026200000320386607,
+          "differential": 0.04201000047032721,
+          "dual": 0.0045900005716248415,
+          "halo": 0.015689999599999283
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "m2": {
+        "versions": 8,
+        "intervals": 128,
+        "literal_tokens": 128,
+        "halo_tokens": 256,
+        "reference_tokens": 32,
+        "K_row": 0,
+        "K_delta": 0,
+        "K_dual": 8,
+        "slabs": 1,
+        "unique_vectors": 1,
+        "stored_bytes": 67,
+        "body_bytes": 65,
+        "median_ms": {
+          "primal": 0.003099999958067201,
+          "differential": 0.00608000027568778,
+          "dual": 0.001630000042496249,
+          "halo": 0.018149999959859997
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "failures": []
+    },
+    {
+      "case": "fragmented-shift",
+      "m1": {
+        "versions": 8,
+        "intervals": 64,
+        "literal_tokens": 192,
+        "halo_tokens": 256,
+        "reference_tokens": 32,
+        "K_row": 128,
+        "K_delta": 135,
+        "K_dual": 120,
+        "slabs": 23,
+        "unique_vectors": 15,
+        "stored_bytes": 133,
+        "body_bytes": 219,
+        "median_ms": {
+          "primal": 0.015300000086426735,
+          "differential": 0.034479999158065766,
+          "dual": 0.003789999936998356,
+          "halo": 0.01601999974809587
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "m2": {
+        "versions": 8,
+        "intervals": 64,
+        "literal_tokens": 192,
+        "halo_tokens": 256,
+        "reference_tokens": 32,
+        "K_row": 0,
+        "K_delta": 0,
+        "K_dual": 8,
+        "slabs": 1,
+        "unique_vectors": 1,
+        "stored_bytes": 65,
+        "body_bytes": 63,
+        "median_ms": {
+          "primal": 0.003160000233037863,
+          "differential": 0.006240000402613077,
+          "dual": 0.001749999682942871,
+          "halo": 0.016590000086580403
+        },
+        "visited_median": 8,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "failures": []
+    },
+    {
+      "case": "mid",
+      "m1": {
+        "versions": 1,
+        "intervals": 2,
+        "literal_tokens": 0,
+        "halo_tokens": 6,
+        "reference_tokens": 10,
+        "K_row": 4,
+        "K_delta": 4,
+        "K_dual": 2,
+        "slabs": 3,
+        "unique_vectors": 2,
+        "stored_bytes": 53,
+        "body_bytes": 51,
+        "median_ms": {
+          "primal": 0.001130000782723073,
+          "differential": 0.0012299997251830064,
+          "dual": 0.001410000550094992,
+          "halo": 0.002310000127181411
+        },
+        "visited_median": 1,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "m2": {
+        "versions": 1,
+        "intervals": 2,
+        "literal_tokens": 0,
+        "halo_tokens": 6,
+        "reference_tokens": 10,
+        "K_row": 4,
+        "K_delta": 4,
+        "K_dual": 2,
+        "slabs": 4,
+        "unique_vectors": 2,
+        "stored_bytes": 55,
+        "body_bytes": 53,
+        "median_ms": {
+          "primal": 0.0011700003597070463,
+          "differential": 0.0012300006346777081,
+          "dual": 0.0014600000213249587,
+          "halo": 0.0023299999156733975
+        },
+        "visited_median": 1,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "failures": []
+    },
+    {
+      "case": "end",
+      "m1": {
+        "versions": 1,
+        "intervals": 1,
+        "literal_tokens": 0,
+        "halo_tokens": 0,
+        "reference_tokens": 10,
+        "K_row": 2,
+        "K_delta": 2,
+        "K_dual": 2,
+        "slabs": 2,
+        "unique_vectors": 2,
+        "stored_bytes": 51,
+        "body_bytes": 49,
+        "median_ms": {
+          "primal": 0.0008500001058564521,
+          "differential": 0.0009699997463030741,
+          "dual": 0.001160000465461053,
+          "halo": 0.0006700001904391684
+        },
+        "visited_median": 1,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "m2": {
+        "versions": 1,
+        "intervals": 1,
+        "literal_tokens": 0,
+        "halo_tokens": 0,
+        "reference_tokens": 10,
+        "K_row": 2,
+        "K_delta": 2,
+        "K_dual": 2,
+        "slabs": 2,
+        "unique_vectors": 2,
+        "stored_bytes": 51,
+        "body_bytes": 49,
+        "median_ms": {
+          "primal": 0.0008500001058564521,
+          "differential": 0.0009800005500437692,
+          "dual": 0.001100000190490391,
+          "halo": 0.0006700001904391684
+        },
+        "visited_median": 1,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 7
+      },
+      "failures": []
+    },
+    {
+      "case": "a2i",
+      "m1": {
+        "versions": 1,
+        "intervals": 2,
+        "literal_tokens": 0,
+        "halo_tokens": 4,
+        "reference_tokens": 3,
+        "K_row": 3,
+        "K_delta": 3,
+        "K_dual": 2,
+        "slabs": 2,
+        "unique_vectors": 2,
+        "stored_bytes": 62,
+        "body_bytes": 60,
+        "median_ms": {
+          "primal": 0.0011050001376133878,
+          "differential": 0.0011649999578366987,
+          "dual": 0.0013749995559919626,
+          "halo": 0.002350000158912735
+        },
+        "visited_median": 1.0,
+        "touched_median": 1.0,
+        "failures": [],
+        "queries": 4
+      },
+      "m2": {
+        "versions": 1,
+        "intervals": 2,
+        "literal_tokens": 0,
+        "halo_tokens": 4,
+        "reference_tokens": 3,
+        "K_row": 2,
+        "K_delta": 2,
+        "K_dual": 2,
+        "slabs": 2,
+        "unique_vectors": 2,
+        "stored_bytes": 62,
+        "body_bytes": 60,
+        "median_ms": {
+          "primal": 0.0010199992175330408,
+          "differential": 0.0010800004019984044,
+          "dual": 0.0012999998943996616,
+          "halo": 0.0024599994503660128
+        },
+        "visited_median": 1,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 3
+      },
+      "failures": []
+    },
+    {
+      "case": "a1l",
+      "m1": {
+        "versions": 1,
+        "intervals": 1,
+        "literal_tokens": 1,
+        "halo_tokens": 4,
+        "reference_tokens": 3,
+        "K_row": 2,
+        "K_delta": 2,
+        "K_dual": 1,
+        "slabs": 1,
+        "unique_vectors": 1,
+        "stored_bytes": 57,
+        "body_bytes": 55,
+        "median_ms": {
+          "primal": 0.0009750001481734216,
+          "differential": 0.0010099997780343983,
+          "dual": 0.0011550000635907054,
+          "halo": 0.002275000042573083
+        },
+        "visited_median": 1.0,
+        "touched_median": 1.0,
+        "failures": [],
+        "queries": 4
+      },
+      "m2": {
+        "versions": 1,
+        "intervals": 1,
+        "literal_tokens": 1,
+        "halo_tokens": 4,
+        "reference_tokens": 3,
+        "K_row": 2,
+        "K_delta": 2,
+        "K_dual": 2,
+        "slabs": 2,
+        "unique_vectors": 2,
+        "stored_bytes": 60,
+        "body_bytes": 58,
+        "median_ms": {
+          "primal": 0.0009900004442897625,
+          "differential": 0.0010200001270277426,
+          "dual": 0.0013000008038943633,
+          "halo": 0.002349999704165384
+        },
+        "visited_median": 1,
+        "touched_median": 1,
+        "failures": [],
+        "queries": 3
+      },
+      "failures": []
+    }
+  ],
+  "seconds": 0.007695436477661133
+}
