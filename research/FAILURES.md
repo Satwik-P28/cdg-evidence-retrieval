@@ -79,3 +79,26 @@ The R270 body stores `V` entries per vector, zeros included, wasting 66–78% of
 bytes and multiplying `V − nnz` times per visited vector. Retired in favour of the
 sparse `nz_pos`/`nz_val` layout. This is the concrete content of erratum E5: the
 kernel that was reported as sparse was dense.
+
+## F12 — `highlight()` cannot count overlapping phrase instances (R292)
+
+FTS5 marks *token ranges* for `highlight()`/`snippet()`, so instances that overlap
+or abut merge into one marked region. On a periodic phrase with ten instances three
+tokens apart, `highlight()` returns one marker. Presence is unaffected (628/628).
+Exact counts therefore come from a positional structure or a source scan, never from
+marker counting. Pin: `test_highlight_merges_overlapping_instances`.
+
+## F13 — The token-id FTS5 control is unresolved (R292)
+
+The fixed-width base-36 token-id index agrees with the oracle at `m = 1` only and
+disagrees for every multi-token phrase. Since pretokenized direct text is already
+faithful, the control is unused and its failure is recorded undiagnosed rather than
+explained away.
+
+## F14 — R292 was cut by its deadline before the decisive comparison (R292)
+
+The R292 handoff archive and the six historical packages were absent, so Phases 1,
+5 and 9 could not run. Within the 90-minute budget the corrected baseline, the
+executable archive, the four primary arms and the gate suite completed; the
+positional-baseline latency, batch timing on more than one history, and the full
+six-history archive matrix did not. Recorded as incomplete, not as negative.

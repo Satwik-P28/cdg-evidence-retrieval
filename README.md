@@ -12,7 +12,8 @@ Experimental research in compressed data structures, temporal information retrie
 | Active audit, corrections and evidence boundaries | [Consolidation](research/CONSOLIDATION.md) |
 | Claims and rejected hypotheses | [Claims](research/CLAIMS.md), [failures](research/FAILURES.md) |
 | Mathematical model | [R269 proofs](research/round-268/PROOFS.md) (read with [R290 errata](research/round-290/ERRATA.md)) |
-| Latest measured kernels and archives | [R290 report](research/round-290/REPORT.md), [code](experiments/round-290/) |
+| Latest measured kernels and archives | [R292 report](research/round-292/REPORT.md) and [FTS5 correction](research/round-292/CORRECTION.md), [code](experiments/round-292/) |
+| Baseline integrity | [R292 correction](research/round-292/CORRECTION.md): the R291 FTS5 control is superseded |
 | Strongest measured archive comparison | [R253 controls](research/round-253/REPORT.md), [R254 shared transport](research/round-254/REPORT.md) |
 | Source codec and independent reference evidence | [R242 claim ledger](research/round-242/FINAL_CLAIM_LEDGER.md) (historical; CI mutation discrepancy remains open) |
 | Reproducible earlier artifact | [Artifact instructions](artifact/README.md) |
