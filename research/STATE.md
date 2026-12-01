@@ -1,30 +1,49 @@
 # Active CDG research state
 
-Current consolidation branch: `research/consolidated-next`, based on R272 `9e3b220`.
-Read [the consolidation audit](CONSOLIDATION.md) first for errata. Historical reports and raw measurements are preserved. Publication `54e9ac1` is frozen.
+Branch `research/round-290-primary-factorization`, parent
+`281acace6aa3e4af1323d29521a7b62a3fa6c5dc` (`research/consolidated-next`).
+Read [the R290 report](round-290/REPORT.md) for measurements,
+[the errata](round-290/ERRATA.md) for corrections, and
+[the architecture contract](ARCHITECTURE.md) for what may change.
 
-## Established and unresolved
+Publication `54e9ac1` is frozen; `main` `bb459f3` is untouched. Nothing here is
+merged.
+
+## Established
 
 | Direction | Status | Evidence |
 |---|---|---|
 | Bounded source decoding | supported on named histories | [R242](round-242/FINAL_CLAIM_LEDGER.md); CI mutation discrepancy unresolved |
-| Modular residue certificates | rejected on tested workloads | [R250](round-250/REPORT.md), corrected controls in R251 |
-| Exact coordinate transport | storage Pareto improvement, latency tradeoff | [R253](round-253/REPORT.md), [R254](round-254/REPORT.md); shared-persist latency not measured |
-| Exact primary/secondary counting | mathematical identity, tested finite instances and AP | [R269 proofs](round-268/PROOFS.md) with errata; [R270](round-268/REPORT.md) |
-| Dual copied counts | small-scale correctness, not complete retrieval | [R270](round-268/REPORT.md); implementation actually dense, primary path slow |
-| Dispatch | no reliable winner yet | [R272](round-268/REPORT.md) |
-| Cross-length vector sharing and true sparse execution | local experiments, not independently reproduced here | companion R260–R267 and R286–R289 packages |
-| Shared primary-start contexts | local preliminary experiment | [R290 summary](CONSOLIDATION.md#r290-primary-start-context-pilot-local-not-imported-yet) |
+| Exact coordinate transport | storage Pareto improvement, latency tradeoff | [R253](round-253/REPORT.md), [R254](round-254/REPORT.md) |
+| Exact primary/secondary counting | mathematical identity, exhaustive finite tests, real histories | [R269](round-268/PROOFS.md) + [errata](round-290/ERRATA.md), [R270](round-268/REPORT.md), R290 |
+| True sparse dual execution | exact, smaller and faster than the dense R270 layout | [R290](round-290/REPORT.md) §7.1: 24 cells, 0 mismatches |
+| Primary-context factorization, front-coded (arm E) | smallest exact primary representation measured | [R290](round-290/REPORT.md) §7.2: 2–4× smaller than B |
+| Complete archives vs matched FTS5 | 34–57% smaller on the same revisions | [R290](round-290/REPORT.md) §7.3; semantics differ, see caveat |
+| Modular residue certificates | rejected on tested workloads | [R250](round-250/REPORT.md) |
+| Dual copied counts as complete retrieval | still unproven | R270 + R290; no ranking or end-to-end measurement |
+| Dispatch | no reliable winner | [R272](round-268/REPORT.md) |
+| Cross-length vector sharing, R256–R267, R286–R289 | **not imported** | the six supplied archives are absent from this workspace |
+| R242 CI mutation discrepancy | unresolved, speculative | fixture unavailable |
 
-The [measured frontier](PARETO_FRONTIER.json) distinguishes timed complete archives from storage-only or kernel-only results. The [claim ledger](CLAIMS.md) and [failure ledger](FAILURES.md) are historical R272 records; the consolidation errata take precedence on conflicts.
+## Rejected this campaign
 
-## Next decisive experiment
+- Selective prefix materialization (arm F, both rankings): never smaller than shared
+  contexts, 0.01–0.1% larger, no reliable speed gain. Direction stopped.
+- Materialized count arms (C, D): 1.9–2.7× larger than B, dominated by E.
+- Dense per-vector body encoding: 66–78% of body bytes wasted. Retired.
 
-1. Import companion code, protocols and raw files R244–245, R256–267, R286–290 under immutable round directories; verify hashes and reproduce small cases. Do not rerun every historical experiment.
-2. Freeze actual long chronological Git histories and dense/rare query plans before evaluation. Use existing AP cohort as development only; distinguish its normalization and global ingestion order.
-3. Fix R270 dense-vs-sparse mismatch and compare exact copied-count kernels with identical data and work counters.
-4. Test shared primary contexts, materialized counts and native exact controls; evaluate adaptive prefix materialization only if needed. Integrate primary and secondary paths before further exotic compression.
-5. Remeasure matched complete archives and historical ranking with source retention and comparable cache conditions. Stop if the integrated candidate is dominated.
-6. Reproduce R242 CI failures separately; bind the actual trusted commitment and distinguish inert frame mutations from source changes.
+## The single next decisive experiment
 
-No new originality, world-class, formal-verification or production-readiness claim is made. Do not merge into main or publication until reviewed.
+Batch sizes 1, 4, 16, 32, 64 on these same frozen histories. Every measurement so far
+is single-query and resident, so the frontier claim is kernel-only; batching is the
+first axis that can change the latency side of it. Run it before any new compression
+idea, and extend the same run to `L=16` and to tz `r291` (whose complete-archive stage
+the deadline cut). Import the six archives first if they become available; do not
+substitute summaries for them.
+
+## Standing rules
+
+Do not edit historical reports or raw artifacts; append. Do not merge into `main` or
+touch the publication branch. Do not claim novelty, ranking quality, cold-I/O
+behaviour, production readiness, or verification. Untimed arms are unclassified on a
+two-axis frontier. `overlap_bad > 0` is not a correctness failure (ERRATA E11).

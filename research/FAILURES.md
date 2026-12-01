@@ -56,3 +56,26 @@ as a null result, not as a tuned selector.
 
 Larger compressed plans and ~2× enumeration time. Not revisited in this
 campaign; no new evidence motivates it.
+
+## F9 — Selective prefix materialization (R290)
+
+Both rankings (`frequency`, `benefit_per_byte`) are 0.01–0.1% larger than shared
+contexts in every cell and 0.87–1.75× the median query time, on CPython and tz. The
+selected prefixes are built from the dev half of the query plan and gain nothing on
+the held-out half. Cheaper bytes and cheaper queries do not follow from materializing
+"hot" contexts at a fixed budget. Direction stopped.
+
+## F10 — Materialized counts are dominated (R290)
+
+The independent and shared materialized-count arms (C, D) are 1.9–2.7× larger than
+shared contexts and never smaller, at 0.0011–0.023 ms per query. That speed is real
+but the front-coded array (E) is both faster and 50–70% smaller than D, so C and D
+are dominated on both axes. Their byte-identical payloads also confirm that "shared"
+changes access structure, not content.
+
+## F11 — Dense per-vector body encoding (R270, retired R290)
+
+The R270 body stores `V` entries per vector, zeros included, wasting 66–78% of body
+bytes and multiplying `V − nnz` times per visited vector. Retired in favour of the
+sparse `nz_pos`/`nz_val` layout. This is the concrete content of erratum E5: the
+kernel that was reported as sparse was dense.

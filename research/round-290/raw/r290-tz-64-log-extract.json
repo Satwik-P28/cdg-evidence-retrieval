@@ -1,0 +1,288 @@
+{
+ "provenance": "transcribed from research/round-290/raw/run-log-tz.txt by experiments/round-290/extract_log.py; the run was stopped before writing its own JSON, so these cells are not independently re-measured",
+ "source_log": "research/round-290/raw/run-log-tz.txt",
+ "histories": [
+  "tz-64:africa",
+  "tz-64:europe"
+ ],
+ "r273": [
+  {
+   "history": "tz-64:africa",
+   "reference_tokens": 9814,
+   "versions": 63,
+   "rows": [
+    {
+     "m": 1,
+     "queries": 20,
+     "dense_plan_bytes": 572,
+     "sparse_plan_bytes": 501,
+     "dense_median_ms": 0.0278,
+     "sparse_median_ms": 0.022,
+     "mismatches": 0
+    },
+    {
+     "m": 2,
+     "queries": 18,
+     "dense_plan_bytes": 546,
+     "sparse_plan_bytes": 467,
+     "dense_median_ms": 0.0205,
+     "sparse_median_ms": 0.0169,
+     "mismatches": 0
+    },
+    {
+     "m": 4,
+     "queries": 15,
+     "dense_plan_bytes": 480,
+     "sparse_plan_bytes": 433,
+     "dense_median_ms": 0.0172,
+     "sparse_median_ms": 0.0138,
+     "mismatches": 0
+    },
+    {
+     "m": 8,
+     "queries": 13,
+     "dense_plan_bytes": 460,
+     "sparse_plan_bytes": 408,
+     "dense_median_ms": 0.0145,
+     "sparse_median_ms": 0.0122,
+     "mismatches": 0
+    }
+   ]
+  },
+  {
+   "history": "tz-64:europe",
+   "reference_tokens": 31406,
+   "versions": 63,
+   "rows": [
+    {
+     "m": 1,
+     "queries": 21,
+     "dense_plan_bytes": 235,
+     "sparse_plan_bytes": 216,
+     "dense_median_ms": 0.012,
+     "sparse_median_ms": 0.0068,
+     "mismatches": 0
+    },
+    {
+     "m": 2,
+     "queries": 21,
+     "dense_plan_bytes": 194,
+     "sparse_plan_bytes": 186,
+     "dense_median_ms": 0.0115,
+     "sparse_median_ms": 0.0059,
+     "mismatches": 0
+    },
+    {
+     "m": 4,
+     "queries": 18,
+     "dense_plan_bytes": 178,
+     "sparse_plan_bytes": 169,
+     "dense_median_ms": 0.0071,
+     "sparse_median_ms": 0.0047,
+     "mismatches": 0
+    },
+    {
+     "m": 8,
+     "queries": 15,
+     "dense_plan_bytes": 183,
+     "sparse_plan_bytes": 169,
+     "dense_median_ms": 0.0068,
+     "sparse_median_ms": 0.0045,
+     "mismatches": 0
+    }
+   ]
+  }
+ ],
+ "r290": [
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "A",
+   "primary_bytes": 360614,
+   "median_ms": 40.5205,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 307
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "B",
+   "primary_bytes": 360614,
+   "median_ms": 1.4022,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 307
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "C",
+   "primary_bytes": 699589,
+   "median_ms": 0.0069,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 307
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "D",
+   "primary_bytes": 699589,
+   "median_ms": 0.0021,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 307
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "E",
+   "primary_bytes": 181627,
+   "median_ms": 0.0101,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 307
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "F_freq",
+   "primary_bytes": 360858,
+   "median_ms": 2.2718,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 281
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 4,
+   "arm": "F_benefit",
+   "primary_bytes": 360879,
+   "median_ms": 1.4258,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 281
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "A",
+   "primary_bytes": 527683,
+   "median_ms": 57.498,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 314
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "B",
+   "primary_bytes": 527683,
+   "median_ms": 2.0032,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 314
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "C",
+   "primary_bytes": 1305347,
+   "median_ms": 0.0075,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 314
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "D",
+   "primary_bytes": 1305347,
+   "median_ms": 0.0017,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 314
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "E",
+   "primary_bytes": 204430,
+   "median_ms": 0.0097,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 314
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "F_freq",
+   "primary_bytes": 528043,
+   "median_ms": 3.5096,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 288
+  },
+  {
+   "history": "tz-64:africa",
+   "L": 8,
+   "arm": "F_benefit",
+   "primary_bytes": 528065,
+   "median_ms": 3.3461,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 288
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "A",
+   "primary_bytes": 1342596,
+   "median_ms": 194.3753,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 234
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "B",
+   "primary_bytes": 1342596,
+   "median_ms": 4.7971,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 234
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "C",
+   "primary_bytes": 2661916,
+   "median_ms": 0.0082,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 234
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "D",
+   "primary_bytes": 2661916,
+   "median_ms": 0.0021,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 234
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "E",
+   "primary_bytes": 509147,
+   "median_ms": 0.0148,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 234
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "F_freq",
+   "primary_bytes": 1342772,
+   "median_ms": 5.0135,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 233
+  },
+  {
+   "history": "tz-64:europe",
+   "L": 4,
+   "arm": "F_benefit",
+   "primary_bytes": 1342769,
+   "median_ms": 7.8938,
+   "compositions_wrong": 0,
+   "both_nonzero_versions": 233
+  }
+ ],
+ "field_note": "both_nonzero_versions is the archived 'overlap_bad' counter: versions where primary and secondary are both nonzero, which is legal and expected; exactness is compositions_wrong == 0"
+}

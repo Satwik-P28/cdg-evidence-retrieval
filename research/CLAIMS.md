@@ -28,3 +28,12 @@ strong as the evidence string beside it.
 World-class status, storage superiority, ranking completeness, authentication,
 update-cost improvement, cold-I/O behaviour, generalisation beyond AP, or any
 result for R273–R285.
+
+## R290 additions
+
+| # | Claim | Status | Evidence | Scope / caveat |
+|---|---|---|---|---|
+| C17 | True sparse dual plans return exactly the dense R270 copied counts on every measured cell, with smaller plans and less work. | E | 24 (history, m) cells, 0 mismatches; body bytes −66…−78%; `mul_add` 1083→26 at m=1 | CPython 4 + tz 2 histories, 64-revision windows; single queries |
+| C18 | Front-coded shared primary contexts (arm E) are 2–4× smaller and 180–450× faster than shared context scan (arm B), and exact. | E | R290 §7.2, 84 arm-cells with `compositions_wrong = 0` | primary kernel only; no total per-query figure |
+| C19 | Complete archives (source + catalog + 4 dual plans + E) are 34–57% smaller than contentless FTS5 over the same revisions. | E | R290 §7.3; `raw/r291-fts5-control.json` | FTS5 does not reproduce the project tokenizer's phrase semantics (6/30–6/40 agreement) |
+| C20 | Selective prefix materialization does not beat shared contexts. | X | arm F in every cell: 0.01–0.1% larger, 0.87–1.75× the median time | both rankings, dev/eval split |

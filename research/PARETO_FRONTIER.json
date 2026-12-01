@@ -79,6 +79,47 @@
       "median_ms": 0.767
     }
   ],
-  "changes_this_campaign": [],
-  "note": "Measured two-axis frontier only; untimed arms not classified. R254 shared-persist has storage-only measurements and no matched timing. Dual plan has no complete-archive measurement. No new benchmark was executed for this correction."
+  "changes_this_campaign": [
+    "R290 measured complete archives on a different corpus and appended them as a separate, explicitly non-comparable section; the inherited AP points above and their frontier are unchanged.",
+    "No inherited point was re-measured, re-classified or removed in this campaign."
+  ],
+  "per_corpus_r290": {
+    "status": "measured this campaign",
+    "comparable_to_points_above": false,
+    "why": "The points above are complete archives on the AP corpus under the R251 protocol. R290 measures 63-revision single-document archives on real Git histories, with primary-kernel latency only. Absolute bytes and kernel-only latency cannot be placed on those axes, so this section is kept separate.",
+    "corpus": "eggert/tz (africa, europe) and python/cpython Doc/reference, 64-revision windows",
+    "axes": {
+      "storage": "complete archive bytes: compressed source + catalog + four dual plans (m=1,2,4,8) + primary representation",
+      "time": "primary arm E median ms per query, resident, one thread; the dual kernel is excluded"
+    },
+    "points": [
+      {"name": "r290-complete-E-datamodel", "complete_bytes": 3175793, "primary_ms": 0.0056, "round": "R290"},
+      {"name": "r290-complete-E-expressions", "complete_bytes": 1825305, "primary_ms": 0.0086, "round": "R290"},
+      {"name": "r290-complete-E-lexical", "complete_bytes": 1048499, "primary_ms": 0.0040, "round": "R290"},
+      {"name": "r290-complete-E-simple_stmts", "complete_bytes": 923148, "primary_ms": 0.0044, "round": "R290"}
+    ],
+    "matched_baseline": {
+      "name": "fts5-contentless",
+      "detail": "fts5(body, content='') over the same revisions and reference, optimize applied; complete = source + index",
+      "complete_bytes": {
+        "datamodel": 7439937,
+        "expressions": 4168961,
+        "lexical_analysis": 1592285,
+        "simple_stmts": 1444318
+      },
+      "match_median_ms": {
+        "datamodel": 0.0642,
+        "expressions": 0.0478,
+        "lexical_analysis": 0.0245,
+        "simple_stmts": 0.0243
+      }
+    },
+    "not_measured": [
+      "tz complete archives (r291 stage cut by the deadline)",
+      "dual-kernel plus primary total per query",
+      "any batch size other than 1"
+    ],
+    "note": "R290 storage dominates the matched baseline on all four histories (34-57% smaller), but the baseline does not reproduce the project tokenizer's phrase semantics, and the two latency columns have different scopes. No latency border is claimed and no point here is ranked against the AP frontier."
+  },
+  "note": "Measured two-axis frontier only; untimed arms not classified. R254 shared-persist has storage-only measurements and no matched timing. Dual plan has no complete-archive measurement on the AP corpus. The per_corpus_r290 section is separate and must not be merged into frontier_storage_vs_time."
 }
