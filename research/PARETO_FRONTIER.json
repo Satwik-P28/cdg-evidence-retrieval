@@ -1,21 +1,84 @@
 {
-  "updated": "R272 checkpoint",
+  "updated": "Consolidation audit after R272",
   "status": "inherited, not re-measured",
-  "source": "research/round-251/raw/phasec-controls.json (complete archive vs index-only vs median query ms, AP 1000 revisions)",
-  "axes": {"storage": "complete archive bytes", "time": "median resident query ms"},
+  "source": "research/round-253/REPORT.md, research/round-251/raw/phasec-controls.json and timing-ap.json",
+  "axes": {
+    "storage": "complete archive bytes",
+    "time": "median resident query ms"
+  },
   "points": [
-    {"name": "transport", "complete_bytes": 1764121, "index_only_bytes": 744630, "median_ms": 3.1203, "round": "R251"},
-    {"name": "gap-comp", "complete_bytes": 1963428, "index_only_bytes": 935473, "median_ms": 2.8387, "round": "R251"},
-    {"name": "gap-dict", "complete_bytes": 2004380, "index_only_bytes": 976425, "median_ms": null, "round": "R251"},
-    {"name": "signed", "complete_bytes": 2102151, "index_only_bytes": 1074196, "median_ms": 3.8243, "round": "R251"},
-    {"name": "fts5-history", "complete_bytes": 2150259, "index_only_bytes": 1122304, "median_ms": 1.2313, "round": "R251"},
-    {"name": "r173-blocked-best-zstd", "complete_bytes": 2177676, "index_only_bytes": 1149721, "median_ms": 0.7670, "round": "R251"},
-    {"name": "gap-dedup", "complete_bytes": 2481778, "index_only_bytes": 1453823, "median_ms": null, "round": "R251"}
+    {
+      "name": "transport",
+      "complete_bytes": 1764121,
+      "index_only_bytes": 744630,
+      "median_ms": 3.1203,
+      "round": "R251"
+    },
+    {
+      "name": "gap-comp",
+      "complete_bytes": 1963428,
+      "index_only_bytes": 935473,
+      "median_ms": 2.8387,
+      "round": "R251"
+    },
+    {
+      "name": "gap-dict",
+      "complete_bytes": 2004380,
+      "index_only_bytes": 976425,
+      "median_ms": null,
+      "round": "R251"
+    },
+    {
+      "name": "signed",
+      "complete_bytes": 2102151,
+      "index_only_bytes": 1074196,
+      "median_ms": 3.8243,
+      "round": "R251"
+    },
+    {
+      "name": "fts5-history",
+      "complete_bytes": 2150259,
+      "index_only_bytes": 1122304,
+      "median_ms": 1.2313,
+      "round": "R251"
+    },
+    {
+      "name": "r173-blocked-best-zstd",
+      "complete_bytes": 2177676,
+      "index_only_bytes": 1149721,
+      "median_ms": 0.767,
+      "round": "R251"
+    },
+    {
+      "name": "gap-dedup",
+      "complete_bytes": 2481778,
+      "index_only_bytes": 1453823,
+      "median_ms": null,
+      "round": "R251"
+    }
   ],
   "frontier_storage_vs_time": [
-    {"name": "transport", "complete_bytes": 1764121, "median_ms": 3.1203},
-    {"name": "r173-blocked-best-zstd", "complete_bytes": 2177676, "median_ms": 0.7670}
+    {
+      "name": "transport",
+      "complete_bytes": 1764121,
+      "median_ms": 3.1203
+    },
+    {
+      "name": "gap-comp",
+      "complete_bytes": 1963428,
+      "median_ms": 2.8387
+    },
+    {
+      "name": "fts5-history",
+      "complete_bytes": 2150259,
+      "median_ms": 1.2313
+    },
+    {
+      "name": "r173-blocked-best-zstd",
+      "complete_bytes": 2177676,
+      "median_ms": 0.767
+    }
   ],
   "changes_this_campaign": [],
-  "note": "The dual slab plan has no complete-archive measurement (no source, no positional fallback, per-family per-m auxiliary files), so it is not a point on this frontier. R270 reports exactness and structural counts only."
+  "note": "Measured two-axis frontier only; untimed arms not classified. R254 shared-persist has storage-only measurements and no matched timing. Dual plan has no complete-archive measurement. No new benchmark was executed for this correction."
 }
