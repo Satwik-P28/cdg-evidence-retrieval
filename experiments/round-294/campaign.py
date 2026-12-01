@@ -1790,7 +1790,16 @@ def stage_report(args):
       "effects from codec effects.")
     A("3. **Per-block digest economics.** Measure the detection rate of a 16-byte "
       "per-block digest against the corruption classes that counts cannot see, and "
-      "price it against the 525,616 B it would add on git.")
+      "price it against the added bytes reported in §9.")
+    A("")
+    A("## 16. Provenance\n")
+    ci = load("ci.json") or {}
+    A(f"- artifacts generated at `{env()['git_head']}`")
+    A(f"- imported commits: " + ", ".join(f"{k} `{v[:12]}`" for k, v in IMPORTED.items()))
+    for r in (ci.get("runs") or []):
+        A(f"- CI `{r['workflow']}` on `{r['head_sha'][:8]}`: {r['conclusion']}")
+    if ci.get("note"):
+        A(f"- {ci['note']}")
     body = "\n".join(lines) + "\n"
     p = ROOT / "research" / "round-294" / "REPORT.md"
     p.parent.mkdir(parents=True, exist_ok=True)

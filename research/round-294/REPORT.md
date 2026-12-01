@@ -1,6 +1,6 @@
 # R294-R300: adaptive compressed temporal containers and strong baselines
 
-Generated from the raw artifacts in `research/round-294/raw/` at commit `349c331f79b0`. Every number below is read from a raw file; nothing is typed by hand.
+Generated from the raw artifacts in `research/round-294/raw/` at commit `d3bf8d73dbbb`. Every number below is read from a raw file; nothing is typed by hand.
 
 ## 1. Repository recovery and evidence import
 
@@ -255,4 +255,12 @@ The native FTS5 instance counter is therefore the strongest measured baseline on
 
 1. **Historical DF index encoding sweep.** Replace the packed document lists with a partitioned Elias-Fano or per-version bitmap representation and measure the exact superset-filter trade-off: the index is now the largest single charged component (165,900 B on git at this scale) and the only one whose size is not reduced by container choice.
 2. **Zstandard slab-32 vs container choice at matched complete archive.** The zstd slab variants were never timed with the historical index; a paired 30-repetition test at matched complete bytes would separate container effects from codec effects.
-3. **Per-block digest economics.** Measure the detection rate of a 16-byte per-block digest against the corruption classes that counts cannot see, and price it against the 525,616 B it would add on git.
+3. **Per-block digest economics.** Measure the detection rate of a 16-byte per-block digest against the corruption classes that counts cannot see, and price it against the added bytes reported in §9.
+
+## 16. Provenance
+
+- artifacts generated at `d3bf8d73dbbbbf086ae8a27e1bc9089c76feaf80`
+- imported commits: R293 `cd769653300b`, R290 `f380ef158fe3`, R292-FTS5 `909a4ce78929`
+- CI `CDG report and evidence consistency` on `d3bf8d73`: success
+- CI `CDG research checks` on `d3bf8d73`: success
+- job logs require authentication and were not read; only the conclusions reported by the API are recorded
