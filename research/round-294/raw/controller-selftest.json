@@ -1,0 +1,58 @@
+{
+  "schema": "cdg-r294-controller-selftest-v1",
+  "cases": [
+    {
+      "case": "reject_before_launch",
+      "remaining": 15.0,
+      "remaining_work": 0.0,
+      "reserve": 18.0,
+      "rejected": "launch-too-big: estimate 18.0s does not fit (remaining 15.0s, work 0.0s, reserve 18.0s)",
+      "charged_after": 45.0,
+      "pass": true
+    },
+    {
+      "case": "process_group_kill_on_exhaustion",
+      "budget": 2.0,
+      "charged": 1.015,
+      "exhausted": false,
+      "exhaustion_events": [
+        {
+          "stage": "overspending-child",
+          "reason": "budget",
+          "in_flight_cpu": 2.01,
+          "at": 1796156338.4
+        }
+      ],
+      "attempt": {
+        "cmd": [
+          "/workspace/chats/5abb02dc5c5b7c43f468c202/.venv/bin/python",
+          "-c",
+          "marker='cdg-r294-selftest-marker'\nimport os,time\nif os.fork()==0:\n    s=time.process_time()\n    while time.process_time()-s<60:\n        for i in range(5000): pass\n    os._exit(0)\nt=time.process_time()\nwhile time.process_time()-t<60:\n    for i in range(5000): pass\n"
+        ],
+        "estimate": 1.0,
+        "pid": 26595,
+        "killed": true,
+        "returncode": -9,
+        "wall_seconds": 1.42,
+        "children_cpu": 1.015,
+        "work_units": null,
+        "kill_reason": "budget"
+      },
+      "raised": null,
+      "worker_limit": 2,
+      "process_group_survivors": [],
+      "pass": true
+    },
+    {
+      "case": "persist_across_restart",
+      "charged_before": 0.015,
+      "charged_after_restart": 0.015,
+      "attempts_before": 1,
+      "attempts_after": 1,
+      "interruptions_seen": 1,
+      "failed_attempt_charged": true,
+      "pass": true
+    }
+  ],
+  "all_pass": true
+}

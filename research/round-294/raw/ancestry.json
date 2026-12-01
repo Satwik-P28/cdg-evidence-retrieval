@@ -1,0 +1,107 @@
+{
+  "environment": {
+    "git_head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "machine": "x86_64",
+    "nproc": 4,
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "workers": 2
+  },
+  "import": {
+    "R290": {
+      "exists": true,
+      "ref": "f380ef158fe36ed5c3aa105f50207558e1926e11",
+      "resolved": "f380ef158fe36ed5c3aa105f50207558e1926e11",
+      "subject": "R290: true sparse dual execution and primary-context factorization"
+    },
+    "R290_is_ancestor_of_R292": true,
+    "R292-FTS5": {
+      "exists": true,
+      "ref": "909a4ce78929bf8f30118c9251691149db579675",
+      "resolved": "909a4ce78929bf8f30118c9251691149db579675",
+      "subject": "R292: correct the FTS5 baseline and account for a complete archive"
+    },
+    "R292FTS5_integrated_here": true,
+    "R293": {
+      "exists": true,
+      "ref": "cd769653300b5a58699f29e5c6b7b5daab817da6",
+      "resolved": "cd769653300b5a58699f29e5c6b7b5daab817da6",
+      "subject": "R293: accounting-aware promotion gate for occupied-slab traversal"
+    },
+    "R293_integrated_here": true,
+    "artifacts": {
+      "R290": [
+        "research/round-290/REPORT.md",
+        "research/round-290/ERRATA.md",
+        "research/round-290/raw/r290-cpython-reference-64.json",
+        "experiments/round-290/primary.py"
+      ],
+      "R292-EVOLVE": [
+        "research/round-292/raw/campaign.json"
+      ],
+      "R292-FTS5": [
+        "research/round-292-fts5/REPORT.md",
+        "research/round-292-fts5/CORRECTION.md",
+        "research/round-292-fts5/raw/r292-timing-tz-europe.json",
+        "experiments/round-292/baseline292.py"
+      ],
+      "R293": [
+        "research/round-293/REPORT.md",
+        "research/round-293/PROTOCOL.md",
+        "research/round-293/raw/promotion.json",
+        "research/round-293/raw/timing.json",
+        "research/round-293/raw/verification.json"
+      ]
+    },
+    "artifacts_present": {
+      "R290": {
+        "experiments/round-290/primary.py": true,
+        "research/round-290/ERRATA.md": true,
+        "research/round-290/REPORT.md": true,
+        "research/round-290/raw/r290-cpython-reference-64.json": true
+      },
+      "R292-EVOLVE": {
+        "research/round-292/raw/campaign.json": true
+      },
+      "R292-FTS5": {
+        "experiments/round-292/baseline292.py": true,
+        "research/round-292-fts5/CORRECTION.md": true,
+        "research/round-292-fts5/REPORT.md": true,
+        "research/round-292-fts5/raw/r292-timing-tz-europe.json": true
+      },
+      "R293": {
+        "research/round-293/PROTOCOL.md": true,
+        "research/round-293/REPORT.md": true,
+        "research/round-293/raw/promotion.json": true,
+        "research/round-293/raw/timing.json": true,
+        "research/round-293/raw/verification.json": true
+      }
+    },
+    "merge_base_R293_R290": "9e3b220414164c46b9a752d26917cc2c1927b654",
+    "merge_commit": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "newer_commits": {
+      "R290_branch_after_f380ef1": [
+        "909a4ce R292: correct the FTS5 baseline and account for a complete archive",
+        "8e2575c R292 audit reference-row mismatch and record local exact counting probes"
+      ],
+      "R293_branch_after_cd76965": []
+    },
+    "protected": {
+      "origin/main": {
+        "expected": "bb459f302342194cb1fe4b2a9c9b8dd10e000d97",
+        "observed": "bb459f302342194cb1fe4b2a9c9b8dd10e000d97",
+        "unchanged": true
+      },
+      "origin/publication/acmse-2027": {
+        "expected": "54e9ac1",
+        "observed": "54e9ac1436f7b1a9630da6acb209999c138d4346",
+        "unchanged": true
+      }
+    },
+    "relocations": {
+      "research/round-292-fts5": "R292-FTS5 baseline/correction record moved here so it cannot overwrite the CDG-Evolve R292/raw"
+    }
+  },
+  "round": 294,
+  "stage": "ancestry"
+}

@@ -1,23 +1,57 @@
 {
-  "updated": "279e782340445032990eaaf62b779425ce6016a8",
-  "branch": "research/round-286-292-cate",
-  "head": "279e782340445032990eaaf62b779425ce6016a8",
+  "updated": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+  "branch": "research/round-294-300-integration",
+  "head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
   "main": "bb459f302342194cb1fe4b2a9c9b8dd10e000d97",
-  "publication": "54e9ac1 (untouched)",
+  "publication": "54e9ac1",
   "state": "research",
   "gold_findings": 0,
+  "rounds": [
+    "R286",
+    "R287",
+    "R288",
+    "R289",
+    "R290",
+    "R291",
+    "R292",
+    "R292-FTS5",
+    "R293",
+    "R294"
+  ],
   "open_alerts": [
     "CDG-286-FRAME-INTEGRITY",
     "CDG-287-CI-196",
     "CDG-288-REPORT-DRIFT",
     "CDG-289-BOUND",
-    "CDG-290-PROVENANCE"
+    "CDG-290-PROVENANCE",
+    "CDG-292-CATE",
+    "CDG-294-HEADDF-FALSE-NEGATIVE",
+    "CDG-294-PAIRED-LATENCY",
+    "CDG-294-DP-NONADDITIVE",
+    "CDG-294-SHARING",
+    "CDG-294-FTS5-NATIVE"
   ],
+  "budget": {
+    "total_cpu_seconds": 1062.138,
+    "verification_cpu_seconds": 241.566,
+    "verification_share": 0.2274,
+    "within_total": true,
+    "configurations": 38,
+    "aborted_attempts": 2,
+    "aborted_cpu_seconds": 0.594
+  },
+  "contracts": {
+    "all_history": "requires the historical DF index",
+    "active_set": "valid with the head-df index"
+  },
   "artifacts": {
     "alerts": "research/lab/discovery-alerts.jsonl",
     "frontier": "research/lab/pareto-frontier.json",
     "failures": "research/lab/critical-failures.json",
     "claims": "research/lab/claim-evidence-registry.json",
-    "benchmark": "research/round-291/bench/manifest.json"
+    "benchmark": "research/round-291/bench/manifest.json",
+    "r294_report": "research/round-294/REPORT.md",
+    "r294_protocol": "research/round-294/PROTOCOL.md",
+    "resource_ledger": "research/round-294/raw/resource-ledger.json"
   }
 }

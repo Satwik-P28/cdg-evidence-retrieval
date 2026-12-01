@@ -1,20 +1,25 @@
 {
-  "updated": "279e782340445032990eaaf62b779425ce6016a8",
+  "updated": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
   "rounds": [
-    "R286 integrity",
-    "R287 CI reproduction",
-    "R288 consistency",
-    "R289 bounds",
-    "R290 provenance",
-    "R291 benchmark freeze",
-    "R292 CATE pilot"
+    "R286",
+    "R287",
+    "R288",
+    "R289",
+    "R290",
+    "R291",
+    "R292",
+    "R292-FTS5",
+    "R293",
+    "R294"
   ],
-  "instances": 1170,
-  "kernel_failures": true,
-  "alerts": 6,
-  "gold": 0,
-  "verification": {
-    "theorems": "not re-run this pass",
-    "branch_control": "intact verifier PASS, 5 weakenings detected"
-  }
+  "r294": {
+    "containers_roundtrip_cases": 839,
+    "containers_roundtrip_failures": 0,
+    "native_fts5_edge_case_mismatches": {},
+    "genotype_space": 4200,
+    "pareto_points": 195,
+    "configurations": 38,
+    "cpu_seconds": 1062.138
+  },
+  "gold": 0
 }

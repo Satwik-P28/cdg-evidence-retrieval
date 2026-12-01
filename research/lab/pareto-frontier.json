@@ -1,5 +1,5 @@
 {
-  "updated": "279e782340445032990eaaf62b779425ce6016a8",
+  "updated": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
   "source": "research/round-251/raw/phasec-controls.json (storage/time) + R292 (work regret)",
   "storage_vs_latency": [
     {
@@ -50,6 +50,146 @@
       "index_only_bytes": 1453823,
       "median_ms": null,
       "round": "R251"
+    },
+    {
+      "name": "git/cont-adaptive",
+      "round": "R294",
+      "complete_bytes": 6404354,
+      "index_only_bytes": 3551980,
+      "median_ms": 0.0248,
+      "p95_ms": 3.876,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "git/fts5-native",
+      "round": "R294",
+      "complete_bytes": 5518870,
+      "index_only_bytes": 2666496,
+      "median_ms": 0.0378,
+      "p95_ms": 0.3335,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "git/occ-slab-w32-plain-raw",
+      "round": "R294",
+      "complete_bytes": 8528354,
+      "index_only_bytes": 5675980,
+      "median_ms": 0.0365,
+      "p95_ms": 7.6948,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "git/occ-slab-w32-plain-zstd",
+      "round": "R294",
+      "complete_bytes": 5895986,
+      "index_only_bytes": 3043612,
+      "median_ms": 0.0388,
+      "p95_ms": 8.8265,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "git/occ-slab-w64-plain-zstd",
+      "round": "R294",
+      "complete_bytes": 6249741,
+      "index_only_bytes": 3397367,
+      "median_ms": 0.037,
+      "p95_ms": 6.6896,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "git/pos-gapvar",
+      "round": "R294",
+      "complete_bytes": 6636714,
+      "index_only_bytes": 3784340,
+      "median_ms": 0.0438,
+      "p95_ms": 8.4524,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "git/r173-blocked-best-zstd",
+      "round": "R294",
+      "complete_bytes": 5535747,
+      "index_only_bytes": 2683373,
+      "median_ms": 0.042,
+      "p95_ms": 6.2824,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/cont-adaptive",
+      "round": "R294",
+      "complete_bytes": 1265308,
+      "index_only_bytes": 798353,
+      "median_ms": 0.0258,
+      "p95_ms": 1.9977,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/fts5-native",
+      "round": "R294",
+      "complete_bytes": 987147,
+      "index_only_bytes": 520192,
+      "median_ms": 0.0181,
+      "p95_ms": 0.1471,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/occ-slab-w32-plain-raw",
+      "round": "R294",
+      "complete_bytes": 1572763,
+      "index_only_bytes": 1105808,
+      "median_ms": 0.026,
+      "p95_ms": 3.2052,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/occ-slab-w32-plain-zstd",
+      "round": "R294",
+      "complete_bytes": 1251194,
+      "index_only_bytes": 784239,
+      "median_ms": 0.0259,
+      "p95_ms": 3.0097,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/occ-slab-w64-plain-zstd",
+      "round": "R294",
+      "complete_bytes": 1360807,
+      "index_only_bytes": 893852,
+      "median_ms": 0.0275,
+      "p95_ms": 2.7348,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/pos-gapvar",
+      "round": "R294",
+      "complete_bytes": 1320167,
+      "index_only_bytes": 853212,
+      "median_ms": 0.0574,
+      "p95_ms": 5.523,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
+    },
+    {
+      "name": "stdlib/r173-blocked-best-zstd",
+      "round": "R294",
+      "complete_bytes": 1135261,
+      "index_only_bytes": 668306,
+      "median_ms": 0.0403,
+      "p95_ms": 3.1454,
+      "mismatches_all_history": 0,
+      "contract": "all_history"
     }
   ],
   "candidate_pareto_work": [
@@ -66,5 +206,5 @@
       "hash": "279b1e8aa7a924f9"
     }
   ],
-  "note": "storage/latency frontier is inherited from R251 and not re-measured; the work frontier is the R292 dev result"
+  "note": "R251 points are inherited; R294 points are measured on the same git corpus with the historical DF index and 30 paired repetitions. Complete and index-only bytes are separate."
 }

@@ -1,0 +1,40 @@
+{
+  "attempts": [
+    {
+      "at": 1796156336.9,
+      "category": "screening",
+      "note": "synthetic prior work",
+      "seconds": 45.0,
+      "stage": null,
+      "used_after": 45.0
+    }
+  ],
+  "budget_cpu_seconds": 60.0,
+  "calibration": {},
+  "charged": {
+    "baseline": 0.0,
+    "calibration": 0.0,
+    "finalist": 0.0,
+    "recovery": 0.0,
+    "reporting": 0.0,
+    "screening": 45.0,
+    "verification": 0.0
+  },
+  "exhausted": false,
+  "exhaustion_events": [
+    {
+      "at": 1796156336.9,
+      "estimate": 18.0,
+      "reason": "rejected_before_launch",
+      "remaining": 15.0,
+      "remaining_work": 0.0,
+      "stage": "launch-too-big"
+    }
+  ],
+  "interruptions": 0,
+  "reserve_cpu_seconds": 18.0,
+  "reserve_share": 0.3,
+  "schema": "cdg-r294-resource-ledger-v1",
+  "stages": {},
+  "worker_limit": 2
+}

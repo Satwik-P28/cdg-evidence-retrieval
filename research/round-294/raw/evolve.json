@@ -1,0 +1,3103 @@
+{
+  "enumerate": {
+    "best": {
+      "blocks": 1,
+      "cost": 3766.0,
+      "genotype": {
+        "container_choice": "gapvar",
+        "intersection": "naive",
+        "materialization": "none",
+        "partition": "fixed:16",
+        "primary_context": "flat",
+        "sharing": "none",
+        "temporal_encoding": "runs"
+      },
+      "hash": "container_choice=gapvar|partition=fixed:16|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+      "query_units": 476,
+      "storage": 3290
+    },
+    "best_fixed_width": {
+      "cost": 3766.0,
+      "hash": "container_choice=gapvar|partition=fixed:16|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none"
+    },
+    "cpu_seconds_per_evaluation": 0.000308,
+    "diversity": 4200,
+    "evaluations": 4200,
+    "feasible": 4200,
+    "improvement_per_cpu_second": 0.0,
+    "improvement_vs_best_fixed_width": 0.0,
+    "method": "enumerate",
+    "pareto": [
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=fixed:16|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=dp:None|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=dp:None|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=approx:4|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=fixed:16|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=dp:None|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "compact",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=compact|partition=approx:4|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=fixed:16|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=dp:None|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=naive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=naive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=two_pointer|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=gallop|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=gallop|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "gallop",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=gallop|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=adaptive|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=adaptive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "adaptive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=adaptive|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=skip|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=skip|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      },
+      {
+        "cost": 57019.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "skip",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=skip|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56760
+      }
+    ],
+    "seconds": 1.294,
+    "space_size": 4200
+  },
+  "genotype_fields": {
+    "container_choice": [
+      "gapvar",
+      "packed",
+      "run",
+      "bitmap",
+      "eliasfano",
+      "all",
+      "compact"
+    ],
+    "intersection": [
+      "naive",
+      "two_pointer",
+      "gallop",
+      "adaptive",
+      "skip"
+    ],
+    "materialization": [
+      "none",
+      "counts"
+    ],
+    "partition": [
+      "fixed:4",
+      "fixed:8",
+      "fixed:16",
+      "dp:None",
+      "approx:4"
+    ],
+    "primary_context": [
+      "flat",
+      "grouped"
+    ],
+    "sharing": [
+      "none",
+      "dedup"
+    ],
+    "temporal_encoding": [
+      "runs",
+      "bitmap",
+      "deltas"
+    ]
+  },
+  "improvement_per_cpu_second": {
+    "enumerate": 0.0,
+    "random": 0.0
+  },
+  "note": "costs are a model over serialised bytes and workload touches; finalists are re-measured in Stage C/D",
+  "random": {
+    "best": {
+      "blocks": 1,
+      "cost": 3766.0,
+      "genotype": {
+        "container_choice": "all",
+        "intersection": "two_pointer",
+        "materialization": "none",
+        "partition": "fixed:16",
+        "primary_context": "flat",
+        "sharing": "none",
+        "temporal_encoding": "deltas"
+      },
+      "hash": "container_choice=all|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+      "query_units": 476,
+      "storage": 3290
+    },
+    "best_fixed_width": {
+      "cost": 3766.0,
+      "hash": "container_choice=all|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none"
+    },
+    "cpu_seconds_per_evaluation": 0.00714,
+    "diversity": 118,
+    "evaluations": 120,
+    "feasible": 120,
+    "improvement_per_cpu_second": 0.0,
+    "improvement_vs_best_fixed_width": 0.0,
+    "method": "random",
+    "pareto": [
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "all",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "fixed:16",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=all|partition=fixed:16|intersection=two_pointer|temporal_encoding=deltas|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 3766.0,
+        "genotype": {
+          "container_choice": "gapvar",
+          "intersection": "two_pointer",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "runs"
+        },
+        "hash": "container_choice=gapvar|partition=approx:4|intersection=two_pointer|temporal_encoding=runs|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 476,
+        "storage": 3290
+      },
+      {
+        "cost": 4094.0,
+        "genotype": {
+          "container_choice": "packed",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "approx:4",
+          "primary_context": "flat",
+          "sharing": "none",
+          "temporal_encoding": "bitmap"
+        },
+        "hash": "container_choice=packed|partition=approx:4|intersection=naive|temporal_encoding=bitmap|primary_context=flat|sharing=none|materialization=none",
+        "query_units": 433,
+        "storage": 3661
+      },
+      {
+        "cost": 57147.0,
+        "genotype": {
+          "container_choice": "bitmap",
+          "intersection": "naive",
+          "materialization": "none",
+          "partition": "dp:None",
+          "primary_context": "grouped",
+          "sharing": "none",
+          "temporal_encoding": "deltas"
+        },
+        "hash": "container_choice=bitmap|partition=dp:None|intersection=naive|temporal_encoding=deltas|primary_context=grouped|sharing=none|materialization=none",
+        "query_units": 259,
+        "storage": 56888
+      }
+    ],
+    "seconds": 0.857,
+    "space_size": 4200
+  },
+  "round": 294,
+  "space_size": 4200,
+  "stage": "evolve"
+}
