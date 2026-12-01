@@ -50,7 +50,9 @@ the choice must be measured per history.
 Median regret is 1.0 but the tail is 5× at p95 and 33× at max, at 2–40 µs per
 query. The measurement scale is below the resolution at which the selector's
 estimates matter, and only `touched`/`visited` carry query information. Recorded
-as a null result, not as a tuned selector.
+as a null result, not as a tuned selector. **Erratum R288:** this entry previously
+said the selector under-picked the differential kernel; the committed artifact shows it
+over-selects it (460 picks against an oracle of 151 at m=1). The null verdict stands.
 
 ## F8 — Persistent coverage-vector tree (R267, inherited)
 
