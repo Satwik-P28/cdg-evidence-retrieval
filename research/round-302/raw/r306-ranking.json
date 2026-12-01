@@ -1,0 +1,2984 @@
+{
+ "provenance": "experiments/round-302/ranking302.py; tz-full window; real commit dates; as-of candidate sets; independent oracle",
+ "result": {
+  "fixture": {
+   "manifest": "research/round-290/raw/manifest-tz-full.json",
+   "window": 64,
+   "revisions": 192,
+   "documents": [
+    "africa",
+    "europe",
+    "northamerica"
+   ],
+   "first_date": "2018-11-01T10:47:57-07:00",
+   "last_date": "2026-11-23T16:26:34-05:00",
+   "cutoffs": [
+    "2019-01-01T00:00:00+00:00",
+    "2020-01-01T00:00:00+00:00",
+    "2021-01-01T00:00:00+00:00",
+    "2022-01-01T00:00:00+00:00",
+    "2023-01-01T00:00:00+00:00",
+    "2024-01-01T00:00:00+00:00",
+    "2025-01-01T00:00:00+00:00",
+    "2026-01-01T00:00:00+00:00",
+    "2026-11-23T16:26:34-05:00"
+   ]
+  },
+  "date_verification": [
+   {
+    "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+    "manifest": "2018-11-01T10:47:57-07:00",
+    "author": "2018-11-01T10:47:57-07:00",
+    "committer": "2018-11-01T10:47:57-07:00",
+    "match": true
+   },
+   {
+    "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+    "manifest": "2018-12-29T15:46:40-08:00",
+    "author": "2018-12-29T15:46:40-08:00",
+    "committer": "2018-12-29T15:48:00-08:00",
+    "match": true
+   },
+   {
+    "commit": "12b48faf10c265ee3ea1aad8cdb5c8239eea65a0",
+    "manifest": "2023-03-07T20:00:01-08:00",
+    "author": "2023-03-07T20:00:01-08:00",
+    "committer": "2023-03-07T20:00:17-08:00",
+    "match": true
+   },
+   {
+    "commit": "1dd5133c04707a454e275032f6264b03f267638b",
+    "manifest": "2023-03-09T14:52:12-08:00",
+    "author": "2023-03-09T14:52:12-08:00",
+    "committer": "2023-03-13T12:46:56-07:00",
+    "match": true
+   },
+   {
+    "commit": "eb40bc6612b3865f42c4f1d4e4258fe0b067e47b",
+    "manifest": "2026-11-08T22:26:42-08:00",
+    "author": "2026-11-08T22:26:42-08:00",
+    "committer": "2026-11-08T22:28:53-08:00",
+    "match": true
+   },
+   {
+    "commit": "d76b81c01f3f142162164cff3cc8f04fe2c43230",
+    "manifest": "2026-11-23T16:26:34-05:00",
+    "author": "2026-11-23T16:26:34-05:00",
+    "committer": "2026-11-23T16:26:34-05:00",
+    "match": true
+   }
+  ],
+  "queries": [
+   [
+    "edition"
+   ],
+   [
+    "edition",
+    "san"
+   ],
+   [
+    "edition",
+    "san",
+    "diego"
+   ],
+   [
+    "edition",
+    "san",
+    "diego",
+    "acs"
+   ],
+   [
+    "edit",
+    "the",
+    "file",
+    "and",
+    "please",
+    "send",
+    "any",
+    "changes"
+   ],
+   [
+    "zzqabsentr306"
+   ]
+  ],
+  "checks": {
+   "cells": 54,
+   "documents_wrong": 0,
+   "versions_wrong": 0,
+   "oracle": "slice-compared term frequency, independently computed df/avgdl and a separate BM25 code path"
+  },
+  "latency_ms": {
+   "documents": {
+    "n": 270,
+    "median": 0.0093049998213246,
+    "mean": 0.012638055529721358,
+    "p95": 0.04520999937085435,
+    "p99": 0.05663999945682008,
+    "max": 0.11093100056314142,
+    "min": 0.0012000000424450263
+   },
+   "versions": {
+    "n": 270,
+    "median": 0.17941000032806187,
+    "mean": 0.5014430185231807,
+    "p95": 2.332151000700833,
+    "p99": 4.0777009999146685,
+    "max": 6.707642000037595,
+    "min": 0.0021500000002561137
+   }
+  },
+  "distinction": "documents = one latest valid revision per document at the cutoff; versions = every available revision, so a document may appear more than once",
+  "cells": [
+   {
+    "cutoff": "2019-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 9901.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 3,
+     "ranked": 3,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.1337756573671284
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.13352585151963464
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.1332935396585519
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 9858.0,
+      "idf": 0.13353139262452257
+     }
+    }
+   },
+   {
+    "cutoff": "2019-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 9901.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 3,
+     "ranked": 3,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.1337756573671284
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.13352585151963464
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.1332935396585519
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 9858.0,
+      "idf": 0.13353139262452257
+     }
+    }
+   },
+   {
+    "cutoff": "2019-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 9901.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 3,
+     "ranked": 3,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.1337756573671284
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.13352585151963464
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.1332935396585519
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 9858.0,
+      "idf": 0.13353139262452257
+     }
+    }
+   },
+   {
+    "cutoff": "2019-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 9901.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 3,
+     "ranked": 3,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.1337756573671284
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.13352585151963464
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.1332935396585519
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 9858.0,
+      "idf": 0.13353139262452257
+     }
+    }
+   },
+   {
+    "cutoff": "2019-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 9901.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 3,
+     "ranked": 3,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.1337756573671284
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.13352585151963464
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.1332935396585519
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 9858.0,
+      "idf": 0.13353139262452257
+     }
+    }
+   },
+   {
+    "cutoff": "2019-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 1,
+      "df": 0,
+      "avgdl": 9901.0,
+      "idf": 1.3862943611198906
+     }
+    },
+    "versions": {
+     "candidates": 3,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 3,
+      "df": 0,
+      "avgdl": 9858.0,
+      "idf": 2.0794415416798357
+     }
+    }
+   },
+   {
+    "cutoff": "2020-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "92c49ba8eba51df4f0ac09d5e62630e6b86b0b28",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 10976.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 10,
+     "ranked": 10,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.047298317683234815
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.04721189781810941
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.04713152371361984
+      }
+     ],
+     "stats": {
+      "n": 10,
+      "df": 10,
+      "avgdl": 10225.3,
+      "idf": 0.04652001563489291
+     }
+    }
+   },
+   {
+    "cutoff": "2020-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "92c49ba8eba51df4f0ac09d5e62630e6b86b0b28",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 10976.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 10,
+     "ranked": 10,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.047298317683234815
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.04721189781810941
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.04713152371361984
+      }
+     ],
+     "stats": {
+      "n": 10,
+      "df": 10,
+      "avgdl": 10225.3,
+      "idf": 0.04652001563489291
+     }
+    }
+   },
+   {
+    "cutoff": "2020-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "92c49ba8eba51df4f0ac09d5e62630e6b86b0b28",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 10976.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 10,
+     "ranked": 10,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.047298317683234815
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.04721189781810941
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.04713152371361984
+      }
+     ],
+     "stats": {
+      "n": 10,
+      "df": 10,
+      "avgdl": 10225.3,
+      "idf": 0.04652001563489291
+     }
+    }
+   },
+   {
+    "cutoff": "2020-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "92c49ba8eba51df4f0ac09d5e62630e6b86b0b28",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 10976.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 10,
+     "ranked": 10,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.047298317683234815
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.04721189781810941
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.04713152371361984
+      }
+     ],
+     "stats": {
+      "n": 10,
+      "df": 10,
+      "avgdl": 10225.3,
+      "idf": 0.04652001563489291
+     }
+    }
+   },
+   {
+    "cutoff": "2020-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "92c49ba8eba51df4f0ac09d5e62630e6b86b0b28",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 10976.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 10,
+     "ranked": 10,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.047298317683234815
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.04721189781810941
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.04713152371361984
+      }
+     ],
+     "stats": {
+      "n": 10,
+      "df": 10,
+      "avgdl": 10225.3,
+      "idf": 0.04652001563489291
+     }
+    }
+   },
+   {
+    "cutoff": "2020-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 1,
+      "df": 0,
+      "avgdl": 10976.0,
+      "idf": 1.3862943611198906
+     }
+    },
+    "versions": {
+     "candidates": 10,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 10,
+      "df": 0,
+      "avgdl": 10225.3,
+      "idf": 3.091042453358316
+     }
+    }
+   },
+   {
+    "cutoff": "2021-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "316c1598e166e15c27fe611cacd81aeada2a836d",
+       "tf": 3,
+       "score": 0.4520718281385128
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 12555.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 23,
+     "ranked": 23,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "0415d0e5f8266ff67dfd8204ee4fb1ad0ce1d5cf",
+       "tf": 3,
+       "score": 0.032520799408403175
+      },
+      {
+       "doc": "africa",
+       "commit": "6e7558f1905deb07842fa329c54e0788914138aa",
+       "tf": 3,
+       "score": 0.032520799408403175
+      },
+      {
+       "doc": "africa",
+       "commit": "7cc6d7c00e29399e7fd158c49706165dcfe9b664",
+       "tf": 3,
+       "score": 0.032520799408403175
+      }
+     ],
+     "stats": {
+      "n": 23,
+      "df": 23,
+      "avgdl": 10972.347826086956,
+      "idf": 0.021053409197832263
+     }
+    }
+   },
+   {
+    "cutoff": "2021-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "316c1598e166e15c27fe611cacd81aeada2a836d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 12555.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 23,
+     "ranked": 23,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.022003696431374082
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.021965180468010385
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.021929353691952334
+      }
+     ],
+     "stats": {
+      "n": 23,
+      "df": 23,
+      "avgdl": 10972.347826086956,
+      "idf": 0.021053409197832263
+     }
+    }
+   },
+   {
+    "cutoff": "2021-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "316c1598e166e15c27fe611cacd81aeada2a836d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 12555.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 23,
+     "ranked": 23,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.022003696431374082
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.021965180468010385
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.021929353691952334
+      }
+     ],
+     "stats": {
+      "n": 23,
+      "df": 23,
+      "avgdl": 10972.347826086956,
+      "idf": 0.021053409197832263
+     }
+    }
+   },
+   {
+    "cutoff": "2021-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "316c1598e166e15c27fe611cacd81aeada2a836d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 12555.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 23,
+     "ranked": 23,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.022003696431374082
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.021965180468010385
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.021929353691952334
+      }
+     ],
+     "stats": {
+      "n": 23,
+      "df": 23,
+      "avgdl": 10972.347826086956,
+      "idf": 0.021053409197832263
+     }
+    }
+   },
+   {
+    "cutoff": "2021-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 1,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "316c1598e166e15c27fe611cacd81aeada2a836d",
+       "tf": 1,
+       "score": 0.28768207245178085
+      }
+     ],
+     "stats": {
+      "n": 1,
+      "df": 1,
+      "avgdl": 12555.0,
+      "idf": 0.28768207245178085
+     }
+    },
+    "versions": {
+     "candidates": 23,
+     "ranked": 23,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.022003696431374082
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.021965180468010385
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.021929353691952334
+      }
+     ],
+     "stats": {
+      "n": 23,
+      "df": 23,
+      "avgdl": 10972.347826086956,
+      "idf": 0.021053409197832263
+     }
+    }
+   },
+   {
+    "cutoff": "2021-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 1,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 1,
+      "df": 0,
+      "avgdl": 12555.0,
+      "idf": 1.3862943611198906
+     }
+    },
+    "versions": {
+     "candidates": 23,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 23,
+      "df": 0,
+      "avgdl": 10972.347826086956,
+      "idf": 3.871201010907891
+     }
+    }
+   },
+   {
+    "cutoff": "2022-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 2,
+     "ranked": 2,
+     "header": [
+      {
+       "doc": "europe",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 6,
+       "score": 0.3152062000096292
+      },
+      {
+       "doc": "africa",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.22727480160497768
+      }
+     ],
+     "stats": {
+      "n": 2,
+      "df": 2,
+      "avgdl": 23111.0,
+      "idf": 0.1823215567939546
+     }
+    },
+    "versions": {
+     "candidates": 40,
+     "ranked": 40,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "0415d0e5f8266ff67dfd8204ee4fb1ad0ce1d5cf",
+       "tf": 3,
+       "score": 0.020245499241803314
+      },
+      {
+       "doc": "africa",
+       "commit": "6e7558f1905deb07842fa329c54e0788914138aa",
+       "tf": 3,
+       "score": 0.020245499241803314
+      },
+      {
+       "doc": "africa",
+       "commit": "7cc6d7c00e29399e7fd158c49706165dcfe9b664",
+       "tf": 3,
+       "score": 0.020245499241803314
+      }
+     ],
+     "stats": {
+      "n": 40,
+      "df": 40,
+      "avgdl": 15246.625,
+      "idf": 0.012270092591814401
+     }
+    }
+   },
+   {
+    "cutoff": "2022-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 2,
+     "ranked": 2,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.22727480160497768
+      },
+      {
+       "doc": "europe",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.15221464575084706
+      }
+     ],
+     "stats": {
+      "n": 2,
+      "df": 2,
+      "avgdl": 23111.0,
+      "idf": 0.1823215567939546
+     }
+    },
+    "versions": {
+     "candidates": 40,
+     "ranked": 40,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.014363851907281913
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.014343577918607743
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.014324707097055158
+      }
+     ],
+     "stats": {
+      "n": 40,
+      "df": 40,
+      "avgdl": 15246.625,
+      "idf": 0.012270092591814401
+     }
+    }
+   },
+   {
+    "cutoff": "2022-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 2,
+     "ranked": 2,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.22727480160497768
+      },
+      {
+       "doc": "europe",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.15221464575084706
+      }
+     ],
+     "stats": {
+      "n": 2,
+      "df": 2,
+      "avgdl": 23111.0,
+      "idf": 0.1823215567939546
+     }
+    },
+    "versions": {
+     "candidates": 40,
+     "ranked": 40,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.014363851907281913
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.014343577918607743
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.014324707097055158
+      }
+     ],
+     "stats": {
+      "n": 40,
+      "df": 40,
+      "avgdl": 15246.625,
+      "idf": 0.012270092591814401
+     }
+    }
+   },
+   {
+    "cutoff": "2022-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 2,
+     "ranked": 2,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.22727480160497768
+      },
+      {
+       "doc": "europe",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.15221464575084706
+      }
+     ],
+     "stats": {
+      "n": 2,
+      "df": 2,
+      "avgdl": 23111.0,
+      "idf": 0.1823215567939546
+     }
+    },
+    "versions": {
+     "candidates": 40,
+     "ranked": 40,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.014363851907281913
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.014343577918607743
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.014324707097055158
+      }
+     ],
+     "stats": {
+      "n": 40,
+      "df": 40,
+      "avgdl": 15246.625,
+      "idf": 0.012270092591814401
+     }
+    }
+   },
+   {
+    "cutoff": "2022-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 2,
+     "ranked": 2,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.22727480160497768
+      },
+      {
+       "doc": "europe",
+       "commit": "b0c24fad4488a75433416d24682530596bf3a13a",
+       "tf": 1,
+       "score": 0.15221464575084706
+      }
+     ],
+     "stats": {
+      "n": 2,
+      "df": 2,
+      "avgdl": 23111.0,
+      "idf": 0.1823215567939546
+     }
+    },
+    "versions": {
+     "candidates": 40,
+     "ranked": 40,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.014363851907281913
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.014343577918607743
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.014324707097055158
+      }
+     ],
+     "stats": {
+      "n": 40,
+      "df": 40,
+      "avgdl": 15246.625,
+      "idf": 0.012270092591814401
+     }
+    }
+   },
+   {
+    "cutoff": "2022-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 2,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 2,
+      "df": 0,
+      "avgdl": 23111.0,
+      "idf": 1.791759469228055
+     }
+    },
+    "versions": {
+     "candidates": 40,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 40,
+      "df": 0,
+      "avgdl": 15246.625,
+      "idf": 4.406719247264253
+     }
+    }
+   },
+   {
+    "cutoff": "2023-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "9509739d65097d8a8c8e4c21cb9e65f721fccde2",
+       "tf": 9,
+       "score": 0.2543944908587311
+      },
+      {
+       "doc": "europe",
+       "commit": "6860c893d62fab73354ad467e939604456cfd0a6",
+       "tf": 5,
+       "score": 0.2266230047170662
+      },
+      {
+       "doc": "africa",
+       "commit": "0e1616ec0acf5dba89f9f49ba382179b5a8d0d93",
+       "tf": 1,
+       "score": 0.17024632711277618
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24095.0,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 88,
+     "ranked": 88,
+     "top": [
+      {
+       "doc": "northamerica",
+       "commit": "45ee615e8ff216d253a02760c0e2f036e874d1a6",
+       "tf": 9,
+       "score": 0.010648562207170212
+      },
+      {
+       "doc": "northamerica",
+       "commit": "3609abf3eb3ebb18f29aa5888a4098dc263c4483",
+       "tf": 9,
+       "score": 0.01064852118820921
+      },
+      {
+       "doc": "northamerica",
+       "commit": "9c0117326f4035891d44abfc3d41fd35c64fd9e4",
+       "tf": 9,
+       "score": 0.01064852118820921
+      }
+     ],
+     "stats": {
+      "n": 88,
+      "df": 88,
+      "avgdl": 22303.352272727272,
+      "idf": 0.005633817718256064
+     }
+    }
+   },
+   {
+    "cutoff": "2023-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "9509739d65097d8a8c8e4c21cb9e65f721fccde2",
+       "tf": 2,
+       "score": 0.17316191543767895
+      },
+      {
+       "doc": "africa",
+       "commit": "0e1616ec0acf5dba89f9f49ba382179b5a8d0d93",
+       "tf": 1,
+       "score": 0.17024632711277618
+      },
+      {
+       "doc": "europe",
+       "commit": "6860c893d62fab73354ad467e939604456cfd0a6",
+       "tf": 1,
+       "score": 0.11838612474612718
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24095.0,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 88,
+     "ranked": 88,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.007307926981479535
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.007300111008115145
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.007292831168562604
+      }
+     ],
+     "stats": {
+      "n": 88,
+      "df": 88,
+      "avgdl": 22303.352272727272,
+      "idf": 0.005633817718256064
+     }
+    }
+   },
+   {
+    "cutoff": "2023-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "9509739d65097d8a8c8e4c21cb9e65f721fccde2",
+       "tf": 2,
+       "score": 0.17316191543767895
+      },
+      {
+       "doc": "africa",
+       "commit": "0e1616ec0acf5dba89f9f49ba382179b5a8d0d93",
+       "tf": 1,
+       "score": 0.17024632711277618
+      },
+      {
+       "doc": "europe",
+       "commit": "6860c893d62fab73354ad467e939604456cfd0a6",
+       "tf": 1,
+       "score": 0.11838612474612718
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24095.0,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 88,
+     "ranked": 88,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.007307926981479535
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.007300111008115145
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.007292831168562604
+      }
+     ],
+     "stats": {
+      "n": 88,
+      "df": 88,
+      "avgdl": 22303.352272727272,
+      "idf": 0.005633817718256064
+     }
+    }
+   },
+   {
+    "cutoff": "2023-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "9509739d65097d8a8c8e4c21cb9e65f721fccde2",
+       "tf": 2,
+       "score": 0.17316191543767895
+      },
+      {
+       "doc": "africa",
+       "commit": "0e1616ec0acf5dba89f9f49ba382179b5a8d0d93",
+       "tf": 1,
+       "score": 0.17024632711277618
+      },
+      {
+       "doc": "europe",
+       "commit": "6860c893d62fab73354ad467e939604456cfd0a6",
+       "tf": 1,
+       "score": 0.11838612474612718
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24095.0,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 88,
+     "ranked": 88,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.007307926981479535
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.007300111008115145
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.007292831168562604
+      }
+     ],
+     "stats": {
+      "n": 88,
+      "df": 88,
+      "avgdl": 22303.352272727272,
+      "idf": 0.005633817718256064
+     }
+    }
+   },
+   {
+    "cutoff": "2023-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "0e1616ec0acf5dba89f9f49ba382179b5a8d0d93",
+       "tf": 1,
+       "score": 0.17024632711277618
+      },
+      {
+       "doc": "northamerica",
+       "commit": "9509739d65097d8a8c8e4c21cb9e65f721fccde2",
+       "tf": 1,
+       "score": 0.12276190643371179
+      },
+      {
+       "doc": "europe",
+       "commit": "6860c893d62fab73354ad467e939604456cfd0a6",
+       "tf": 1,
+       "score": 0.11838612474612718
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24095.0,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 88,
+     "ranked": 88,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.007307926981479535
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.007300111008115145
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.007292831168562604
+      }
+     ],
+     "stats": {
+      "n": 88,
+      "df": 88,
+      "avgdl": 22303.352272727272,
+      "idf": 0.005633817718256064
+     }
+    }
+   },
+   {
+    "cutoff": "2023-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 3,
+      "df": 0,
+      "avgdl": 24095.0,
+      "idf": 2.0794415416798357
+     }
+    },
+    "versions": {
+     "candidates": 88,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 88,
+      "df": 0,
+      "avgdl": 22303.352272727272,
+      "idf": 5.181783550292085
+     }
+    }
+   },
+   {
+    "cutoff": "2024-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2efb6fce81a0f626a9009fbdfba7bd50e6f84c13",
+       "tf": 9,
+       "score": 0.25443628747053
+      },
+      {
+       "doc": "europe",
+       "commit": "d1c462fae23386330215c31e872f9341c9128c47",
+       "tf": 5,
+       "score": 0.22656566603322953
+      },
+      {
+       "doc": "africa",
+       "commit": "861b58589c66b1db6aedbae70961446d86b6f808",
+       "tf": 1,
+       "score": 0.17023972061378267
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24167.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 110,
+     "ranked": 110,
+     "top": [
+      {
+       "doc": "northamerica",
+       "commit": "45ee615e8ff216d253a02760c0e2f036e874d1a6",
+       "tf": 9,
+       "score": 0.008530356342121776
+      },
+      {
+       "doc": "northamerica",
+       "commit": "3609abf3eb3ebb18f29aa5888a4098dc263c4483",
+       "tf": 9,
+       "score": 0.008530323394046847
+      },
+      {
+       "doc": "northamerica",
+       "commit": "9c0117326f4035891d44abfc3d41fd35c64fd9e4",
+       "tf": 9,
+       "score": 0.008530323394046847
+      }
+     ],
+     "stats": {
+      "n": 110,
+      "df": 110,
+      "avgdl": 22235.80909090909,
+      "idf": 0.004514680354526613
+     }
+    }
+   },
+   {
+    "cutoff": "2024-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2efb6fce81a0f626a9009fbdfba7bd50e6f84c13",
+       "tf": 2,
+       "score": 0.17324909008171538
+      },
+      {
+       "doc": "africa",
+       "commit": "861b58589c66b1db6aedbae70961446d86b6f808",
+       "tf": 1,
+       "score": 0.17023972061378267
+      },
+      {
+       "doc": "europe",
+       "commit": "d1c462fae23386330215c31e872f9341c9128c47",
+       "tf": 1,
+       "score": 0.11830791979364924
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24167.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 110,
+     "ranked": 110,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005852083165446445
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005845809699260435
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.00583996658725769
+      }
+     ],
+     "stats": {
+      "n": 110,
+      "df": 110,
+      "avgdl": 22235.80909090909,
+      "idf": 0.004514680354526613
+     }
+    }
+   },
+   {
+    "cutoff": "2024-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2efb6fce81a0f626a9009fbdfba7bd50e6f84c13",
+       "tf": 2,
+       "score": 0.17324909008171538
+      },
+      {
+       "doc": "africa",
+       "commit": "861b58589c66b1db6aedbae70961446d86b6f808",
+       "tf": 1,
+       "score": 0.17023972061378267
+      },
+      {
+       "doc": "europe",
+       "commit": "d1c462fae23386330215c31e872f9341c9128c47",
+       "tf": 1,
+       "score": 0.11830791979364924
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24167.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 110,
+     "ranked": 110,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005852083165446445
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005845809699260435
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.00583996658725769
+      }
+     ],
+     "stats": {
+      "n": 110,
+      "df": 110,
+      "avgdl": 22235.80909090909,
+      "idf": 0.004514680354526613
+     }
+    }
+   },
+   {
+    "cutoff": "2024-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2efb6fce81a0f626a9009fbdfba7bd50e6f84c13",
+       "tf": 2,
+       "score": 0.17324909008171538
+      },
+      {
+       "doc": "africa",
+       "commit": "861b58589c66b1db6aedbae70961446d86b6f808",
+       "tf": 1,
+       "score": 0.17023972061378267
+      },
+      {
+       "doc": "europe",
+       "commit": "d1c462fae23386330215c31e872f9341c9128c47",
+       "tf": 1,
+       "score": 0.11830791979364924
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24167.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 110,
+     "ranked": 110,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005852083165446445
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005845809699260435
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.00583996658725769
+      }
+     ],
+     "stats": {
+      "n": 110,
+      "df": 110,
+      "avgdl": 22235.80909090909,
+      "idf": 0.004514680354526613
+     }
+    }
+   },
+   {
+    "cutoff": "2024-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "861b58589c66b1db6aedbae70961446d86b6f808",
+       "tf": 1,
+       "score": 0.17023972061378267
+      },
+      {
+       "doc": "northamerica",
+       "commit": "2efb6fce81a0f626a9009fbdfba7bd50e6f84c13",
+       "tf": 1,
+       "score": 0.12284955282493681
+      },
+      {
+       "doc": "europe",
+       "commit": "d1c462fae23386330215c31e872f9341c9128c47",
+       "tf": 1,
+       "score": 0.11830791979364924
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 24167.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 110,
+     "ranked": 110,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005852083165446445
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005845809699260435
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.00583996658725769
+      }
+     ],
+     "stats": {
+      "n": 110,
+      "df": 110,
+      "avgdl": 22235.80909090909,
+      "idf": 0.004514680354526613
+     }
+    }
+   },
+   {
+    "cutoff": "2024-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 3,
+      "df": 0,
+      "avgdl": 24167.333333333332,
+      "idf": 2.0794415416798357
+     }
+    },
+    "versions": {
+     "candidates": 110,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 110,
+      "df": 0,
+      "avgdl": 22235.80909090909,
+      "idf": 5.402677381872279
+     }
+    }
+   },
+   {
+    "cutoff": "2025-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "81bab74a7fb7abab069c0d8b392e98af7a7ef37f",
+       "tf": 9,
+       "score": 0.25478636086617185
+      },
+      {
+       "doc": "europe",
+       "commit": "3a83f10003623b742dc2b79e155da7af05f66911",
+       "tf": 5,
+       "score": 0.2256912219134776
+      },
+      {
+       "doc": "africa",
+       "commit": "43450cbf86f8219750e328ed598dd2f8782b9f3f",
+       "tf": 1,
+       "score": 0.1713160245106396
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25135.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 129,
+     "ranked": 129,
+     "top": [
+      {
+       "doc": "northamerica",
+       "commit": "45ee615e8ff216d253a02760c0e2f036e874d1a6",
+       "tf": 9,
+       "score": 0.0072999893076029125
+      },
+      {
+       "doc": "northamerica",
+       "commit": "3609abf3eb3ebb18f29aa5888a4098dc263c4483",
+       "tf": 9,
+       "score": 0.007299961685434505
+      },
+      {
+       "doc": "northamerica",
+       "commit": "9c0117326f4035891d44abfc3d41fd35c64fd9e4",
+       "tf": 9,
+       "score": 0.007299961685434505
+      }
+     ],
+     "stats": {
+      "n": 129,
+      "df": 129,
+      "avgdl": 22756.17054263566,
+      "idf": 0.0038535693159899723
+     }
+    }
+   },
+   {
+    "cutoff": "2025-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "81bab74a7fb7abab069c0d8b392e98af7a7ef37f",
+       "tf": 2,
+       "score": 0.17398156132890144
+      },
+      {
+       "doc": "africa",
+       "commit": "43450cbf86f8219750e328ed598dd2f8782b9f3f",
+       "tf": 1,
+       "score": 0.1713160245106396
+      },
+      {
+       "doc": "europe",
+       "commit": "3a83f10003623b742dc2b79e155da7af05f66911",
+       "tf": 1,
+       "score": 0.11712310708412639
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25135.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 129,
+     "ranked": 129,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005022005336655199
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005016716420167663
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.005011790139022979
+      }
+     ],
+     "stats": {
+      "n": 129,
+      "df": 129,
+      "avgdl": 22756.17054263566,
+      "idf": 0.0038535693159899723
+     }
+    }
+   },
+   {
+    "cutoff": "2025-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "81bab74a7fb7abab069c0d8b392e98af7a7ef37f",
+       "tf": 2,
+       "score": 0.17398156132890144
+      },
+      {
+       "doc": "africa",
+       "commit": "43450cbf86f8219750e328ed598dd2f8782b9f3f",
+       "tf": 1,
+       "score": 0.1713160245106396
+      },
+      {
+       "doc": "europe",
+       "commit": "3a83f10003623b742dc2b79e155da7af05f66911",
+       "tf": 1,
+       "score": 0.11712310708412639
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25135.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 129,
+     "ranked": 129,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005022005336655199
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005016716420167663
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.005011790139022979
+      }
+     ],
+     "stats": {
+      "n": 129,
+      "df": 129,
+      "avgdl": 22756.17054263566,
+      "idf": 0.0038535693159899723
+     }
+    }
+   },
+   {
+    "cutoff": "2025-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "81bab74a7fb7abab069c0d8b392e98af7a7ef37f",
+       "tf": 2,
+       "score": 0.17398156132890144
+      },
+      {
+       "doc": "africa",
+       "commit": "43450cbf86f8219750e328ed598dd2f8782b9f3f",
+       "tf": 1,
+       "score": 0.1713160245106396
+      },
+      {
+       "doc": "europe",
+       "commit": "3a83f10003623b742dc2b79e155da7af05f66911",
+       "tf": 1,
+       "score": 0.11712310708412639
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25135.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 129,
+     "ranked": 129,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005022005336655199
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005016716420167663
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.005011790139022979
+      }
+     ],
+     "stats": {
+      "n": 129,
+      "df": 129,
+      "avgdl": 22756.17054263566,
+      "idf": 0.0038535693159899723
+     }
+    }
+   },
+   {
+    "cutoff": "2025-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "43450cbf86f8219750e328ed598dd2f8782b9f3f",
+       "tf": 1,
+       "score": 0.1713160245106396
+      },
+      {
+       "doc": "northamerica",
+       "commit": "81bab74a7fb7abab069c0d8b392e98af7a7ef37f",
+       "tf": 1,
+       "score": 0.12358744742661393
+      },
+      {
+       "doc": "europe",
+       "commit": "3a83f10003623b742dc2b79e155da7af05f66911",
+       "tf": 1,
+       "score": 0.11712310708412639
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25135.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 129,
+     "ranked": 129,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.005022005336655199
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.005016716420167663
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.005011790139022979
+      }
+     ],
+     "stats": {
+      "n": 129,
+      "df": 129,
+      "avgdl": 22756.17054263566,
+      "idf": 0.0038535693159899723
+     }
+    }
+   },
+   {
+    "cutoff": "2025-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 3,
+      "df": 0,
+      "avgdl": 25135.333333333332,
+      "idf": 2.0794415416798357
+     }
+    },
+    "versions": {
+     "candidates": 129,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 129,
+      "df": 0,
+      "avgdl": 22756.17054263566,
+      "idf": 5.560681631015528
+     }
+    }
+   },
+   {
+    "cutoff": "2026-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 9,
+       "score": 0.2546208461922883
+      },
+      {
+       "doc": "europe",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 5,
+       "score": 0.22583354866373911
+      },
+      {
+       "doc": "africa",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.17158056826355758
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25329.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 142,
+     "ranked": 142,
+     "top": [
+      {
+       "doc": "northamerica",
+       "commit": "45ee615e8ff216d253a02760c0e2f036e874d1a6",
+       "tf": 9,
+       "score": 0.0066525952487208224
+      },
+      {
+       "doc": "northamerica",
+       "commit": "3609abf3eb3ebb18f29aa5888a4098dc263c4483",
+       "tf": 9,
+       "score": 0.0066525706091884644
+      },
+      {
+       "doc": "northamerica",
+       "commit": "9c0117326f4035891d44abfc3d41fd35c64fd9e4",
+       "tf": 9,
+       "score": 0.0066525706091884644
+      }
+     ],
+     "stats": {
+      "n": 142,
+      "df": 142,
+      "avgdl": 23309.401408450703,
+      "idf": 0.0035026305512020745
+     }
+    }
+   },
+   {
+    "cutoff": "2026-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 2,
+       "score": 0.1736347296942608
+      },
+      {
+       "doc": "africa",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.17158056826355758
+      },
+      {
+       "doc": "europe",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.11731495158793206
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25329.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 142,
+     "ranked": 142,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.004589704996827721
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.00458496009509664
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.004580540363040069
+      }
+     ],
+     "stats": {
+      "n": 142,
+      "df": 142,
+      "avgdl": 23309.401408450703,
+      "idf": 0.0035026305512020745
+     }
+    }
+   },
+   {
+    "cutoff": "2026-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 2,
+       "score": 0.1736347296942608
+      },
+      {
+       "doc": "africa",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.17158056826355758
+      },
+      {
+       "doc": "europe",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.11731495158793206
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25329.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 142,
+     "ranked": 142,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.004589704996827721
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.00458496009509664
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.004580540363040069
+      }
+     ],
+     "stats": {
+      "n": 142,
+      "df": 142,
+      "avgdl": 23309.401408450703,
+      "idf": 0.0035026305512020745
+     }
+    }
+   },
+   {
+    "cutoff": "2026-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 2,
+       "score": 0.1736347296942608
+      },
+      {
+       "doc": "africa",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.17158056826355758
+      },
+      {
+       "doc": "europe",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.11731495158793206
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25329.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 142,
+     "ranked": 142,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.004589704996827721
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.00458496009509664
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.004580540363040069
+      }
+     ],
+     "stats": {
+      "n": 142,
+      "df": 142,
+      "avgdl": 23309.401408450703,
+      "idf": 0.0035026305512020745
+     }
+    }
+   },
+   {
+    "cutoff": "2026-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.17158056826355758
+      },
+      {
+       "doc": "northamerica",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.12323772224494535
+      },
+      {
+       "doc": "europe",
+       "commit": "2510f073c625c6591abfd3e6188dca76a5426ab6",
+       "tf": 1,
+       "score": 0.11731495158793206
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 25329.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 142,
+     "ranked": 142,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.004589704996827721
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.00458496009509664
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.004580540363040069
+      }
+     ],
+     "stats": {
+      "n": 142,
+      "df": 142,
+      "avgdl": 23309.401408450703,
+      "idf": 0.0035026305512020745
+     }
+    }
+   },
+   {
+    "cutoff": "2026-01-01T00:00:00+00:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 3,
+      "df": 0,
+      "avgdl": 25329.333333333332,
+      "idf": 2.0794415416798357
+     }
+    },
+    "versions": {
+     "candidates": 142,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 142,
+      "df": 0,
+      "avgdl": 23309.401408450703,
+      "idf": 5.655991810819852
+     }
+    }
+   },
+   {
+    "cutoff": "2026-11-23T16:26:34-05:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "northamerica",
+       "commit": "eb40bc6612b3865f42c4f1d4e4258fe0b067e47b",
+       "tf": 9,
+       "score": 0.25329891742584365
+      },
+      {
+       "doc": "europe",
+       "commit": "d76b81c01f3f142162164cff3cc8f04fe2c43230",
+       "tf": 5,
+       "score": 0.22588664373645942
+      },
+      {
+       "doc": "africa",
+       "commit": "2190678b46b884bfedcb05b774363aa3b2efbfe6",
+       "tf": 1,
+       "score": 0.17702558592484682
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 26153.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 192,
+     "ranked": 192,
+     "top": [
+      {
+       "doc": "northamerica",
+       "commit": "45ee615e8ff216d253a02760c0e2f036e874d1a6",
+       "tf": 9,
+       "score": 0.004968571384657399
+      },
+      {
+       "doc": "northamerica",
+       "commit": "3609abf3eb3ebb18f29aa5888a4098dc263c4483",
+       "tf": 9,
+       "score": 0.004968554269594955
+      },
+      {
+       "doc": "northamerica",
+       "commit": "9c0117326f4035891d44abfc3d41fd35c64fd9e4",
+       "tf": 9,
+       "score": 0.004968554269594955
+      }
+     ],
+     "stats": {
+      "n": 192,
+      "df": 192,
+      "avgdl": 25274.614583333332,
+      "idf": 0.002594035177046528
+     }
+    }
+   },
+   {
+    "cutoff": "2026-11-23T16:26:34-05:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "2190678b46b884bfedcb05b774363aa3b2efbfe6",
+       "tf": 1,
+       "score": 0.17702558592484682
+      },
+      {
+       "doc": "northamerica",
+       "commit": "eb40bc6612b3865f42c4f1d4e4258fe0b067e47b",
+       "tf": 2,
+       "score": 0.17089778323924892
+      },
+      {
+       "doc": "europe",
+       "commit": "d76b81c01f3f142162164cff3cc8f04fe2c43230",
+       "tf": 1,
+       "score": 0.11738661824875958
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 26153.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 192,
+     "ranked": 192,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.003459834829262125
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.003456476981711247
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.003453348865785688
+      }
+     ],
+     "stats": {
+      "n": 192,
+      "df": 192,
+      "avgdl": 25274.614583333332,
+      "idf": 0.002594035177046528
+     }
+    }
+   },
+   {
+    "cutoff": "2026-11-23T16:26:34-05:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "2190678b46b884bfedcb05b774363aa3b2efbfe6",
+       "tf": 1,
+       "score": 0.17702558592484682
+      },
+      {
+       "doc": "northamerica",
+       "commit": "eb40bc6612b3865f42c4f1d4e4258fe0b067e47b",
+       "tf": 2,
+       "score": 0.17089778323924892
+      },
+      {
+       "doc": "europe",
+       "commit": "d76b81c01f3f142162164cff3cc8f04fe2c43230",
+       "tf": 1,
+       "score": 0.11738661824875958
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 26153.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 192,
+     "ranked": 192,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.003459834829262125
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.003456476981711247
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.003453348865785688
+      }
+     ],
+     "stats": {
+      "n": 192,
+      "df": 192,
+      "avgdl": 25274.614583333332,
+      "idf": 0.002594035177046528
+     }
+    }
+   },
+   {
+    "cutoff": "2026-11-23T16:26:34-05:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "2190678b46b884bfedcb05b774363aa3b2efbfe6",
+       "tf": 1,
+       "score": 0.17702558592484682
+      },
+      {
+       "doc": "northamerica",
+       "commit": "eb40bc6612b3865f42c4f1d4e4258fe0b067e47b",
+       "tf": 2,
+       "score": 0.17089778323924892
+      },
+      {
+       "doc": "europe",
+       "commit": "d76b81c01f3f142162164cff3cc8f04fe2c43230",
+       "tf": 1,
+       "score": 0.11738661824875958
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 26153.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 192,
+     "ranked": 192,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.003459834829262125
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.003456476981711247
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.003453348865785688
+      }
+     ],
+     "stats": {
+      "n": 192,
+      "df": 192,
+      "avgdl": 25274.614583333332,
+      "idf": 0.002594035177046528
+     }
+    }
+   },
+   {
+    "cutoff": "2026-11-23T16:26:34-05:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 3,
+     "header": [
+      {
+       "doc": "africa",
+       "commit": "2190678b46b884bfedcb05b774363aa3b2efbfe6",
+       "tf": 1,
+       "score": 0.17702558592484682
+      },
+      {
+       "doc": "northamerica",
+       "commit": "eb40bc6612b3865f42c4f1d4e4258fe0b067e47b",
+       "tf": 1,
+       "score": 0.12049836860264705
+      },
+      {
+       "doc": "europe",
+       "commit": "d76b81c01f3f142162164cff3cc8f04fe2c43230",
+       "tf": 1,
+       "score": 0.11738661824875958
+      }
+     ],
+     "stats": {
+      "n": 3,
+      "df": 3,
+      "avgdl": 26153.333333333332,
+      "idf": 0.13353139262452257
+     }
+    },
+    "versions": {
+     "candidates": 192,
+     "ranked": 192,
+     "top": [
+      {
+       "doc": "africa",
+       "commit": "8539a448ebc8897e40d62f16dc4d0ada3f07b3ca",
+       "tf": 1,
+       "score": 0.003459834829262125
+      },
+      {
+       "doc": "africa",
+       "commit": "a2ddd4a076b283ab80b20afbd70134efea451089",
+       "tf": 1,
+       "score": 0.003456476981711247
+      },
+      {
+       "doc": "africa",
+       "commit": "379f7ba9b81eee97f0209a322540b4a522122b5d",
+       "tf": 1,
+       "score": 0.003453348865785688
+      }
+     ],
+     "stats": {
+      "n": 192,
+      "df": 192,
+      "avgdl": 25274.614583333332,
+      "idf": 0.002594035177046528
+     }
+    }
+   },
+   {
+    "cutoff": "2026-11-23T16:26:34-05:00",
+    "documents": {
+     "candidates": 3,
+     "ranked": 0,
+     "header": [],
+     "stats": {
+      "n": 3,
+      "df": 0,
+      "avgdl": 26153.333333333332,
+      "idf": 2.0794415416798357
+     }
+    },
+    "versions": {
+     "candidates": 192,
+     "ranked": 0,
+     "top": [],
+     "stats": {
+      "n": 192,
+      "df": 0,
+      "avgdl": 25274.614583333332,
+      "idf": 5.955837369464831
+     }
+    }
+   }
+  ]
+ }
+}

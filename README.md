@@ -12,8 +12,8 @@ Experimental research in compressed data structures, temporal information retrie
 | Active audit, corrections and evidence boundaries | [Consolidation](research/CONSOLIDATION.md) |
 | Claims and rejected hypotheses | [Claims](research/CLAIMS.md), [failures](research/FAILURES.md) |
 | Mathematical model | [R269 proofs](research/round-268/PROOFS.md) (read with [R290 errata](research/round-290/ERRATA.md)) |
-| Latest measured kernels and archives | [R292 report](research/round-292/REPORT.md) and [FTS5 correction](research/round-292/CORRECTION.md), [code](experiments/round-292/) |
-| Baseline integrity | [R292 correction](research/round-292/CORRECTION.md): the R291 FTS5 control is superseded |
+| Latest measured kernels and archives | [R302-R310 report](research/round-302/REPORT.md) (matched six-cohort comparison, native FTS5 exact counts, historical ranking, bounded sources), [R292 report](research/round-292/REPORT.md), [code](experiments/round-302/) |
+| Baseline integrity | [R302 report](research/round-302/REPORT.md) §1: native exact counts, 628/628; the R292 highlight() control and the SQL positional timing are superseded |
 | Strongest measured archive comparison | [R253 controls](research/round-253/REPORT.md), [R254 shared transport](research/round-254/REPORT.md) |
 | Source codec and independent reference evidence | [R242 claim ledger](research/round-242/FINAL_CLAIM_LEDGER.md) (historical; CI mutation discrepancy remains open) |
 | Reproducible earlier artifact | [Artifact instructions](artifact/README.md) |

@@ -1,0 +1,144 @@
+{
+ "provenance": "experiments/round-302/positional302.py; gap body byte-identical to NativePositions.gap_postings; five paired counterbalanced repetitions; SQL arm is untuned",
+ "histories": [
+  {
+   "history": "tz-64:europe",
+   "versions": 63,
+   "reference_tokens": 31406,
+   "queries": 61,
+   "reps": 5,
+   "encoder_equality": {
+    "fixture_docs": 4,
+    "bytes": 6268,
+    "byte_equal": true
+   },
+   "arms": {
+    "gap": {
+     "body_bytes": 3703991,
+     "packed_bytes": 1129817,
+     "decode_seconds": 2.1138729969998167,
+     "build_seconds": 2.710282007999922,
+     "pack_seconds": 0.01403349599968351,
+     "cache_estimate_bytes": 94794800,
+     "exact": {
+      "wrong": 0,
+      "checked": 61
+     },
+     "latency_ms": {
+      "n": 305,
+      "median": 0.38437999955931446,
+      "mean": 2.827978226208065,
+      "p95": 17.86653799990745,
+      "p99": 30.078472000241163,
+      "max": 31.444042000657646,
+      "min": 0.0007300004654098302
+     }
+    },
+    "adaptive": {
+     "packed_bytes": 1129817,
+     "bitset_min": 32,
+     "build_seconds": 3.3021417489999294,
+     "bitset_entries": 11449,
+     "cache_estimate_bytes": 144604958,
+     "exact": {
+      "wrong": 0,
+      "checked": 61
+     },
+     "latency_ms": {
+      "n": 305,
+      "median": 0.33862999953271355,
+      "mean": 0.5668861278775053,
+      "p95": 2.6484809995963587,
+      "p99": 4.265141999894695,
+      "max": 8.132153000588005,
+      "min": 0.0006499994924524799
+     }
+    },
+    "fts5": {
+     "contentless_full_bytes": 7802880,
+     "build_seconds": 0.21768851799970435,
+     "exact": {
+      "wrong": 0,
+      "checked": 61
+     },
+     "latency_ms": {
+      "n": 305,
+      "median": 0.2439600002617226,
+      "mean": 0.6710879114552136,
+      "p95": 2.79620099991007,
+      "p99": 4.793382000571,
+      "max": 6.422262999876693,
+      "min": 0.010599999768601265
+     }
+    },
+    "cdg_G": {
+     "total_bytes": 3414112,
+     "sections": {
+      "catalog": 4447,
+      "dict": 13778,
+      "dual1": 216,
+      "dual2": 186,
+      "dual4": 169,
+      "dual8": 169,
+      "primary": 348857,
+      "refpos": 49381,
+      "sources": 2995442
+     },
+     "build_seconds": 20.55524979100028,
+     "open_seconds": 0.027381802000491007,
+     "exact": {
+      "wrong": 0,
+      "checked": 61
+     },
+     "latency_ms": {
+      "n": 305,
+      "median": 0.07587999971292447,
+      "mean": 0.3089104655850488,
+      "p95": 1.3698310003746883,
+      "p99": 2.4520509996364126,
+      "max": 4.12022100044851,
+      "min": 0.0010800004019984044
+     }
+    },
+    "cdg_D": {
+     "total_bytes": 3761834,
+     "sections": {
+      "catalog": 4447,
+      "dict": 13778,
+      "dual1": 216,
+      "dual2": 186,
+      "dual4": 169,
+      "dual8": 169,
+      "primary": 696579,
+      "refpos": 49381,
+      "sources": 2995442
+     },
+     "build_seconds": 0.06826741699933336,
+     "open_seconds": 0.028899812000418024,
+     "exact": {
+      "wrong": 0,
+      "checked": 61
+     },
+     "latency_ms": {
+      "n": 305,
+      "median": 0.0448199998572818,
+      "mean": 0.19206764266781365,
+      "p95": 0.8658400001877453,
+      "p99": 2.688371999283845,
+      "max": 3.1631920001018443,
+      "min": 0.000809999619377777
+     }
+    }
+   },
+   "sql_join": {
+    "queries": 61,
+    "reps": 1,
+    "median_ms": 487.20100731147573,
+    "total_seconds": 29.71926144600002,
+    "wrong": 0,
+    "kind": "unindexed SQLite positional self-join (untuned)"
+   },
+   "rss_mb": 1164.859375
+  }
+ ]
+}

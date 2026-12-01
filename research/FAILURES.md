@@ -102,3 +102,30 @@ The R292 handoff archive and the six historical packages were absent, so Phases 
 executable archive, the four primary arms and the gate suite completed; the
 positional-baseline latency, batch timing on more than one history, and the full
 six-history archive matrix did not. Recorded as incomplete, not as negative.
+
+## F15 — `highlight()` cannot count overlapping instances (R292, closed by R302)
+
+`highlight()` merges overlapping instance ranges, so five consecutive `a` tokens
+yield one marker for `"a a"` instead of four. The contentful control is retained
+unchanged and the defect is pinned by a gate. The native `xInstCount` control
+supersedes it: 628/628 exact counts.
+
+## F16 — Token-ID control joined a prejoined string (R292, closed by R302)
+
+`TokenIds.encode_doc` returned one space-joined string and `FtsControl` joined it
+again, inserting a space between every character. Passing token sequences and
+joining exactly once makes the control exact at every length; `NativeFts` rejects
+a prejoined string so the defect cannot silently return.
+
+## F17 — Independent per-record source frames are larger than the bundle (R307)
+
+4,008,765 B vs 2,995,442 B (+33.8%) on Europe: record-level independence loses
+cross-revision sharing. Recorded as a negative; the shared-dictionary and bounded
+delta stores are the candidates that actually beat the bundle.
+
+## F18 — R293–R299 packages absent, nothing integrated (R308)
+
+Only `research/round-290/292/300` exist in the workspace and in Git history. No
+graph-constrained or spectral representation was integrated and no number from
+those rounds is reproduced from prose. The baseline repair proceeded
+independently, as required.

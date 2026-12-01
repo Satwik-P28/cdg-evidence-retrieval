@@ -1,0 +1,135 @@
+{
+ "result": {
+  "r292_bundle": {
+   "total_bytes": 2995442,
+   "directory_bytes": 0,
+   "excerpt_frames": 64,
+   "excerpt_read_bytes": 2995442,
+   "excerpt_output_bytes": 11465107,
+   "max_dependency_depth": 0,
+   "kind": "whole-section decompression, no selective access",
+   "archive_source_section_bytes": 2995442,
+   "matches_archive": true,
+   "excerpt_latency_ms": {
+    "n": 25,
+    "median": 14.13937600045756,
+    "mean": 14.403056159972039,
+    "p95": 15.012845999990532,
+    "p99": 20.089108000320266,
+    "max": 20.089108000320266,
+    "min": 13.681325000106881
+   },
+   "excerpt_ratio_of_record": 17.554057934494054
+  },
+  "independent": {
+   "total_bytes": 4008765,
+   "directory_bytes": 385,
+   "max_dependency_depth": 0,
+   "kind": "one frame per record, directory-addressed",
+   "excerpt_latency_ms": {
+    "n": 25,
+    "median": 0.20637999932660023,
+    "mean": 0.21456604008562863,
+    "p95": 0.2506099999664002,
+    "p99": 0.31147000026976457,
+    "max": 0.31147000026976457,
+    "min": 0.17781000042305095
+   },
+   "excerpt_read_bytes": 59920,
+   "excerpt_output_bytes": 170641,
+   "excerpt_frames": 1,
+   "excerpt_ratio_of_record": 0.35114655915049725
+  },
+  "seekable": {
+   "total_bytes": 4008765,
+   "directory_bytes": 385,
+   "max_dependency_depth": 0,
+   "kind": "same bytes, random-access directory (no whole-section read)",
+   "excerpt_latency_ms": {
+    "n": 25,
+    "median": 0.20321000010881107,
+    "mean": 0.20290807999117533,
+    "p95": 0.22794000051362673,
+    "p99": 0.2905999999711639,
+    "max": 0.2905999999711639,
+    "min": 0.1780600005076849
+   },
+   "excerpt_read_bytes": 59920,
+   "excerpt_output_bytes": 170641,
+   "excerpt_frames": 1,
+   "excerpt_ratio_of_record": 0.35114655915049725
+  },
+  "shared_dict": {
+   "total_bytes": 1434645,
+   "directory_bytes": 385,
+   "dictionary_bytes": 112640,
+   "max_dependency_depth": 1,
+   "kind": "one retained dictionary; each excerpt reads one frame",
+   "excerpt_latency_ms": {
+    "n": 25,
+    "median": 0.1434599998901831,
+    "mean": 0.14805012000579154,
+    "p95": 0.18779000038193772,
+    "p99": 0.21047999962320318,
+    "max": 0.21047999962320318,
+    "min": 0.11932000052183867
+   },
+   "excerpt_read_bytes": 17427,
+   "excerpt_output_bytes": 170641,
+   "excerpt_frames": 1,
+   "excerpt_ratio_of_record": 0.10212668702129031
+  },
+  "bounded_delta": {
+   "total_bytes": 523324,
+   "directory_bytes": 299,
+   "keyframe_every": 8,
+   "max_dependency_depth": 7,
+   "kind": "keyframe + previous-revision dictionaries, bounded depth",
+   "excerpt_latency_ms": {
+    "n": 25,
+    "median": 0.2707109997572843,
+    "mean": 0.27860612000949914,
+    "p95": 0.3944000000046799,
+    "p99": 0.4033600007460336,
+    "max": 0.4033600007460336,
+    "min": 0.19293100012873765
+   },
+   "excerpt_read_bytes": 59920,
+   "excerpt_output_bytes": 170641,
+   "excerpt_frames": 1,
+   "excerpt_ratio_of_record": 0.35114655915049725
+  },
+  "git_pack": {
+   "total_bytes": 255553,
+   "directory_bytes": 0,
+   "max_dependency_depth": null,
+   "build_seconds": 1.0505831649998072,
+   "kind": "git gc over identical revision bytes (whole repository pack)",
+   "pack_files": [
+    "pack-d350c04e8e5ae18bd70a13b7b2783cc0999a0493.pack"
+   ],
+   "excerpt_latency_ms": {
+    "n": 25,
+    "median": 2.4566010006310535,
+    "mean": 2.779707919980865,
+    "p95": 6.247103000532661,
+    "p99": 6.323102000351355,
+    "max": 6.323102000351355,
+    "min": 1.8061000000670901
+   },
+   "excerpt_read_bytes": 255553,
+   "excerpt_output_bytes": 11465107
+  },
+  "exact": {
+   "records": 64,
+   "wrong": 0,
+   "git_checked": true
+  },
+  "partial_range": {
+   "r292_bundle": 2995442,
+   "independent_frame_atomic": "whole frame of the record",
+   "note": "no representation here projects a compressed byte range; a range read costs its containing frame"
+  },
+  "provenance": "raw bytes and revision order identical to the R292 archive; git pack is the same bytes committed in order"
+ }
+}

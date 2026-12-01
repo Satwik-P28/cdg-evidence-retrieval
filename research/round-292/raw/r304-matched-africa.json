@@ -1,0 +1,201 @@
+{
+ "provenance": "experiments/round-302/eval302.py; matched byte-identical source and catalog sections; five paired counterbalanced reps; contentless FTS5 detail=full",
+ "histories": [
+  {
+   "history": "tz-64:africa",
+   "versions": 63,
+   "reference_tokens": 9814,
+   "queries": 56,
+   "reps": 5,
+   "lengths": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "matched_sections": {
+    "source_bytes": 1082041,
+    "catalog_bytes": 4517,
+    "dictionary_bytes": 6802
+   },
+   "arms": {
+    "cdg_G": {
+     "complete_bytes": 1237489,
+     "index_only_bytes": 149664,
+     "source_bytes": 1082041,
+     "catalog_bytes": 4517,
+     "own_sections": {
+      "catalog": 4517,
+      "dict": 6802,
+      "dual1": 501,
+      "dual2": 467,
+      "dual4": 433,
+      "dual8": 408,
+      "primary": 124242,
+      "refpos": 16811,
+      "sources": 1082041
+     },
+     "exact": {
+      "wrong": 0,
+      "checked": 56
+     },
+     "latency_ms": {
+      "n": 280,
+      "median": 0.07427999980791355,
+      "mean": 0.1544534428830957,
+      "p95": 0.6286900006671203,
+      "p99": 1.1423109999668668,
+      "max": 2.401861000180361,
+      "min": 0.0008500001058564521
+     },
+     "functional": "count-only",
+     "build_seconds": 4.7365350399995805,
+     "open_seconds": 0.008060062999902584
+    },
+    "cdg_D": {
+     "complete_bytes": 1369568,
+     "index_only_bytes": 281743,
+     "source_bytes": 1082041,
+     "catalog_bytes": 4517,
+     "own_sections": {
+      "catalog": 4517,
+      "dict": 6802,
+      "dual1": 501,
+      "dual2": 467,
+      "dual4": 433,
+      "dual8": 408,
+      "primary": 256321,
+      "refpos": 16811,
+      "sources": 1082041
+     },
+     "exact": {
+      "wrong": 0,
+      "checked": 56
+     },
+     "latency_ms": {
+      "n": 280,
+      "median": 0.047870000344119035,
+      "mean": 0.084940860759681,
+      "p95": 0.2495600001566345,
+      "p99": 0.39949100028024986,
+      "max": 1.8868899996959954,
+      "min": 0.0007399994501611218
+     },
+     "functional": "count-only",
+     "build_seconds": 0.01862352700027259,
+     "open_seconds": 0.011856725000143342
+    },
+    "gap": {
+     "complete_bytes": 1596368,
+     "index_only_bytes": 509086,
+     "source_bytes": 1082041,
+     "catalog_bytes": 4517,
+     "own_sections": {
+      "catalog": 4517,
+      "dict": 6802,
+      "gap": 502284,
+      "sources": 1082041
+     },
+     "exact": {
+      "wrong": 0,
+      "checked": 56
+     },
+     "latency_ms": {
+      "n": 280,
+      "median": 0.20358999972813763,
+      "mean": 0.6479912963966074,
+      "p95": 3.913511000064318,
+      "p99": 6.550762999722792,
+      "max": 8.430052999756299,
+      "min": 0.0007099997674231417
+     },
+     "functional": "exact counts + version positions",
+     "decode_seconds": 1.9279510910000681,
+     "cache_estimate_bytes": 35046149
+    },
+    "adaptive": {
+     "complete_bytes": 1596368,
+     "index_only_bytes": 509086,
+     "source_bytes": 1082041,
+     "catalog_bytes": 4517,
+     "own_sections": {
+      "catalog": 4517,
+      "dict": 6802,
+      "gap": 502284,
+      "sources": 1082041
+     },
+     "exact": {
+      "wrong": 0,
+      "checked": 56
+     },
+     "latency_ms": {
+      "n": 280,
+      "median": 0.20001999973828788,
+      "mean": 0.24238552140819333,
+      "p95": 0.6767899994883919,
+      "p99": 0.7870999997976469,
+      "max": 2.9201810002632556,
+      "min": 0.0006099999154685065
+     },
+     "functional": "exact counts + version positions",
+     "decode_seconds": 2.9793491469999935,
+     "bitset_entries": 3301,
+     "cache_estimate_bytes": 40283297,
+     "derived_cache_only": true
+    },
+    "fts5": {
+     "complete_bytes": 3843801,
+     "index_only_bytes": 2756608,
+     "source_bytes": 1082041,
+     "catalog_bytes": 4517,
+     "own_sections": {
+      "catalog": 4517,
+      "fts5_index": 2756608,
+      "sources": 1082041
+     },
+     "exact": {
+      "wrong": 0,
+      "checked": 56
+     },
+     "latency_ms": {
+      "n": 280,
+      "median": 0.1255249999303487,
+      "mean": 0.22267603572540143,
+      "p95": 0.7066409998515155,
+      "p99": 1.0948500002996298,
+      "max": 4.0000809995035524,
+      "min": 0.010911000572377816
+     },
+     "functional": "exact counts + version positions",
+     "build_seconds": 0.07768848199975764
+    },
+    "fts5_full": {
+     "complete_bytes": 8050393,
+     "index_only_bytes": 6963200,
+     "source_bytes": 1082041,
+     "catalog_bytes": 4517,
+     "own_sections": {
+      "catalog": 4517,
+      "fts5_index": 6963200,
+      "sources": 1082041
+     },
+     "exact": null,
+     "latency_ms": null,
+     "functional": "exact counts + positions + snippets",
+     "build_seconds": 0.12637705099950836,
+     "highlight_ms": {
+      "n": 280,
+      "median": 28.835506000177702,
+      "mean": 32.5302607928344,
+      "p95": 96.55241900054534,
+      "p99": 283.00560399929964,
+      "max": 325.1583920000485,
+      "min": 0.009700999726192094
+     }
+    }
+   },
+   "rss_mb": 402.01953125,
+   "note": "source and catalog sections are byte-identical in every arm; index-only and complete bytes are reported separately; the CDG arms are count-only and are not compared as if they reported positions"
+  }
+ ]
+}

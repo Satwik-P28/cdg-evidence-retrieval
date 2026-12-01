@@ -206,5 +206,279 @@
   ],
   "frontier_change": "advanced with caveat: on tz-64:europe the complete archive (3,414,112 B, p50 0.056 ms, exact counts) is 34% smaller and ~7,000x faster than sources + compressed gap postings (5,138,453 B, p50 391.4 ms) and 5.6x smaller / ~900x faster than the contentful FTS5 count index. Not a dominance claim over positional indexes: the positional arm is an untuned SQLite self-join and the archive remains larger than gap postings alone.",
   "source": "research/round-292/REPORT.md \u00a76; raw/r292-storage-smoke.json; logs/round292/runset.log"
+ },
+ "per_cohort_r302": {
+  "source": "research/round-302/raw/r304-matched-*.json",
+  "axes": {
+   "storage": "complete archive bytes with byte-identical source and catalog sections",
+   "time": "median exact-count query ms, 5 paired counterbalanced reps"
+  },
+  "note": "count-only workloads: CDG arms do not retain version positions; gap/adaptive do. G and D nondominated in every cohort; gap, adaptive and FTS5 dominated by G within these cells. Not a universal dominance claim.",
+  "cohorts": [
+   {
+    "cohort": "tz-64:europe",
+    "queries": 61,
+    "cdg_G": {
+     "complete_bytes": 3413914,
+     "index_bytes": 412756,
+     "median_ms": 0.08780000007391209,
+     "p95": 1.9470810002530925
+    },
+    "cdg_D": {
+     "complete_bytes": 3761636,
+     "index_bytes": 760478,
+     "median_ms": 0.04756999987876043
+    },
+    "gap": {
+     "complete_bytes": 4144211,
+     "index_bytes": 1143595,
+     "median_ms": 0.3844700004265178,
+     "p95": 20.827839000048698
+    },
+    "adaptive": {
+     "complete_bytes": 4144211,
+     "median_ms": 0.34856999991461635,
+     "p95": 2.435250999951677
+    },
+    "fts5": {
+     "complete_bytes": 10803405,
+     "index_bytes": 7802880,
+     "median_ms": 0.27165000028617214
+    },
+    "exact_wrong": {
+     "cdg_G": 0,
+     "cdg_D": 0,
+     "gap": 0,
+     "adaptive": 0,
+     "fts5": 0
+    },
+    "src_bytes": 2995442,
+    "catalog_bytes": 4447,
+    "savings_vs_gap_pct": 17.62,
+    "speedup_vs_gap": 4.38,
+    "ratio_vs_fts5": 3.16,
+    "fts5_over_gap": 3.09
+   },
+   {
+    "cohort": "tz-64:africa",
+    "queries": 56,
+    "cdg_G": {
+     "complete_bytes": 1237489,
+     "index_bytes": 149664,
+     "median_ms": 0.07427999980791355,
+     "p95": 0.6286900006671203
+    },
+    "cdg_D": {
+     "complete_bytes": 1369568,
+     "index_bytes": 281743,
+     "median_ms": 0.047870000344119035
+    },
+    "gap": {
+     "complete_bytes": 1596368,
+     "index_bytes": 509086,
+     "median_ms": 0.20358999972813763,
+     "p95": 3.913511000064318
+    },
+    "adaptive": {
+     "complete_bytes": 1596368,
+     "median_ms": 0.20001999973828788,
+     "p95": 0.6767899994883919
+    },
+    "fts5": {
+     "complete_bytes": 3843801,
+     "index_bytes": 2756608,
+     "median_ms": 0.1255249999303487
+    },
+    "exact_wrong": {
+     "cdg_G": 0,
+     "cdg_D": 0,
+     "gap": 0,
+     "adaptive": 0,
+     "fts5": 0
+    },
+    "src_bytes": 1082041,
+    "catalog_bytes": 4517,
+    "savings_vs_gap_pct": 22.48,
+    "speedup_vs_gap": 2.74,
+    "ratio_vs_fts5": 3.11,
+    "fts5_over_gap": 1.69
+   },
+   {
+    "cohort": "cpython-reference-64:Doc/reference/datamodel.rst",
+    "queries": 53,
+    "cdg_G": {
+     "complete_bytes": 2601540,
+     "index_bytes": 213603,
+     "median_ms": 0.0774000000092201,
+     "p95": 0.541700000212586
+    },
+    "cdg_D": {
+     "complete_bytes": 2787410,
+     "index_bytes": 399473,
+     "median_ms": 0.06496999958471861
+    },
+    "gap": {
+     "complete_bytes": 2976000,
+     "index_bytes": 588606,
+     "median_ms": 0.235909999901196,
+     "p95": 3.696521000165376
+    },
+    "adaptive": {
+     "complete_bytes": 2976000,
+     "median_ms": 0.23129999954107916,
+     "p95": 1.1321499996483908
+    },
+    "fts5": {
+     "complete_bytes": 6946153,
+     "index_bytes": 4558848,
+     "median_ms": 0.15347000044130255
+    },
+    "exact_wrong": {
+     "cdg_G": 0,
+     "cdg_D": 0,
+     "gap": 0,
+     "adaptive": 0,
+     "fts5": 0
+    },
+    "src_bytes": 2382024,
+    "catalog_bytes": 4645,
+    "savings_vs_gap_pct": 12.58,
+    "speedup_vs_gap": 3.05,
+    "ratio_vs_fts5": 2.67,
+    "fts5_over_gap": 1.98
+   },
+   {
+    "cohort": "cpython-reference-64:Doc/reference/expressions.rst",
+    "queries": 52,
+    "cdg_G": {
+     "complete_bytes": 1483163,
+     "index_bytes": 172989,
+     "median_ms": 0.08148549977704533,
+     "p95": 0.3959199993914808
+    },
+    "cdg_D": {
+     "complete_bytes": 1636274,
+     "index_bytes": 326100,
+     "median_ms": 0.06507499983854359
+    },
+    "gap": {
+     "complete_bytes": 1701636,
+     "index_bytes": 392006,
+     "median_ms": 0.16453500029456336,
+     "p95": 1.0182810001424514
+    },
+    "adaptive": {
+     "complete_bytes": 1701636,
+     "median_ms": 0.17476000039096107,
+     "p95": 0.6537400004162919
+    },
+    "fts5": {
+     "complete_bytes": 3869541,
+     "index_bytes": 2560000,
+     "median_ms": 0.10458499991727876
+    },
+    "exact_wrong": {
+     "cdg_G": 0,
+     "cdg_D": 0,
+     "gap": 0,
+     "adaptive": 0,
+     "fts5": 0
+    },
+    "src_bytes": 1304354,
+    "catalog_bytes": 4552,
+    "savings_vs_gap_pct": 12.84,
+    "speedup_vs_gap": 2.02,
+    "ratio_vs_fts5": 2.61,
+    "fts5_over_gap": 1.28
+   },
+   {
+    "cohort": "cpython-reference-64:Doc/reference/lexical_analysis.rst",
+    "queries": 49,
+    "cdg_G": {
+     "complete_bytes": 794557,
+     "index_bytes": 109292,
+     "median_ms": 0.05547999990085373,
+     "p95": 0.15769000037835212
+    },
+    "cdg_D": {
+     "complete_bytes": 896112,
+     "index_bytes": 210846,
+     "median_ms": 0.045029999455437064
+    },
+    "gap": {
+     "complete_bytes": 953543,
+     "index_bytes": 268818,
+     "median_ms": 0.1575800006321515,
+     "p95": 1.0870000005525071
+    },
+    "adaptive": {
+     "complete_bytes": 953543,
+     "median_ms": 0.14267099959397456,
+     "p95": 0.559909999537922
+    },
+    "fts5": {
+     "complete_bytes": 1376858,
+     "index_bytes": 692224,
+     "median_ms": 0.08221000007324619
+    },
+    "exact_wrong": {
+     "cdg_G": 0,
+     "cdg_D": 0,
+     "gap": 0,
+     "adaptive": 0,
+     "fts5": 0
+    },
+    "src_bytes": 679416,
+    "catalog_bytes": 4586,
+    "savings_vs_gap_pct": 16.67,
+    "speedup_vs_gap": 2.84,
+    "ratio_vs_fts5": 1.73,
+    "fts5_over_gap": 1.48
+   },
+   {
+    "cohort": "cpython-reference-64:Doc/reference/simple_stmts.rst",
+    "queries": 50,
+    "cdg_G": {
+     "complete_bytes": 713594,
+     "index_bytes": 79396,
+     "median_ms": 0.07135999976526364,
+     "p95": 0.5972999997538864
+    },
+    "cdg_D": {
+     "complete_bytes": 784252,
+     "index_bytes": 150053,
+     "median_ms": 0.054054999964137096
+    },
+    "gap": {
+     "complete_bytes": 877549,
+     "index_bytes": 243891,
+     "median_ms": 0.20058499967490206,
+     "p95": 2.0890310006507207
+    },
+    "adaptive": {
+     "complete_bytes": 877549,
+     "median_ms": 0.16451999999844702,
+     "p95": 2.03483099994628
+    },
+    "fts5": {
+     "complete_bytes": 1288927,
+     "index_bytes": 655360,
+     "median_ms": 0.12204499944346026
+    },
+    "exact_wrong": {
+     "cdg_G": 0,
+     "cdg_D": 0,
+     "gap": 0,
+     "adaptive": 0,
+     "fts5": 0
+    },
+    "src_bytes": 628317,
+    "catalog_bytes": 4618,
+    "savings_vs_gap_pct": 18.68,
+    "speedup_vs_gap": 2.81,
+    "ratio_vs_fts5": 1.81,
+    "fts5_over_gap": 1.71
+   }
+  ]
  }
 }

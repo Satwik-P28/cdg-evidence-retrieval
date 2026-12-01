@@ -93,6 +93,41 @@
    "status": "open",
    "evidence": "storage side supported on two cells (26-34% vs sources+gap postings); latency side unmeasured",
    "falsifier": "matched latency for compressed gap postings that is equal or better at lower storage"
+  },
+  {
+   "id": "H302-NATIVE-EXACT",
+   "statement": "Native FTS5 xInstCount on a contentless detail=full index reproduces exact overlapping phrase counts on every frozen history.",
+   "status": "supported",
+   "evidence": "628/628 exact count vectors, reference counts and token-ID queries on the six R292 histories; 748 with the northamerica extension",
+   "falsifier": "any exact-count disagreement on a frozen query"
+  },
+  {
+   "id": "H303-TUNED-POSITIONAL",
+   "statement": "The R292 7,000x latency gap is dominated by SQL execution rather than by positional representation.",
+   "status": "supported",
+   "evidence": "tuned gap cursor 0.384 ms vs SQL 487 ms and CDG G 0.076 ms on the same 61 queries; adaptive bitsets 0.339 ms at p95 2.65",
+   "falsifier": "a tuned resident positional arm within 1.2x of the archive median while retaining positions"
+  },
+  {
+   "id": "H304-MATCHED-FRONTIER",
+   "statement": "With byte-identical source and catalog sections, the CDG archive is smaller and faster than tuned positional and native FTS5 baselines on exact-count workloads.",
+   "status": "supported (count-only cells)",
+   "evidence": "six cohorts: 12.6-22.5% smaller and 2.0-4.4x faster than gap; 1.7-3.2x smaller than FTS5 with lower median; G and D nondominated",
+   "falsifier": "any cohort where a tuned positional or FTS5 arm is both smaller and faster"
+  },
+  {
+   "id": "H307-BOUNDED-SOURCES",
+   "statement": "A shared-dictionary or bounded-delta source store beats the R292 double-compressed bundle on storage and per-excerpt read work.",
+   "status": "supported",
+   "evidence": "shared dict -52.1% and 172x fewer read bytes at depth 1; bounded delta -82.5% at depth <=7; independent frames +33.8% (rejected)",
+   "falsifier": "a bounded store that is larger or reads more per excerpt than the bundle"
+  },
+  {
+   "id": "H308-MATH-INTEGRATION",
+   "statement": "Graph-constrained spectral contexts beat direct signed spectra and the R292 count structure on a measured bottleneck.",
+   "status": "untested",
+   "evidence": "R293-R299 packages absent; nothing integrated and no number reproduced from prose",
+   "falsifier": "a matched comparison where the graph representation loses storage or latency"
   }
  ]
 }
