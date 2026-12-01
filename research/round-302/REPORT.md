@@ -75,7 +75,7 @@ The identical 61 frozen Europe queries, five paired counterbalanced repetitions
 | CDG D | **0.045** | 0.87 | 2.69 | 3,761,834 (complete) | 0 wrong |
 
 The 7,000× figure was SQL overhead. Against a tuned resident cursor the
-exact-count advantage of CDG G is **5.0× on the median and 2.4× on p95**, and the
+exact-count advantage of CDG G is **5.0× on the median and 13.0× on p95**, and the
 tail is smaller because the cursor still intersects long posting lists
 (30 ms p99 vs 2.5 ms). The adaptive bitset arm confirms that the cursor's tail is
 an implementation property, not inherent to positional indexes; it reaches
@@ -132,7 +132,7 @@ All arms exact on every timed query in every cohort (0 wrong). Against the
 matched tuned positional archive, CDG G is **12.6–22.5 % smaller** and
 **2.0–4.4× faster**; against matched native exact FTS5 it is **1.7–3.2× smaller**
 and faster on the median in all six. Against CDG D, G is 7–12 % smaller and
-1.2–2.1× slower, so **D is a legitimate nondominated point, not dominated**.
+1.2–1.8× slower, so **D is a legitimate nondominated point, not dominated**.
 
 Pareto (complete archive bytes vs median exact-count latency, per cohort):
 **G and D are nondominated in all six cohorts**; gap, adaptive and FTS5 are

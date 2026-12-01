@@ -23,7 +23,7 @@ by R302/R303.
 | Gap cursor tail | implementation artefact | adaptive dense bitsets: 0.339 ms median, p95 2.65 vs 17.87 ms |
 | Matched complete archive | **12.6–22.5 % smaller and 2.0–4.4× faster than tuned positional** | six cohorts, byte-identical source + catalog sections, 0 wrong |
 | vs native exact FTS5 | **1.7–3.2× smaller, faster median in all six cohorts** | same matched accounting; FTS5 needs no separate lexicon, CDG is count-only |
-| CDG D | **nondominated** | 7–12 % larger than G, 1.2–2.1× faster; never classified as dominated |
+| CDG D | **nondominated** | 7–12 % larger than G, 1.2–1.8× faster; never classified as dominated |
 | Historical ranking | **exact as-of ranking** | 3 documents, 192 dated revisions, 9 cutoffs, document and version workloads, independent oracle, 0 wrong |
 | Bounded source store | **shared dictionary −52.1 %, 172× fewer read bytes**; bounded delta −82.5 %, depth ≤ 7 | Europe, 64 records, identical bytes; every excerpt exact |
 | Independent per-record frames | **negative** | +33.8 % over the R292 bundle: loses cross-revision sharing |
