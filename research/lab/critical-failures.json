@@ -1,0 +1,100 @@
+{
+  "updated": "f010806f08b45b94af5d965864d77621ef824a00",
+  "critical": [
+    {
+      "alert_id": "CDG-286-FRAME-INTEGRITY",
+      "round": "R286",
+      "finding": "CDG frames carry no compressed-frame integrity; a byte flip can produce a valid frame for different source bytes, detected only by the stored source digest",
+      "severity": "critical",
+      "classification": "CRITICAL",
+      "evidence_paths": [
+        "research/round-286/raw/integrity-matrix.json",
+        "experiments/round-286/integrity.py"
+      ],
+      "commit": "f010806f08b45b94af5d965864d77621ef824a00",
+      "candidate_hash": null,
+      "dataset_hash": "00e199efc07b5d17641cb3cf897f681406d1b700ed1a45f6ed65f08894ffb97f",
+      "verification_status": "reproduced on 954 committed frames",
+      "baseline": "V0 frame_only (decode + length)",
+      "measured_improvement": "V0 detects 73.1% of stratified mutations; V2 99.4%; V3/V4/V5 100.0%",
+      "uncertainty": "frame digest costs 32 B/frame; zstd checksum is error detection, not authentication",
+      "reproduction_command": ".venv/bin/python experiments/round-286/integrity.py",
+      "recommended_followup": "enable zstd content checksums or bind a frame digest; state which contract is claimed"
+    },
+    {
+      "alert_id": "CDG-287-CI-196",
+      "round": "R287",
+      "finding": "The R242 CI 196/200 negative-control failure is a runtime-dependent decoder difference on empty frames, not a data-integrity failure",
+      "severity": "high",
+      "classification": "CRITICAL",
+      "evidence_paths": [
+        "research/round-287/raw/probe-node22.json",
+        "research/round-287/raw/probe-node24.json"
+      ],
+      "commit": "f010806f08b45b94af5d965864d77621ef824a00",
+      "candidate_hash": null,
+      "dataset_hash": "00e199efc07b5d17641cb3cf897f681406d1b700ed1a45f6ed65f08894ffb97f",
+      "verification_status": "resolved: reproduced under both pinned runtimes",
+      "baseline": "Node 24.22.1: 200/200 detected",
+      "measured_improvement": "Node 22.23.5: 196/200; the four undetected controls are the empty first revisions H007, H035, H056, H070 (9-byte frames, n=0)",
+      "uncertainty": "the control asserts decoder rejection of a header bit-flip that is content-equivalent for an empty frame; it never tested source integrity",
+      "reproduction_command": "third_party/node22/bin/node experiments/round-287/runtime_probe.mjs /tmp/fixture.json /tmp/production.json research/round-287/raw/probe-node22.json",
+      "recommended_followup": "replace the string-comparison prefix control with a verifier call (done in R287)"
+    },
+    {
+      "alert_id": "CDG-288-REPORT-DRIFT",
+      "round": "R288",
+      "finding": "The R272 report table and its selector diagnosis disagree with the committed raw artifact: oracle distributions differ for all three lengths and the selector over-selects, not under-selects, the differential kernel",
+      "severity": "high",
+      "classification": "CRITICAL",
+      "evidence_paths": [
+        "research/round-288/errata.json",
+        "research/round-268/raw/r270-kernels.json"
+      ],
+      "commit": "f010806f08b45b94af5d965864d77621ef824a00",
+      "candidate_hash": null,
+      "dataset_hash": "3c64409b512ef0af9472abe058ddf4523ca85be212f300c1a1a8c7e1efbe5899",
+      "verification_status": "reproduced: 15 drifted fields; null verdict unchanged",
+      "baseline": "committed REPORT.md \u00a76 table",
+      "measured_improvement": "selector picks differential 460 times vs oracle 151 at m=1",
+      "uncertainty": "the historical evidence is preserved; corrected numbers are in the errata",
+      "reproduction_command": ".venv/bin/python experiments/round-288/consistency.py --check",
+      "recommended_followup": "gate reports on artifacts in CI (workflow added)"
+    },
+    {
+      "alert_id": "CDG-290-PROVENANCE",
+      "round": "R290",
+      "finding": "R244-R245 and R260-R267 are cited as evidence but exist on none of 177 reachable refs",
+      "severity": "high",
+      "classification": "CRITICAL",
+      "evidence_paths": [
+        "research/round-290/claim-evidence-registry.json"
+      ],
+      "commit": "f010806f08b45b94af5d965864d77621ef824a00",
+      "candidate_hash": null,
+      "dataset_hash": null,
+      "verification_status": "verified by scanning every ref",
+      "baseline": "claims C9 and C12 in the ledger",
+      "measured_improvement": "0 artifacts found for 10 cited rounds",
+      "uncertainty": "the claims may still be true; they are currently unreproducible",
+      "reproduction_command": ".venv/bin/python experiments/round-290/provenance.py",
+      "recommended_followup": "reproduce R260-R267 under new identifiers or mark the claims unsupported"
+    }
+  ],
+  "resolved": [
+    {
+      "alert_id": "CDG-242-CI-196",
+      "resolution": "R287 root cause: empty-frame decode difference between Node 22.23.5 and 24.22.1"
+    }
+  ],
+  "kernel_failures": [],
+  "rejected_repairs": [
+    {
+      "mean_regret": 1.0928,
+      "p95_regret": 1.3411,
+      "max_regret": 12.0842,
+      "violations_before": 5,
+      "violations_after": 5
+    }
+  ]
+}
