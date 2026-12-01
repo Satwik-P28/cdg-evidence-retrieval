@@ -1,6 +1,6 @@
 # R294-R300: adaptive compressed temporal containers and strong baselines
 
-Generated from the raw artifacts in `research/round-294/raw/` at commit `d3bf8d73dbbb`. Every number below is read from a raw file; nothing is typed by hand.
+Generated from the raw artifacts in `research/round-294/raw/` at commit `1db91f3fa655`. Every number below is read from a raw file; nothing is typed by hand.
 
 ## 1. Repository recovery and evidence import
 
@@ -39,7 +39,7 @@ Synthetic lifetime corpus: zero failures = True (head-only, disappeared, reappea
 ### git
 
 - terms 32851, historical-only 32453, head-only 15, reappearing 382
-- lifetime bytes by encoding: {'bitmap': 2628083, 'deltas': 288318, 'runs': 515613}
+- lifetime bytes by encoding: {'bitmap': 2628083, 'deltas': 288318, 'runs': 515613} (only `runs` and `bitmap` are lossless; the `deltas` count stores run starts without lengths and cannot reconstruct the summary, so its bytes are not an equivalent alternative)
 - lifetime container picks: {'bitmap': 251, 'gapvar': 9958, 'packed': 5843, 'singleton': 16799}
 - `gap-comp`: head-df mismatches (all-history/active) 17/0 → hist-df 0/0
 - `occ-slab-w32-plain-raw`: head-df mismatches (all-history/active) 17/0 → hist-df 0/0
@@ -49,7 +49,7 @@ Synthetic lifetime corpus: zero failures = True (head-only, disappeared, reappea
 ### stdlib
 
 - terms 10392, historical-only 10291, head-only 5, reappearing 94
-- lifetime bytes by encoding: {'bitmap': 997634, 'deltas': 72833, 'runs': 124762}
+- lifetime bytes by encoding: {'bitmap': 997634, 'deltas': 72833, 'runs': 124762} (only `runs` and `bitmap` are lossless; the `deltas` count stores run starts without lengths and cannot reconstruct the summary, so its bytes are not an equivalent alternative)
 - lifetime container picks: {'bitmap': 17, 'gapvar': 2969, 'packed': 3145, 'singleton': 4261}
 - `gap-comp`: head-df mismatches (all-history/active) 0/0 → hist-df 0/0
 - `occ-slab-w32-plain-raw`: head-df mismatches (all-history/active) 0/0 → hist-df 0/0
@@ -259,7 +259,7 @@ The native FTS5 instance counter is therefore the strongest measured baseline on
 
 ## 16. Provenance
 
-- artifacts generated at `d3bf8d73dbbbbf086ae8a27e1bc9089c76feaf80`
+- artifacts generated at `1db91f3fa655d3317498e19a71ad5db005d729b9`
 - imported commits: R293 `cd769653300b`, R290 `f380ef158fe3`, R292-FTS5 `909a4ce78929`
 - CI `CDG report and evidence consistency` on `d3bf8d73`: success
 - CI `CDG research checks` on `d3bf8d73`: success

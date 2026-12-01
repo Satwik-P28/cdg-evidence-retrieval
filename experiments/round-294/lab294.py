@@ -116,14 +116,17 @@ def main() -> int:
         cx = dp["oracle"]["counterexample"]
         alerts.append(alert(
             "CDG-294-DP-NONADDITIVE", "R294",
-            "The additive partition DP is exact for the stated objective but the "
-            "objective is wrong once identical payloads are shared: cost is "
-            "subadditive and the DP optimum differs from the true optimum",
+            "The additive partition DP is exact for the stated objective but that "
+            "objective is not the true cost once identical payloads are shared: "
+            "cost is subadditive, so the additive DP over-counts",
             "medium", "LIMITATION",
             ["research/round-294/raw/dp.json", "experiments/round-294/dp.py"],
-            f"counterexample gap {cx['gap_bytes']} bytes, partitions differ "
-            f"{cx['partitions_differ']}",
-            "one finite counterexample; not a general impossibility result",
+            f"on the recorded instance the additive DP over-counts by "
+            f"{cx['gap_bytes']} bytes; the chosen partition happens to be the "
+            f"same (partitions differ: {cx['partitions_differ']}), so this is a "
+            f"cost-model defect, not yet a demonstrated partition error",
+            "one finite instance; no instance with a differing partition was found "
+            "here, and no general impossibility is claimed",
             ".venv/bin/python experiments/round-294/campaign.py dp",
             "formulate sharing as a set-cover/graph problem before optimising it"))
     if shr.get("workloads"):

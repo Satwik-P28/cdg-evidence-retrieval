@@ -1548,7 +1548,10 @@ def stage_report(args):
         A(f"### {wl}\n")
         A(f"- terms {s['terms']}, historical-only {s['historical_only_terms']}, "
           f"head-only {s['head_only_terms']}, reappearing {s['reappearing_terms']}")
-        A(f"- lifetime bytes by encoding: {s['lifetime_bytes_by_mode']}")
+        A(f"- lifetime bytes by encoding: {s['lifetime_bytes_by_mode']} "
+          f"(only `runs` and `bitmap` are lossless; the `deltas` count stores run "
+          f"starts without lengths and cannot reconstruct the summary, so its "
+          f"bytes are not an equivalent alternative)")
         A(f"- lifetime container picks: {s['lifetime_containers']['picks']}")
         for arm, row in blk["arms"].items():
             A(f"- `{arm}`: head-df mismatches (all-history/active) "

@@ -18,8 +18,10 @@ What the module adds beyond the recurrence is the evidence that the objective is
 *not* always additive.  When two terms share an identical multiplicity vector and
 the archive deduplicates shared vectors, the cost of a block is subadditive:
 ``cost(A u B) < cost(A) + cost(B)``.  A DP that prices blocks additively then
-optimises the wrong function, and :func:`shared_vector_counterexample` exhibits a
-finite instance where its optimum differs from the true optimum.
+optimises the wrong function.  :func:`shared_vector_counterexample` records a
+finite instance where the additive DP **over-counts** the true cost; on that
+instance the two pricings still choose the same partition, so this is a defect of
+the objective, not (yet) a demonstrated partition error.
 """
 from __future__ import annotations
 
@@ -230,6 +232,8 @@ def shared_vector_counterexample():
         "additive_optimum": add,
         "true_optimum_with_sharing": share,
         "objective_is_additive": False,
+        "claim": ("the additive DP over-counts the shared cost; no differing "
+                  "partition was produced by this instance"),
         "gap_bytes": add["storage"] - share["storage"],
         "partitions_differ": [p["end"] for p in add["partition"]]
         != [p["end"] for p in share["partition"]],

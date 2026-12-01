@@ -1,6 +1,6 @@
 {
   "environment": {
-    "git_head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "git_head": "1db91f3fa655d3317498e19a71ad5db005d729b9",
     "machine": "x86_64",
     "nproc": 4,
     "python": "3.12.3",
@@ -27,6 +27,7 @@
         "query_units": 0,
         "storage": 31
       },
+      "claim": "the additive DP over-counts the shared cost; no differing partition was produced by this instance",
       "formulation": "with sharing, storage(block) = sum over distinct payloads, so the block cost is subadditive and the separable DP is no longer exact; the correct formulation is a set-cover/graph problem over shared payload nodes (each block selects a subset of shared nodes)",
       "gap_bytes": 10,
       "instance": {
