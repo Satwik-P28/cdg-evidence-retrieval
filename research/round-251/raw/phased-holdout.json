@@ -1,0 +1,555 @@
+{
+  "corpus": {
+    "commits_used": 200,
+    "corpus": "git",
+    "events": 517,
+    "per_commit": 3,
+    "repo": "/workspace/chats/715a692efd918d7639af2341",
+    "sample_step": 1,
+    "source_object": "raw blob bytes",
+    "suffixes": [
+      ".py",
+      ".md",
+      ".json"
+    ],
+    "unique_contents": 517
+  },
+  "environment": {
+    "cpu_count": 2,
+    "cwd": "/workspace/chats/715a692efd918d7639af2341",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "resource_budget": "2 workers, 3 GB RAM (verified: nproc=2, 3 GB)",
+    "sqlite": "3.45.1",
+    "zstandard": "0.25.0"
+  },
+  "manifest": "research/round-251/HOLDOUT_MANIFEST.json",
+  "queries": 160,
+  "revision": 517,
+  "rows": [
+    {
+      "archive_bytes": 4220096,
+      "build_seconds": 1.549,
+      "components": {
+        "base_payload": 1081913,
+        "head_df": 124520,
+        "lexicon": 449275,
+        "map_payload": 2276,
+        "node_header": 8272,
+        "residual_payload": 39428,
+        "source_header": 8272,
+        "source_payload": 2506140
+      },
+      "correct": true,
+      "mismatches": [],
+      "name": "transport-independent-windows-k4",
+      "per_class": {
+        "absent_phrase": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "nonadjacent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 27,
+          "window_text_bytes": 0
+        },
+        "phrase_2": {
+          "posting_bytes": 0,
+          "queries": 17,
+          "transport_engaged": 38,
+          "window_text_bytes": 0
+        },
+        "phrase_3": {
+          "posting_bytes": 0,
+          "queries": 13,
+          "transport_engaged": 34,
+          "window_text_bytes": 0
+        },
+        "phrase_4": {
+          "posting_bytes": 0,
+          "queries": 18,
+          "transport_engaged": 19,
+          "window_text_bytes": 0
+        },
+        "repeated_term": {
+          "posting_bytes": 0,
+          "queries": 24,
+          "transport_engaged": 4,
+          "window_text_bytes": 0
+        },
+        "unigram_frequent": {
+          "posting_bytes": 333759,
+          "queries": 16,
+          "transport_engaged": 80,
+          "window_text_bytes": 0
+        },
+        "unigram_mid": {
+          "posting_bytes": 429233,
+          "queries": 16,
+          "transport_engaged": 19,
+          "window_text_bytes": 0
+        },
+        "unigram_rare": {
+          "posting_bytes": 179541,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_very_frequent": {
+          "posting_bytes": 61701,
+          "queries": 12,
+          "transport_engaged": 229,
+          "window_text_bytes": 0
+        }
+      },
+      "queries": 160,
+      "verify_positions": {
+        "checked": 517,
+        "failures": [],
+        "ok": true
+      },
+      "verify_sources": {
+        "checked": 517,
+        "failures": [],
+        "ok": true
+      },
+      "work": {
+        "decompressed": 1325946,
+        "nodes_read": 460,
+        "position_paths": 7399,
+        "posting_bytes": 1004234,
+        "residual_bytes": 13774,
+        "transport_engaged": 450
+      }
+    },
+    {
+      "archive_bytes": 3750581,
+      "build_seconds": 1.868,
+      "components": {
+        "base_payload": 1081913,
+        "head_df": 124520,
+        "lexicon": 449275,
+        "map_payload": 0,
+        "node_header": 8272,
+        "residual_payload": 39428,
+        "source_header": 8272,
+        "source_payload": 2038901
+      },
+      "correct": true,
+      "mismatches": [],
+      "name": "transport-shared-persist-k4",
+      "per_class": {
+        "absent_phrase": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "nonadjacent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 27,
+          "window_text_bytes": 0
+        },
+        "phrase_2": {
+          "posting_bytes": 0,
+          "queries": 17,
+          "transport_engaged": 38,
+          "window_text_bytes": 0
+        },
+        "phrase_3": {
+          "posting_bytes": 0,
+          "queries": 13,
+          "transport_engaged": 34,
+          "window_text_bytes": 0
+        },
+        "phrase_4": {
+          "posting_bytes": 0,
+          "queries": 18,
+          "transport_engaged": 19,
+          "window_text_bytes": 0
+        },
+        "repeated_term": {
+          "posting_bytes": 0,
+          "queries": 24,
+          "transport_engaged": 4,
+          "window_text_bytes": 0
+        },
+        "unigram_frequent": {
+          "posting_bytes": 333759,
+          "queries": 16,
+          "transport_engaged": 80,
+          "window_text_bytes": 0
+        },
+        "unigram_mid": {
+          "posting_bytes": 429233,
+          "queries": 16,
+          "transport_engaged": 19,
+          "window_text_bytes": 0
+        },
+        "unigram_rare": {
+          "posting_bytes": 179541,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_very_frequent": {
+          "posting_bytes": 61701,
+          "queries": 12,
+          "transport_engaged": 229,
+          "window_text_bytes": 0
+        }
+      },
+      "queries": 160,
+      "verify_positions": {
+        "checked": 517,
+        "failures": [],
+        "ok": true
+      },
+      "verify_sources": {
+        "checked": 517,
+        "failures": [],
+        "ok": true
+      },
+      "work": {
+        "decompressed": 1325946,
+        "nodes_read": 460,
+        "position_paths": 7399,
+        "posting_bytes": 1004234,
+        "residual_bytes": 13774,
+        "transport_engaged": 450
+      }
+    },
+    {
+      "archive_bytes": 4528056,
+      "build_seconds": 1.094,
+      "components": {
+        "head_df": 124520,
+        "lexicon": 449275,
+        "node_header": 8272,
+        "position_payload": 1431577,
+        "source_payload": 2514412
+      },
+      "correct": true,
+      "mismatches": [],
+      "name": "gap-comp",
+      "per_class": {
+        "absent_phrase": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "nonadjacent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_2": {
+          "posting_bytes": 0,
+          "queries": 17,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_3": {
+          "posting_bytes": 0,
+          "queries": 13,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_4": {
+          "posting_bytes": 0,
+          "queries": 18,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "repeated_term": {
+          "posting_bytes": 0,
+          "queries": 24,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_frequent": {
+          "posting_bytes": 339027,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_mid": {
+          "posting_bytes": 432338,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_rare": {
+          "posting_bytes": 179541,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_very_frequent": {
+          "posting_bytes": 61763,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        }
+      },
+      "queries": 160,
+      "work": {
+        "decompressed": 1321151,
+        "position_paths": 7399,
+        "posting_bytes": 1012669
+      }
+    },
+    {
+      "archive_bytes": 4191672,
+      "build_seconds": 1.607,
+      "components": {
+        "head_df": 124520,
+        "lexicon": 449275,
+        "position_payload": 988132,
+        "shift_runs": 3566,
+        "source_payload": 2514412,
+        "window_text": 111767
+      },
+      "correct": true,
+      "mismatches": [],
+      "name": "signed",
+      "per_class": {
+        "absent_phrase": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "nonadjacent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_2": {
+          "posting_bytes": 0,
+          "queries": 17,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_3": {
+          "posting_bytes": 0,
+          "queries": 13,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_4": {
+          "posting_bytes": 0,
+          "queries": 18,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "repeated_term": {
+          "posting_bytes": 0,
+          "queries": 24,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_frequent": {
+          "posting_bytes": 329744,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 39349
+        },
+        "unigram_mid": {
+          "posting_bytes": 416945,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 71718
+        },
+        "unigram_rare": {
+          "posting_bytes": 179541,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_very_frequent": {
+          "posting_bytes": 61701,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 700
+        }
+      },
+      "queries": 160,
+      "work": {
+        "decompressed": 1290679,
+        "position_paths": 7399,
+        "posting_bytes": 987931,
+        "shift_frame_bytes": 3566,
+        "tokens_recovered": 244594,
+        "window_text_bytes": 111767
+      }
+    },
+    {
+      "archive_bytes": 4853691,
+      "build_seconds": 5.115,
+      "components": {
+        "head_df": 124520,
+        "lexicon": 449275,
+        "position_directory": 320147,
+        "position_payload": 1445337,
+        "source_payload": 2514412
+      },
+      "correct": true,
+      "mismatches": [],
+      "name": "r173-blocked-best-zstd",
+      "per_class": {
+        "absent_phrase": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "nonadjacent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_2": {
+          "posting_bytes": 0,
+          "queries": 17,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_3": {
+          "posting_bytes": 0,
+          "queries": 13,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_4": {
+          "posting_bytes": 0,
+          "queries": 18,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "repeated_term": {
+          "posting_bytes": 0,
+          "queries": 24,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_frequent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_mid": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_rare": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_very_frequent": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        }
+      },
+      "queries": 160,
+      "work": {
+        "block_bytes": 164018,
+        "blocks": 310,
+        "decompressed": 269962,
+        "position_paths": 7399
+      }
+    },
+    {
+      "archive_bytes": 4902380,
+      "build_seconds": 0.699,
+      "components": {
+        "position_payload": 2387968,
+        "source_payload": 2514412
+      },
+      "correct": true,
+      "mismatches": [],
+      "name": "fts5-history",
+      "per_class": {
+        "absent_phrase": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "nonadjacent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_2": {
+          "posting_bytes": 0,
+          "queries": 17,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_3": {
+          "posting_bytes": 0,
+          "queries": 13,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "phrase_4": {
+          "posting_bytes": 0,
+          "queries": 18,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "repeated_term": {
+          "posting_bytes": 0,
+          "queries": 24,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_frequent": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_mid": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_rare": {
+          "posting_bytes": 0,
+          "queries": 16,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        },
+        "unigram_very_frequent": {
+          "posting_bytes": 0,
+          "queries": 12,
+          "transport_engaged": 0,
+          "window_text_bytes": 0
+        }
+      },
+      "queries": 160,
+      "work": {
+        "position_paths": 7399
+      }
+    }
+  ]
+}

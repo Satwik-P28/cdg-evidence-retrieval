@@ -1,0 +1,91 @@
+{
+  "caches": "cleared before every repetition so each run pays reconstruction",
+  "caveat": "Warm in-process timings on the same host; no cold device I/O and no page-fault claim.",
+  "counterbalanced": true,
+  "environment": {
+    "cpu_count": 2,
+    "cwd": "/workspace/chats/715a692efd918d7639af2341",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "resource_budget": "2 workers, 3 GB RAM (verified: nproc=2, 3 GB)",
+    "sqlite": "3.45.1",
+    "zstandard": "0.25.0"
+  },
+  "order": "alternating forward/reverse per repetition",
+  "per_query_ms": {
+    "fts5-history": {
+      "max_ms": 1.8113,
+      "median_ms": 1.2313,
+      "min_ms": 0.974,
+      "samples_ms": [
+        1.2313,
+        1.2912,
+        1.8113,
+        0.974,
+        1.1168
+      ]
+    },
+    "gap-comp": {
+      "max_ms": 3.8229,
+      "median_ms": 2.8387,
+      "min_ms": 2.5389,
+      "samples_ms": [
+        3.1388,
+        3.8229,
+        2.7318,
+        2.5389,
+        2.8387
+      ]
+    },
+    "r173-blocked-best-zstd": {
+      "max_ms": 1.7145,
+      "median_ms": 0.767,
+      "min_ms": 0.5492,
+      "samples_ms": [
+        0.767,
+        0.7102,
+        0.8316,
+        0.5492,
+        1.7145
+      ]
+    },
+    "signed": {
+      "max_ms": 4.7261,
+      "median_ms": 3.8243,
+      "min_ms": 2.88,
+      "samples_ms": [
+        4.7261,
+        3.8243,
+        2.88,
+        2.9102,
+        4.2667
+      ]
+    },
+    "transport-independent-k4": {
+      "max_ms": 4.0229,
+      "median_ms": 3.1203,
+      "min_ms": 2.0775,
+      "samples_ms": [
+        4.0229,
+        2.4159,
+        3.1203,
+        3.6892,
+        2.0775
+      ]
+    },
+    "transport-shared-persist-k4": {
+      "max_ms": 3.8217,
+      "median_ms": 3.6615,
+      "min_ms": 3.0842,
+      "samples_ms": [
+        3.7407,
+        3.6615,
+        3.8217,
+        3.0842,
+        3.2654
+      ]
+    }
+  },
+  "queries": 148,
+  "reps": 5
+}
