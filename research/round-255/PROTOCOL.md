@@ -1,0 +1,67 @@
+# R255 prospective development protocol
+Question: with identical exact source functionality, how much index payload is saved by sharing an already-retained byte-exact cell alignment? Compare exact snapshot gap postings to shared copy interval plus residual gap postings; both arms retain identical source copy/literal recipe. No entropy codec in this JS pilot. Global lexicon within history charged to both; serialized source, map and posting records charged, no physical database claim. Anchor every third revision (0,3), one-hop children. ASCII word regex with lowercase normalization, cells extend from token start to next start, leading prefix separately. Greedy matching of raw identical cells; 3-cell seed, first 16 anchor positions, minimum 4-cell match. Query exactly via parent posting intersection and translation plus literal residual and cross-cut starts; also test full transported positions for every term. Compare direct source scan independent oracle. Queries: actual child phrases length 1,2,4,8 at 12 evenly spaced positions, plus phrases crossing every cut (lengths 2,4,8), plus reversed samples. Report all histories and repeats including unchanged content; no holdout or latency claim. Stronger compressed control needed in subsequent Python pilot. Pinned public GitHub text fixtures:
+
+```json
+[
+  [
+    "python/cpython",
+    "Doc/library/heapq.rst",
+    [
+      "b092705907c758d4f9742028652c9802f9f03dd3",
+      "9fcebb361190f5d338253c8864211b17eabc01e9",
+      "d1533115ba3c9e9d3481495f09b09fdb9c795ab1",
+      "dc05d475c149289749f6131e3c0c4c1d2c492c8e",
+      "9bf5100037f661f3a369d3ee539bec06f063b650",
+      "852ec189784d6f11e6c2e29961d21b2ba4b59c68"
+    ]
+  ],
+  [
+    "bitcoin/bips",
+    "bip-0141.mediawiki",
+    [
+      "9a56d3544eac1f949a747c251810f7a440d63fb9",
+      "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+      "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+      "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+      "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+      "24e96e870fffaa257b465ce1f0370c14aac588e8"
+    ]
+  ],
+  [
+    "github/choosealicense.com",
+    "_licenses/apache-2.0.txt",
+    [
+      "fc2abb4b6f3d2789d53ce9e32e1406eabad6ac83",
+      "a5e495914c0df227e0ecd641852788c54586a04c",
+      "0d43fb364d3207fd7cc368d6e5a9e913dc625011",
+      "c6f07cb8cc9c19dcbb1434f9ad585b18d1b0e33f",
+      "cba6a99283b00b5348a121bb1f44fff09912f40b",
+      "43f355b2819747a1c5d83e0a7debbb0815e73036"
+    ]
+  ],
+  [
+    "rust-lang/rust",
+    "README.md",
+    [
+      "f6b51c10f3c23a1079d59e01c5a2c2b92955378f",
+      "120c6b16845c4f70601a0ee1ffe2172f1b0c8c95",
+      "ce4cc9df960ec5c0a840d75e7e57284bfd80d25d",
+      "2d71dd5a0f56bed87231ab223b80b64a99339371",
+      "04c9956c9a470ca6b809bb76620846641ac8c892",
+      "f0f849d96ff7c1ea57eca1de63a966e8f832baf5"
+    ]
+  ],
+  [
+    "pallets/flask",
+    "docs/quickstart.rst",
+    [
+      "74e5263c88e51bb442879ab863a5d03292fc0a33",
+      "767ad19b10c64af1fa328383713ea97e23cc0080",
+      "0f83958247e9eab1c7f62903601dfd5fe10c640f",
+      "d8259eb11900285af9b80b0fa47f841174c054e3",
+      "c2705ffd9ce1dc8476cb29eaf5ff5d4c719852d9",
+      "9b74a90dd3c47f792734823e8793ac36f38bc4dd"
+    ]
+  ]
+]
+```
