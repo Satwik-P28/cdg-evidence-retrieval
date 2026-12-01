@@ -1,6 +1,6 @@
 # Latest research brief
 
-Generated from committed artifacts at `f5d6aa0ddfcfb1b648cbb93badfd3e72df9e9106`.
+Generated from committed artifacts at `279e782340445032990eaaf62b779425ce6016a8`.
 
 - R286: six integrity contracts measured on 954 frames; frame digests verify 5.6x faster than decompression and cover 100% of the stratified mutations, plain frames 73.1%.
 - R287: the R242 196/200 CI failure is resolved as an empty-frame decoder difference.
