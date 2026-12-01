@@ -1,37 +1,30 @@
-# CDG research state
+# Active CDG research state
 
-Last updated: R272 checkpoint, branch `research/round-268-285-campaign`.
-Publication branch `publication/acmse-2027` @ `54e9ac1` — untouched, not to be
-modified or merged into.
+Current consolidation branch: `research/consolidated-next`, based on R272 `9e3b220`.
+Read [the consolidation audit](CONSOLIDATION.md) first for errata. Historical reports and raw measurements are preserved. Publication `54e9ac1` is frozen.
 
-## Where the evidence stands
+## Established and unresolved
 
-| round | mechanism | verdict | strongest evidence |
-|---|---|---|---|
-| R247–R250 | modular residue certificates | **rejected** | 13–14% larger than exact postings under equal codecs (`research/round-250/REPORT.md`) |
-| R251–R254 | exact coordinate transport, complete archive | **preliminary** | smallest exact index-only archive (744,630 B), but slower than R173 (3.12 ms vs 0.767 ms) (`research/round-254/REPORT.md`) |
-| R255–R259 | shared transport on 30 real Git revisions; boundary index | **preliminary, narrower than claimed** | 11.09% pair savings vs a dictionary control; uncompressed-posting savings in the JS pilot; boundary kernel slower than resident postings (`research/round-255/REPORT.md`) |
-| R260–R267 | sparse factorization, dual slabs, differential vectors, dispatch | **not in repository** | described second-hand only; no source, raw data or manifest exists on any ref |
-| R268 | accounting and negative controls corrected | **established (within the inspected evidence)** | no frame checksum; 26–49% of single-byte mutations are valid frames for different content; R249 layouts re-presented under one codec (`research/round-268/REPORT.md` §2) |
-| R269 | specification of the shared coordinate representation | **theoretically justified** | proofs + 9,578,297 exhaustive checks, 0 failures; boundary bound corrected to maximal segments (`PROOFS.md`) |
-| R270 | unified primal/differential/dual exact counting | **established on AP at small scale** | 5,209 queries, 20,836 exact identities, 0 failures; 14,658 byte-verified intervals; serialized plans only |
-| R271 | structural vs computational repetitiveness | **preliminary (constructed regimes)** | interval count and source size do not determine query work; differential rows can exceed full rows |
-| R272 | analytical dispatch | **null at this scale** | median regret 1.0, p95 ≈ 5, max 33, all at 2–40 µs; noise-dominated |
+| Direction | Status | Evidence |
+|---|---|---|
+| Bounded source decoding | supported on named histories | [R242](round-242/FINAL_CLAIM_LEDGER.md); CI mutation discrepancy unresolved |
+| Modular residue certificates | rejected on tested workloads | [R250](round-250/REPORT.md), corrected controls in R251 |
+| Exact coordinate transport | storage Pareto improvement, latency tradeoff | [R253](round-253/REPORT.md), [R254](round-254/REPORT.md); shared-persist latency not measured |
+| Exact primary/secondary counting | mathematical identity, tested finite instances and AP | [R269 proofs](round-268/PROOFS.md) with errata; [R270](round-268/REPORT.md) |
+| Dual copied counts | small-scale correctness, not complete retrieval | [R270](round-268/REPORT.md); implementation actually dense, primary path slow |
+| Dispatch | no reliable winner yet | [R272](round-268/REPORT.md) |
+| Cross-length vector sharing and true sparse execution | local experiments, not independently reproduced here | companion R260–R267 and R286–R289 packages |
+| Shared primary-start contexts | local preliminary experiment | [R290 summary](CONSOLIDATION.md#r290-primary-start-context-pilot-local-not-imported-yet) |
 
-## Hard constraints discovered
+The [measured frontier](PARETO_FRONTIER.json) distinguishes timed complete archives from storage-only or kernel-only results. The [claim ledger](CLAIMS.md) and [failure ledger](FAILURES.md) are historical R272 records; the consolidation errata take precedence on conflicts.
 
-* AP revision order is global ingestion order, not per-article chronology. Every
-  AP statement must carry that limitation.
-* No zstd content checksum is written by the CDG frame writers; source
-  authenticity currently rests on separately stored digests.
-* `corpora/` and `.venv/` are gitignored; the AP cohort must be re-acquired with
-  the frozen hash `005cf42b…c319e1e`.
-* Lean 4 is unavailable on the host; no formal verification has been performed.
+## Next decisive experiment
 
-## Next checkpoint (R273+)
+1. Import companion code, protocols and raw files R244–245, R256–267, R286–290 under immutable round directories; verify hashes and reproduce small cases. Do not rerun every historical experiment.
+2. Freeze actual long chronological Git histories and dense/rare query plans before evaluation. Use existing AP cohort as development only; distinguish its normalization and global ingestion order.
+3. Fix R270 dense-vs-sparse mismatch and compare exact copied-count kernels with identical data and work counters.
+4. Test shared primary contexts, materialized counts and native exact controls; evaluate adaptive prefix materialization only if needed. Integrate primary and secondary paths before further exotic compression.
+5. Remeasure matched complete archives and historical ranking with source retention and comparable cache conditions. Stop if the integrated candidate is dominated.
+6. Reproduce R242 CI failures separately; bind the actual trusted commitment and distinguish inert frame mutations from source changes.
 
-1. Freeze a long-chain history manifest (CPython `Doc/reference/*.rst`,
-   first-parent order) *before* any candidate evaluation.
-2. Run R273 storage sweep on the dual plan for `m ∈ {1,2,4,8}`, block sizes
-   1–64, and the codec list in the protocol; charge every byte.
-3. Only then re-run R272 dispatch on dense queries with real vector blocks.
+No new originality, world-class, formal-verification or production-readiness claim is made. Do not merge into main or publication until reviewed.
