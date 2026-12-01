@@ -1,0 +1,705 @@
+{
+  "round": 292,
+  "protocol": "CDG-R291-longchain-v1",
+  "unit_ns": {
+    "primal": 55.0,
+    "differential": 78.0,
+    "dual": 34.0
+  },
+  "unit_ns_measured": false,
+  "fixed_ns": {
+    "primal": 40.0,
+    "differential": 90.0,
+    "dual": 60.0
+  },
+  "instances": 1170,
+  "kernel_failures": [],
+  "zero_failures": true,
+  "build_seconds": 2.59,
+  "methods": {
+    "random": {
+      "candidate": [
+        [
+          "f",
+          6
+        ],
+        [
+          "*",
+          [
+            "max",
+            [
+              "f",
+              11
+            ],
+            [
+              "+",
+              [
+                "f",
+                12
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          ],
+          [
+            "f",
+            2
+          ]
+        ],
+        [
+          "+",
+          [
+            "+",
+            [
+              "c",
+              2
+            ],
+            [
+              "f",
+              2
+            ]
+          ],
+          [
+            "f",
+            7
+          ]
+        ]
+      ],
+      "hash": "fbe6e6e6930cbdef",
+      "evaluations": 240,
+      "seconds": 1.57,
+      "mean_regret": 1.115,
+      "p95_regret": 1.6324,
+      "max_regret": 4.0267,
+      "size": 13,
+      "picks": [
+        165,
+        0,
+        1005
+      ]
+    },
+    "greedy": {
+      "candidate": [
+        [
+          "*",
+          [
+            "*",
+            [
+              "-",
+              [
+                "f",
+                7
+              ],
+              [
+                "c",
+                1
+              ]
+            ],
+            [
+              "f",
+              6
+            ]
+          ],
+          [
+            "max",
+            [
+              "*",
+              [
+                "min",
+                [
+                  "c",
+                  8
+                ],
+                [
+                  "c",
+                  4
+                ]
+              ],
+              [
+                "+",
+                [
+                  "f",
+                  6
+                ],
+                [
+                  "f",
+                  5
+                ]
+              ]
+            ],
+            [
+              "+",
+              [
+                "f",
+                9
+              ],
+              [
+                "*",
+                [
+                  "f",
+                  10
+                ],
+                [
+                  "f",
+                  5
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "min",
+            [
+              "max",
+              [
+                "f",
+                5
+              ],
+              [
+                "+",
+                [
+                  "+",
+                  [
+                    "f",
+                    1
+                  ],
+                  [
+                    "c",
+                    4
+                  ]
+                ],
+                [
+                  "*",
+                  [
+                    "c",
+                    8
+                  ],
+                  [
+                    "c",
+                    4
+                  ]
+                ]
+              ]
+            ],
+            [
+              "-",
+              [
+                "c",
+                1
+              ],
+              [
+                "max",
+                [
+                  "f",
+                  1
+                ],
+                [
+                  "f",
+                  4
+                ]
+              ]
+            ]
+          ],
+          [
+            "max",
+            [
+              "max",
+              [
+                "*",
+                [
+                  "+",
+                  [
+                    "f",
+                    11
+                  ],
+                  [
+                    "f",
+                    7
+                  ]
+                ],
+                [
+                  "*",
+                  [
+                    "f",
+                    9
+                  ],
+                  [
+                    "f",
+                    2
+                  ]
+                ]
+              ],
+              [
+                "-",
+                [
+                  "f",
+                  9
+                ],
+                [
+                  "max",
+                  [
+                    "f",
+                    4
+                  ],
+                  [
+                    "f",
+                    0
+                  ]
+                ]
+              ]
+            ],
+            [
+              "+",
+              [
+                "f",
+                12
+              ],
+              [
+                "max",
+                [
+                  "f",
+                  10
+                ],
+                [
+                  "f",
+                  8
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "min",
+          [
+            "*",
+            [
+              "+",
+              [
+                "f",
+                9
+              ],
+              [
+                "-",
+                [
+                  "f",
+                  5
+                ],
+                [
+                  "f",
+                  12
+                ]
+              ]
+            ],
+            [
+              "f",
+              4
+            ]
+          ],
+          [
+            "max",
+            [
+              "min",
+              [
+                "c",
+                4
+              ],
+              [
+                "max",
+                [
+                  "c",
+                  1
+                ],
+                [
+                  "f",
+                  9
+                ]
+              ]
+            ],
+            [
+              "min",
+              [
+                "*",
+                [
+                  "f",
+                  5
+                ],
+                [
+                  "max",
+                  [
+                    "f",
+                    1
+                  ],
+                  [
+                    "c",
+                    2
+                  ]
+                ]
+              ],
+              [
+                "f",
+                3
+              ]
+            ]
+          ]
+        ]
+      ],
+      "hash": "db78890bb9cef111",
+      "evaluations": 241,
+      "seconds": 4.01,
+      "mean_regret": 1.1722,
+      "p95_regret": 1.7053,
+      "max_regret": 12.0842,
+      "size": 75,
+      "picks": [
+        225,
+        0,
+        945
+      ]
+    },
+    "gp": {
+      "candidate": [
+        [
+          "f",
+          0
+        ],
+        [
+          "max",
+          [
+            "f",
+            0
+          ],
+          [
+            "-",
+            [
+              "f",
+              0
+            ],
+            [
+              "c",
+              8
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "max",
+            [
+              "max",
+              [
+                "f",
+                9
+              ],
+              [
+                "min",
+                [
+                  "f",
+                  2
+                ],
+                [
+                  "f",
+                  6
+                ]
+              ]
+            ],
+            [
+              "min",
+              [
+                "+",
+                [
+                  "f",
+                  3
+                ],
+                [
+                  "f",
+                  1
+                ]
+              ],
+              [
+                "f",
+                0
+              ]
+            ]
+          ],
+          [
+            "c",
+            2
+          ]
+        ]
+      ],
+      "hash": "70dc4963ee052f2d",
+      "evaluations": 240,
+      "seconds": 1.33,
+      "mean_regret": 1.0755,
+      "p95_regret": 1.1145,
+      "max_regret": 12.0842,
+      "size": 19,
+      "picks": [
+        270,
+        5,
+        895
+      ]
+    },
+    "bandit": {
+      "candidate": [
+        [
+          "+",
+          [
+            "f",
+            7
+          ],
+          [
+            "f",
+            0
+          ]
+        ],
+        [
+          "f",
+          9
+        ],
+        [
+          "max",
+          [
+            "max",
+            [
+              "f",
+              9
+            ],
+            [
+              "min",
+              [
+                "f",
+                2
+              ],
+              [
+                "f",
+                6
+              ]
+            ]
+          ],
+          [
+            "min",
+            [
+              "+",
+              [
+                "f",
+                3
+              ],
+              [
+                "f",
+                1
+              ]
+            ],
+            [
+              "f",
+              0
+            ]
+          ]
+        ]
+      ],
+      "hash": "279b1e8aa7a924f9",
+      "evaluations": 240,
+      "seconds": 1.38,
+      "mean_regret": 1.0279,
+      "p95_regret": 1.0,
+      "max_regret": 3.1027,
+      "size": 15,
+      "picks": [
+        175,
+        0,
+        995
+      ]
+    }
+  },
+  "best_method": "bandit",
+  "baselines": {
+    "primal": 18.8847,
+    "differential": 45.9249,
+    "dual": 1.3046,
+    "majority": 1.3046,
+    "threshold": 11.7138,
+    "count_only": 1.0226,
+    "oracle": 1.0
+  },
+  "counterexamples": [
+    {
+      "family": "readme-chain",
+      "kind": "real",
+      "depth": 32,
+      "m": 1,
+      "v": 0,
+      "V": 32,
+      "S": 13,
+      "F": 7,
+      "slabs": 590,
+      "U": 173,
+      "touched": 0,
+      "visited": 0,
+      "n_ref": 939,
+      "n_ver": 1033,
+      "units": [
+        6,
+        6,
+        32
+      ],
+      "costs": [
+        370.0,
+        558.0,
+        1148.0
+      ],
+      "pick": 2,
+      "regret": 3.1027027027027025
+    },
+    {
+      "family": "readme-chain",
+      "kind": "real",
+      "depth": 32,
+      "m": 1,
+      "v": 0,
+      "V": 32,
+      "S": 13,
+      "F": 7,
+      "slabs": 590,
+      "U": 173,
+      "touched": 0,
+      "visited": 0,
+      "n_ref": 939,
+      "n_ver": 1033,
+      "units": [
+        6,
+        6,
+        32
+      ],
+      "costs": [
+        370.0,
+        558.0,
+        1148.0
+      ],
+      "pick": 2,
+      "regret": 3.1027027027027025
+    },
+    {
+      "family": "readme-chain",
+      "kind": "real",
+      "depth": 32,
+      "m": 1,
+      "v": 0,
+      "V": 32,
+      "S": 13,
+      "F": 7,
+      "slabs": 590,
+      "U": 173,
+      "touched": 0,
+      "visited": 0,
+      "n_ref": 939,
+      "n_ver": 1033,
+      "units": [
+        6,
+        6,
+        32
+      ],
+      "costs": [
+        370.0,
+        558.0,
+        1148.0
+      ],
+      "pick": 2,
+      "regret": 3.1027027027027025
+    },
+    {
+      "family": "readme-chain",
+      "kind": "real",
+      "depth": 32,
+      "m": 1,
+      "v": 0,
+      "V": 32,
+      "S": 13,
+      "F": 7,
+      "slabs": 590,
+      "U": 173,
+      "touched": 0,
+      "visited": 0,
+      "n_ref": 939,
+      "n_ver": 1033,
+      "units": [
+        6,
+        6,
+        32
+      ],
+      "costs": [
+        370.0,
+        558.0,
+        1148.0
+      ],
+      "pick": 2,
+      "regret": 3.1027027027027025
+    },
+    {
+      "family": "readme-chain",
+      "kind": "real",
+      "depth": 32,
+      "m": 1,
+      "v": 0,
+      "V": 32,
+      "S": 13,
+      "F": 7,
+      "slabs": 590,
+      "U": 173,
+      "touched": 0,
+      "visited": 0,
+      "n_ref": 939,
+      "n_ver": 1033,
+      "units": [
+        6,
+        6,
+        32
+      ],
+      "costs": [
+        370.0,
+        558.0,
+        1148.0
+      ],
+      "pick": 2,
+      "regret": 3.1027027027027025
+    }
+  ],
+  "repair": {
+    "mean_regret": 1.0928,
+    "p95_regret": 1.3411,
+    "max_regret": 12.0842,
+    "violations_before": 5,
+    "violations_after": 5
+  },
+  "pareto": [
+    {
+      "mean_regret": 1.115,
+      "size": 13,
+      "method": "random",
+      "hash": "fbe6e6e6930cbdef"
+    },
+    {
+      "mean_regret": 1.0279,
+      "size": 15,
+      "method": "bandit",
+      "hash": "279b1e8aa7a924f9"
+    }
+  ],
+  "holdout": {
+    "instances": 90,
+    "kernel_failures": 0,
+    "regret": 1.1627,
+    "baselines": {
+      "primal": 2.7198,
+      "differential": 92.1104,
+      "dual": 3.8671,
+      "count_only": 1.0156,
+      "oracle": 1.0
+    }
+  },
+  "ledger_rows": 961,
+  "budget_per_method": 240
+}

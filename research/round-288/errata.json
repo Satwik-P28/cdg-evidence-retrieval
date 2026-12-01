@@ -1,0 +1,203 @@
+{
+  "round": 288,
+  "status": "ERRATUM",
+  "affects": [
+    "research/round-268/REPORT.md \u00a76",
+    "research/FAILURES.md F7",
+    "research/HYPOTHESES.json H272-SELECTOR",
+    "research/EXPERIMENTS.jsonl R272-DISPATCH"
+  ],
+  "historical_evidence_preserved": true,
+  "corrections": [
+    "The selector oracle distribution and regret tails must be taken from raw/r270-kernels.json; the report table disagrees with it for all three phrase lengths.",
+    "The selector over-selects the differential kernel relative to the oracle. The report's 'under-picks the differential kernel' sentence is inverted and is withdrawn.",
+    "'dual under-picked' in EXPERIMENTS.jsonl R272-DISPATCH is withdrawn."
+  ],
+  "raw_selector": {
+    "1": {
+      "queries": 1617,
+      "picks": {
+        "primal": 145,
+        "differential": 460,
+        "dual": 1012
+      },
+      "oracle": {
+        "primal": 217,
+        "differential": 151,
+        "dual": 1249
+      },
+      "regret_median": 1.0,
+      "regret_p95": 5.302755102977387,
+      "regret_max": 18.147622710346674,
+      "chosen_median_ms": 0.007380000170087442,
+      "oracle_median_ms": 0.005419999979494605,
+      "median_kernel_ms": {
+        "primal": 0.009110000064538326,
+        "differential": 0.017630000002100132,
+        "dual": 0.00588000057177851,
+        "halo": 0.04651000017474871
+      }
+    },
+    "2": {
+      "queries": 1788,
+      "picks": {
+        "primal": 93,
+        "differential": 485,
+        "dual": 1210
+      },
+      "oracle": {
+        "primal": 192,
+        "differential": 97,
+        "dual": 1499
+      },
+      "regret_median": 1.0,
+      "regret_p95": 4.948147359670049,
+      "regret_max": 34.12572521970439,
+      "chosen_median_ms": 0.004764999630424427,
+      "oracle_median_ms": 0.0030950000109442044,
+      "median_kernel_ms": {
+        "primal": 0.004790000275534112,
+        "differential": 0.008614999842393445,
+        "dual": 0.0031800000215298496,
+        "halo": 0.03468999966571573
+      }
+    },
+    "4": {
+      "queries": 1804,
+      "picks": {
+        "primal": 127,
+        "differential": 492,
+        "dual": 1185
+      },
+      "oracle": {
+        "primal": 166,
+        "differential": 104,
+        "dual": 1534
+      },
+      "regret_median": 1.0,
+      "regret_p95": 4.999999235718833,
+      "regret_max": 16.99999640312907,
+      "chosen_median_ms": 0.0029799994081258774,
+      "oracle_median_ms": 0.0019899998733308166,
+      "median_kernel_ms": {
+        "primal": 0.0035500002013577614,
+        "differential": 0.006149999535409734,
+        "dual": 0.002030000359809492,
+        "halo": 0.03100499998254236
+      }
+    }
+  },
+  "direction_measured": {
+    "1": {
+      "picks_differential": 460,
+      "oracle_differential": 151,
+      "ratio": 3.05,
+      "direction": "over-selects"
+    },
+    "2": {
+      "picks_differential": 485,
+      "oracle_differential": 97,
+      "ratio": 5.0,
+      "direction": "over-selects"
+    },
+    "4": {
+      "picks_differential": 492,
+      "oracle_differential": 104,
+      "ratio": 4.73,
+      "direction": "over-selects"
+    }
+  },
+  "diffs": [
+    {
+      "m": "1",
+      "field": "oracle.primal",
+      "raw": 217,
+      "report": 265
+    },
+    {
+      "m": "1",
+      "field": "oracle.differential",
+      "raw": 151,
+      "report": 115
+    },
+    {
+      "m": "1",
+      "field": "oracle.dual",
+      "raw": 1249,
+      "report": 1237
+    },
+    {
+      "m": "1",
+      "field": "regret_p95",
+      "raw": 5.303,
+      "report": 5.157
+    },
+    {
+      "m": "1",
+      "field": "regret_max",
+      "raw": 18.148,
+      "report": 21.47
+    },
+    {
+      "m": "2",
+      "field": "oracle.primal",
+      "raw": 192,
+      "report": 253
+    },
+    {
+      "m": "2",
+      "field": "oracle.differential",
+      "raw": 97,
+      "report": 65
+    },
+    {
+      "m": "2",
+      "field": "oracle.dual",
+      "raw": 1499,
+      "report": 1470
+    },
+    {
+      "m": "2",
+      "field": "regret_p95",
+      "raw": 4.948,
+      "report": 4.872
+    },
+    {
+      "m": "2",
+      "field": "regret_max",
+      "raw": 34.126,
+      "report": 32.85
+    },
+    {
+      "m": "4",
+      "field": "oracle.primal",
+      "raw": 166,
+      "report": 223
+    },
+    {
+      "m": "4",
+      "field": "oracle.differential",
+      "raw": 104,
+      "report": 70
+    },
+    {
+      "m": "4",
+      "field": "oracle.dual",
+      "raw": 1534,
+      "report": 1511
+    },
+    {
+      "m": "4",
+      "field": "regret_p95",
+      "raw": 5.0,
+      "report": 4.867
+    },
+    {
+      "m": "4",
+      "field": "regret_max",
+      "raw": 17.0,
+      "report": 32.09
+    }
+  ],
+  "null_verdict_unchanged": true
+}
