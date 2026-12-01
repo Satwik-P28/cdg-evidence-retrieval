@@ -1,0 +1,140 @@
+{
+  "environment": {
+    "cpu_count": 2,
+    "cwd": "/workspace/chats/715a692efd918d7639af2341",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "tokenizer": "[A-Za-z_][A-Za-z_0-9]*|\\d+",
+    "zstandard": "ctypes-libzstd"
+  },
+  "exit_code": 0,
+  "expected_reported": {
+    "blocks": 1269,
+    "corpus_sha256": "9e133ca3c6f8690da581898e10744ea3358930b4f1e9703f0727548c3e5ef2d2",
+    "documents": 1269,
+    "libzstd": "1.5.7",
+    "postings": 139145,
+    "python": "3.13.5"
+  },
+  "note": "The reproduction is of the committed standalone probe, not of the machine state it was first run on. Corpus identity is compared before any number is compared.",
+  "observed": {
+    "cases": 59792,
+    "corpus_sha256": "8629a8dc052b7a155801c5cf91709746cd7b0d1268a61f4fb84101d89ac20492",
+    "documents": 1265,
+    "positive": 5471,
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "queries": 1200,
+    "results": [
+      {
+        "exact_positive": 5471,
+        "fallback": 0,
+        "ms": [],
+        "negative_fallback": 0,
+        "positive_fallback": 0,
+        "raw": 323840,
+        "rejected": 54321,
+        "upper_total": 8061,
+        "zstd": 336490
+      },
+      {
+        "exact_positive": 1236,
+        "fallback": 13590,
+        "ms": [
+          32
+        ],
+        "negative_fallback": 9355,
+        "positive_fallback": 4235,
+        "raw": 253523,
+        "rejected": 44966,
+        "upper_total": 101924,
+        "zstd": 264904
+      },
+      {
+        "exact_positive": 1236,
+        "fallback": 13025,
+        "ms": [
+          13,
+          19
+        ],
+        "negative_fallback": 8790,
+        "positive_fallback": 4235,
+        "raw": 253523,
+        "rejected": 45531,
+        "upper_total": 84619,
+        "zstd": 264892
+      },
+      {
+        "exact_positive": 2916,
+        "fallback": 5823,
+        "ms": [
+          64
+        ],
+        "negative_fallback": 3268,
+        "positive_fallback": 2555,
+        "raw": 293788,
+        "rejected": 51053,
+        "upper_total": 21711,
+        "zstd": 305099
+      },
+      {
+        "exact_positive": 2916,
+        "fallback": 5275,
+        "ms": [
+          29,
+          35
+        ],
+        "negative_fallback": 2720,
+        "positive_fallback": 2555,
+        "raw": 293788,
+        "rejected": 51601,
+        "upper_total": 20216,
+        "zstd": 305173
+      },
+      {
+        "exact_positive": 4582,
+        "fallback": 1523,
+        "ms": [
+          128
+        ],
+        "negative_fallback": 634,
+        "positive_fallback": 889,
+        "raw": 314179,
+        "rejected": 53687,
+        "upper_total": 9537,
+        "zstd": 325917
+      },
+      {
+        "exact_positive": 4582,
+        "fallback": 1424,
+        "ms": [
+          61,
+          67
+        ],
+        "negative_fallback": 535,
+        "positive_fallback": 889,
+        "raw": 314179,
+        "rejected": 53786,
+        "upper_total": 9747,
+        "zstd": 326029
+      },
+      {
+        "exact_positive": 5471,
+        "fallback": 0,
+        "ms": [
+          256
+        ],
+        "negative_fallback": 0,
+        "positive_fallback": 0,
+        "raw": 321896,
+        "rejected": 54321,
+        "upper_total": 8061,
+        "zstd": 334315
+      }
+    ],
+    "zstd": "1.5.5"
+  },
+  "script": "experiments/round-247/residue_probe.py",
+  "seconds": 10.13,
+  "stderr_tail": ""
+}

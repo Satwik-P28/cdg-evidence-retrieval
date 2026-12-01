@@ -1,0 +1,78 @@
+{
+  "caveat": "Warm in-process timings on the same host. No cold device I/O, no page-fault or cache-drop claim.",
+  "counterbalanced": true,
+  "environment": {
+    "cpu_count": 2,
+    "cwd": "/workspace/chats/715a692efd918d7639af2341",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "tokenizer": "[A-Za-z_][A-Za-z_0-9]*|\\d+",
+    "zstandard": "ctypes-libzstd"
+  },
+  "order": "alternating forward/reverse per repetition",
+  "per_query_ms": {
+    "baseline-freq-only": {
+      "max_ms": 5.9223,
+      "median_ms": 4.5164,
+      "min_ms": 4.473,
+      "samples_ms": [
+        5.9223,
+        4.473,
+        4.7625,
+        4.4957,
+        4.5164
+      ]
+    },
+    "baseline-fts5-pos": {
+      "max_ms": 0.421,
+      "median_ms": 0.1751,
+      "min_ms": 0.0826,
+      "samples_ms": [
+        0.421,
+        0.1797,
+        0.1751,
+        0.0848,
+        0.0826
+      ]
+    },
+    "baseline-gap-varint": {
+      "max_ms": 0.8903,
+      "median_ms": 0.7756,
+      "min_ms": 0.7027,
+      "samples_ms": [
+        0.8538,
+        0.8903,
+        0.7756,
+        0.7027,
+        0.7059
+      ]
+    },
+    "cdg-13+19-b128-K8": {
+      "max_ms": 6.1886,
+      "median_ms": 5.4047,
+      "min_ms": 5.3261,
+      "samples_ms": [
+        6.1886,
+        5.3261,
+        5.4366,
+        5.348,
+        5.4047
+      ]
+    },
+    "cdg-exact-b128": {
+      "max_ms": 0.4271,
+      "median_ms": 0.2314,
+      "min_ms": 0.2262,
+      "samples_ms": [
+        0.4271,
+        0.2262,
+        0.3178,
+        0.2266,
+        0.2314
+      ]
+    }
+  },
+  "queries": 160,
+  "reps": 5
+}
