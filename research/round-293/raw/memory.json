@@ -1,0 +1,145 @@
+{
+  "cpu_seconds": 0.1,
+  "environment": {
+    "cpu_count": 4,
+    "cwd": "/workspace/chats/5abb02dc5c5b7c43f468c202",
+    "numpy": null,
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "resource_budget": "1800 CPU-s, 2 workers, <=100 configurations",
+    "sqlite": "3.45.1",
+    "zstandard": "0.25.0"
+  },
+  "round": 293,
+  "stage": "mem",
+  "workloads": {
+    "git": [
+      {
+        "arm": "occ-slab-w32-plain-zstd",
+        "baseline_kb": 227060,
+        "delta_kb": 56484,
+        "hwm_kb": 345540,
+        "rss_after_build_kb": 283544
+      },
+      {
+        "arm": "occ-slab-w32-plain-raw",
+        "baseline_kb": 251248,
+        "delta_kb": 36484,
+        "hwm_kb": 350896,
+        "rss_after_build_kb": 287732
+      },
+      {
+        "arm": "occ-slab-w32-run-zstd",
+        "baseline_kb": 251320,
+        "delta_kb": 72324,
+        "hwm_kb": 350896,
+        "rss_after_build_kb": 323644
+      },
+      {
+        "arm": "occ-slab-w32-run-raw",
+        "baseline_kb": 227060,
+        "delta_kb": 61596,
+        "hwm_kb": 351608,
+        "rss_after_build_kb": 288656
+      },
+      {
+        "arm": "occ-slab-w64-plain-zstd",
+        "baseline_kb": 254228,
+        "delta_kb": 28992,
+        "hwm_kb": 351608,
+        "rss_after_build_kb": 283220
+      },
+      {
+        "arm": "occ-slab-w64-plain-raw",
+        "baseline_kb": 254292,
+        "delta_kb": 80556,
+        "hwm_kb": 357096,
+        "rss_after_build_kb": 334848
+      },
+      {
+        "arm": "occ-slab-w64-run-zstd",
+        "baseline_kb": 251864,
+        "delta_kb": 32684,
+        "hwm_kb": 350896,
+        "rss_after_build_kb": 284548
+      },
+      {
+        "arm": "occ-slab-w64-run-raw",
+        "baseline_kb": 251784,
+        "delta_kb": 85020,
+        "hwm_kb": 357056,
+        "rss_after_build_kb": 336804
+      },
+      {
+        "arm": "occ-slab-w128-plain-zstd",
+        "baseline_kb": 256608,
+        "delta_kb": 28236,
+        "hwm_kb": 357056,
+        "rss_after_build_kb": 284844
+      },
+      {
+        "arm": "occ-slab-w128-plain-raw",
+        "baseline_kb": 297912,
+        "delta_kb": 22316,
+        "hwm_kb": 382408,
+        "rss_after_build_kb": 320228
+      },
+      {
+        "arm": "occ-slab-w128-run-zstd",
+        "baseline_kb": 305432,
+        "delta_kb": 62080,
+        "hwm_kb": 389796,
+        "rss_after_build_kb": 367512
+      },
+      {
+        "arm": "occ-slab-w128-run-raw",
+        "baseline_kb": 305504,
+        "delta_kb": 22276,
+        "hwm_kb": 390016,
+        "rss_after_build_kb": 327780
+      },
+      {
+        "arm": "r173-blocked-best-zstd",
+        "baseline_kb": 305464,
+        "delta_kb": 72668,
+        "hwm_kb": 402352,
+        "rss_after_build_kb": 378132
+      },
+      {
+        "arm": "gap-comp",
+        "baseline_kb": 305536,
+        "delta_kb": 13852,
+        "hwm_kb": 402352,
+        "rss_after_build_kb": 319388
+      },
+      {
+        "arm": "gap-dict",
+        "baseline_kb": 305480,
+        "delta_kb": 13928,
+        "hwm_kb": 402352,
+        "rss_after_build_kb": 319408
+      },
+      {
+        "arm": "gap-dedup",
+        "baseline_kb": 256568,
+        "delta_kb": 38932,
+        "hwm_kb": 357056,
+        "rss_after_build_kb": 295500
+      },
+      {
+        "arm": "signed",
+        "baseline_kb": 251612,
+        "delta_kb": 15420,
+        "hwm_kb": 357056,
+        "rss_after_build_kb": 267032
+      },
+      {
+        "arm": "fts5-history",
+        "baseline_kb": 249720,
+        "delta_kb": 3296,
+        "hwm_kb": 357056,
+        "rss_after_build_kb": 253016
+      }
+    ]
+  }
+}

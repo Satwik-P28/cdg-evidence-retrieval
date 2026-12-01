@@ -1,0 +1,367 @@
+{
+  "ap_available": false,
+  "corpus": {
+    "articles": 183,
+    "corpus": "ap",
+    "provenance": "synthetic SHA1 upstream identity; no Git history",
+    "requested_revisions": 1000,
+    "revisions": 1000,
+    "selection_salt": "CDG-R138-query-v1|",
+    "source_object": "upstream sentence text, newline joined, verbatim",
+    "source_sha256": "005cf42b35f6b42700e16bf69d9a9e7cbd541d74faa0cd3b4c5b666e5c319e1e",
+    "unique_contents": 529
+  },
+  "cpu_seconds": 0.0,
+  "holdout": [
+    {
+      "archive": 4220096,
+      "arm": "transport-independent-windows-k4",
+      "correct": true,
+      "index_only": {}
+    },
+    {
+      "archive": 3750581,
+      "arm": "transport-shared-persist-k4",
+      "correct": true,
+      "index_only": {}
+    },
+    {
+      "archive": 4528056,
+      "arm": "gap-comp",
+      "correct": true,
+      "index_only": {}
+    },
+    {
+      "archive": 4191672,
+      "arm": "signed",
+      "correct": true,
+      "index_only": {}
+    },
+    {
+      "archive": 4853691,
+      "arm": "r173-blocked-best-zstd",
+      "correct": true,
+      "index_only": {}
+    },
+    {
+      "archive": 4902380,
+      "arm": "fts5-history",
+      "correct": true,
+      "index_only": {}
+    }
+  ],
+  "note": "R251's AP measurements are recovered from these committed artifacts; the 425 MB AP database is not present in this workspace, so they are not re-measured here.",
+  "phasea_layouts": {
+    "ckpt-k1": {
+      "archive_bytes": 1521363,
+      "max_depth": 0,
+      "max_read_bytes": 6255,
+      "mean_read_bytes": 1520.36,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 1.0,
+      "series": 183,
+      "total_decompressed_bytes": 1823669,
+      "versions": 1000
+    },
+    "ckpt-k2": {
+      "archive_bytes": 1103563,
+      "max_depth": 1,
+      "max_read_bytes": 6263,
+      "mean_read_bytes": 1523.69,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.7254,
+      "series": 183,
+      "total_decompressed_bytes": 1824911,
+      "versions": 1000
+    },
+    "ckpt-k4": {
+      "archive_bytes": 920866,
+      "max_depth": 3,
+      "max_read_bytes": 6270,
+      "mean_read_bytes": 1526.4,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.6053,
+      "series": 183,
+      "total_decompressed_bytes": 1824911,
+      "versions": 1000
+    },
+    "ckpt-k8": {
+      "archive_bytes": 798822,
+      "max_depth": 5,
+      "max_read_bytes": 6270,
+      "mean_read_bytes": 1529.13,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.5251,
+      "series": 183,
+      "total_decompressed_bytes": 1824911,
+      "versions": 1000
+    },
+    "dedup-comp": {
+      "archive_bytes": 761616,
+      "max_depth": 0,
+      "max_read_bytes": 6265,
+      "mean_read_bytes": 1530.36,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.5006,
+      "series": 183,
+      "total_decompressed_bytes": 1823669,
+      "versions": 1000
+    },
+    "dedup-raw": {
+      "archive_bytes": 912046,
+      "max_depth": 0,
+      "max_read_bytes": 7472,
+      "mean_read_bytes": 1841.16,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.5995,
+      "series": 183,
+      "total_decompressed_bytes": 0,
+      "versions": 1000
+    },
+    "dict-comp": {
+      "archive_bytes": 1338041,
+      "max_depth": 0,
+      "max_read_bytes": 6241,
+      "mean_read_bytes": 1337.04,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.8795,
+      "series": 183,
+      "total_decompressed_bytes": 1826162,
+      "versions": 1000
+    },
+    "full-comp": {
+      "archive_bytes": 1521363,
+      "max_depth": 0,
+      "max_read_bytes": 6255,
+      "mean_read_bytes": 1520.36,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 1.0,
+      "series": 183,
+      "total_decompressed_bytes": 1823669,
+      "versions": 1000
+    },
+    "full-raw": {
+      "archive_bytes": 1832162,
+      "max_depth": 0,
+      "max_read_bytes": 7462,
+      "mean_read_bytes": 1831.16,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 1.2043,
+      "series": 183,
+      "total_decompressed_bytes": 0,
+      "versions": 1000
+    },
+    "record-delta": {
+      "archive_bytes": 742913,
+      "max_depth": 8,
+      "max_read_bytes": 6274,
+      "mean_read_bytes": 1550.81,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.4883,
+      "series": 183,
+      "total_decompressed_bytes": 1835827,
+      "versions": 1000
+    },
+    "sparse-comp": {
+      "archive_bytes": 780487,
+      "max_depth": 5,
+      "max_read_bytes": 6270,
+      "mean_read_bytes": 1535.35,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.513,
+      "series": 183,
+      "total_decompressed_bytes": 1831603,
+      "versions": 1000
+    },
+    "xor-comp": {
+      "archive_bytes": 784979,
+      "max_depth": 5,
+      "max_read_bytes": 6308,
+      "mean_read_bytes": 1551.51,
+      "reconstruct_ok": true,
+      "relative_to_full_comp": 0.516,
+      "series": 183,
+      "total_decompressed_bytes": 3968185,
+      "versions": 1000
+    }
+  },
+  "r268_drift": [],
+  "r268_matches": true,
+  "revisions": 1000,
+  "round": 293,
+  "rows": [
+    {
+      "arm": "gap-comp",
+      "complete": 1963428,
+      "components": {
+        "head_df": 64892,
+        "lexicon": 127841,
+        "node_header": 8464,
+        "position_payload": 734276,
+        "source_payload": 1027955
+      },
+      "correct": true,
+      "index_only": 935473,
+      "source": 1027955
+    },
+    {
+      "arm": "gap-dedup",
+      "complete": 2481778,
+      "components": {
+        "head_df": 64892,
+        "lexicon": 127841,
+        "node_header": 8464,
+        "position_payload": 542051,
+        "record_directory": 0,
+        "record_store": 710575,
+        "source_payload": 1027955
+      },
+      "correct": true,
+      "index_only": 1453823,
+      "source": 1027955
+    },
+    {
+      "arm": "gap-dict",
+      "complete": 2004380,
+      "components": {
+        "dictionary": 32768,
+        "head_df": 64892,
+        "lexicon": 127841,
+        "node_header": 8464,
+        "position_payload": 742460,
+        "source_payload": 1027955
+      },
+      "correct": true,
+      "index_only": 976425,
+      "source": 1027955
+    },
+    {
+      "arm": "signed",
+      "complete": 2102151,
+      "components": {
+        "head_df": 64892,
+        "lexicon": 127841,
+        "position_payload": 245967,
+        "shift_runs": 56755,
+        "source_payload": 1027955,
+        "window_text": 578741
+      },
+      "correct": true,
+      "index_only": 1074196,
+      "source": 1027955
+    },
+    {
+      "arm": "r173-blocked-best-zstd",
+      "complete": 2177676,
+      "components": {
+        "head_df": 64892,
+        "lexicon": 127841,
+        "position_directory": 164276,
+        "position_payload": 792712,
+        "source_payload": 1027955
+      },
+      "correct": true,
+      "index_only": 1149721,
+      "source": 1027955
+    },
+    {
+      "arm": "fts5-history",
+      "complete": 2150259,
+      "components": {
+        "position_payload": 1122304,
+        "source_payload": 1027955
+      },
+      "correct": true,
+      "index_only": 1122304,
+      "source": 1027955
+    }
+  ],
+  "sources": [
+    "research/round-251/raw/phasec-controls.json",
+    "research/round-251/raw/phasea-temporal.json",
+    "research/round-251/raw/phased-holdout.json",
+    "research/round-251/raw/timing-ap.json"
+  ],
+  "stage": "recover",
+  "timing_ap": [
+    {
+      "arm": "fts5-history",
+      "median_ms": 1.2313,
+      "queries": 148,
+      "reps": 5,
+      "samples": [
+        1.2313,
+        1.2912,
+        1.8113,
+        0.974,
+        1.1168
+      ]
+    },
+    {
+      "arm": "gap-comp",
+      "median_ms": 2.8387,
+      "queries": 148,
+      "reps": 5,
+      "samples": [
+        3.1388,
+        3.8229,
+        2.7318,
+        2.5389,
+        2.8387
+      ]
+    },
+    {
+      "arm": "r173-blocked-best-zstd",
+      "median_ms": 0.767,
+      "queries": 148,
+      "reps": 5,
+      "samples": [
+        0.767,
+        0.7102,
+        0.8316,
+        0.5492,
+        1.7145
+      ]
+    },
+    {
+      "arm": "signed",
+      "median_ms": 3.8243,
+      "queries": 148,
+      "reps": 5,
+      "samples": [
+        4.7261,
+        3.8243,
+        2.88,
+        2.9102,
+        4.2667
+      ]
+    },
+    {
+      "arm": "transport-independent-k4",
+      "median_ms": 3.1203,
+      "queries": 148,
+      "reps": 5,
+      "samples": [
+        4.0229,
+        2.4159,
+        3.1203,
+        3.6892,
+        2.0775
+      ]
+    },
+    {
+      "arm": "transport-shared-persist-k4",
+      "median_ms": 3.6615,
+      "queries": 148,
+      "reps": 5,
+      "samples": [
+        3.7407,
+        3.6615,
+        3.8217,
+        3.0842,
+        3.2654
+      ]
+    }
+  ],
+  "timing_caveat": "Warm in-process timings on the same host; no cold device I/O and no page-fault claim."
+}

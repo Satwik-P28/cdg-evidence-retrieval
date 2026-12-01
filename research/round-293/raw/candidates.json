@@ -1,0 +1,1219 @@
+{
+  "cpu_seconds": 47.4,
+  "environment": {
+    "cpu_count": 4,
+    "cwd": "/workspace/chats/5abb02dc5c5b7c43f468c202",
+    "numpy": null,
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "resource_budget": "1800 CPU-s, 2 workers, <=100 configurations",
+    "sqlite": "3.45.1",
+    "zstandard": "0.25.0"
+  },
+  "round": 293,
+  "stage": "build",
+  "workloads": {
+    "git": {
+      "arms": [
+        {
+          "audited_bytes": 5878276,
+          "build_seconds": 2.109,
+          "bytes": {
+            "archive_total": 3025902,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 176,
+            "position_directory": 168095,
+            "posting_bytes": 2225957
+          },
+          "components": {
+            "complete_archive": 5878276,
+            "directory": 168095,
+            "head_df": 148190,
+            "index_only": 3025902,
+            "lexicon": 483484,
+            "manifest": 176,
+            "postings": 2225957,
+            "source": 2852374
+          },
+          "declared_bytes": 5878276,
+          "hash": "75b9a5788fb9c39b7b5949aa6db8cffdaa15031e24de0cbcbb23c50d9c7a3acd",
+          "name": "occ-slab-w32-plain-zstd",
+          "spec": {
+            "agg": "plain",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w32-plain-zstd",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 8510644,
+          "build_seconds": 2.227,
+          "bytes": {
+            "archive_total": 5658270,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 176,
+            "position_directory": 179467,
+            "posting_bytes": 4846953
+          },
+          "components": {
+            "complete_archive": 8510644,
+            "directory": 179467,
+            "head_df": 148190,
+            "index_only": 5658270,
+            "lexicon": 483484,
+            "manifest": 176,
+            "postings": 4846953,
+            "source": 2852374
+          },
+          "declared_bytes": 8510644,
+          "hash": "f48db21b76d3732715978f282ea844a989ba0100f7edfdcee45a2cff362049c9",
+          "name": "occ-slab-w32-plain-raw",
+          "spec": {
+            "agg": "plain",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w32-plain-raw",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 6028890,
+          "build_seconds": 2.57,
+          "bytes": {
+            "archive_total": 3176516,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 172,
+            "position_directory": 169752,
+            "posting_bytes": 2374918
+          },
+          "components": {
+            "complete_archive": 6028890,
+            "directory": 169752,
+            "head_df": 148190,
+            "index_only": 3176516,
+            "lexicon": 483484,
+            "manifest": 172,
+            "postings": 2374918,
+            "source": 2852374
+          },
+          "declared_bytes": 6028890,
+          "hash": "e934028e30e90d57f2707b4c5200fb0e5554a9c52ed8b95d1fc7f1700838ef54",
+          "name": "occ-slab-w32-run-zstd",
+          "spec": {
+            "agg": "run",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w32-run-zstd",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 8980666,
+          "build_seconds": 2.391,
+          "bytes": {
+            "archive_total": 6128292,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 172,
+            "position_directory": 181284,
+            "posting_bytes": 5315162
+          },
+          "components": {
+            "complete_archive": 8980666,
+            "directory": 181284,
+            "head_df": 148190,
+            "index_only": 6128292,
+            "lexicon": 483484,
+            "manifest": 172,
+            "postings": 5315162,
+            "source": 2852374
+          },
+          "declared_bytes": 8980666,
+          "hash": "9cfa398f7fbf396b5faaa345d52eac91b6d2570fd7c3220906028dfaa6037656",
+          "name": "occ-slab-w32-run-raw",
+          "spec": {
+            "agg": "run",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w32-run-raw",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 6232031,
+          "build_seconds": 2.305,
+          "bytes": {
+            "archive_total": 3379657,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 176,
+            "position_directory": 171497,
+            "posting_bytes": 2576310
+          },
+          "components": {
+            "complete_archive": 6232031,
+            "directory": 171497,
+            "head_df": 148190,
+            "index_only": 3379657,
+            "lexicon": 483484,
+            "manifest": 176,
+            "postings": 2576310,
+            "source": 2852374
+          },
+          "declared_bytes": 6232031,
+          "hash": "eb1df85b4227b78673956151a5197b0cf87ee7820b8d755eb29c7dcaf512ce31",
+          "name": "occ-slab-w64-plain-zstd",
+          "spec": {
+            "agg": "plain",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w64-plain-zstd",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 10954626,
+          "build_seconds": 1.719,
+          "bytes": {
+            "archive_total": 8102252,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 176,
+            "position_directory": 185375,
+            "posting_bytes": 7285027
+          },
+          "components": {
+            "complete_archive": 10954626,
+            "directory": 185375,
+            "head_df": 148190,
+            "index_only": 8102252,
+            "lexicon": 483484,
+            "manifest": 176,
+            "postings": 7285027,
+            "source": 2852374
+          },
+          "declared_bytes": 10954626,
+          "hash": "88d653a52e38f033ddd4764ff813cb82593af1bcd01e55f8d7fcdd5868c36fcf",
+          "name": "occ-slab-w64-plain-raw",
+          "spec": {
+            "agg": "plain",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w64-plain-raw",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 6354456,
+          "build_seconds": 2.508,
+          "bytes": {
+            "archive_total": 3502082,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 172,
+            "position_directory": 172403,
+            "posting_bytes": 2697833
+          },
+          "components": {
+            "complete_archive": 6354456,
+            "directory": 172403,
+            "head_df": 148190,
+            "index_only": 3502082,
+            "lexicon": 483484,
+            "manifest": 172,
+            "postings": 2697833,
+            "source": 2852374
+          },
+          "declared_bytes": 6354456,
+          "hash": "25a88dfc79c2e049e1ee5cc3501f3f270324f475a529fa8e6026c249b8e54558",
+          "name": "occ-slab-w64-run-zstd",
+          "spec": {
+            "agg": "run",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w64-run-zstd",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 11364253,
+          "build_seconds": 1.818,
+          "bytes": {
+            "archive_total": 8511879,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 172,
+            "position_directory": 185824,
+            "posting_bytes": 7694209
+          },
+          "components": {
+            "complete_archive": 11364253,
+            "directory": 185824,
+            "head_df": 148190,
+            "index_only": 8511879,
+            "lexicon": 483484,
+            "manifest": 172,
+            "postings": 7694209,
+            "source": 2852374
+          },
+          "declared_bytes": 11364253,
+          "hash": "c86d002f76fd4e343453d67310896edf78b8c14ef3b03ee527d989fb9f1c1b9c",
+          "name": "occ-slab-w64-run-raw",
+          "spec": {
+            "agg": "run",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w64-run-raw",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 6561519,
+          "build_seconds": 1.649,
+          "bytes": {
+            "archive_total": 3709145,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 178,
+            "position_directory": 173941,
+            "posting_bytes": 2903352
+          },
+          "components": {
+            "complete_archive": 6561519,
+            "directory": 173941,
+            "head_df": 148190,
+            "index_only": 3709145,
+            "lexicon": 483484,
+            "manifest": 178,
+            "postings": 2903352,
+            "source": 2852374
+          },
+          "declared_bytes": 6561519,
+          "hash": "4af757b78bbaec23fb3a16798478ffbb148e095a965524408c1bf26a9c6b4ea1",
+          "name": "occ-slab-w128-plain-zstd",
+          "spec": {
+            "agg": "plain",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w128-plain-zstd",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 15401271,
+          "build_seconds": 1.784,
+          "bytes": {
+            "archive_total": 12548897,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 178,
+            "position_directory": 190211,
+            "posting_bytes": 11726834
+          },
+          "components": {
+            "complete_archive": 15401271,
+            "directory": 190211,
+            "head_df": 148190,
+            "index_only": 12548897,
+            "lexicon": 483484,
+            "manifest": 178,
+            "postings": 11726834,
+            "source": 2852374
+          },
+          "declared_bytes": 15401271,
+          "hash": "5b9e2cece22670487fd2508111e4957213b6c37908d94dd2c3c90b53eab815cf",
+          "name": "occ-slab-w128-plain-raw",
+          "spec": {
+            "agg": "plain",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w128-plain-raw",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 6660410,
+          "build_seconds": 2.427,
+          "bytes": {
+            "archive_total": 3808036,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 174,
+            "position_directory": 174431,
+            "posting_bytes": 3001757
+          },
+          "components": {
+            "complete_archive": 6660410,
+            "directory": 174431,
+            "head_df": 148190,
+            "index_only": 3808036,
+            "lexicon": 483484,
+            "manifest": 174,
+            "postings": 3001757,
+            "source": 2852374
+          },
+          "declared_bytes": 6660410,
+          "hash": "2487fffcab14c8adc724baae0052785b6b0c32cbce26667727ae0fd1481585cd",
+          "name": "occ-slab-w128-run-zstd",
+          "spec": {
+            "agg": "run",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w128-run-zstd",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 15734946,
+          "build_seconds": 1.627,
+          "bytes": {
+            "archive_total": 12882572,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "manifest": 174,
+            "position_directory": 190654,
+            "posting_bytes": 12060070
+          },
+          "components": {
+            "complete_archive": 15734946,
+            "directory": 190654,
+            "head_df": 148190,
+            "index_only": 12882572,
+            "lexicon": 483484,
+            "manifest": 174,
+            "postings": 12060070,
+            "source": 2852374
+          },
+          "declared_bytes": 15734946,
+          "hash": "f02469df2684c1f13fba48575deef78378c1a3b2349b56636bfcc2aea42ccb87",
+          "name": "occ-slab-w128-run-raw",
+          "spec": {
+            "agg": "run",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w128-run-raw",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 5518179,
+          "build_seconds": 3.488,
+          "bytes": {
+            "archive_total": 5518037,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "position_directory": 356896,
+            "position_payload": 1677093,
+            "source_payload": 2852374
+          },
+          "components": {
+            "complete_archive": 5518179,
+            "directory": 356896,
+            "head_df": 148190,
+            "index_only": 2665805,
+            "lexicon": 483484,
+            "manifest": 142,
+            "postings": 1677093,
+            "source": 2852374
+          },
+          "declared_bytes": 5518179,
+          "hash": "a87918dcf4b06dc45a56688d49878519394743eaadf5be7805d5419afbd93530",
+          "name": "r173-blocked-best-zstd",
+          "spec": {
+            "kind": "r173",
+            "name": "r173-blocked-best-zstd"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 5133927,
+          "build_seconds": 0.714,
+          "bytes": {
+            "archive_total": 5133800,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "node_header": 9584,
+            "position_payload": 1640168,
+            "source_payload": 2852374
+          },
+          "components": {
+            "complete_archive": 5133927,
+            "directory": 0,
+            "head_df": 148190,
+            "index_only": 2281553,
+            "lexicon": 483484,
+            "manifest": 127,
+            "postings": 1649752,
+            "source": 2852374
+          },
+          "declared_bytes": 5133927,
+          "hash": "0357676e0b1b7aa16b1eb0486dd0e7e33518609118acaee10f66f51079551fc6",
+          "name": "gap-comp",
+          "spec": {
+            "kind": "gap",
+            "name": "gap-comp"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 5189752,
+          "build_seconds": 1.243,
+          "bytes": {
+            "archive_total": 5189625,
+            "dictionary": 32768,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "node_header": 9584,
+            "position_payload": 1663225,
+            "source_payload": 2852374
+          },
+          "components": {
+            "complete_archive": 5189752,
+            "dictionary": 32768,
+            "directory": 0,
+            "head_df": 148190,
+            "index_only": 2337378,
+            "lexicon": 483484,
+            "manifest": 127,
+            "postings": 1672809,
+            "source": 2852374
+          },
+          "declared_bytes": 5189752,
+          "hash": "adfa0f748aa2df51303f87a8f1bd949106da4a11518ddfe5d8b7c1b6e85d88be",
+          "name": "gap-dict",
+          "spec": {
+            "kind": "gap",
+            "name": "gap-dict"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 6371670,
+          "build_seconds": 1.16,
+          "bytes": {
+            "archive_total": 6371542,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "node_header": 9584,
+            "position_payload": 1028859,
+            "record_directory": 0,
+            "record_store": 1849051,
+            "source_payload": 2852374
+          },
+          "components": {
+            "complete_archive": 6371670,
+            "directory": 0,
+            "head_df": 148190,
+            "index_only": 3519296,
+            "lexicon": 483484,
+            "manifest": 128,
+            "postings": 1038443,
+            "record_store": 1849051,
+            "source": 2852374
+          },
+          "declared_bytes": 6371670,
+          "hash": "a871515599465a006c4229215a277e4f9a111e5aa70e90945e6b91b6b44c7d6c",
+          "name": "gap-dedup",
+          "spec": {
+            "kind": "gap",
+            "name": "gap-dedup"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 4804087,
+          "build_seconds": 0.855,
+          "bytes": {
+            "archive_total": 4794378,
+            "head_df": 148190,
+            "lexicon": 483484,
+            "position_payload": 1128070,
+            "shift_runs": 11440,
+            "source_payload": 2852374,
+            "window_text": 170820
+          },
+          "components": {
+            "complete_archive": 4804087,
+            "directory": 0,
+            "head_df": 148190,
+            "index_only": 1951713,
+            "lexicon": 483484,
+            "manifest": 125,
+            "postings": 1149094,
+            "source": 2852374,
+            "window_text": 170820
+          },
+          "declared_bytes": 4794503,
+          "hash": "46bda621fca43accac41d96d4fb4232143a8090394363d3a771d96cf9ccc8cbe",
+          "name": "signed",
+          "spec": {
+            "kind": "gap",
+            "name": "signed"
+          },
+          "uncharged_bytes": 9584
+        },
+        {
+          "audited_bytes": 5519002,
+          "build_seconds": 0.552,
+          "bytes": {
+            "archive_total": 5518870,
+            "position_payload": 2666496,
+            "source_payload": 2852374
+          },
+          "components": {
+            "complete_archive": 5519002,
+            "directory": 0,
+            "engine_slack": 0,
+            "index_only": 2666628,
+            "lexicon": 0,
+            "manifest": 132,
+            "postings": 2666496,
+            "source": 2852374
+          },
+          "declared_bytes": 5519002,
+          "hash": "81cff837800f0d9392a09ba4d06a419e9a75df1ef8be8a9cccc2b0532c386a7b",
+          "name": "fts5-history",
+          "spec": {
+            "kind": "fts5",
+            "name": "fts5-history"
+          },
+          "uncharged_bytes": 0
+        }
+      ],
+      "content_sha": "667cece0c561dcbd505f0630cabd37e5df3b813ebeb5f78795cc1128bdab7907",
+      "corpus": {
+        "commits_used": 240,
+        "corpus": "git",
+        "events": 600,
+        "loaded_head": "18cf902f010529cc96195ce073832436118ac813",
+        "per_commit": 3,
+        "repo": "/workspace/chats/5abb02dc5c5b7c43f468c202",
+        "sample_step": 1,
+        "source_object": "raw blob bytes",
+        "suffixes": [
+          ".py",
+          ".md",
+          ".json"
+        ],
+        "unique_contents": 599
+      },
+      "plan_hash": "fd0592ec17c364e3d9420e57a228516a8278b7b80cad35bb9b653d3bc231a510",
+      "queries": 68,
+      "revision": 600,
+      "scanner_docs": 599
+    },
+    "stdlib": {
+      "arms": [
+        {
+          "audited_bytes": 1251194,
+          "build_seconds": 0.346,
+          "bytes": {
+            "archive_total": 784239,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 179,
+            "position_directory": 52365,
+            "posting_bytes": 562833
+          },
+          "components": {
+            "complete_archive": 1251194,
+            "directory": 52365,
+            "head_df": 60641,
+            "index_only": 784239,
+            "lexicon": 108221,
+            "manifest": 179,
+            "postings": 562833,
+            "source": 466955
+          },
+          "declared_bytes": 1251194,
+          "hash": "d6fd3ce45be366bfe5d2b8d460dc97d583d3013c14097225a66e65d23680dc55",
+          "name": "occ-slab-w32-plain-zstd",
+          "spec": {
+            "agg": "plain",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w32-plain-zstd",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1572763,
+          "build_seconds": 0.329,
+          "bytes": {
+            "archive_total": 1105808,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 179,
+            "position_directory": 52870,
+            "posting_bytes": 883897
+          },
+          "components": {
+            "complete_archive": 1572763,
+            "directory": 52870,
+            "head_df": 60641,
+            "index_only": 1105808,
+            "lexicon": 108221,
+            "manifest": 179,
+            "postings": 883897,
+            "source": 466955
+          },
+          "declared_bytes": 1572763,
+          "hash": "9947994aaf94cb4a4494da295676c5cc88abb5095a2f9c395be74159975a4e9f",
+          "name": "occ-slab-w32-plain-raw",
+          "spec": {
+            "agg": "plain",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w32-plain-raw",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1283461,
+          "build_seconds": 0.446,
+          "bytes": {
+            "archive_total": 816506,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 175,
+            "position_directory": 52426,
+            "posting_bytes": 595043
+          },
+          "components": {
+            "complete_archive": 1283461,
+            "directory": 52426,
+            "head_df": 60641,
+            "index_only": 816506,
+            "lexicon": 108221,
+            "manifest": 175,
+            "postings": 595043,
+            "source": 466955
+          },
+          "declared_bytes": 1283461,
+          "hash": "b18606312cb343132e6cb41c40febfde7111e60245cc95a59d56155824691227",
+          "name": "occ-slab-w32-run-zstd",
+          "spec": {
+            "agg": "run",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w32-run-zstd",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1640362,
+          "build_seconds": 0.419,
+          "bytes": {
+            "archive_total": 1173407,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 175,
+            "position_directory": 52973,
+            "posting_bytes": 951397
+          },
+          "components": {
+            "complete_archive": 1640362,
+            "directory": 52973,
+            "head_df": 60641,
+            "index_only": 1173407,
+            "lexicon": 108221,
+            "manifest": 175,
+            "postings": 951397,
+            "source": 466955
+          },
+          "declared_bytes": 1640362,
+          "hash": "40af9aa057134623f61a519b9a4bddc0fc6cf7d7f8d0d47f4dcfc63195186ae8",
+          "name": "occ-slab-w32-run-raw",
+          "spec": {
+            "agg": "run",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w32-run-raw",
+            "width": 32
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1360807,
+          "build_seconds": 0.399,
+          "bytes": {
+            "archive_total": 893852,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 179,
+            "position_directory": 52596,
+            "posting_bytes": 672215
+          },
+          "components": {
+            "complete_archive": 1360807,
+            "directory": 52596,
+            "head_df": 60641,
+            "index_only": 893852,
+            "lexicon": 108221,
+            "manifest": 179,
+            "postings": 672215,
+            "source": 466955
+          },
+          "declared_bytes": 1360807,
+          "hash": "4b7709478be51d9cf13de583f77530962e604468e8541265fec20de187af403b",
+          "name": "occ-slab-w64-plain-zstd",
+          "spec": {
+            "agg": "plain",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w64-plain-zstd",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1942520,
+          "build_seconds": 0.354,
+          "bytes": {
+            "archive_total": 1475565,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 179,
+            "position_directory": 53313,
+            "posting_bytes": 1253211
+          },
+          "components": {
+            "complete_archive": 1942520,
+            "directory": 53313,
+            "head_df": 60641,
+            "index_only": 1475565,
+            "lexicon": 108221,
+            "manifest": 179,
+            "postings": 1253211,
+            "source": 466955
+          },
+          "declared_bytes": 1942520,
+          "hash": "1023dab8b3538fa52ac380290fcfddd604d02e5fa62f9c47e944536192db74fa",
+          "name": "occ-slab-w64-plain-raw",
+          "spec": {
+            "agg": "plain",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w64-plain-raw",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1390073,
+          "build_seconds": 0.43,
+          "bytes": {
+            "archive_total": 923118,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 175,
+            "position_directory": 52620,
+            "posting_bytes": 701461
+          },
+          "components": {
+            "complete_archive": 1390073,
+            "directory": 52620,
+            "head_df": 60641,
+            "index_only": 923118,
+            "lexicon": 108221,
+            "manifest": 175,
+            "postings": 701461,
+            "source": 466955
+          },
+          "declared_bytes": 1390073,
+          "hash": "16bfda6e031618705080705fcaee100f84833487c9b09c7367533ef198c22ea0",
+          "name": "occ-slab-w64-run-zstd",
+          "spec": {
+            "agg": "run",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w64-run-zstd",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 2003040,
+          "build_seconds": 0.451,
+          "bytes": {
+            "archive_total": 1536085,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 175,
+            "position_directory": 53393,
+            "posting_bytes": 1313655
+          },
+          "components": {
+            "complete_archive": 2003040,
+            "directory": 53393,
+            "head_df": 60641,
+            "index_only": 1536085,
+            "lexicon": 108221,
+            "manifest": 175,
+            "postings": 1313655,
+            "source": 466955
+          },
+          "declared_bytes": 2003040,
+          "hash": "4d3ef78c6ee4d55ec413bba6c65c569529359355b00ae431f1892c75bf500283",
+          "name": "occ-slab-w64-run-raw",
+          "spec": {
+            "agg": "run",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w64-run-raw",
+            "width": 64
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1436737,
+          "build_seconds": 0.44,
+          "bytes": {
+            "archive_total": 969782,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 181,
+            "position_directory": 52772,
+            "posting_bytes": 747967
+          },
+          "components": {
+            "complete_archive": 1436737,
+            "directory": 52772,
+            "head_df": 60641,
+            "index_only": 969782,
+            "lexicon": 108221,
+            "manifest": 181,
+            "postings": 747967,
+            "source": 466955
+          },
+          "declared_bytes": 1436737,
+          "hash": "4dbb21783bebd30cc0f4490623872e481468cb4b5fcd6e7486ffdc26ece21ac5",
+          "name": "occ-slab-w128-plain-zstd",
+          "spec": {
+            "agg": "plain",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w128-plain-zstd",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 2557613,
+          "build_seconds": 0.38,
+          "bytes": {
+            "archive_total": 2090658,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 181,
+            "position_directory": 53925,
+            "posting_bytes": 1867690
+          },
+          "components": {
+            "complete_archive": 2557613,
+            "directory": 53925,
+            "head_df": 60641,
+            "index_only": 2090658,
+            "lexicon": 108221,
+            "manifest": 181,
+            "postings": 1867690,
+            "source": 466955
+          },
+          "declared_bytes": 2557613,
+          "hash": "b8470218a5c16ac5953fc89cda729d1bcc86fb2600cafe61c6a804637a47f152",
+          "name": "occ-slab-w128-plain-raw",
+          "spec": {
+            "agg": "plain",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w128-plain-raw",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1464442,
+          "build_seconds": 0.498,
+          "bytes": {
+            "archive_total": 997487,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 177,
+            "position_directory": 52835,
+            "posting_bytes": 775613
+          },
+          "components": {
+            "complete_archive": 1464442,
+            "directory": 52835,
+            "head_df": 60641,
+            "index_only": 997487,
+            "lexicon": 108221,
+            "manifest": 177,
+            "postings": 775613,
+            "source": 466955
+          },
+          "declared_bytes": 1464442,
+          "hash": "99ca03d478ef5a2c1891102adee21618d583797ca33440c3299b524469972ee4",
+          "name": "occ-slab-w128-run-zstd",
+          "spec": {
+            "agg": "run",
+            "compress": true,
+            "kind": "slab",
+            "name": "occ-slab-w128-run-zstd",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 2621722,
+          "build_seconds": 0.343,
+          "bytes": {
+            "archive_total": 2154767,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "manifest": 177,
+            "position_directory": 53927,
+            "posting_bytes": 1931801
+          },
+          "components": {
+            "complete_archive": 2621722,
+            "directory": 53927,
+            "head_df": 60641,
+            "index_only": 2154767,
+            "lexicon": 108221,
+            "manifest": 177,
+            "postings": 1931801,
+            "source": 466955
+          },
+          "declared_bytes": 2621722,
+          "hash": "cced033701faf8e1f181dd1c16ce3efec5225787d081e0ee965dde434a16fb08",
+          "name": "occ-slab-w128-run-raw",
+          "spec": {
+            "agg": "run",
+            "compress": false,
+            "kind": "slab",
+            "name": "occ-slab-w128-run-raw",
+            "width": 128
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1135403,
+          "build_seconds": 0.812,
+          "bytes": {
+            "archive_total": 1135261,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "position_directory": 112384,
+            "position_payload": 387060,
+            "source_payload": 466955
+          },
+          "components": {
+            "complete_archive": 1135403,
+            "directory": 112384,
+            "head_df": 60641,
+            "index_only": 668448,
+            "lexicon": 108221,
+            "manifest": 142,
+            "postings": 387060,
+            "source": 466955
+          },
+          "declared_bytes": 1135403,
+          "hash": "d7aaa7ed4279abf8c012a4e300b01b09969c7b420b0473c71e5f030e39904078",
+          "name": "r173-blocked-best-zstd",
+          "spec": {
+            "kind": "r173",
+            "name": "r173-blocked-best-zstd"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1007303,
+          "build_seconds": 0.187,
+          "bytes": {
+            "archive_total": 1007176,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "node_header": 11904,
+            "position_payload": 359455,
+            "source_payload": 466955
+          },
+          "components": {
+            "complete_archive": 1007303,
+            "directory": 0,
+            "head_df": 60641,
+            "index_only": 540348,
+            "lexicon": 108221,
+            "manifest": 127,
+            "postings": 371359,
+            "source": 466955
+          },
+          "declared_bytes": 1007303,
+          "hash": "9bddbd801f96151e1b0097092e2b1544e424fb9b86493bc5a56c58ce05fd9a32",
+          "name": "gap-comp",
+          "spec": {
+            "kind": "gap",
+            "name": "gap-comp"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1085919,
+          "build_seconds": 0.203,
+          "bytes": {
+            "archive_total": 1085792,
+            "dictionary": 32768,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "node_header": 11904,
+            "position_payload": 405303,
+            "source_payload": 466955
+          },
+          "components": {
+            "complete_archive": 1085919,
+            "dictionary": 32768,
+            "directory": 0,
+            "head_df": 60641,
+            "index_only": 618964,
+            "lexicon": 108221,
+            "manifest": 127,
+            "postings": 417207,
+            "source": 466955
+          },
+          "declared_bytes": 1085919,
+          "hash": "cee2775714917191fd6dc0a78e6d26d9692aee7a2d5a5a87ed09a8b1ea33e648",
+          "name": "gap-dict",
+          "spec": {
+            "kind": "gap",
+            "name": "gap-dict"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1292844,
+          "build_seconds": 0.283,
+          "bytes": {
+            "archive_total": 1292716,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "node_header": 11904,
+            "position_payload": 259083,
+            "record_directory": 0,
+            "record_store": 385912,
+            "source_payload": 466955
+          },
+          "components": {
+            "complete_archive": 1292844,
+            "directory": 0,
+            "head_df": 60641,
+            "index_only": 825889,
+            "lexicon": 108221,
+            "manifest": 128,
+            "postings": 270987,
+            "record_store": 385912,
+            "source": 466955
+          },
+          "declared_bytes": 1292844,
+          "hash": "a7a26667b7ff749673dc4a16afaea5bc9b5086dd4f14470154f44461ea02193a",
+          "name": "gap-dedup",
+          "spec": {
+            "kind": "gap",
+            "name": "gap-dedup"
+          },
+          "uncharged_bytes": 0
+        },
+        {
+          "audited_bytes": 1007301,
+          "build_seconds": 0.177,
+          "bytes": {
+            "archive_total": 995272,
+            "head_df": 60641,
+            "lexicon": 108221,
+            "position_payload": 359455,
+            "shift_runs": 0,
+            "source_payload": 466955,
+            "window_text": 0
+          },
+          "components": {
+            "complete_archive": 1007301,
+            "directory": 0,
+            "head_df": 60641,
+            "index_only": 540346,
+            "lexicon": 108221,
+            "manifest": 125,
+            "postings": 371359,
+            "source": 466955,
+            "window_text": 0
+          },
+          "declared_bytes": 995397,
+          "hash": "c3e0a4eb0b4570f2106741c9c1b3ddd7871eb07534b9441fae574a69e8b28388",
+          "name": "signed",
+          "spec": {
+            "kind": "gap",
+            "name": "signed"
+          },
+          "uncharged_bytes": 11904
+        },
+        {
+          "audited_bytes": 987279,
+          "build_seconds": 0.134,
+          "bytes": {
+            "archive_total": 987147,
+            "position_payload": 520192,
+            "source_payload": 466955
+          },
+          "components": {
+            "complete_archive": 987279,
+            "directory": 0,
+            "engine_slack": 0,
+            "index_only": 520324,
+            "lexicon": 0,
+            "manifest": 132,
+            "postings": 520192,
+            "source": 466955
+          },
+          "declared_bytes": 987279,
+          "hash": "cfd9ffcef9b2451011cf04cfd0519bf72d3321faf60a686f8127dbc506826178",
+          "name": "fts5-history",
+          "spec": {
+            "kind": "fts5",
+            "name": "fts5-history"
+          },
+          "uncharged_bytes": 0
+        }
+      ],
+      "content_sha": "b49f25eabf796d30ffd9eab2a462d575cae76c62e45ef8df85a784cb78e5345a",
+      "corpus": {
+        "block_tokens": 256,
+        "blocks": 744,
+        "corpus": "stdlib",
+        "loaded_head": "18cf902f010529cc96195ce073832436118ac813",
+        "source_object": "canonical token block",
+        "token_corpus_sha256": "cd8d8edfb3421b7691fa6f1d5721d90e174e815d1f98c5047ec6e89e48508855"
+      },
+      "plan_hash": "4e5bc4d8ce90d3cd8c995e1e97f2797c9e62f16701c02554f95ed4cebb2a9641",
+      "queries": 68,
+      "revision": 744,
+      "scanner_docs": 744
+    }
+  }
+}
