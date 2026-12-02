@@ -1,7 +1,7 @@
 name: CDG bounded cursor tuning
 on:
   schedule:
-    - cron: '37 */4 * * *'
+    - cron: '37 4 * * 0'
   workflow_dispatch:
   pull_request:
     paths:
@@ -9,11 +9,47 @@ on:
       - '.github/workflows/cdg-remote-tuning.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: cdg-remote-tuning-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      admitted: ${{ steps.gate.outputs.admitted }}
+    steps:
+      - name: Prefer required CI over repeat development tuning
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          queued=0
+          admitted=true
+          if [ "$EVENT" = schedule ]; then
+            queued=$(gh api "repos/$GH_REPO/actions/runs?status=queued&per_page=1" --jq .total_count)
+            if [ "$queued" -ge 8 ]; then admitted=false; fi
+          fi
+          echo "admitted=$admitted" >> "$GITHUB_OUTPUT"
+          mkdir -p evidence
+          printf '{"admitted":%s,"queued_workflows":%s,"threshold":8}\n' "$admitted" "$queued" > evidence/admission.json
+          if [ "$admitted" != true ]; then
+            echo '::notice::Exploratory tuning deferred due to repository queue pressure; no new experiment claimed.'
+            echo 'Tuning deferred due to queue pressure; no new experiment.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cursor-tuning-admission-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
   tune:
+    needs: admission
+    if: needs.admission.outputs.admitted == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
