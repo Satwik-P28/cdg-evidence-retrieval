@@ -2,7 +2,7 @@ name: CDG bounded development selector discovery
 
 on:
   schedule:
-    - cron: '23 */2 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -21,11 +21,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 013a618e28d63f3b575c23d73d852614e2eb78ba
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
       - name: Install research dependencies
@@ -98,6 +98,7 @@ jobs:
               db.execute("CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, sha TEXT NOT NULL, seed INTEGER NOT NULL, metadata TEXT NOT NULL)")
               db.execute("CREATE TABLE IF NOT EXISTS candidates (hash TEXT PRIMARY KEY, tree TEXT NOT NULL)")
               db.execute("CREATE TABLE IF NOT EXISTS observations (run_id TEXT NOT NULL REFERENCES runs(id), hash TEXT NOT NULL REFERENCES candidates(hash), data TEXT NOT NULL, PRIMARY KEY(run_id,hash))")
+              before = db.execute("SELECT COUNT(*) FROM candidates").fetchone()[0]
               db.execute("INSERT INTO runs VALUES (?,?,?,?)", (run, sha, seed, json.dumps(meta,sort_keys=True)))
               cols = [x[1] for x in src.execute("PRAGMA table_info(candidates)")]
               assert cols[:2] == ["hash","tree"], cols
@@ -120,10 +121,21 @@ jobs:
               assert db.execute("PRAGMA foreign_key_check").fetchall() == []
               assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
               stats = {k: db.execute("SELECT COUNT(*) FROM "+k).fetchone()[0] for k in ("runs","candidates","observations","evaluation_attempts")}
+              distinct_this_run = db.execute("SELECT COUNT(DISTINCT hash) FROM evaluation_attempts WHERE run_id=?", (run,)).fetchone()[0]
+              new_candidates = stats["candidates"] - before
+              assert 0 <= new_candidates <= distinct_this_run <= meta["ledger_rows"]
+              yield_report = {"run":run,"seed":seed,"distinct_this_run":distinct_this_run,
+                              "new_candidate_identities":new_candidates,
+                              "previously_seen_candidate_identities":distinct_this_run-new_candidates,
+                              "repeated_evaluations_within_run":meta["ledger_rows"]-distinct_this_run,
+                              "new_candidate_fraction":new_candidates/max(1,meta["ledger_rows"]),
+                              "scope":"new syntactic candidate identities, not new scientific discoveries"}
+              (p/"yield.json").write_text(json.dumps(yield_report,sort_keys=True)+"\n")
+              print(json.dumps(yield_report,sort_keys=True))
               print(json.dumps(stats,sort_keys=True))
               (p/"history-summary.json").write_text(json.dumps(stats,sort_keys=True)+"\n")
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cdg-cumulative-ledger
           path: |
@@ -131,7 +143,7 @@ jobs:
             run-output/history-summary.json
           retention-days: 30
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: cdg-dev-search-${{ github.run_id }}-${{ github.run_attempt }}
