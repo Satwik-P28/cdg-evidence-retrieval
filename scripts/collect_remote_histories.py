@@ -63,13 +63,52 @@ def collect(protocol, source_id, output):
     print(json.dumps({"source":source_id,"versions":len(revisions),"documents":len(manifest["documents"]),
                       "unique_contents":len(set(d["sha256"] for d in manifest["documents"]))},indent=2))
 
+def replay(protocol, source_id, manifest_path, output):
+    """Fetch exact already-resolved source revisions, checking original byte identity."""
+    manifest = json.loads(manifest_path.read_text())
+    source = next(s for s in protocol["sources"] if s["id"] == source_id)
+    if source != manifest["source"] or manifest["scope"] != protocol["scope"]:
+        raise ValueError("manifest differs from declared source protocol")
+    rows = manifest["documents"]
+    expected = {(p,t) for p in source["paths"] for t in source["tags"]}
+    actual = [(r["path"],r["tag"]) for r in rows]
+    if len(actual) != len(set(actual)) or set(actual) != expected:
+        raise ValueError("incomplete or duplicate source manifest")
+    output.mkdir(parents=True, exist_ok=True)
+    for row in rows:
+        revision = row["commit"]
+        digest = row["sha256"]
+        if not re.fullmatch(r"[0-9a-f]{40}", revision) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("invalid source identity")
+        if revision != manifest["revisions"][row["tag"]]:
+            raise ValueError("revision mismatch")
+        url = f'https://raw.githubusercontent.com/{source["repo"]}/{revision}/{row["path"]}'
+        if row["url"] != url:
+            raise ValueError("unexpected source URL")
+        target = output/(digest+".txt")
+        if target.exists():
+            data = target.read_bytes()
+        else:
+            request = urllib.request.Request(url, headers={"User-Agent":"CDG-research-bounded-replay/1"})
+            with urllib.request.urlopen(request, timeout=30) as response:
+                data = response.read(protocol["max_document_bytes"]+1)
+        if len(data) != row["bytes"] or len(data) > protocol["max_document_bytes"] or sha(data) != digest:
+            raise ValueError("source replay differs: " + url)
+        target.write_bytes(data)
+    (output/"manifest.json").write_bytes(manifest_path.read_bytes())
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--protocol",type=Path,required=True)
     parser.add_argument("--source",required=True)
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--replay-manifest",type=Path)
     args=parser.parse_args()
-    collect(json.loads(args.protocol.read_text()),args.source,args.out)
+    protocol=json.loads(args.protocol.read_text())
+    if args.replay_manifest:
+        replay(protocol,args.source,args.replay_manifest,args.out)
+    else:
+        collect(protocol,args.source,args.out)
 
 if __name__=="__main__":
     main()
