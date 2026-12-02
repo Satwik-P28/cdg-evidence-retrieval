@@ -1,0 +1,81 @@
+name: CDG incremental catalog acquisition
+on:
+  schedule:
+    - cron: '41 */2 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/acquire_catalog_shard.py'
+      - '.github/workflows/cdg-catalog-expansion.yml'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-catalog-expansion-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [requests, flask, numpy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select catalog and apply queue pressure limit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE: ${{ matrix.source }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          if [ "$EVENT" = pull_request ]; then
+            python3 scripts/catalog_remote_history_shards.py --protocol research/remote-history-protocol.json --source "$SOURCE" --out "$RUNNER_TEMP/catalog.json"
+          else
+            queued=$(gh api "repos/$GH_REPO/actions/runs?status=queued&per_page=1" --jq .total_count)
+            if [ "$EVENT" = schedule ] && [ "$queued" -ge 8 ]; then
+              printf '{"status":"deferred","reason":"queue pressure","queued_workflows":%s}\n' "$queued" > evidence/state.json
+              echo '::notice::Acquisition deferred, no new evidence claimed.'
+              exit 0
+            fi
+            run=$(gh api "repos/$GH_REPO/actions/workflows/cdg-remote-catalog.yml/runs?branch=main&status=success&per_page=30" --jq '[.workflow_runs[] | select(.event=="schedule" or .event=="workflow_dispatch")][0].id // empty')
+            if [ -z "$run" ]; then
+              printf '{"status":"blocked","reason":"no successful default-branch catalog yet"}\n' > evidence/state.json
+              echo '::notice::Awaiting initial default-branch catalog; no new evidence.'
+              exit 0
+            fi
+            attempt=$(gh api "repos/$GH_REPO/actions/runs/$run" --jq .run_attempt)
+            gh run download "$run" --repo "$GH_REPO" -n "remote-catalog-$run-$attempt-$SOURCE" -D "$RUNNER_TEMP/catalog"
+            sha256sum -c "$RUNNER_TEMP/catalog/protocol.sha256"
+            cp "$RUNNER_TEMP/catalog/catalog.json" "$RUNNER_TEMP/catalog.json"
+            printf '%s/%s\n' "$run" "$attempt" > evidence/catalog-run.txt
+          fi
+      - name: Acquire next unmeasured shard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SOURCE: ${{ matrix.source }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          if [ -f evidence/state.json ]; then
+            cat evidence/state.json
+            exit 0
+          fi
+          args=()
+          if [ "$EVENT" = pull_request ]; then args=(--smoke --width 1); fi
+          python3 scripts/acquire_catalog_shard.py --protocol research/remote-history-protocol.json --catalog "$RUNNER_TEMP/catalog.json" --source "$SOURCE" --repo "$GH_REPO" --out "$RUNNER_TEMP/shard" --evidence evidence "${args[@]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cdg-expanded-manifest-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error

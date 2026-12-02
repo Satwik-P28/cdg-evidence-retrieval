@@ -1,0 +1,140 @@
+name: CDG incremental catalog benchmark
+on:
+  workflow_run:
+    workflows: ['CDG incremental catalog acquisition']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths:
+      - 'scripts/acquire_catalog_shard.py'
+      - 'scripts/benchmark_remote_history_counts.py'
+      - '.github/workflows/cdg-catalog-expansion-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-expanded-benchmark-${{ github.event.workflow_run.id || github.ref }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [requests, flask, numpy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Obtain exact acquisition evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          mkdir -p evidence
+          if [ "$EVENT" = workflow_run ]; then
+            gh run download "$RUN_ID" --repo "$GH_REPO" -n "cdg-expanded-manifest-$RUN_ID-$ATTEMPT-$SOURCE" -D evidence
+            test "$(cat evidence/commit.txt)" = "$SOURCE_SHA"
+          else
+            python3 scripts/catalog_remote_history_shards.py --protocol research/remote-history-protocol.json --source "$SOURCE" --out "$RUNNER_TEMP/catalog.json"
+            python3 scripts/acquire_catalog_shard.py --protocol research/remote-history-protocol.json --catalog "$RUNNER_TEMP/catalog.json" --source "$SOURCE" --repo "$GH_REPO" --out "$RUNNER_TEMP/acquired" --evidence evidence --smoke --width 1
+          fi
+      - name: Validate plan identity and determine whether there is new evidence
+        id: ready
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,re,sys
+          from pathlib import Path
+          sys.path.insert(0,"scripts")
+          from acquire_catalog_shard import plans,digest,RESEARCH_REVISION
+          e=Path("evidence")
+          state=json.loads((e/"state.json").read_text())
+          if state["status"] in {"exhausted","blocked","deferred"}:
+              print("No fresh experiment:",state)
+              with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("ready=false\n")
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f: f.write("No fresh experiment: "+state["status"]+"\n")
+              raise SystemExit(0)
+          assert state["status"]=="acquired"
+          plan=json.loads((e/"plan.json").read_text())
+          source=os.environ["SOURCE"]
+          p=json.loads(Path("research/remote-history-protocol.json").read_text())
+          evaluator=digest([RESEARCH_REVISION,*[hashlib.sha256((Path("scripts")/n).read_bytes()).hexdigest() for n in
+                     ("benchmark_remote_history_counts.py","audit_remote_histories.py","collect_remote_histories.py","acquire_catalog_shard.py")]])
+          rebuilt=list(plans(p,{"source":source,"revisions":plan["revisions"],"candidates":plan["rows"]},source,len(plan["rows"]),evaluator))
+          assert rebuilt==[plan],"unexpected plan or evaluator identity"
+          assert state["key"]==plan["key"] and re.fullmatch(r"[0-9a-f]{24}",state["key"])
+          derived={**p,"scope":plan["scope"],"max_document_bytes":262144,"sources":[plan["source"]]}
+          assert json.loads((e/"selected-protocol.json").read_text())==derived
+          m=json.loads((e/"manifest.json").read_text())
+          assert m["revisions"]==plan["revisions"]
+          expected={(r["path"],t):blob for r in plan["rows"] for t,blob in zip(plan["source"]["tags"],r["blob_ids"])}
+          assert len(m["documents"])==len(expected)==state["documents"]
+          assert {(r["path"],r["tag"]):r["git_blob"] for r in m["documents"]}==expected
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f: f.write("ready=true\nkey="+state["key"]+"\n")
+          PY
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          ref: 4e2d49657c86eef2c0b38aaef866523b313f82c7
+          path: research-source
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        if: steps.ready.outputs.ready == 'true'
+        with:
+          python-version: '3.12'
+      - name: Independently replay exact source bytes and run native baseline comparison
+        if: steps.ready.outputs.ready == 'true'
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          python -m pip install zstandard==0.25.0 rapidfuzz==3.14.3
+          gcc -O2 -fPIC -shared research-source/experiments/round-300/phrasecount.c -o research-source/experiments/round-302/phrasecount.so
+          python scripts/collect_remote_histories.py --protocol evidence/selected-protocol.json --source "$SOURCE" --replay-manifest evidence/manifest.json --out "$RUNNER_TEMP/replay"
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          m=json.loads(Path("evidence/manifest.json").read_text())
+          for row in m["documents"]:
+              data=(Path(os.environ["RUNNER_TEMP"])/"replay"/(row["sha256"]+".txt")).read_bytes()
+              assert hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()==row["git_blob"]
+          PY
+          python scripts/benchmark_remote_history_counts.py --input "$RUNNER_TEMP/replay" --source "$SOURCE" --research-tree research-source --out evidence/benchmark.json | tee evidence/benchmark.log
+          git rev-parse HEAD > evidence/benchmark-commit.txt
+          git -C research-source rev-parse HEAD > evidence/research-commit.txt
+          lscpu > evidence/cpu.txt
+          python -m pip freeze --all > evidence/dependencies.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success() && steps.ready.outputs.ready == 'true' && github.event_name == 'workflow_run'
+        with:
+          name: cdg-expanded-result-${{ matrix.source }}-${{ steps.ready.outputs.key }}
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cdg-expanded-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
+          path: evidence/state.json
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: github.event_name != 'workflow_run' && success() && steps.ready.outputs.ready == 'true'
+        with:
+          name: cdg-expanded-smoke-${{ github.run_id }}-${{ matrix.source }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
