@@ -1,0 +1,84 @@
+name: CDG remote exact-count benchmark
+on:
+  workflow_run:
+    workflows: ['CDG remote history acquisition']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths:
+      - 'scripts/benchmark_remote_history_counts.py'
+      - '.github/workflows/cdg-remote-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-remote-benchmark-${{ github.event.workflow_run.id || github.ref }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [requests, flask, numpy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4e2d49657c86eef2c0b38aaef866523b313f82c7
+          path: research-source
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Build independent FTS5 baseline
+        shell: bash
+        run: |
+          mkdir -p evidence
+          python -m pip install zstandard==0.25.0 rapidfuzz==3.14.3
+          gcc -O2 -fPIC -shared research-source/experiments/round-300/phrasecount.c -o research-source/experiments/round-302/phrasecount.so
+          git rev-parse HEAD > evidence/benchmark-commit.txt
+          git -C research-source rev-parse HEAD > evidence/research-commit.txt
+          lscpu > evidence/cpu.txt
+          uname -a > evidence/kernel.txt
+          python -m pip freeze --all > evidence/dependencies.txt
+      - name: Retrieve and replay prior acquisition
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE: ${{ matrix.source }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          gh run download "$RUN_ID" --repo "$GH_REPO" -n "remote-manifest-$RUN_ID-$ATTEMPT-$SOURCE" -D evidence
+          test "$(cat evidence/commit.txt)" = "$SOURCE_SHA"
+          sha256sum -c evidence/protocol.sha256
+          python scripts/collect_remote_histories.py --protocol research/remote-history-protocol.json --source "$SOURCE" --replay-manifest evidence/manifest.json --out "$RUNNER_TEMP/histories"
+      - name: Acquire bounded independent development inputs for PR validation
+        if: github.event_name != 'workflow_run'
+        env:
+          SOURCE: ${{ matrix.source }}
+        run: |
+          python scripts/collect_remote_histories.py --protocol research/remote-history-protocol.json --source "$SOURCE" --out "$RUNNER_TEMP/histories"
+          cp "$RUNNER_TEMP/histories/manifest.json" evidence/
+      - name: Run paired exact-count comparisons
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          python scripts/benchmark_remote_history_counts.py --input "$RUNNER_TEMP/histories" --source "$SOURCE" --research-tree research-source --out evidence/benchmark.json | tee evidence/benchmark.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: remote-benchmark-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: error
