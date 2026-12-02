@@ -1,0 +1,684 @@
+{
+  "cpu_seconds": 113.8,
+  "environment": {
+    "cpu_count": 4,
+    "cwd": "/workspace/chats/5abb02dc5c5b7c43f468c202",
+    "numpy": null,
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "resource_budget": "1800 CPU-s, 2 workers, <=100 configurations",
+    "sqlite": "3.45.1",
+    "zstandard": "0.25.0"
+  },
+  "per_class": "1",
+  "round": 293,
+  "stage": "verify",
+  "workloads": {
+    "git": {
+      "boundary_queries": 12,
+      "mutations": [
+        {
+          "detected": true,
+          "mutation": "mask_bit"
+        },
+        {
+          "detected": true,
+          "mutation": "truncate_term_block"
+        },
+        {
+          "detected": true,
+          "mutation": "block_swap"
+        }
+      ],
+      "plan_hash": "3d3b71c38ee7373f39ec509871914340853c9ee33713c1ae4225ca821d03b1ac",
+      "queries": 56,
+      "results": [
+        {
+          "arm": "occ-slab-w32-plain-zstd",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w32-plain-raw",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w32-run-zstd",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w32-run-raw",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-plain-zstd",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-plain-raw",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-run-zstd",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-run-raw",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-plain-zstd",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-plain-raw",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-run-zstd",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-run-raw",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "r173-blocked-best-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "gap-comp",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "gap-dict",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "gap-dedup",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "signed",
+          "checked": 56,
+          "historical_examples": [
+            {
+              "cls": "unigram_frequent",
+              "query": "u1-frequent-bounded"
+            },
+            {
+              "cls": "unigram_very_frequent",
+              "query": "u1-very_frequent-not"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-2"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-4"
+            },
+            {
+              "cls": "slab_boundary",
+              "query": "bnd-w64-5"
+            }
+          ],
+          "historical_unfiltered_mismatch": 6,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "fts5-history",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        }
+      ]
+    },
+    "stdlib": {
+      "boundary_queries": 12,
+      "mutations": [
+        {
+          "detected": true,
+          "mutation": "mask_bit"
+        },
+        {
+          "detected": true,
+          "mutation": "truncate_term_block"
+        },
+        {
+          "detected": true,
+          "mutation": "block_swap"
+        }
+      ],
+      "plan_hash": "2c68444c8cdcb12ec1a8258d5dc3f6e44e21dc480285ec6706b0c1e001c78eb4",
+      "queries": 56,
+      "results": [
+        {
+          "arm": "occ-slab-w32-plain-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w32-plain-raw",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w32-run-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w32-run-raw",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-plain-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-plain-raw",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-run-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w64-run-raw",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-plain-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-plain-raw",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-run-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "occ-slab-w128-run-raw",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "r173-blocked-best-zstd",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "gap-comp",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "gap-dict",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "gap-dedup",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "signed",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        },
+        {
+          "arm": "fts5-history",
+          "checked": 56,
+          "historical_examples": [],
+          "historical_unfiltered_mismatch": 0,
+          "mismatches": [],
+          "n_mismatch": 0
+        }
+      ]
+    }
+  }
+}

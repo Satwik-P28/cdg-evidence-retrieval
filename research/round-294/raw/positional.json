@@ -1,0 +1,323 @@
+{
+  "compiled_python_agreement": {
+    "cases": 3200,
+    "examples": [],
+    "mismatches": 0
+  },
+  "environment": {
+    "git_head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "machine": "x86_64",
+    "nproc": 4,
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "workers": 2
+  },
+  "native": {
+    "cc": "gcc",
+    "cmd": [
+      "gcc",
+      "-O2",
+      "-fPIC",
+      "-shared",
+      "-I",
+      "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/include",
+      "-o",
+      "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/_build/posops.so",
+      "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/posops.c"
+    ],
+    "include": "experiments/round-294/include",
+    "include_sha256": {
+      "sqlite3.h": "41e066ccd4f89e938f136ceb48c996c54dc381b59fe566dea48864c3750b779e",
+      "sqlite3ext.h": "b184dd1586d935133d37ad76fa353faf0a1021ff2fdedeedcc3498fff74bbb94"
+    },
+    "name": "posops",
+    "ok": true,
+    "returncode": 0,
+    "so": "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/_build/posops.so",
+    "so_bytes": 15704,
+    "so_sha256": "dba3d57ebc587e0532db22f844314d5ea9c29ff4c5c1289a1bccf5cc1290e4d4",
+    "source": "experiments/round-294/posops.c",
+    "source_sha256": "2b014db8816f765d9b0bbb25e8a5db18856a9acb4745a74c0d373260fec2b6f7",
+    "stderr": ""
+  },
+  "round": 294,
+  "stage": "positional",
+  "workloads": {
+    "git": {
+      "queries": 89,
+      "rows": {
+        "adaptive": {
+          "archive_total": 3551972,
+          "audited": 3551972,
+          "build_seconds": 8.04,
+          "bytes": {
+            "archive_total": 3551972,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 141,
+            "position_directory": 1061201,
+            "position_payload": 1841246
+          },
+          "decoded_bytes_work": {
+            "decoded_bytes": 132858,
+            "decoded_positions": 105538
+          },
+          "digest": "8f3a7db6abedaaf3",
+          "exact": {
+            "active_set": 0,
+            "all_history": 0
+          },
+          "strategies": {},
+          "strategies_measured": 0,
+          "update": {
+            "added_bytes": 1855,
+            "note": "tokenised document appended; directory delta charged by the caller",
+            "seconds": 0.003389
+          }
+        },
+        "gapvar": {
+          "archive_total": 3784340,
+          "audited": 3784340,
+          "build_seconds": 1.98,
+          "bytes": {
+            "archive_total": 3784340,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 137,
+            "position_directory": 1069465,
+            "position_payload": 2065354
+          },
+          "decoded_bytes_work": {
+            "decoded_bytes": 2168753,
+            "decoded_positions": 1651778
+          },
+          "digest": "9fa8b482a821985f",
+          "exact": {
+            "active_set": 0,
+            "all_history": 0
+          },
+          "strategies": {
+            "adaptive": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 1015.4
+            },
+            "c_adaptive": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1362.8
+            },
+            "c_gallop": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1935.8
+            },
+            "c_naive": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 2124.0
+            },
+            "c_two_pointer": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1358.2
+            },
+            "gallop": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 1080.3
+            },
+            "naive": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 671.9
+            },
+            "skip": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 570.3
+            },
+            "two_pointer": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 996.4
+            }
+          },
+          "strategies_measured": 9,
+          "update": {
+            "added_bytes": 1855,
+            "note": "tokenised document appended; directory delta charged by the caller",
+            "seconds": 0.003334
+          }
+        },
+        "packed": {
+          "archive_total": 3985877,
+          "audited": 3985877,
+          "build_seconds": 2.35,
+          "bytes": {
+            "archive_total": 3985877,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 137,
+            "position_directory": 1077551,
+            "position_payload": 2258805
+          },
+          "decoded_bytes_work": {
+            "decoded_bytes": 147365,
+            "decoded_positions": 105538
+          },
+          "digest": "2ab6f443fff3aeed",
+          "exact": {
+            "active_set": 0,
+            "all_history": 0
+          },
+          "strategies": {},
+          "strategies_measured": 0,
+          "update": {
+            "added_bytes": 2107,
+            "note": "tokenised document appended; directory delta charged by the caller",
+            "seconds": 0.001041
+          }
+        }
+      }
+    },
+    "stdlib": {
+      "queries": 90,
+      "rows": {
+        "adaptive": {
+          "archive_total": 798345,
+          "audited": 798345,
+          "build_seconds": 1.54,
+          "bytes": {
+            "archive_total": 798345,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 144,
+            "position_directory": 293982,
+            "position_payload": 335357
+          },
+          "decoded_bytes_work": {
+            "decoded_bytes": 28014,
+            "decoded_positions": 22152
+          },
+          "digest": "aa16cec78d3fca64",
+          "exact": {
+            "active_set": 0,
+            "all_history": 0
+          },
+          "strategies": {},
+          "strategies_measured": 0,
+          "update": {
+            "added_bytes": 499,
+            "note": "tokenised document appended; directory delta charged by the caller",
+            "seconds": 0.000217
+          }
+        },
+        "gapvar": {
+          "archive_total": 853212,
+          "audited": 853212,
+          "build_seconds": 0.43,
+          "bytes": {
+            "archive_total": 853212,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 140,
+            "position_directory": 295996,
+            "position_payload": 388214
+          },
+          "decoded_bytes_work": {
+            "decoded_bytes": 701192,
+            "decoded_positions": 497706
+          },
+          "digest": "daab019ebfbb10d9",
+          "exact": {
+            "active_set": 0,
+            "all_history": 0
+          },
+          "strategies": {
+            "adaptive": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 589.8
+            },
+            "c_adaptive": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1747.9
+            },
+            "c_gallop": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1113.5
+            },
+            "c_naive": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1759.6
+            },
+            "c_two_pointer": {
+              "compiled": true,
+              "mismatches": 0,
+              "stateless_us_per_query": 1281.2
+            },
+            "gallop": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 430.3
+            },
+            "naive": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 577.1
+            },
+            "skip": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 428.6
+            },
+            "two_pointer": {
+              "compiled": false,
+              "mismatches": 0,
+              "stateless_us_per_query": 671.7
+            }
+          },
+          "strategies_measured": 9,
+          "update": {
+            "added_bytes": 499,
+            "note": "tokenised document appended; directory delta charged by the caller",
+            "seconds": 0.000349
+          }
+        },
+        "packed": {
+          "archive_total": 887556,
+          "audited": 887556,
+          "build_seconds": 0.52,
+          "bytes": {
+            "archive_total": 887556,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 140,
+            "position_directory": 297206,
+            "position_payload": 421348
+          },
+          "decoded_bytes_work": {
+            "decoded_bytes": 30825,
+            "decoded_positions": 22152
+          },
+          "digest": "9ff54b8750ac8db4",
+          "exact": {
+            "active_set": 0,
+            "all_history": 0
+          },
+          "strategies": {},
+          "strategies_measured": 0,
+          "update": {
+            "added_bytes": 547,
+            "note": "tokenised document appended; directory delta charged by the caller",
+            "seconds": 0.000319
+          }
+        }
+      }
+    }
+  }
+}

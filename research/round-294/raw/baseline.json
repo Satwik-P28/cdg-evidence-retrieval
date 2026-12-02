@@ -1,0 +1,1020 @@
+{
+  "cpu_seconds": 12.2,
+  "edge_cases": {
+    "aux_ok": true,
+    "cases": [
+      {
+        "expected": {
+          "8": 3
+        },
+        "highlight": {
+          "8": 3
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "8": [
+            0,
+            2,
+            4
+          ]
+        },
+        "offsets_match": true,
+        "query": "len1-period",
+        "terms": [
+          "period"
+        ],
+        "xinst": {
+          "8": 3
+        },
+        "xinstcount": {
+          "8": 3
+        },
+        "xphrasenext": {
+          "8": 3
+        }
+      },
+      {
+        "expected": {
+          "1": 3,
+          "7": 3
+        },
+        "highlight": {
+          "1": 3,
+          "7": 3
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "1": [
+            0,
+            1,
+            2
+          ],
+          "7": [
+            0,
+            2,
+            4
+          ]
+        },
+        "offsets_match": true,
+        "query": "len1-alt",
+        "terms": [
+          "a"
+        ],
+        "xinst": {
+          "1": 3,
+          "7": 3
+        },
+        "xinstcount": {
+          "1": 3,
+          "7": 3
+        },
+        "xphrasenext": {
+          "1": 3,
+          "7": 3
+        }
+      },
+      {
+        "expected": {
+          "8": 3
+        },
+        "highlight": {
+          "8": 3
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "8": [
+            0,
+            2,
+            4
+          ]
+        },
+        "offsets_match": true,
+        "query": "len2-period",
+        "terms": [
+          "period",
+          "x"
+        ],
+        "xinst": {
+          "8": 3
+        },
+        "xinstcount": {
+          "8": 3
+        },
+        "xphrasenext": {
+          "8": 3
+        }
+      },
+      {
+        "expected": {
+          "7": 3
+        },
+        "highlight": {
+          "7": 3
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "7": [
+            0,
+            2,
+            4
+          ]
+        },
+        "offsets_match": true,
+        "query": "len2-alt",
+        "terms": [
+          "a",
+          "b"
+        ],
+        "xinst": {
+          "7": 3
+        },
+        "xinstcount": {
+          "7": 3
+        },
+        "xphrasenext": {
+          "7": 3
+        }
+      },
+      {
+        "expected": {
+          "8": 2
+        },
+        "highlight": {
+          "8": 1
+        },
+        "match_count": true,
+        "match_highlight": false,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "8": [
+            0,
+            2
+          ]
+        },
+        "offsets_match": true,
+        "query": "len3-period",
+        "terms": [
+          "period",
+          "x",
+          "period"
+        ],
+        "xinst": {
+          "8": 2
+        },
+        "xinstcount": {
+          "8": 2
+        },
+        "xphrasenext": {
+          "8": 2
+        }
+      },
+      {
+        "expected": {
+          "7": 2
+        },
+        "highlight": {
+          "7": 1
+        },
+        "match_count": true,
+        "match_highlight": false,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "7": [
+            0,
+            2
+          ]
+        },
+        "offsets_match": true,
+        "query": "len3-alt",
+        "terms": [
+          "a",
+          "b",
+          "a"
+        ],
+        "xinst": {
+          "7": 2
+        },
+        "xinstcount": {
+          "7": 2
+        },
+        "xphrasenext": {
+          "7": 2
+        }
+      },
+      {
+        "expected": {
+          "8": 2
+        },
+        "highlight": {
+          "8": 1
+        },
+        "match_count": true,
+        "match_highlight": false,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "8": [
+            0,
+            2
+          ]
+        },
+        "offsets_match": true,
+        "query": "len4-period",
+        "terms": [
+          "period",
+          "x",
+          "period",
+          "x"
+        ],
+        "xinst": {
+          "8": 2
+        },
+        "xinstcount": {
+          "8": 2
+        },
+        "xphrasenext": {
+          "8": 2
+        }
+      },
+      {
+        "expected": {
+          "7": 2
+        },
+        "highlight": {
+          "7": 1
+        },
+        "match_count": true,
+        "match_highlight": false,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "7": [
+            0,
+            2
+          ]
+        },
+        "offsets_match": true,
+        "query": "len4-alt",
+        "terms": [
+          "a",
+          "b",
+          "a",
+          "b"
+        ],
+        "xinst": {
+          "7": 2
+        },
+        "xinstcount": {
+          "7": 2
+        },
+        "xphrasenext": {
+          "7": 2
+        }
+      },
+      {
+        "expected": {
+          "8": 1
+        },
+        "highlight": {
+          "8": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "8": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "len5-period",
+        "terms": [
+          "period",
+          "x",
+          "period",
+          "x",
+          "period"
+        ],
+        "xinst": {
+          "8": 1
+        },
+        "xinstcount": {
+          "8": 1
+        },
+        "xphrasenext": {
+          "8": 1
+        }
+      },
+      {
+        "expected": {
+          "7": 1
+        },
+        "highlight": {
+          "7": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "7": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "len5-alt",
+        "terms": [
+          "a",
+          "b",
+          "a",
+          "b",
+          "a"
+        ],
+        "xinst": {
+          "7": 1
+        },
+        "xinstcount": {
+          "7": 1
+        },
+        "xphrasenext": {
+          "7": 1
+        }
+      },
+      {
+        "expected": {
+          "8": 1
+        },
+        "highlight": {
+          "8": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "8": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "len6-period",
+        "terms": [
+          "period",
+          "x",
+          "period",
+          "x",
+          "period",
+          "x"
+        ],
+        "xinst": {
+          "8": 1
+        },
+        "xinstcount": {
+          "8": 1
+        },
+        "xphrasenext": {
+          "8": 1
+        }
+      },
+      {
+        "expected": {
+          "7": 1
+        },
+        "highlight": {
+          "7": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "7": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "len6-alt",
+        "terms": [
+          "a",
+          "b",
+          "a",
+          "b",
+          "a",
+          "b"
+        ],
+        "xinst": {
+          "7": 1
+        },
+        "xinstcount": {
+          "7": 1
+        },
+        "xphrasenext": {
+          "7": 1
+        }
+      },
+      {
+        "expected": {},
+        "highlight": {},
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {},
+        "offsets_match": true,
+        "query": "len7-period",
+        "terms": [
+          "period",
+          "x",
+          "period",
+          "x",
+          "period",
+          "x",
+          "period"
+        ],
+        "xinst": {},
+        "xinstcount": {},
+        "xphrasenext": {}
+      },
+      {
+        "expected": {},
+        "highlight": {},
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {},
+        "offsets_match": true,
+        "query": "len7-alt",
+        "terms": [
+          "a",
+          "b",
+          "a",
+          "b",
+          "a",
+          "b",
+          "a"
+        ],
+        "xinst": {},
+        "xinstcount": {},
+        "xphrasenext": {}
+      },
+      {
+        "expected": {},
+        "highlight": {},
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {},
+        "offsets_match": true,
+        "query": "len8-period",
+        "terms": [
+          "period",
+          "x",
+          "period",
+          "x",
+          "period",
+          "x",
+          "period",
+          "x"
+        ],
+        "xinst": {},
+        "xinstcount": {},
+        "xphrasenext": {}
+      },
+      {
+        "expected": {},
+        "highlight": {},
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {},
+        "offsets_match": true,
+        "query": "len8-alt",
+        "terms": [
+          "a",
+          "b",
+          "a",
+          "b",
+          "a",
+          "b",
+          "a",
+          "b"
+        ],
+        "xinst": {},
+        "xinstcount": {},
+        "xphrasenext": {}
+      },
+      {
+        "expected": {
+          "1": 2
+        },
+        "highlight": {
+          "1": 1
+        },
+        "match_count": true,
+        "match_highlight": false,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "1": [
+            0,
+            1
+          ]
+        },
+        "offsets_match": true,
+        "query": "repeat2",
+        "terms": [
+          "a",
+          "a"
+        ],
+        "xinst": {
+          "1": 2
+        },
+        "xinstcount": {
+          "1": 2
+        },
+        "xphrasenext": {
+          "1": 2
+        }
+      },
+      {
+        "expected": {
+          "1": 1
+        },
+        "highlight": {
+          "1": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "1": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "repeat3",
+        "terms": [
+          "a",
+          "a",
+          "a"
+        ],
+        "xinst": {
+          "1": 1
+        },
+        "xinstcount": {
+          "1": 1
+        },
+        "xphrasenext": {
+          "1": 1
+        }
+      },
+      {
+        "expected": {
+          "2": 3
+        },
+        "highlight": {
+          "2": 1
+        },
+        "match_count": true,
+        "match_highlight": false,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "2": [
+            0,
+            1,
+            2
+          ]
+        },
+        "offsets_match": true,
+        "query": "repeat-ab2",
+        "terms": [
+          "ab",
+          "ab"
+        ],
+        "xinst": {
+          "2": 3
+        },
+        "xinstcount": {
+          "2": 3
+        },
+        "xphrasenext": {
+          "2": 3
+        }
+      },
+      {
+        "expected": {
+          "2": 1
+        },
+        "highlight": {
+          "2": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "2": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "repeat-ab4",
+        "terms": [
+          "ab",
+          "ab",
+          "ab",
+          "ab"
+        ],
+        "xinst": {
+          "2": 1
+        },
+        "xinstcount": {
+          "2": 1
+        },
+        "xphrasenext": {
+          "2": 1
+        }
+      },
+      {
+        "expected": {
+          "6": 1
+        },
+        "highlight": {
+          "6": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "6": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "child-only",
+        "terms": [
+          "hist",
+          "only"
+        ],
+        "xinst": {
+          "6": 1
+        },
+        "xinstcount": {
+          "6": 1
+        },
+        "xphrasenext": {
+          "6": 1
+        }
+      },
+      {
+        "expected": {
+          "6": 1
+        },
+        "highlight": {
+          "6": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "6": [
+            1
+          ]
+        },
+        "offsets_match": true,
+        "query": "deleted",
+        "terms": [
+          "only",
+          "hist"
+        ],
+        "xinst": {
+          "6": 1
+        },
+        "xinstcount": {
+          "6": 1
+        },
+        "xphrasenext": {
+          "6": 1
+        }
+      },
+      {
+        "expected": {},
+        "highlight": {},
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {},
+        "offsets_match": true,
+        "query": "absent",
+        "terms": [
+          "nope",
+          "nothing"
+        ],
+        "xinst": {},
+        "xinstcount": {},
+        "xphrasenext": {}
+      },
+      {
+        "expected": {
+          "5": 1
+        },
+        "highlight": {
+          "5": 1
+        },
+        "match_count": true,
+        "match_highlight": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_error": "no such table: vocab",
+        "offsets": {
+          "5": [
+            0
+          ]
+        },
+        "offsets_match": true,
+        "query": "singleton",
+        "terms": [
+          "gamma"
+        ],
+        "xinst": {
+          "5": 1
+        },
+        "xinstcount": {
+          "5": 1
+        },
+        "xphrasenext": {
+          "5": 1
+        }
+      },
+      {
+        "expected": {},
+        "highlight": {},
+        "match_count": true,
+        "match_highlight": true,
+        "match_offset_path": true,
+        "match_phrasenext": true,
+        "match_xinst": true,
+        "offset_path": {},
+        "offsets": {},
+        "offsets_match": true,
+        "query": "empty-phrase",
+        "terms": [],
+        "xinst": {},
+        "xinstcount": {},
+        "xphrasenext": {}
+      }
+    ],
+    "detail_none": {
+      "phrase-a-a": {
+        "expected": {
+          "1": 2
+        },
+        "raised": "fts5: phrase queries are not supported (detail!=full)"
+      },
+      "phrase-period": {
+        "expected": {
+          "8": 3
+        },
+        "raised": "fts5: phrase queries are not supported (detail!=full)"
+      },
+      "token-a": {
+        "exact": true,
+        "expected": {
+          "1": 3,
+          "7": 3
+        },
+        "result": {
+          "1": 3,
+          "7": 3
+        }
+      },
+      "token-gamma": {
+        "exact": true,
+        "expected": {
+          "5": 1
+        },
+        "result": {
+          "5": 1
+        }
+      }
+    },
+    "detail_none_fails_closed": true,
+    "detail_none_presence_only": false,
+    "highlight_mismatches": {
+      "len3-alt": 1,
+      "len3-period": 1,
+      "len4-alt": 1,
+      "len4-period": 1,
+      "repeat-ab2": 1,
+      "repeat2": 1
+    },
+    "mismatches": {},
+    "storage": {
+      "archive_total": 24576,
+      "freelist": 0,
+      "pages": 24576
+    }
+  },
+  "environment": {
+    "git_head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "machine": "x86_64",
+    "nproc": 4,
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "workers": 2
+  },
+  "native_build": {
+    "cdgaux": {
+      "cc": "gcc",
+      "cmd": [
+        "gcc",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "-I",
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/include",
+        "-o",
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/_build/cdgaux.so",
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/fts5_aux.c"
+      ],
+      "include": "experiments/round-294/include",
+      "include_sha256": {
+        "sqlite3.h": "41e066ccd4f89e938f136ceb48c996c54dc381b59fe566dea48864c3750b779e",
+        "sqlite3ext.h": "b184dd1586d935133d37ad76fa353faf0a1021ff2fdedeedcc3498fff74bbb94"
+      },
+      "name": "cdgaux",
+      "ok": true,
+      "returncode": 0,
+      "so": "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/_build/cdgaux.so",
+      "so_bytes": 15816,
+      "so_sha256": "db8f2d24294eb13850fcd5e9c3cc5625b61a8fafa986c32af2259839d2c59a8e",
+      "source": "experiments/round-294/fts5_aux.c",
+      "source_sha256": "2bddcdae23321b90bf26fdb9be70e0bc2bc58fbba72b82609ccaca4e7f1ecc91",
+      "stderr": ""
+    },
+    "posops": {
+      "cc": "gcc",
+      "cmd": [
+        "gcc",
+        "-O2",
+        "-fPIC",
+        "-shared",
+        "-I",
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/include",
+        "-o",
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/_build/posops.so",
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/posops.c"
+      ],
+      "include": "experiments/round-294/include",
+      "include_sha256": {
+        "sqlite3.h": "41e066ccd4f89e938f136ceb48c996c54dc381b59fe566dea48864c3750b779e",
+        "sqlite3ext.h": "b184dd1586d935133d37ad76fa353faf0a1021ff2fdedeedcc3498fff74bbb94"
+      },
+      "name": "posops",
+      "ok": true,
+      "returncode": 0,
+      "so": "/workspace/chats/5abb02dc5c5b7c43f468c202/experiments/round-294/_build/posops.so",
+      "so_bytes": 15680,
+      "so_sha256": "f996117c98fa7dbe7fdf62b4ebaa2354bf926bd1dd3c7bcefbdfb6998649ac05",
+      "source": "experiments/round-294/posops.c",
+      "source_sha256": "cbc7d72f026a2105c674789245244babefedc7609cc5befcc9824cd503e3ab9d",
+      "stderr": ""
+    }
+  },
+  "round": 294,
+  "stage": "baseline",
+  "workloads": {
+    "git": {
+      "documents": 599,
+      "exact": {
+        "checked": 68,
+        "examples": [],
+        "mismatch": 0
+      },
+      "latency_us_per_query": {
+        "contentful-aux": 134.6,
+        "contentful-highlight": 11761.6,
+        "contentful-offset": "error: no such table: vocab",
+        "contentless-aux": 197.2,
+        "contentless-highlight": "error: highlight needs a contentful table",
+        "contentless-offset": 3436.1
+      },
+      "queries": 68,
+      "rows": [
+        {
+          "arm": "contentless",
+          "build_seconds": 0.23,
+          "bytes": {
+            "archive_total": 2666496,
+            "freelist": 0,
+            "pages": 2666496
+          },
+          "db_bytes": 2666496,
+          "detail": "full",
+          "freelist": 0
+        },
+        {
+          "arm": "contentful",
+          "build_seconds": 0.23,
+          "bytes": {
+            "archive_total": 10244096,
+            "freelist": 0,
+            "pages": 10244096
+          },
+          "db_bytes": 10244096,
+          "detail": "full",
+          "freelist": 0
+        }
+      ]
+    },
+    "stdlib": {
+      "documents": 744,
+      "exact": {
+        "checked": 68,
+        "examples": [],
+        "mismatch": 0
+      },
+      "latency_us_per_query": {
+        "contentful-aux": 152.1,
+        "contentful-highlight": 1695.2,
+        "contentful-offset": "error: no such table: vocab",
+        "contentless-aux": 151.8,
+        "contentless-highlight": "error: highlight needs a contentful table",
+        "contentless-offset": 2221.0
+      },
+      "queries": 68,
+      "rows": [
+        {
+          "arm": "contentless",
+          "build_seconds": 0.03,
+          "bytes": {
+            "archive_total": 520192,
+            "freelist": 0,
+            "pages": 520192
+          },
+          "db_bytes": 520192,
+          "detail": "full",
+          "freelist": 0
+        },
+        {
+          "arm": "contentful",
+          "build_seconds": 0.05,
+          "bytes": {
+            "archive_total": 2035712,
+            "freelist": 0,
+            "pages": 2035712
+          },
+          "db_bytes": 2035712,
+          "detail": "full",
+          "freelist": 0
+        }
+      ]
+    }
+  }
+}

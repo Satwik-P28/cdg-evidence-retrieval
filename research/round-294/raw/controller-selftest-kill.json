@@ -1,0 +1,51 @@
+{
+  "attempts": [
+    {
+      "at": 1796156338.4,
+      "category": "screening",
+      "children_cpu": 1.015,
+      "cmd": [
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/.venv/bin/python",
+        "-c",
+        "marker='cdg-r294-selftest-marker'\nimport os,time\nif os.fork()==0:\n    s=time.process_time()\n    while time.process_time()-s<60:\n        for i in range(5000): pass\n    os._exit(0)\nt=time.process_time()\nwhile time.process_time()-t<60:\n    for i in range(5000): pass\n"
+      ],
+      "estimate": 1.0,
+      "kill_reason": "budget",
+      "killed": true,
+      "note": "overspending-child",
+      "pid": 26595,
+      "returncode": -9,
+      "seconds": 1.015,
+      "stage": "overspending-child",
+      "used_after": 1.015,
+      "wall_seconds": 1.42,
+      "work_units": null
+    }
+  ],
+  "budget_cpu_seconds": 2.0,
+  "calibration": {},
+  "charged": {
+    "baseline": 0.0,
+    "calibration": 0.0,
+    "finalist": 0.0,
+    "recovery": 0.0,
+    "reporting": 0.0,
+    "screening": 1.015,
+    "verification": 0.0
+  },
+  "exhausted": false,
+  "exhaustion_events": [
+    {
+      "at": 1796156338.4,
+      "in_flight_cpu": 2.01,
+      "reason": "budget",
+      "stage": "overspending-child"
+    }
+  ],
+  "interruptions": 0,
+  "reserve_cpu_seconds": 0.0,
+  "reserve_share": 0.0,
+  "schema": "cdg-r294-resource-ledger-v1",
+  "stages": {},
+  "worker_limit": 2
+}

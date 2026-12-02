@@ -1,0 +1,271 @@
+{
+  "round": 290,
+  "refs_scanned": 177,
+  "missing_rounds": {
+    "244": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "245": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "260": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "261": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "262": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "263": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "264": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "265": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "266": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    },
+    "267": {
+      "found": false,
+      "hits": [],
+      "count": 0
+    }
+  },
+  "claims": {
+    "C1_secondary_partition": {
+      "status": "raw_evidence",
+      "evidence": {
+        "found": true,
+        "hits": [
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "experiments/round-268/theorems.py"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/PROOFS.md"
+          },
+          {
+            "ref": "refs/heads/research/round-286-292-cate",
+            "path": "experiments/round-268/theorems.py"
+          },
+          {
+            "ref": "refs/heads/research/round-286-292-cate",
+            "path": "research/round-268/PROOFS.md"
+          },
+          {
+            "ref": "refs/heads/research/round-290-primary-factorization",
+            "path": "experiments/round-268/theorems.py"
+          },
+          {
+            "ref": "refs/heads/research/round-290-primary-factorization",
+            "path": "research/round-268/PROOFS.md"
+          }
+        ],
+        "count": 10
+      },
+      "note": "re-run in this campaign: 9,578,297 checks, 0 failures"
+    },
+    "C4_bound_correction": {
+      "status": "falsified",
+      "evidence": {
+        "found": true,
+        "hits": [
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/PROOFS.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/PROTOCOL.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r242-mutation-audit.json"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r268-accounting.json"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r269-theorems.json"
+          }
+        ],
+        "count": 40
+      },
+      "note": "R289 found the recorded counterexample invalid as instantiated; a valid minimal counterexample exists"
+    },
+    "C6_AP_kernel_agreement": {
+      "status": "raw_evidence",
+      "evidence": {
+        "found": true,
+        "hits": [
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r242-mutation-audit.json"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r268-accounting.json"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r269-theorems.json"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r270-kernels.json"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/raw/r271-regimes.json"
+          },
+          {
+            "ref": "refs/heads/research/round-286-292-cate",
+            "path": "research/round-268/raw/r242-mutation-audit.json"
+          }
+        ],
+        "count": 25
+      },
+      "note": "requires the gitignored AP corpus to re-run"
+    },
+    "C9_differential_rows_cost_more": {
+      "status": "prose_only",
+      "evidence": {
+        "found": false,
+        "hits": [],
+        "count": 0
+      },
+      "note": "R260 absent from every ref; reproduced only as a constructed regime in R271"
+    },
+    "C10_frame_integrity": {
+      "status": "reproduced",
+      "evidence": {
+        "ref": "working tree",
+        "path": "research/round-286/raw/integrity-matrix.json"
+      },
+      "note": "R286 re-derived on committed frames"
+    },
+    "C11_CI_196_inert": {
+      "status": "reproduced",
+      "evidence": {
+        "ref": "working tree",
+        "path": "research/round-287/raw/probe-node22.json"
+      },
+      "note": "R287 identified the four controls as empty first revisions; Node 22 accepts the mutated empty frame"
+    },
+    "C12_selector": {
+      "status": "falsified",
+      "evidence": {
+        "ref": "working tree",
+        "path": "research/round-288/errata.json"
+      },
+      "note": "report table and direction clause withdrawn"
+    },
+    "C14_halo_competitive": {
+      "status": "raw_evidence",
+      "evidence": {
+        "found": true,
+        "hits": [
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-255/PROTOCOL.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-255/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/PROOFS.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/PROTOCOL.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-268/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-286-292-cate",
+            "path": "research/round-255/PROTOCOL.md"
+          }
+        ],
+        "count": 27
+      },
+      "note": "measured slower, 5-13x"
+    },
+    "C15_residue_certificates": {
+      "status": "superseded",
+      "evidence": {
+        "found": true,
+        "hits": [
+          {
+            "ref": "refs/heads/research/round-248-250-temporal-quotient",
+            "path": "research/round-250/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-251-254-coordinate-transport",
+            "path": "research/round-250/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-268-285-campaign",
+            "path": "research/round-250/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-286-292-cate",
+            "path": "research/round-250/REPORT.md"
+          },
+          {
+            "ref": "refs/heads/research/round-290-primary-factorization",
+            "path": "research/round-250/REPORT.md"
+          },
+          {
+            "ref": "refs/remotes/origin/research/consolidated-next",
+            "path": "research/round-250/REPORT.md"
+          }
+        ],
+        "count": 10
+      },
+      "note": "rejected in R250/R268"
+    },
+    "C16_formal_verification": {
+      "status": "unsupported",
+      "evidence": {
+        "found": false,
+        "hits": [],
+        "count": 0
+      },
+      "note": "no Lean toolchain or proof scripts on any ref"
+    }
+  },
+  "registry_version": 1
+}

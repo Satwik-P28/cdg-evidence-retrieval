@@ -1,0 +1,283 @@
+{
+  "cpu_seconds": 88.6,
+  "round": 293,
+  "stage": "screen",
+  "workloads": {
+    "git": {
+      "finalists": [
+        "occ-slab-w32-plain-raw",
+        "occ-slab-w32-run-raw",
+        "occ-slab-w64-plain-raw",
+        "r173-blocked-best-zstd",
+        "gap-comp"
+      ],
+      "queries": 68,
+      "rows": [
+        {
+          "arm": "occ-slab-w32-plain-zstd",
+          "kind": "slab",
+          "median_block_bytes": 43.0,
+          "median_decoded": 15.0,
+          "single_pass_median_us": 38.6
+        },
+        {
+          "arm": "occ-slab-w32-plain-raw",
+          "kind": "slab",
+          "median_block_bytes": 43.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 38.5
+        },
+        {
+          "arm": "occ-slab-w32-run-zstd",
+          "kind": "slab",
+          "median_block_bytes": 47.0,
+          "median_decoded": 17.0,
+          "single_pass_median_us": 31.3
+        },
+        {
+          "arm": "occ-slab-w32-run-raw",
+          "kind": "slab",
+          "median_block_bytes": 47.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 33.5
+        },
+        {
+          "arm": "occ-slab-w64-plain-zstd",
+          "kind": "slab",
+          "median_block_bytes": 58.0,
+          "median_decoded": 61.0,
+          "single_pass_median_us": 39.5
+        },
+        {
+          "arm": "occ-slab-w64-plain-raw",
+          "kind": "slab",
+          "median_block_bytes": 63.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 36.3
+        },
+        {
+          "arm": "occ-slab-w64-run-zstd",
+          "kind": "slab",
+          "median_block_bytes": 63.0,
+          "median_decoded": 65.0,
+          "single_pass_median_us": 68.3
+        },
+        {
+          "arm": "occ-slab-w64-run-raw",
+          "kind": "slab",
+          "median_block_bytes": 67.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 29.2
+        },
+        {
+          "arm": "occ-slab-w128-plain-zstd",
+          "kind": "slab",
+          "median_block_bytes": 59.0,
+          "median_decoded": 109.0,
+          "single_pass_median_us": 46.3
+        },
+        {
+          "arm": "occ-slab-w128-plain-raw",
+          "kind": "slab",
+          "median_block_bytes": 111.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 34.9
+        },
+        {
+          "arm": "occ-slab-w128-run-zstd",
+          "kind": "slab",
+          "median_block_bytes": 70.0,
+          "median_decoded": 109.0,
+          "single_pass_median_us": 41.7
+        },
+        {
+          "arm": "occ-slab-w128-run-raw",
+          "kind": "slab",
+          "median_block_bytes": 111.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 60.9
+        },
+        {
+          "arm": "r173-blocked-best-zstd",
+          "kind": "r173",
+          "median_block_bytes": 25.0,
+          "median_decoded": 24.0,
+          "single_pass_median_us": 57.7
+        },
+        {
+          "arm": "gap-comp",
+          "kind": "gap",
+          "median_block_bytes": 26242.0,
+          "median_decoded": 34238.0,
+          "single_pass_median_us": 10120.8
+        },
+        {
+          "arm": "gap-dict",
+          "kind": "gap",
+          "median_block_bytes": 26498.0,
+          "median_decoded": 34238.0,
+          "single_pass_median_us": 10097.6
+        },
+        {
+          "arm": "gap-dedup",
+          "kind": "gap",
+          "median_block_bytes": 58570.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 8033.0
+        },
+        {
+          "arm": "signed",
+          "kind": "gap",
+          "median_block_bytes": 26242.0,
+          "median_decoded": 34238.0,
+          "single_pass_median_us": 8848.0
+        },
+        {
+          "arm": "fts5-history",
+          "kind": "fts5",
+          "median_block_bytes": 0.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 93.2
+        }
+      ]
+    },
+    "stdlib": {
+      "finalists": [
+        "occ-slab-w32-plain-zstd",
+        "occ-slab-w32-plain-raw",
+        "occ-slab-w32-run-zstd",
+        "r173-blocked-best-zstd",
+        "gap-comp"
+      ],
+      "queries": 68,
+      "rows": [
+        {
+          "arm": "occ-slab-w32-plain-zstd",
+          "kind": "slab",
+          "median_block_bytes": 42.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 33.0
+        },
+        {
+          "arm": "occ-slab-w32-plain-raw",
+          "kind": "slab",
+          "median_block_bytes": 42.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 23.2
+        },
+        {
+          "arm": "occ-slab-w32-run-zstd",
+          "kind": "slab",
+          "median_block_bytes": 47.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 34.9
+        },
+        {
+          "arm": "occ-slab-w32-run-raw",
+          "kind": "slab",
+          "median_block_bytes": 47.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 37.7
+        },
+        {
+          "arm": "occ-slab-w64-plain-zstd",
+          "kind": "slab",
+          "median_block_bytes": 55.5,
+          "median_decoded": 64.5,
+          "single_pass_median_us": 39.8
+        },
+        {
+          "arm": "occ-slab-w64-plain-raw",
+          "kind": "slab",
+          "median_block_bytes": 66.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 24.6
+        },
+        {
+          "arm": "occ-slab-w64-run-zstd",
+          "kind": "slab",
+          "median_block_bytes": 58.5,
+          "median_decoded": 67.5,
+          "single_pass_median_us": 42.6
+        },
+        {
+          "arm": "occ-slab-w64-run-raw",
+          "kind": "slab",
+          "median_block_bytes": 69.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 35.7
+        },
+        {
+          "arm": "occ-slab-w128-plain-zstd",
+          "kind": "slab",
+          "median_block_bytes": 53.0,
+          "median_decoded": 87.0,
+          "single_pass_median_us": 33.8
+        },
+        {
+          "arm": "occ-slab-w128-plain-raw",
+          "kind": "slab",
+          "median_block_bytes": 89.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 32.3
+        },
+        {
+          "arm": "occ-slab-w128-run-zstd",
+          "kind": "slab",
+          "median_block_bytes": 57.0,
+          "median_decoded": 90.5,
+          "single_pass_median_us": 35.2
+        },
+        {
+          "arm": "occ-slab-w128-run-raw",
+          "kind": "slab",
+          "median_block_bytes": 92.5,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 44.0
+        },
+        {
+          "arm": "r173-blocked-best-zstd",
+          "kind": "r173",
+          "median_block_bytes": 22.0,
+          "median_decoded": 21.0,
+          "single_pass_median_us": 55.2
+        },
+        {
+          "arm": "gap-comp",
+          "kind": "gap",
+          "median_block_bytes": 1629.0,
+          "median_decoded": 1929.5,
+          "single_pass_median_us": 890.0
+        },
+        {
+          "arm": "gap-dict",
+          "kind": "gap",
+          "median_block_bytes": 1811.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 891.9
+        },
+        {
+          "arm": "gap-dedup",
+          "kind": "gap",
+          "median_block_bytes": 4233.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 500.0
+        },
+        {
+          "arm": "signed",
+          "kind": "gap",
+          "median_block_bytes": 1629.0,
+          "median_decoded": 1929.5,
+          "single_pass_median_us": 651.1
+        },
+        {
+          "arm": "fts5-history",
+          "kind": "fts5",
+          "median_block_bytes": 0.0,
+          "median_decoded": 0.0,
+          "single_pass_median_us": 90.8
+        }
+      ]
+    }
+  }
+}

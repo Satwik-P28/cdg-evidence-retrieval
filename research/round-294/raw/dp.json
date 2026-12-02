@@ -1,0 +1,242 @@
+{
+  "environment": {
+    "git_head": "1db91f3fa655d3317498e19a71ad5db005d729b9",
+    "machine": "x86_64",
+    "nproc": 4,
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "workers": 2
+  },
+  "oracle": {
+    "additivity_note": "the DP is exact for additive costs; with shared multiplicity vectors the objective is subadditive and the counterexample records the gap",
+    "atoms": 40,
+    "counterexample": {
+      "additive_optimum": {
+        "blocks": 1,
+        "cost": 31.0,
+        "lambda": 0.0,
+        "partition": [
+          {
+            "container": "gapvar",
+            "end": 4,
+            "query_units": 0,
+            "start": 0,
+            "storage": 31
+          }
+        ],
+        "query_units": 0,
+        "storage": 31
+      },
+      "claim": "the additive DP over-counts the shared cost; no differing partition was produced by this instance",
+      "formulation": "with sharing, storage(block) = sum over distinct payloads, so the block cost is subadditive and the separable DP is no longer exact; the correct formulation is a set-cover/graph problem over shared payload nodes (each block selects a subset of shared nodes)",
+      "gap_bytes": 10,
+      "instance": {
+        "atoms": [
+          [
+            [
+              "a",
+              [
+                0,
+                2,
+                4
+              ]
+            ]
+          ],
+          [
+            [
+              "b",
+              [
+                0,
+                2,
+                4
+              ]
+            ]
+          ],
+          [
+            [
+              "c",
+              [
+                1,
+                3,
+                5
+              ]
+            ]
+          ],
+          [
+            [
+              "d",
+              [
+                1,
+                3,
+                5
+              ]
+            ]
+          ]
+        ],
+        "container": "gapvar",
+        "lambda": 0.0,
+        "sharing": "content-addressed container payloads"
+      },
+      "objective_is_additive": false,
+      "partitions_differ": false,
+      "true_optimum_with_sharing": {
+        "blocks": 1,
+        "cost": 21.0,
+        "lambda": 0.0,
+        "partition": [
+          {
+            "container": "gapvar",
+            "end": 4,
+            "query_units": 0,
+            "start": 0,
+            "storage": 21
+          }
+        ],
+        "query_units": 0,
+        "storage": 21
+      }
+    },
+    "exhaustive_agreement": {
+      "agree": true,
+      "dp_cost": 36.0,
+      "exhaustive_cost": 36.0
+    },
+    "lambda_sweep": {
+      "0.0": {
+        "approximate-variable": {
+          "blocks": 1,
+          "cost": 7588.0,
+          "query_units": 1087,
+          "storage": 7588
+        },
+        "exact-variable": {
+          "blocks": 1,
+          "cost": 7588.0,
+          "query_units": 1087,
+          "storage": 7588
+        },
+        "fixed-16-greedy": {
+          "cost": 7594.0,
+          "query_units": 1087,
+          "storage": 7594
+        },
+        "fixed-16-optimal-container": {
+          "cost": 7594.0,
+          "query_units": 1087,
+          "storage": 7594
+        },
+        "fixed-4-greedy": {
+          "cost": 7615.0,
+          "query_units": 1088,
+          "storage": 7615
+        },
+        "fixed-4-optimal-container": {
+          "cost": 7615.0,
+          "query_units": 1088,
+          "storage": 7615
+        },
+        "fixed-8-greedy": {
+          "cost": 7600.0,
+          "query_units": 1087,
+          "storage": 7600
+        },
+        "fixed-8-optimal-container": {
+          "cost": 7600.0,
+          "query_units": 1087,
+          "storage": 7600
+        }
+      },
+      "1.0": {
+        "approximate-variable": {
+          "blocks": 1,
+          "cost": 8675.0,
+          "query_units": 1087,
+          "storage": 7588
+        },
+        "exact-variable": {
+          "blocks": 1,
+          "cost": 8675.0,
+          "query_units": 1087,
+          "storage": 7588
+        },
+        "fixed-16-greedy": {
+          "cost": 8681.0,
+          "query_units": 1087,
+          "storage": 7594
+        },
+        "fixed-16-optimal-container": {
+          "cost": 8681.0,
+          "query_units": 1087,
+          "storage": 7594
+        },
+        "fixed-4-greedy": {
+          "cost": 8703.0,
+          "query_units": 1088,
+          "storage": 7615
+        },
+        "fixed-4-optimal-container": {
+          "cost": 8703.0,
+          "query_units": 1088,
+          "storage": 7615
+        },
+        "fixed-8-greedy": {
+          "cost": 8687.0,
+          "query_units": 1087,
+          "storage": 7600
+        },
+        "fixed-8-optimal-container": {
+          "cost": 8687.0,
+          "query_units": 1087,
+          "storage": 7600
+        }
+      },
+      "4.0": {
+        "approximate-variable": {
+          "blocks": 1,
+          "cost": 11936.0,
+          "query_units": 1087,
+          "storage": 7588
+        },
+        "exact-variable": {
+          "blocks": 12,
+          "cost": 11900.0,
+          "query_units": 1035,
+          "storage": 7760
+        },
+        "fixed-16-greedy": {
+          "cost": 11942.0,
+          "query_units": 1087,
+          "storage": 7594
+        },
+        "fixed-16-optimal-container": {
+          "cost": 11942.0,
+          "query_units": 1087,
+          "storage": 7594
+        },
+        "fixed-4-greedy": {
+          "cost": 11967.0,
+          "query_units": 1088,
+          "storage": 7615
+        },
+        "fixed-4-optimal-container": {
+          "cost": 11955.0,
+          "query_units": 1070,
+          "storage": 7675
+        },
+        "fixed-8-greedy": {
+          "cost": 11948.0,
+          "query_units": 1087,
+          "storage": 7600
+        },
+        "fixed-8-optimal-container": {
+          "cost": 11948.0,
+          "query_units": 1087,
+          "storage": 7600
+        }
+      }
+    },
+    "partitions_enumerated_by_dp": 549755813888
+  },
+  "round": 294,
+  "stage": "dp"
+}

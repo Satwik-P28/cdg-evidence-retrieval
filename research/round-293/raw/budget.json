@@ -1,0 +1,29 @@
+{
+  "aborted": {
+    "attempts": 4,
+    "estimated_cpu_seconds": 3400,
+    "note": "Four timing attempts were started and stopped when it became clear that 32 repetitions of every configuration did not fit the 1800 CPU-second budget. Their CPU is not recorded in an artifact and is estimated from wall time x two workers; the accepted stages are the ones summed above."
+  },
+  "accepted_within_budget": true,
+  "budget": 1800.0,
+  "configurations": 36,
+  "stages": {
+    "candidates.json": 47.4,
+    "memory.json": 0.1,
+    "promotion.json": 2.2,
+    "r251-recovery.json": 0.0,
+    "screening.json": 88.6,
+    "timing-part-git-shard0.json": 0.0,
+    "timing-part-stdlib-shard0.json": 0.1,
+    "timing.json": 0.0,
+    "timing[git] (time(1) user)": 320.3,
+    "timing[stdlib] (time(1) user)": 67.6,
+    "verification-pc4.json": 96.5,
+    "verification.json": 113.8
+  },
+  "total_cpu_seconds": 736.6,
+  "verification_share": 0.2855,
+  "verify_share_ok": true,
+  "verify_share_required": 0.25,
+  "within_budget": false
+}

@@ -1,0 +1,293 @@
+{
+  "environment": {
+    "git_head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "machine": "x86_64",
+    "nproc": 4,
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "workers": 2
+  },
+  "round": 294,
+  "roundtrip": {
+    "cases": 839,
+    "failures": [],
+    "zero_failures": true
+  },
+  "stage": "containers",
+  "workloads": {
+    "git": {
+      "build_seconds_all": 22.06,
+      "queries": 68,
+      "rows": {
+        "adaptive": {
+          "archive_total": 3551980,
+          "audited_total": 3551980,
+          "build_seconds": 8.29,
+          "bytes": {
+            "archive_total": 3551980,
+            "directory": 1061201,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 149,
+            "posting_bytes": 1841246
+          },
+          "declared_equals_audited": true,
+          "digest": "2e93275bb5973906",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "bitmap": 6,
+            "gapvar": 59990,
+            "packed": 68816,
+            "run": 122,
+            "singleton": 160989
+          },
+          "positions": 289923
+        },
+        "bitmap": {
+          "archive_total": 158206619,
+          "audited_total": 158206619,
+          "build_seconds": 2.49,
+          "bytes": {
+            "archive_total": 158206619,
+            "directory": 1525438,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 145,
+            "posting_bytes": 156031652
+          },
+          "declared_equals_audited": true,
+          "digest": "f7ae1e214fd385e6",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "bitmap": 289923
+          },
+          "positions": 289923
+        },
+        "eliasfano": {
+          "archive_total": 9220731,
+          "audited_total": 9220731,
+          "build_seconds": 4.04,
+          "bytes": {
+            "archive_total": 9220731,
+            "directory": 1110752,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 151,
+            "posting_bytes": 7460444
+          },
+          "declared_equals_audited": true,
+          "digest": "d7b890b2491e17eb",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "eliasfano": 289923
+          },
+          "positions": 289923
+        },
+        "gapvar": {
+          "archive_total": 3784348,
+          "audited_total": 3784348,
+          "build_seconds": 1.64,
+          "bytes": {
+            "archive_total": 3784348,
+            "directory": 1069465,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 145,
+            "posting_bytes": 2065354
+          },
+          "declared_equals_audited": true,
+          "digest": "1e4dc59da5bc4e5a",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "gapvar": 289923
+          },
+          "positions": 289923
+        },
+        "packed": {
+          "archive_total": 3985885,
+          "audited_total": 3985885,
+          "build_seconds": 2.16,
+          "bytes": {
+            "archive_total": 3985885,
+            "directory": 1077551,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 145,
+            "posting_bytes": 2258805
+          },
+          "declared_equals_audited": true,
+          "digest": "815cc7bf5c12e033",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "packed": 289923
+          },
+          "positions": 289923
+        },
+        "run": {
+          "archive_total": 4793912,
+          "audited_total": 4793912,
+          "build_seconds": 2.51,
+          "bytes": {
+            "archive_total": 4793912,
+            "directory": 1087799,
+            "hist_df": 165900,
+            "lexicon": 483484,
+            "manifest": 139,
+            "posting_bytes": 3056590
+          },
+          "declared_equals_audited": true,
+          "digest": "4395d96ed486280b",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "run": 289923
+          },
+          "positions": 289923
+        }
+      },
+      "vocabulary": 32851
+    },
+    "stdlib": {
+      "build_seconds_all": 5.3,
+      "queries": 68,
+      "rows": {
+        "adaptive": {
+          "archive_total": 798353,
+          "audited_total": 798353,
+          "build_seconds": 2.02,
+          "bytes": {
+            "archive_total": 798353,
+            "directory": 293982,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 152,
+            "posting_bytes": 335357
+          },
+          "declared_equals_audited": true,
+          "digest": "ea37145d51e0509b",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "bitmap": 32,
+            "gapvar": 15334,
+            "packed": 18755,
+            "run": 102,
+            "singleton": 46716
+          },
+          "positions": 80939
+        },
+        "bitmap": {
+          "archive_total": 3323817,
+          "audited_total": 3323817,
+          "build_seconds": 0.5,
+          "bytes": {
+            "archive_total": 3323817,
+            "directory": 321942,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 148,
+            "posting_bytes": 2832865
+          },
+          "declared_equals_audited": true,
+          "digest": "a64c223035857682",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "bitmap": 80939
+          },
+          "positions": 80939
+        },
+        "eliasfano": {
+          "archive_total": 1206139,
+          "audited_total": 1206139,
+          "build_seconds": 0.85,
+          "bytes": {
+            "archive_total": 1206139,
+            "directory": 303842,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 154,
+            "posting_bytes": 733281
+          },
+          "declared_equals_audited": true,
+          "digest": "e04b76aeec02d603",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "eliasfano": 80939
+          },
+          "positions": 80939
+        },
+        "gapvar": {
+          "archive_total": 853220,
+          "audited_total": 853220,
+          "build_seconds": 0.53,
+          "bytes": {
+            "archive_total": 853220,
+            "directory": 295996,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 148,
+            "posting_bytes": 388214
+          },
+          "declared_equals_audited": true,
+          "digest": "b7f328cb7d35f5bd",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "gapvar": 80939
+          },
+          "positions": 80939
+        },
+        "packed": {
+          "archive_total": 887564,
+          "audited_total": 887564,
+          "build_seconds": 0.6,
+          "bytes": {
+            "archive_total": 887564,
+            "directory": 297206,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 148,
+            "posting_bytes": 421348
+          },
+          "declared_equals_audited": true,
+          "digest": "adb97ade87655d3b",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "packed": 80939
+          },
+          "positions": 80939
+        },
+        "run": {
+          "archive_total": 1043065,
+          "audited_total": 1043065,
+          "build_seconds": 0.59,
+          "bytes": {
+            "archive_total": 1043065,
+            "directory": 300254,
+            "hist_df": 60641,
+            "lexicon": 108221,
+            "manifest": 142,
+            "posting_bytes": 573807
+          },
+          "declared_equals_audited": true,
+          "digest": "fac2b7add54a519a",
+          "mismatches": 0,
+          "mismatches_after_reload": 0,
+          "picks": {
+            "run": 80939
+          },
+          "positions": 80939
+        }
+      },
+      "vocabulary": 10392
+    }
+  }
+}

@@ -13,6 +13,10 @@ defect; [R290](round-290/REPORT.md) for the sparse/primary measurements.
 [R300](round-300/REPORT.md) audit entries F13 and the SQL caveat are now closed
 by R302/R303.
 
+## Reconciliation
+
+This branch has both R294-R300 and R302-R310 histories as parents. The source files and artifacts are imported, not rerun. The former FTS5 report and raw files are retained at both their original paths (required by R302) and the distinct R292-FTS5 paths. R294 source and campaign results are retained separately. R294 state, failure ledger and conflicting experiment records are preserved in reconciliation/r294/. The previous missing-package finding no longer describes repository availability. Cross-branch scientific integration and benchmark reproduction are still outstanding.
+
 ## Established after R302–R310
 
 | Direction | Status | Evidence |
@@ -28,7 +32,7 @@ by R302/R303.
 | Bounded source store | **shared dictionary −52.1 %, 172× fewer read bytes**; bounded delta −82.5 %, depth ≤ 7 | Europe, 64 records, identical bytes; every excerpt exact |
 | Independent per-record frames | **negative** | +33.8 % over the R292 bundle: loses cross-revision sharing |
 | Git packfile | external reference only | 255,553 B but whole-pack read and external process |
-| R293–R299 integration | **not done, packages absent** | no result reconstructed from prose |
+| R293–R299 integration | **code and artifacts imported; scientific integration pending** | no new measurements claimed |
 
 ## Rejected or corrected this round
 

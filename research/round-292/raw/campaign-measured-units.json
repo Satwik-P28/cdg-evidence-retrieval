@@ -1,0 +1,453 @@
+{
+  "round": 292,
+  "protocol": "CDG-R291-longchain-v1",
+  "unit_ns": {
+    "primal": 201.96,
+    "differential": 170.62,
+    "dual": 13.19
+  },
+  "unit_ns_measured": true,
+  "fixed_ns": {
+    "primal": 40.0,
+    "differential": 90.0,
+    "dual": 60.0
+  },
+  "instances": 1170,
+  "kernel_failures": [],
+  "zero_failures": true,
+  "build_seconds": 2.06,
+  "methods": {
+    "random": {
+      "candidate": [
+        [
+          "*",
+          [
+            "c",
+            2
+          ],
+          [
+            "max",
+            [
+              "*",
+              [
+                "f",
+                3
+              ],
+              [
+                "c",
+                8
+              ]
+            ],
+            [
+              "+",
+              [
+                "f",
+                9
+              ],
+              [
+                "c",
+                8
+              ]
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "min",
+            [
+              "max",
+              [
+                "f",
+                5
+              ],
+              [
+                "c",
+                2
+              ]
+            ],
+            [
+              "f",
+              3
+            ]
+          ],
+          [
+            "max",
+            [
+              "max",
+              [
+                "c",
+                8
+              ],
+              [
+                "c",
+                1
+              ]
+            ],
+            [
+              "+",
+              [
+                "c",
+                1
+              ],
+              [
+                "f",
+                12
+              ]
+            ]
+          ]
+        ],
+        [
+          "f",
+          0
+        ]
+      ],
+      "hash": "6e75ffe729c7b70e",
+      "evaluations": 240,
+      "seconds": 1.27,
+      "mean_regret": 1.0051,
+      "p95_regret": 1.0,
+      "max_regret": 1.9927,
+      "size": 23,
+      "picks": [
+        0,
+        0,
+        1170
+      ]
+    },
+    "greedy": {
+      "candidate": [
+        [
+          "*",
+          [
+            "c",
+            2
+          ],
+          [
+            "max",
+            [
+              "*",
+              [
+                "f",
+                3
+              ],
+              [
+                "c",
+                8
+              ]
+            ],
+            [
+              "+",
+              [
+                "f",
+                9
+              ],
+              [
+                "c",
+                8
+              ]
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "min",
+            [
+              "max",
+              [
+                "f",
+                5
+              ],
+              [
+                "c",
+                2
+              ]
+            ],
+            [
+              "f",
+              3
+            ]
+          ],
+          [
+            "max",
+            [
+              "max",
+              [
+                "c",
+                8
+              ],
+              [
+                "c",
+                1
+              ]
+            ],
+            [
+              "+",
+              [
+                "c",
+                1
+              ],
+              [
+                "f",
+                12
+              ]
+            ]
+          ]
+        ],
+        [
+          "f",
+          0
+        ]
+      ],
+      "hash": "6e75ffe729c7b70e",
+      "evaluations": 241,
+      "seconds": 4.01,
+      "mean_regret": 1.0051,
+      "p95_regret": 1.0,
+      "max_regret": 1.9927,
+      "size": 23,
+      "picks": [
+        0,
+        0,
+        1170
+      ]
+    },
+    "gp": {
+      "candidate": [
+        [
+          "*",
+          [
+            "c",
+            2
+          ],
+          [
+            "max",
+            [
+              "*",
+              [
+                "max",
+                [
+                  "f",
+                  0
+                ],
+                [
+                  "f",
+                  8
+                ]
+              ],
+              [
+                "c",
+                8
+              ]
+            ],
+            [
+              "+",
+              [
+                "f",
+                9
+              ],
+              [
+                "c",
+                8
+              ]
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "min",
+            [
+              "max",
+              [
+                "f",
+                5
+              ],
+              [
+                "c",
+                2
+              ]
+            ],
+            [
+              "f",
+              3
+            ]
+          ],
+          [
+            "max",
+            [
+              "c",
+              8
+            ],
+            [
+              "+",
+              [
+                "c",
+                1
+              ],
+              [
+                "f",
+                12
+              ]
+            ]
+          ]
+        ],
+        [
+          "f",
+          0
+        ]
+      ],
+      "hash": "e2498e1473fa4920",
+      "evaluations": 240,
+      "seconds": 1.42,
+      "mean_regret": 1.0,
+      "p95_regret": 1.0,
+      "max_regret": 1.0,
+      "size": 23,
+      "picks": [
+        15,
+        0,
+        1155
+      ]
+    },
+    "bandit": {
+      "candidate": [
+        [
+          "*",
+          [
+            "c",
+            2
+          ],
+          [
+            "max",
+            [
+              "*",
+              [
+                "f",
+                3
+              ],
+              [
+                "c",
+                8
+              ]
+            ],
+            [
+              "+",
+              [
+                "f",
+                9
+              ],
+              [
+                "c",
+                8
+              ]
+            ]
+          ]
+        ],
+        [
+          "-",
+          [
+            "min",
+            [
+              "max",
+              [
+                "f",
+                5
+              ],
+              [
+                "c",
+                2
+              ]
+            ],
+            [
+              "f",
+              3
+            ]
+          ],
+          [
+            "max",
+            [
+              "max",
+              [
+                "c",
+                8
+              ],
+              [
+                "c",
+                1
+              ]
+            ],
+            [
+              "+",
+              [
+                "c",
+                1
+              ],
+              [
+                "f",
+                12
+              ]
+            ]
+          ]
+        ],
+        [
+          "f",
+          0
+        ]
+      ],
+      "hash": "6e75ffe729c7b70e",
+      "evaluations": 240,
+      "seconds": 1.4,
+      "mean_regret": 1.0051,
+      "p95_regret": 1.0,
+      "max_regret": 1.9927,
+      "size": 23,
+      "picks": [
+        0,
+        0,
+        1170
+      ]
+    }
+  },
+  "best_method": "gp",
+  "baselines": {
+    "primal": 141.1598,
+    "differential": 209.8173,
+    "dual": 1.0051,
+    "majority": 1.0051,
+    "threshold": 74.8291,
+    "count_only": 2.1283,
+    "oracle": 1.0
+  },
+  "counterexamples": [],
+  "repair": {
+    "mean_regret": 2.1331,
+    "p95_regret": 10.0019,
+    "max_regret": 14.3376,
+    "violations_before": 0,
+    "violations_after": 5
+  },
+  "pareto": [
+    {
+      "mean_regret": 1.0,
+      "size": 23,
+      "method": "gp",
+      "hash": "e2498e1473fa4920"
+    }
+  ],
+  "holdout": {
+    "instances": 90,
+    "kernel_failures": 0,
+    "regret": 1.0,
+    "baselines": {
+      "primal": 22.4447,
+      "differential": 224.5162,
+      "dual": 1.1725,
+      "count_only": 4.3324,
+      "oracle": 1.0
+    }
+  },
+  "ledger_rows": 961,
+  "budget_per_method": 240
+}

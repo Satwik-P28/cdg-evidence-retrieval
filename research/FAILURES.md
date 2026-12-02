@@ -129,3 +129,8 @@ Only `research/round-290/292/300` exist in the workspace and in Git history. No
 graph-constrained or spectral representation was integrated and no number from
 those rounds is reproduced from prose. The baseline repair proceeded
 independently, as required.
+
+
+## Reconciliation note
+
+The R294-R300 integration branch is now present in this tree; the R308 package-absence finding described the earlier workspace, not this branch. R294 negative and positive results remain in [its report](round-294/REPORT.md). The full earlier failure registry is preserved under reconciliation/.

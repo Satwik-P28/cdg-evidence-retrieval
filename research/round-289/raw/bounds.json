@@ -1,0 +1,104 @@
+{
+  "round": 289,
+  "recorded_counterexample": {
+    "A": "aa",
+    "B": "aaaa",
+    "intervals": [
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        3,
+        2
+      ]
+    ],
+    "m": 2,
+    "valid_decomposition": false,
+    "dest_extent": 5,
+    "n": 4,
+    "segments": null,
+    "S_maximal_segments": null
+  },
+  "recorded_counterexample_valid": false,
+  "minimal_valid_counterexample": {
+    "A": "ab",
+    "B": "xab",
+    "intervals": [
+      [
+        0,
+        1,
+        2
+      ]
+    ],
+    "m": 2,
+    "valid_decomposition": true,
+    "segments": [
+      [
+        "lit",
+        0,
+        1,
+        -1
+      ],
+      [
+        "copy",
+        0,
+        1,
+        2,
+        0
+      ]
+    ],
+    "S_maximal_segments": 2,
+    "crossing_starts": [],
+    "count": 0,
+    "F_form_bound": 0,
+    "S_form_bound": 1
+  },
+  "exhaustive": {
+    "instances": 758456,
+    "simple_violations": 0,
+    "tight_violations": 0,
+    "f_form_violations": 0,
+    "tight_strictly_better": 507200,
+    "simple_strictly_better": 0
+  },
+  "randomised": {
+    "instances": 4000,
+    "simple_violations": 0,
+    "tight_violations": 0,
+    "f_form_violations": 14,
+    "tight_strictly_better": 1805,
+    "worst_tight_case": {
+      "crossing": 0,
+      "S": 3,
+      "F": 2,
+      "m": 3,
+      "simple_ok": true,
+      "tight_ok": true,
+      "f_form_ok": true,
+      "simple_slack": 4,
+      "tight_slack": 3,
+      "tokens": "baabba",
+      "intervals": [
+        [
+          13,
+          0,
+          4
+        ],
+        [
+          11,
+          4,
+          1
+        ]
+      ],
+      "phrase": "abb"
+    }
+  },
+  "bound_forms": {
+    "simple": "|X| <= (S-1)(m-1), S = maximal segments (copy or literal)",
+    "tightened": "|X| <= sum_i min(m-1, c_{i+1}-c_i) over interior boundaries c_i",
+    "falsified": "(F-1)(m-1) with F = copied intervals (omits literal boundaries)"
+  }
+}
