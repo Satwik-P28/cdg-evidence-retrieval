@@ -1,0 +1,58 @@
+name: CDG bounded cursor tuning
+on:
+  schedule:
+    - cron: '37 */4 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/tune_remote_gap_cursor.py'
+      - '.github/workflows/cdg-remote-tuning.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cdg-remote-tuning-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  tune:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        source: [requests, flask, numpy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4e2d49657c86eef2c0b38aaef866523b313f82c7
+          path: research-source
+          persist-credentials: false
+      - name: Acquire bounded cohort on runner
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          mkdir -p evidence
+          python3 scripts/collect_remote_histories.py --protocol research/remote-history-protocol.json --source "$SOURCE" --out "$RUNNER_TEMP/histories"
+          cp "$RUNNER_TEMP/histories/manifest.json" evidence/
+          git rev-parse HEAD > evidence/commit.txt
+          git -C research-source rev-parse HEAD > evidence/research-commit.txt
+          lscpu > evidence/cpu.txt
+          uname -a > evidence/kernel.txt
+          python3 --version > evidence/python.txt
+      - name: Run resource-bounded successive halving
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          python3 scripts/tune_remote_gap_cursor.py --input "$RUNNER_TEMP/histories" --source "$SOURCE" --research-tree research-source --out evidence/tuning.json | tee evidence/tuning.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cursor-tuning-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
