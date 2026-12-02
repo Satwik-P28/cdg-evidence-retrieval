@@ -303,15 +303,16 @@ def search(instances, method, budget, rng, ledger, tag):
 
     if method == "greedy":
         cand = fresh()
-        score(cand)
+        current_score = score(cand)
         while evals[0] < budget:
             nxt = mutate_cand(rng, cand)
-            if score(nxt) <= score(cand):
-                cand = nxt
+            next_score = score(nxt)
+            if next_score <= current_score:
+                cand, current_score = nxt, next_score
         return best[0], evals[0]
 
     if method in ("gp", "bandit"):
-        pop = [fresh() for _ in range(24)]
+        pop = [fresh() for _ in range(min(24, budget))]
         for p in pop:
             score(p)
         operators = ["const", "primitive", "simplify", "conditional", "crossover", "recombine"]
@@ -392,6 +393,8 @@ def main() -> int:
     ap.add_argument("--unit-ns", default=None,
                     help="fixed per-operation cost 'p,d,u' for deterministic runs")
     args = ap.parse_args()
+    if args.budget < 1:
+        ap.error('budget must be positive')
     OUT.mkdir(parents=True, exist_ok=True)
 
     bench = json.loads(gzip.open(BENCH / "bench.json.gz").read())
@@ -414,6 +417,8 @@ def main() -> int:
         rng = random.Random(args.seed)
         t = time.perf_counter()
         cand, used = search(instances, method, args.budget, rng, ledger_rows, f"dev-{method}")
+        if used != args.budget:
+            raise RuntimeError(f"{method}: used {used} of {args.budget} planned evaluations")
         m = evaluate(cand, instances)
         results[method] = {"candidate": [list(t) for t in cand], "hash": cand_hash(cand),
                            "evaluations": used, "seconds": round(time.perf_counter() - t, 2),
@@ -450,6 +455,13 @@ def main() -> int:
     con.execute("""CREATE TABLE candidates(hash TEXT PRIMARY KEY, tree TEXT, method TEXT,
                    mean_regret REAL, p95 REAL, max_regret REAL, size INT, run TEXT)""")
     con.executemany("INSERT OR REPLACE INTO candidates VALUES (?,?,?,?,?,?,?,?)", ledger_rows)
+    # Preserve every evaluation, including identical trees across methods and repeats.
+    con.execute("""CREATE TABLE evaluation_attempts(sequence INTEGER PRIMARY KEY,
+                   hash TEXT NOT NULL, tree TEXT NOT NULL, method TEXT NOT NULL,
+                   mean_regret REAL NOT NULL, p95 REAL NOT NULL, max_regret REAL NOT NULL,
+                   size INT NOT NULL, run TEXT NOT NULL)""")
+    con.executemany("INSERT INTO evaluation_attempts VALUES (?,?,?,?,?,?,?,?,?)",
+                    [(i, *row) for i, row in enumerate(ledger_rows)])
     con.commit()
     con.close()
 
@@ -466,7 +478,9 @@ def main() -> int:
                       "max_regret": round(rep["max_regret"], 4),
                       "violations_before": len(cex), "violations_after": len(rep_cex)},
            "pareto": archive, "holdout": holdout,
-           "ledger_rows": len(ledger_rows), "budget_per_method": args.budget}
+           "ledger_rows": len(ledger_rows), "unique_candidates": len({r[0] for r in ledger_rows}),
+           "evaluation_accounting": "one row per scoring call; final reporting and repair evaluations excluded",
+           "budget_per_method": args.budget}
     (OUT / "campaign.json").write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({k: out[k] for k in ("instances", "zero_failures", "unit_ns",
                                           "baselines", "holdout", "build_seconds")}, indent=2))
