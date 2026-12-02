@@ -1,0 +1,63 @@
+name: CDG independent remote history validation
+on:
+  workflow_run:
+    workflows: ['CDG remote history acquisition']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    paths:
+      - 'scripts/audit_remote_histories.py'
+      - 'scripts/collect_remote_histories.py'
+      - '.github/workflows/cdg-remote-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-remote-validation-${{ github.event.workflow_run.id || github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [requests, flask, numpy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run independent integrity negative controls
+        run: python3 -m unittest discover -s tests -p test_remote_history_pipeline.py -v
+      - name: Retrieve exact source manifest
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE: ${{ matrix.source }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
+        run: |
+          mkdir -p evidence
+          gh run download "$RUN_ID" --repo "$GH_REPO" -n "remote-manifest-$RUN_ID-$ATTEMPT-$SOURCE" -D evidence
+          test "$(cat evidence/commit.txt)" = "$SOURCE_SHA"
+          sha256sum -c evidence/protocol.sha256
+      - name: Independently re-fetch immutable bytes and audit
+        if: github.event_name == 'workflow_run'
+        env:
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          python3 scripts/collect_remote_histories.py --protocol research/remote-history-protocol.json --source "$SOURCE" --replay-manifest evidence/manifest.json --out "$RUNNER_TEMP/replay"
+          python3 scripts/audit_remote_histories.py --input "$RUNNER_TEMP/replay" --source "$SOURCE" --out evidence/audit.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && github.event_name == 'workflow_run'
+        with:
+          name: remote-audit-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: error
