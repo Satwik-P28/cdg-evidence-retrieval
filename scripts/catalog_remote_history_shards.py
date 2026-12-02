@@ -9,21 +9,35 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import re
 
 def api(path):
     return json.loads(subprocess.check_output(["gh","api",path],text=True,timeout=60))
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--manifest",type=Path,required=True)
+    p.add_argument("--protocol",type=Path,required=True)
+    p.add_argument("--source",required=True)
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--max-bytes",type=int,default=262144)
     p.add_argument("--shard-size",type=int,default=16)
     a=p.parse_args()
-    m=json.loads(a.manifest.read_text())
-    source=m["source"]
+    protocol=json.loads(a.protocol.read_text())
+    source=next(s for s in protocol["sources"] if s["id"]==a.source)
     repo=source["repo"]
-    revisions=m["revisions"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",repo):
+        raise ValueError("invalid repository")
+    command=["git","ls-remote","--tags",f"https://github.com/{repo}.git"]
+    for tag in source["tags"]:
+        command.extend(["refs/tags/"+tag,"refs/tags/"+tag+"^{}"])
+    refs={ref:commit for commit,ref in (line.split("\t") for line in subprocess.check_output(command,text=True,timeout=60).splitlines())}
+    revisions={}
+    for tag in source["tags"]:
+        ref="refs/tags/"+tag
+        revision=refs.get(ref+"^{}",refs.get(ref))
+        if not revision or not re.fullmatch(r"[0-9a-f]{40}",revision):
+            raise ValueError("unresolved tag: "+tag)
+        revisions[tag]=revision
     common=None
     by_revision={}
     for tag,commit in revisions.items():
