@@ -100,3 +100,25 @@ LettuceDetect's implemented decision route returns a binary 0/1 support warning,
 No per-model final selection, efficacy or cross-domain superiority claim is promoted until all other model jobs finish.
 
 Provenance: https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/44265764572 .
+
+
+## Historical four-model completion audit (2 December 2026)
+
+All four jobs of run 44265764572 completed successfully at source commit `6561dc67b46613ad02c64f0c0adbda506031bcc0`. Subsequent changes through `29ecdcc29c7f3b5478382cf5c0a1b500f0522542` affected only this report. All four original ZIP SHA-256 digests and archive integrity were verified; their source archive and selected cohort hashes agree with the frozen identities above. The earlier partial-status paragraphs are retained as historical context.
+
+| Model | Full fixed 0.50 BA | Lexical2 fixed BA | Oracle fixed BA | Full train-FPR-10% BA | Full train-FPR-10% TP/FP/FN/TN |
+| --- | ---: | ---: | ---: | ---: | --- |
+| NLI | .51562 | .59375 | .60938 | .59375 | 9/3/23/29 |
+| MiniCheck | .76562 | .67188 | .68750 | .75000 | 19/3/13/29 |
+| FactCG | .79688 | .70312 | .71875 | .87500 | 24/0/8/32 |
+| LettuceDetect | .65625 | .62500 | .60938 | Inapplicable | Inapplicable |
+
+FactCG's full-context train-calibrated result is 56/64 correct, with zero false accepts among 32 contradiction examples. Zero observed errors does not establish a zero population error rate (one-sided exact 95% upper bound about 8.94%). The full-corpus TF-IDF gold-document recall@1/3/5/10 was .39062/.64062/.71875/.78125. All models used the annotated document for their support decisions. The human-rationale route uses gold annotations and is nondeployable. These are exposed development results; neither a prospective independent confirmation nor end-to-end answer correctness is established. No post-hoc winning-model selection should be treated as confirmation. LettuceDetect binary threshold calibration remains inapplicable. The native full-context model results do not show a universal benefit for truncating evidence.
+
+Original artifacts (all at the same code revision):
+- MiniCheck 14412165656: `3b674bf33be960edcdb9fdbdee13968bbb3ac280c5bd7ceb944026b04113bd79`
+- FactCG 14410659190: `92c2a2bd6e0c6885e4795af2097f569f1266a450f5d7f47c6f76b5e13f6edc04`
+- LettuceDetect 14409599607: `516089f5fad1b70b1a071d8192fb974a0b765ed3452bbb15a7e3d9fa71b1cfce`
+- NLI 14409239565: `cf69c0db921b4a15c673ff1daf243ab606d6bbbd8a3384044377b87f38f79ba3`
+
+Run: https://github.com/Satwik-P28/cdg-evidence-retrieval/actions/runs/44265764572 .
