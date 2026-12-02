@@ -66,30 +66,39 @@ def acquire(plan,out):
     source=plan["source"]
     manifest={"source":source,"revisions":plan["revisions"],"scope":plan["scope"],"documents":[]}
     out.mkdir(parents=True,exist_ok=True)
+    verified_blobs = {}
     for row in plan["rows"]:
         for tag,blob in zip(source["tags"],row["blob_ids"]):
             rev=plan["revisions"][tag]
             url=f'https://raw.githubusercontent.com/{source["repo"]}/{rev}/{row["path"]}'
-            request=urllib.request.Request(url,headers={"User-Agent":"CDG-bounded-catalog-research/1"})
-            for retry in range(3):
-                try:
-                    with urllib.request.urlopen(request,timeout=30) as r:
-                        data=r.read(MAX_DOC+1)
-                    break
-                except OSError:
-                    if retry==2: raise
-                    time.sleep(2**retry)
-            if not data or len(data)>MAX_DOC:
-                raise ValueError("download byte budget exceeded")
-            # Git object hash includes its type and byte length.
-            actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
-            if actual!=blob:
-                raise ValueError("catalog Git blob identity mismatch")
-            data.decode("utf-8")
-            sha=hashlib.sha256(data).hexdigest()
-            (out/(sha+".txt")).write_bytes(data)
+            if blob in verified_blobs:
+                # Git tree metadata binds this exact blob to each revision.
+                # Avoid fetching unchanged bytes repeatedly within a shard.
+                sha,size=verified_blobs[blob]
+            else:
+                request=urllib.request.Request(url,headers={"User-Agent":"CDG-bounded-catalog-research/1"})
+                for retry in range(3):
+                    try:
+                        with urllib.request.urlopen(request,timeout=30) as r:
+                            data=r.read(MAX_DOC+1)
+                        break
+                    except OSError:
+                        if retry==2: raise
+                        time.sleep(2**retry)
+                if not data or len(data)>MAX_DOC:
+                    raise ValueError("download byte budget exceeded")
+                # Git object hash includes its type and byte length.
+                actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+                if actual!=blob:
+                    raise ValueError("catalog Git blob identity mismatch")
+                data.decode("utf-8")
+                sha=hashlib.sha256(data).hexdigest()
+                size=len(data)
+                (out/(sha+".txt")).write_bytes(data)
+                verified_blobs[blob]=(sha,size)
             manifest["documents"].append({"path":row["path"],"tag":tag,"commit":rev,"url":url,
-                                          "bytes":len(data),"sha256":sha,"git_blob":blob})
+                                          "bytes":size,"sha256":sha,"git_blob":blob})
+    manifest["acquisition"]={"revision_documents":len(manifest["documents"]),"verified_blob_fetches":len(verified_blobs),"avoided_duplicate_fetches":len(manifest["documents"])-len(verified_blobs)}
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     # Acquisition checks hash and coverage; downstream worker independently
     # checks exact counts and performance from replayed bytes.
@@ -125,7 +134,7 @@ def main():
         (a.evidence/"selected-protocol.json").write_text(json.dumps(derived,indent=2)+"\n")
         (a.evidence/"plan.json").write_text(json.dumps(selected,indent=2)+"\n")
         state={"status":"acquired","source":a.source,"key":selected["key"],"documents":len(manifest["documents"]),
-               "available_shards":len(choices),"evaluator_key":evaluator_key}
+               "available_shards":len(choices),"evaluator_key":evaluator_key,"acquisition":manifest["acquisition"]}
     (a.evidence/"state.json").write_text(json.dumps(state,indent=2)+"\n")
     print(json.dumps(state,indent=2))
 
