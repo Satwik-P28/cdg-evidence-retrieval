@@ -1,0 +1,51 @@
+name: CDG development selector opportunity and sensitivity audit
+on:
+  schedule:
+    - cron: '47 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/selector_opportunity_audit.py'
+      - '.github/workflows/cdg-selector-opportunity.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cdg-selector-opportunity-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  opportunity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 013a618e28d63f3b575c23d73d852614e2eb78ba
+          path: research-source
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Freeze provenance and install pinned research dependencies
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/auditor-commit.txt
+          git -C research-source rev-parse HEAD > evidence/research-commit.txt
+          uname -a > evidence/kernel.txt
+          lscpu > evidence/cpu.txt
+          python -m pip install --disable-pip-version-check zstandard==0.25.0 rapidfuzz==3.14.3
+          python -m pip freeze --all > evidence/dependencies.txt
+      - name: Negative controls and independently compute development headroom
+        shell: bash
+        run: |
+          python scripts/selector_opportunity_audit.py --self-test 2>&1 | tee evidence/self-test.log
+          python scripts/selector_opportunity_audit.py --source research-source --out evidence/opportunity.json 2>&1 | tee evidence/opportunity.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cdg-opportunity-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
