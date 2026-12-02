@@ -1,0 +1,89 @@
+name: CDG bounded research and current validation
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/cdg-current-research.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdg-bounded-current-research
+  cancel-in-progress: false
+
+jobs:
+  current-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a21eb9ae1653571b45aeb398374744761411b8d8
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check zstandard==0.25.0 rapidfuzz==3.14.3
+      - name: Build native FTS5 phrase count
+        run: |
+          set -euo pipefail
+          test -f /usr/include/sqlite3ext.h || sudo apt-get install -y libsqlite3-dev
+          gcc -O2 -fPIC -shared experiments/round-300/phrasecount.c -o experiments/round-302/phrasecount.so
+      - name: Run current R302 correctness and archived-evidence gates
+        run: |
+          set -euo pipefail
+          mkdir -p run-output
+          git rev-parse HEAD > run-output/research-sha.txt
+          python experiments/round-302/test_round302.py 2>&1 | tee run-output/validation.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdg-current-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-output/
+          retention-days: 30
+
+  dev-selector-search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a232eb8a57b87aeac68cefc6ef151683bfae1398
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check zstandard==0.25.0 rapidfuzz==3.14.3
+      - name: Run bounded seed-specific development search (no holdout)
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p run-output
+          seed=$((RUN_ID % 2147483647))
+          git rev-parse HEAD > run-output/research-sha.txt
+          printf '%s\n' "$seed" > run-output/seed.txt
+          # This runner's checkout is disposable. Never push modified historical artifacts.
+          python experiments/round-292/engine.py --seed "$seed" --budget 80 2>&1 | tee run-output/search.log
+          cp research/round-292/raw/campaign.json research/round-292/raw/evolve.sqlite run-output/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("run-output/campaign.json").read_text())
+          assert p["zero_failures"] is True, "oracle mismatch"
+          assert p["holdout"] is None, "scheduled development must not consume the holdout"
+          assert p["instances"] > 0 and p["ledger_rows"] > 0
+          print("Development search passed; model-based cost only, no promotion or speed claim.")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdg-dev-search-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-output/
+          retention-days: 30
