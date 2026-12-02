@@ -1,0 +1,44 @@
+name: CDG remote dataset catalog
+on:
+  schedule:
+    - cron: '53 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/catalog_remote_history_shards.py'
+      - '.github/workflows/cdg-remote-catalog.yml'
+      - 'research/remote-history-protocol.json'
+permissions:
+  contents: read
+concurrency:
+  group: cdg-remote-catalog-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [requests, flask, numpy]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Enumerate changing text histories using tree metadata only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ matrix.source }}
+        shell: bash
+        run: |
+          mkdir -p evidence
+          python3 scripts/catalog_remote_history_shards.py --protocol research/remote-history-protocol.json --source "$SOURCE" --out evidence/catalog.json | tee evidence/catalog.log
+          git rev-parse HEAD > evidence/commit.txt
+          sha256sum research/remote-history-protocol.json > evidence/protocol.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: remote-catalog-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.source }}
+          path: evidence/
+          retention-days: 90
+          if-no-files-found: error
