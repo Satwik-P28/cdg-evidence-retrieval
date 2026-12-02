@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "project": "cdg-evidence-retrieval",
+  "queries": [
+    "versioned document collections compressed temporal inverted index phrase queries",
+    "versioned text collections delta compression exact phrase counting",
+    "compressed positional inverted index gap encoding bitset phrase search",
+    "version aware retrieval historical document collections evidence provenance"
+  ],
+  "workflows": {
+    "reproduction": "cdg-remote-validation.yml",
+    "benchmark": "cdg-catalog-expansion-benchmark.yml",
+    "verification": "cdg-current-validation.yml",
+    "discovery": "cdg-current-research.yml",
+    "catalog": "cdg-remote-catalog.yml",
+    "acquisition": "cdg-catalog-expansion.yml",
+    "controls": "cdg-remote-benchmark.yml"
+  },
+  "claim_levels": [
+    "exploratory",
+    "internally_reproduced",
+    "prospectively_confirmed",
+    "externally_replicated"
+  ],
+  "policy": {
+    "max_search_results": 8,
+    "max_runs_per_workflow": 15,
+    "production_events": [
+      "schedule",
+      "workflow_dispatch",
+      "workflow_run"
+    ],
+    "freshness_hours": 168,
+    "external_replication_requires_independent_researcher": true
+  }
+}
