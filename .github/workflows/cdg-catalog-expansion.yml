@@ -1,7 +1,7 @@
 name: CDG incremental catalog acquisition
 on:
   schedule:
-    - cron: '41 */2 * * *'
+    - cron: '41 * * * *'
   workflow_dispatch:
   pull_request:
     paths:
@@ -46,6 +46,12 @@ jobs:
             if [ "$EVENT" = schedule ] && [ "$queued" -ge 8 ]; then
               printf '{"status":"deferred","reason":"queue pressure","queued_workflows":%s}\n' "$queued" > evidence/state.json
               echo '::notice::Acquisition deferred, no new evidence claimed.'
+              exit 0
+            fi
+            active=$(gh api "repos/$GH_REPO/actions/workflows/cdg-catalog-expansion-benchmark.yml/runs?branch=main&per_page=20" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+            if [ "$active" -gt 0 ]; then
+              printf '{"status":"deferred","reason":"previous independent benchmark still active","active_benchmarks":%s}\n' "$active" > evidence/state.json
+              echo '::notice::Avoiding duplicate acquisition while benchmark active.'
               exit 0
             fi
             run=$(gh api "repos/$GH_REPO/actions/workflows/cdg-remote-catalog.yml/runs?branch=main&status=success&per_page=30" --jq '[.workflow_runs[] | select(.event=="schedule" or .event=="workflow_dispatch")][0].id // empty')
