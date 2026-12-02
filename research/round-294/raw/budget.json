@@ -1,0 +1,223 @@
+{
+  "aborted": [
+    {
+      "at": 1796156245.9,
+      "category": "baseline",
+      "mode": "in_process",
+      "note": "baseline-edgecases",
+      "returncode": 1,
+      "seconds": 0.0,
+      "stage": "baseline-edgecases",
+      "used_after": 2.03,
+      "wall_seconds": 0.0,
+      "work_units": null
+    },
+    {
+      "at": 1796157452.6,
+      "category": "finalist",
+      "mode": "in_process",
+      "note": "stage-c-git",
+      "returncode": 1,
+      "seconds": 0.594,
+      "stage": "stage-c-git",
+      "used_after": 242.088,
+      "wall_seconds": 0.59,
+      "work_units": 14280.0
+    }
+  ],
+  "accounting_defect": {
+    "defect": "_InProcess charged time.process_time only until this run; stages that shelled out to git under-reported their child CPU",
+    "remedy": "_InProcess now adds the RUSAGE_CHILDREN delta, and Controller.run always charged wait4 rusage plus the children delta",
+    "residual_undercharge": "unmeasured; bounded below by one git corpus load",
+    "self_test_charged_by_run_path": true
+  },
+  "allocations": {
+    "baseline_tests": 720.0,
+    "candidate_screening": 900.0,
+    "finalist_measurement": 540.0,
+    "recovery_and_calibration": 360.0,
+    "verification_reserve": 1080.0
+  },
+  "killed": [],
+  "ledger": {
+    "attempts": 85,
+    "budget_cpu_seconds": 3600.0,
+    "calibration": {
+      "container_archive_per_token": {
+        "cpu_seconds_per_unit": 8.22e-06,
+        "samples": 1
+      }
+    },
+    "charged": {
+      "baseline": 44.339,
+      "calibration": 4.121,
+      "finalist": 299.302,
+      "recovery": 0.008,
+      "reporting": 0.0,
+      "screening": 472.802,
+      "verification": 241.566
+    },
+    "estimate_misses": [],
+    "exhausted": false,
+    "exhaustion_events": [],
+    "interruptions": 25,
+    "remaining_cpu_seconds": 2537.862,
+    "remaining_work_cpu_seconds": 1699.428,
+    "reserve_cpu_seconds": 1080.0,
+    "reserve_share": 0.3,
+    "stages": {
+      "ancestry": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "baseline-detail-negative": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "baseline-edgecases": {
+        "runs": 3,
+        "status": "ok"
+      },
+      "baseline-git": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "baseline-stdlib": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "containers-git": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "containers-roundtrip": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "containers-stdlib": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "controller-calibration": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "controller-selftest": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "dp-instance": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "evolve": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "final-verify-git": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "final-verify-stdlib": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "histvocab-git": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "histvocab-stdlib": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "histvocab-synthetic": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "positional-git": {
+        "runs": 3,
+        "status": "ok"
+      },
+      "positional-stdlib": {
+        "runs": 3,
+        "status": "ok"
+      },
+      "sharing-git": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "sharing-stdlib": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "stage-a-git": {
+        "runs": 6,
+        "status": "ok"
+      },
+      "stage-a-stdlib": {
+        "runs": 5,
+        "status": "ok"
+      },
+      "stage-b-git": {
+        "runs": 6,
+        "status": "ok"
+      },
+      "stage-b-stdlib": {
+        "runs": 5,
+        "status": "ok"
+      },
+      "stage-c-git": {
+        "runs": 6,
+        "status": "ok"
+      },
+      "stage-c-stdlib": {
+        "runs": 5,
+        "status": "ok"
+      },
+      "stage-d-git": {
+        "runs": 5,
+        "status": "ok"
+      },
+      "stage-d-stdlib": {
+        "runs": 5,
+        "status": "ok"
+      },
+      "validate-git-alt": {
+        "runs": 3,
+        "status": "ok"
+      },
+      "validate-git-alt2": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "validate-stdlib-alt": {
+        "runs": 3,
+        "status": "ok"
+      },
+      "validate-stdlib-alt2": {
+        "runs": 1,
+        "status": "ok"
+      }
+    },
+    "used_cpu_seconds": 1062.138,
+    "verification_cpu_seconds": 241.566,
+    "verification_share_of_used": 0.2274,
+    "work_cpu_seconds": 820.572
+  },
+  "observed": {
+    "aborted_attempts": 2,
+    "aborted_cpu_seconds": 0.594,
+    "configurations_charged": 38,
+    "configurations_limit": 60,
+    "killed_attempts": 0,
+    "killed_cpu_seconds": 0,
+    "total_used": 1062.138,
+    "verification": 241.566,
+    "verification_share": 0.2274,
+    "verification_share_met": false,
+    "within_total": true,
+    "workers": 2
+  },
+  "round": 294,
+  "stage": "budget"
+}

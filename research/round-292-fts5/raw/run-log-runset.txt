@@ -1,0 +1,15 @@
++ .venv/bin/python experiments/round-292/query292.py --stage timing --histories tz-64 --only europe --lengths 1,2,4,8 --L 8 --per-bucket 2 --reps 5 --arms G,E --out r292-timing-tz-europe.json
+  [timing] tz-64:europe versions=63
+   G  wrong=0 median=0.056ms bytes=3414112
+   E  wrong=0 median=0.082ms bytes=3543260
+wrote /workspace/chats/715a692efd918d7639af2341/research/round-292/raw/r292-timing-tz-europe.json 12438 bytes
++ .venv/bin/python experiments/round-292/query292.py --stage storage --histories tz-64 --only europe --lengths 1,2,4,8 --L 8 --arms G,E,GD --out r292-storage-tz-europe.json
+  [storage] tz-64:europe versions=63
+   G  total=3414112 primary=348857 wrong=0/61 fb=0/3 open=0.027s
+   E  total=3543260 primary=478005 wrong=0/61 fb=0/3 open=0.030s
+   GD total=3414068 primary=348812 wrong=0/61 fb=0/3 open=0.023s
+wrote /workspace/chats/715a692efd918d7639af2341/research/round-292/raw/r292-storage-tz-europe.json 3240 bytes
++ .venv/bin/python experiments/round-292/query292.py --stage storage --histories tz-64 --only africa --lengths 1,2,4,8 --L 8 --arms G,E,GD,D --out r292-storage-tz-africa.json
+  [storage] tz-64:africa versions=63
+   G  total=1237686 primary=124242 wrong=0/56 fb=0/3 open=0.045s
+   E  total=1256197 primary=142753 wrong=0/56 fb=0/3 open=0.008s

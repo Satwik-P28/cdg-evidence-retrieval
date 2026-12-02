@@ -1,0 +1,233 @@
+{
+ "provenance": "experiments/round-292/baseline292.py; explicit row ids (revision i -> rowid i+1, reference -> V+1); identical version domain 1..V in every arm; exact count vectors; sizes = file bytes after 'optimize'",
+ "supersedes": "research/round-290/raw/r291-fts5-control.json (kept unchanged; its mapping folded the reference row into version V)",
+ "tokenizer_control": "unicode61 tokenchars '_'",
+ "namespaced": true,
+ "histories": [
+  {
+   "history": "tz-64:africa",
+   "versions": 63,
+   "reference_tokens": 9814,
+   "source_bytes": 1450427,
+   "contentless_bytes": 2756608,
+   "contentful_bytes": 6963200,
+   "tokenid_bytes": 4759552,
+   "tokenid_dictionary_bytes": 11785,
+   "tokenid_width": 3,
+   "positions": 727851,
+   "positional_gap_bytes": 510095,
+   "build_seconds": {
+    "contentless": 0.303306903000248,
+    "contentful": 0.35070535199974984
+   },
+   "token_fidelity": {
+    "vocabulary": 2264,
+    "tokens_split_or_dropped": 0,
+    "examples": []
+   },
+   "cells": [
+    {
+     "m": 1,
+     "queries": 22,
+     "labels": {
+      "plan": 20,
+      "overlap": 0,
+      "repeat": 1,
+      "child_only": 1
+     },
+     "checked": 22,
+     "presence_agree": 22,
+     "ref_agree": 22,
+     "counts_agree": 22,
+     "ref_count_agree": 22,
+     "counts_instances": 97161,
+     "tokid_presence_agree": 3,
+     "tokid_checked": 22,
+     "old_mapping_agree": 4,
+     "old_mapping_ref_false": 18,
+     "oracle_instances": 97161,
+     "counts_absent_agree": 22,
+     "fts_presence_ms": {
+      "n": 22,
+      "median": 0.16125999991345452,
+      "mean": 0.1819623636162181,
+      "p95": 0.23699999974269303,
+      "p99": 0.47137999990809476,
+      "max": 0.47137999990809476,
+      "min": 0.08380999997825711
+     },
+     "fts_counts_ms": {
+      "n": 22,
+      "median": 30.19306700002744,
+      "mean": 52.43792981813881,
+      "p95": 156.90443299990875,
+      "p99": 195.27989900007015,
+      "max": 195.27989900007015,
+      "min": 0.03332999995109276
+     },
+     "tokid_ms": {
+      "n": 22,
+      "median": 0.11111999992863275,
+      "mean": 0.3338810000224674,
+      "p95": 0.26785999989442644,
+      "p99": 4.744092000237288,
+      "max": 4.744092000237288,
+      "min": 0.09179000016956707
+     },
+     "oracle_ms": {
+      "n": 22,
+      "median": 0.2561404999141814,
+      "mean": 2.194066409174411,
+      "p95": 9.284704000037891,
+      "p99": 18.523527000070317,
+      "max": 18.523527000070317,
+      "min": 0.08464000029562158
+     },
+     "native_ms": {
+      "n": 22,
+      "median": 71.87239900031273,
+      "mean": 108.19379968180246,
+      "p95": 203.98371300007057,
+      "p99": 264.0052769997965,
+      "max": 264.0052769997965,
+      "min": 53.660342000057426
+     }
+    },
+    {
+     "m": 2,
+     "queries": 21,
+     "labels": {
+      "plan": 18,
+      "overlap": 1,
+      "repeat": 1,
+      "child_only": 1
+     },
+     "checked": 21,
+     "presence_agree": 21,
+     "ref_agree": 21,
+     "counts_agree": 21,
+     "ref_count_agree": 21,
+     "counts_instances": 31540,
+     "tokid_presence_agree": 4,
+     "tokid_checked": 21,
+     "old_mapping_agree": 5,
+     "old_mapping_ref_false": 16,
+     "oracle_instances": 31540,
+     "counts_absent_agree": 21,
+     "fts_presence_ms": {
+      "n": 21,
+      "median": 0.23362000001725391,
+      "mean": 0.303093380937623,
+      "p95": 0.7845300001463329,
+      "p99": 1.0437400001137576,
+      "max": 1.0437400001137576,
+      "min": 0.09126999975705985
+     },
+     "fts_counts_ms": {
+      "n": 21,
+      "median": 28.111221000017395,
+      "mean": 28.985323285702354,
+      "p95": 60.68502499965689,
+      "p99": 91.54281699966305,
+      "max": 91.54281699966305,
+      "min": 0.029069999982311856
+     },
+     "tokid_ms": {
+      "n": 21,
+      "median": 0.1040699999066419,
+      "mean": 0.10401338095973534,
+      "p95": 0.13730999990002601,
+      "p99": 0.16804999995656544,
+      "max": 0.16804999995656544,
+      "min": 0.08178000007319497
+     },
+     "oracle_ms": {
+      "n": 21,
+      "median": 0.9571810001034464,
+      "mean": 3.962239381053223,
+      "p95": 12.677745000019058,
+      "p99": 19.904027999928076,
+      "max": 19.904027999928076,
+      "min": 0.10623000025589135
+     },
+     "native_ms": {
+      "n": 21,
+      "median": 137.87157600017963,
+      "mean": 146.0134481904745,
+      "p95": 198.1213909998587,
+      "p99": 207.00084300005983,
+      "max": 207.00084300005983,
+      "min": 69.08859800023492
+     }
+    },
+    {
+     "m": 3,
+     "queries": 20,
+     "labels": {
+      "plan": 17,
+      "overlap": 1,
+      "repeat": 1,
+      "child_only": 1
+     },
+     "checked": 20,
+     "presence_agree": 20,
+     "ref_agree": 20,
+     "counts_agree": 20,
+     "ref_count_agree": 20,
+     "counts_instances": 20982,
+     "tokid_presence_agree": 4,
+     "tokid_checked": 20,
+     "old_mapping_agree": 5,
+     "old_mapping_ref_false": 15,
+     "oracle_instances": 20982,
+     "counts_absent_agree": 20,
+     "fts_presence_ms": {
+      "n": 20,
+      "median": 0.2779400001600152,
+      "mean": 0.3819041500264575,
+      "p95": 1.053711000167823,
+      "p99": 1.1565410000002885,
+      "max": 1.1565410000002885,
+      "min": 0.0915000000532018
+     },
+     "fts_counts_ms": {
+      "n": 20,
+      "median": 29.73310200013657,
+      "mean": 41.912740400107396,
+      "p95": 130.9577930001069,
+      "p99": 192.8405879998536,
+      "max": 192.8405879998536,
+      "min": 0.030229999993025558
+     },
+     "tokid_ms": {
+      "n": 20,
+      "median": 0.10678999979063519,
+      "mean": 0.10816904996318044,
+      "p95": 0.12968999999429798,
+      "p99": 0.17462999994677375,
+      "max": 0.17462999994677375,
+      "min": 0.07705999996687751
+     },
+     "oracle_ms": {
+      "n": 20,
+      "median": 4.5803620000697265,
+      "mean": 8.716013149978608,
+      "p95": 28.503342000021803,
+      "p99": 48.937690000002476,
+      "max": 48.937690000002476,
+      "min": 0.1938499999596388
+     },
+     "native_ms": {
+      "n": 20,
+      "median": 223.52594049993968,
+      "mean": 322.5997900500033,
+      "p95": 658.0359959998532,
+      "p99": 899.2050440001549,
+      "max": 899.2050440001549,
+      "min": 68.96660800020982
+     }
+    }
+   ]
+  }
+ ]
+}

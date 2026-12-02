@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "git_head": "5f984c2750d4edcb5145c3d96bd9469c5afec4e6",
+    "machine": "x86_64",
+    "nproc": 4,
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "workers": 2
+  },
+  "round": 294,
+  "stage": "sharing",
+  "workloads": {
+    "git": {
+      "note": "payload sharing is charged a 16-byte canonical key and a 16-byte directory entry per distinct payload; sharing is only a win when the same vector recurs",
+      "primary_context_sharing": {
+        "distinct_chunks": 11369,
+        "saving_ratio": 0.2486,
+        "shared_chunk_bytes": 5385759,
+        "tokens": 1008077,
+        "unshared_chunk_bytes": 7167962,
+        "versions": 600
+      },
+      "vector_sharing": {
+        "dedup_directory_bytes": 1740368,
+        "distinct_payloads": 108773,
+        "independent_bytes": 2002235,
+        "payloads": 289923,
+        "saving_bytes": -882688,
+        "saving_ratio": -0.4409,
+        "shared_payload_bytes": 1144555,
+        "shared_total": 2884923
+      }
+    },
+    "stdlib": {
+      "note": "payload sharing is charged a 16-byte canonical key and a 16-byte directory entry per distinct payload; sharing is only a win when the same vector recurs",
+      "primary_context_sharing": {
+        "distinct_chunks": 2919,
+        "saving_ratio": -0.0304,
+        "shared_chunk_bytes": 1205309,
+        "tokens": 190464,
+        "unshared_chunk_bytes": 1169759,
+        "versions": 744
+      },
+      "vector_sharing": {
+        "dedup_directory_bytes": 482784,
+        "distinct_payloads": 30174,
+        "independent_bytes": 382073,
+        "payloads": 80939,
+        "saving_bytes": -299958,
+        "saving_ratio": -0.7851,
+        "shared_payload_bytes": 199247,
+        "shared_total": 682031
+      }
+    }
+  }
+}

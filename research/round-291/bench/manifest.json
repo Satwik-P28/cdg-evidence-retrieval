@@ -1,0 +1,105 @@
+{
+  "round": 291,
+  "protocol": "CDG-R291-longchain-v1",
+  "frozen_at_commit": "9e3b220414164c46b9a752d26917cc2c1927b654",
+  "tokenizer": "lowercased [A-Za-z0-9_]+ word tokens",
+  "alignment": "rapidfuzz.distance.Levenshtein.opcodes equal blocks (reference -> version)",
+  "real_depths_available": [
+    27,
+    35,
+    44
+  ],
+  "unnavailable_note": "real depths 128,256,512,1024 do not exist in accessible history; not fabricated",
+  "synthetic_depths": [
+    64,
+    128,
+    256
+  ],
+  "query_generator": "salted sha256 ordering of reference starts; 4 phrases + absent phrase",
+  "dev_families": [
+    {
+      "name": "readme-chain",
+      "kind": "real",
+      "depths": [
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "name": "manuscript-series",
+      "kind": "real",
+      "depths": [
+        4,
+        8,
+        16,
+        32
+      ]
+    },
+    {
+      "name": "living-record-series",
+      "kind": "real",
+      "depths": [
+        4,
+        8,
+        16
+      ]
+    },
+    {
+      "name": "synth-d64-r0.01",
+      "kind": "synthetic",
+      "depths": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ]
+    },
+    {
+      "name": "synth-d128-r0.02",
+      "kind": "synthetic",
+      "depths": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ]
+    },
+    {
+      "name": "synth-d256-r0.03",
+      "kind": "synthetic",
+      "depths": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ]
+    }
+  ],
+  "holdout_families": [
+    {
+      "name": "synth-d128-r0.02",
+      "depths": [
+        128
+      ]
+    },
+    {
+      "name": "synth-d256-r0.03",
+      "depths": [
+        256
+      ]
+    }
+  ],
+  "split_rule": "holdout = synthetic depth 128/256 with a different salt; dev never includes them",
+  "bench_sha256": "cce7df90794db009e1515a1008a9e6303863658fdc79a215961a54c6acc75759",
+  "bench_gz_sha256": "2030028b44f0f53fb9cecb7086ece38dcf19782bdebcc4334f622514151f9fc9",
+  "holdout_sealed_sha256": "7e1d8cf08bbcf58ee1b5d854c5071e78bb6796a80eb3ddcbe1556f06fcb902e8",
+  "sizes": {
+    "bench_bytes": 21768209,
+    "holdout_bytes": 12899965
+  }
+}

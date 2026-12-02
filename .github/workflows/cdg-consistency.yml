@@ -1,0 +1,64 @@
+name: CDG report and evidence consistency
+
+# Gate: a committed report may not disagree with its machine-readable artifact.
+# Runs on research branches and by hand. No schedule is enabled here; the
+# scheduled discovery batches described in PROTOCOL.md require the owner's
+# approval before they are activated, and are budgeted separately.
+
+on:
+  push:
+    branches:
+      - "research/round-2*"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "engine evaluation budget"
+        default: "80"
+
+permissions:
+  contents: read
+
+jobs:
+  consistency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: python -m pip install -q zstandard==0.25.0 rapidfuzz==3.14.6
+      - name: Report/artifact consistency gate (fails on drift)
+        run: python experiments/round-288/consistency.py --check
+      - name: Integrity contract tests
+        run: python experiments/round-286/test_integrity.py
+      - name: Prefix/receipt verifier and mutation test of the verifier
+        run: python experiments/round-287/prefix_control.py
+      - name: Boundary bound checks
+        run: python experiments/round-289/bounds.py --max-len 6 --trials 1500
+      - name: Frozen benchmark manifest is present and stable
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib
+          m = json.loads(pathlib.Path("research/round-291/bench/manifest.json").read_text())
+          gz = pathlib.Path("research/round-291/bench/bench.json.gz").read_bytes()
+          assert hashlib.sha256(gz).hexdigest() == m["bench_gz_sha256"], "benchmark drift"
+          print("benchmark ok", m["bench_sha256"][:16])
+          PY
+      - name: Bounded engine smoke run (deterministic)
+        run: python experiments/round-292/engine.py --budget 40 --unit-ns 55,78,34
+      - name: Engine determinism (same seed, same candidate hashes)
+        run: |
+          python experiments/round-292/engine.py --budget 40 --unit-ns 55,78,34 > /dev/null
+          cp research/round-292/raw/campaign.json /tmp/a.json
+          python experiments/round-292/engine.py --budget 40 --unit-ns 55,78,34 > /dev/null
+          python - <<'PY'
+          import json
+          a = json.load(open('/tmp/a.json'))['methods']
+          b = json.load(open('research/round-292/raw/campaign.json'))['methods']
+          assert {k: v['hash'] for k, v in a.items()} == {k: v['hash'] for k, v in b.items()}, "candidate drift"
+          print("deterministic candidate hashes")
+          PY
+      - name: Monitoring artifacts regenerate from measurements
+        run: python experiments/lab/monitor.py --commit "$GITHUB_SHA"

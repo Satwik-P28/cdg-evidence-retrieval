@@ -1,0 +1,131 @@
+{
+  "calibration": {
+    "archive_bytes": 798345,
+    "container_archive_cpu_seconds": 1.43,
+    "corpus_load_cpu_seconds": 0.077,
+    "cpu_seconds_per_document": 0.002104,
+    "cpu_seconds_per_token": 8.22e-06,
+    "documents": 744,
+    "histvocab_cpu_seconds": 0.135,
+    "queries": 68,
+    "tokens": 190464,
+    "vocabulary_terms": 10392
+  },
+  "ledger": {
+    "attempts": 9,
+    "budget_cpu_seconds": 3600.0,
+    "calibration": {
+      "container_archive_per_token": {
+        "cpu_seconds_per_unit": 8.22e-06,
+        "samples": 1
+      }
+    },
+    "charged": {
+      "baseline": 2.011,
+      "calibration": 4.121,
+      "finalist": 0.0,
+      "recovery": 0.008,
+      "reporting": 0.0,
+      "screening": 0.0,
+      "verification": 0.0
+    },
+    "estimate_misses": [],
+    "exhausted": false,
+    "exhaustion_events": [],
+    "interruptions": 4,
+    "remaining_cpu_seconds": 3593.86,
+    "remaining_work_cpu_seconds": 2513.86,
+    "reserve_cpu_seconds": 1080.0,
+    "reserve_share": 0.3,
+    "stages": {
+      "ancestry": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "baseline-detail-negative": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "baseline-edgecases": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "baseline-stdlib": {
+        "runs": 1,
+        "status": "ok"
+      },
+      "controller-calibration": {
+        "runs": 2,
+        "status": "ok"
+      },
+      "controller-selftest": {
+        "runs": 2,
+        "status": "ok"
+      }
+    },
+    "used_cpu_seconds": 6.14,
+    "verification_cpu_seconds": 0.0,
+    "verification_share_of_used": 0.0,
+    "work_cpu_seconds": 6.14
+  },
+  "round": 294,
+  "selftest": {
+    "all_pass": true,
+    "cases": [
+      {
+        "case": "reject_before_launch",
+        "charged_after": 45.0,
+        "pass": true,
+        "rejected": "launch-too-big: estimate 18.0s does not fit (remaining 15.0s, work 0.0s, reserve 18.0s)",
+        "remaining": 15.0,
+        "remaining_work": 0.0,
+        "reserve": 18.0
+      },
+      {
+        "attempt": {
+          "children_cpu": 1.015,
+          "cmd": [
+            "/workspace/chats/5abb02dc5c5b7c43f468c202/.venv/bin/python",
+            "-c",
+            "marker='cdg-r294-selftest-marker'\nimport os,time\nif os.fork()==0:\n    s=time.process_time()\n    while time.process_time()-s<60:\n        for i in range(5000): pass\n    os._exit(0)\nt=time.process_time()\nwhile time.process_time()-t<60:\n    for i in range(5000): pass\n"
+          ],
+          "estimate": 1.0,
+          "kill_reason": "budget",
+          "killed": true,
+          "pid": 26595,
+          "returncode": -9,
+          "wall_seconds": 1.42,
+          "work_units": null
+        },
+        "budget": 2.0,
+        "case": "process_group_kill_on_exhaustion",
+        "charged": 1.015,
+        "exhausted": false,
+        "exhaustion_events": [
+          {
+            "at": 1796156338.4,
+            "in_flight_cpu": 2.01,
+            "reason": "budget",
+            "stage": "overspending-child"
+          }
+        ],
+        "pass": true,
+        "process_group_survivors": [],
+        "raised": null,
+        "worker_limit": 2
+      },
+      {
+        "attempts_after": 1,
+        "attempts_before": 1,
+        "case": "persist_across_restart",
+        "charged_after_restart": 0.015,
+        "charged_before": 0.015,
+        "failed_attempt_charged": true,
+        "interruptions_seen": 1,
+        "pass": true
+      }
+    ],
+    "schema": "cdg-r294-controller-selftest-v1"
+  },
+  "stage": "controller"
+}

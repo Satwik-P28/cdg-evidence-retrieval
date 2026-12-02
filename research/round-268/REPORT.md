@@ -238,9 +238,11 @@ simple analytical selector the protocol asks for as the default; no ML.
 
 | m | median regret | p95 regret | max regret | picks P/D/dual | oracle P/D/dual |
 |---|---:|---:|---:|---|---|
-| 1 | 1.000 | 5.157 | 21.47 | 145 / 460 / 1,012 | 265 / 115 / 1,237 |
-| 2 | 1.000 | 4.872 | 32.85 | 93 / 485 / 1,210 | 253 / 65 / 1,470 |
-| 4 | 1.000 | 4.867 | 32.09 | 127 / 492 / 1,185 | 223 / 70 / 1,511 |
+| 1 | 1.000 | 5.303 | 18.15 | 145 / 460 / 1,012 | 217 / 151 / 1,249 |
+| 2 | 1.000 | 4.948 | 34.13 | 93 / 485 / 1,210 | 192 / 97 / 1,499 |
+| 4 | 1.000 | 5.000 | 17.00 | 127 / 492 / 1,185 | 166 / 104 / 1,534 |
+
+**Erratum (R288).** This table is regenerated from `raw/r270-kernels.json`; the pre-erratum values are preserved in `research/round-288/errata.json`.
 
 Honest reading: the median is exact (dual is almost always fastest and is
 usually picked), but the tail is bad and the selector under-picks the

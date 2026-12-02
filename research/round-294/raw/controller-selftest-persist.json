@@ -1,0 +1,43 @@
+{
+  "attempts": [
+    {
+      "at": 1796156338.7,
+      "category": "baseline",
+      "children_cpu": 0.015,
+      "cmd": [
+        "/workspace/chats/5abb02dc5c5b7c43f468c202/.venv/bin/python",
+        "-c",
+        "import sys; sys.exit(3)"
+      ],
+      "estimate": 2.0,
+      "killed": false,
+      "note": "failing-stage",
+      "pid": 26598,
+      "returncode": 3,
+      "seconds": 0.015,
+      "stage": "failing-stage",
+      "used_after": 0.015,
+      "wall_seconds": 0.02,
+      "work_units": null
+    }
+  ],
+  "budget_cpu_seconds": 100.0,
+  "calibration": {},
+  "charged": {
+    "baseline": 0.015,
+    "calibration": 0.0,
+    "finalist": 0.0,
+    "recovery": 0.0,
+    "reporting": 0.0,
+    "screening": 0.0,
+    "verification": 0.0
+  },
+  "exhausted": false,
+  "exhaustion_events": [],
+  "interruptions": 0,
+  "reserve_cpu_seconds": 30.0,
+  "reserve_share": 0.3,
+  "schema": "cdg-r294-resource-ledger-v1",
+  "stages": {},
+  "worker_limit": 2
+}

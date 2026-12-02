@@ -1,0 +1,66 @@
+{
+  "round": 287,
+  "role": "prefix_control_repair",
+  "modes": [
+    {
+      "weaken": "none",
+      "ledger_rows": 954,
+      "chain_failures": 0,
+      "receipts": 1354,
+      "receipt_failures": 0,
+      "negative_controls": 3449,
+      "negative_controls_accepted": 0,
+      "verdict": "PASS"
+    },
+    {
+      "weaken": "skip_chain",
+      "ledger_rows": 954,
+      "chain_failures": 0,
+      "receipts": 1354,
+      "receipt_failures": 0,
+      "negative_controls": 3449,
+      "negative_controls_accepted": 2962,
+      "verdict": "FAIL"
+    },
+    {
+      "weaken": "accept_any_prefix",
+      "ledger_rows": 954,
+      "chain_failures": 0,
+      "receipts": 1354,
+      "receipt_failures": 0,
+      "negative_controls": 3449,
+      "negative_controls_accepted": 2962,
+      "verdict": "FAIL"
+    },
+    {
+      "weaken": "truncate_compare",
+      "ledger_rows": 954,
+      "chain_failures": 0,
+      "receipts": 1354,
+      "receipt_failures": 0,
+      "negative_controls": 3449,
+      "negative_controls_accepted": 100,
+      "verdict": "FAIL"
+    },
+    {
+      "weaken": "ignore_total",
+      "ledger_rows": 954,
+      "chain_failures": 850,
+      "receipts": 1354,
+      "receipt_failures": 0,
+      "negative_controls": 3449,
+      "negative_controls_accepted": 0,
+      "verdict": "FAIL"
+    },
+    {
+      "weaken": "skip_receipt_digest",
+      "ledger_rows": 954,
+      "chain_failures": 0,
+      "receipts": 1354,
+      "receipt_failures": 0,
+      "negative_controls": 3449,
+      "negative_controls_accepted": 487,
+      "verdict": "FAIL"
+    }
+  ]
+}
