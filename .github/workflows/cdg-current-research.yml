@@ -1,8 +1,8 @@
-name: CDG bounded research and current validation
+name: CDG bounded development selector discovery
 
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 */2 * * *'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -17,44 +17,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  current-validation:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 4e2d49657c86eef2c0b38aaef866523b313f82c7
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install research dependencies
-        run: python -m pip install --disable-pip-version-check zstandard==0.25.0 rapidfuzz==3.14.3
-      - name: Build native FTS5 phrase count
-        run: |
-          set -euo pipefail
-          test -f /usr/include/sqlite3ext.h || sudo apt-get install -y libsqlite3-dev
-          gcc -O2 -fPIC -shared experiments/round-300/phrasecount.c -o experiments/round-302/phrasecount.so
-      - name: Run current R302 correctness and archived-evidence gates
-        run: |
-          set -euo pipefail
-          mkdir -p run-output
-          git rev-parse HEAD > run-output/research-sha.txt
-          python experiments/round-302/test_round302.py 2>&1 | tee run-output/validation.log
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: cdg-current-validation-${{ github.run_id }}-${{ github.run_attempt }}
-          path: run-output/
-          retention-days: 30
-
   dev-selector-search:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 4e2d49657c86eef2c0b38aaef866523b313f82c7
+          ref: 013a618e28d63f3b575c23d73d852614e2eb78ba
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -70,16 +39,23 @@ jobs:
           set -euo pipefail
           prior=$(gh api "repos/$REPO/actions/workflows/cdg-current-research.yml/runs?branch=main&status=success&per_page=30" --jq '.workflow_runs | map(select(.event == "schedule" or .event == "workflow_dispatch")) | .[].id')
           mkdir -p run-output
+          restored=''
           for run in $prior; do
             # Older successful runs predate the cumulative ledger. Only bootstrap
             # if none of the retained successful runs advertised a checkpoint.
-            count=$(gh api "repos/$REPO/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "cdg-cumulative-ledger")] | length')
+            count=$(gh api "repos/$REPO/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "cdg-cumulative-ledger" and .expired == false)] | length')
             if [ "$count" -gt 0 ]; then
               gh run download "$run" --repo "$REPO" -n cdg-cumulative-ledger -D run-output
               test -s run-output/history.sqlite
+              restored="$run"
+              printf '%s\n' "$run" > run-output/restored-run-id.txt
               break
             fi
           done
+          if [ -n "$prior" ] && [ -z "$restored" ]; then
+            echo 'Previous successful discovery exists but no unexpired ledger was restored; refusing silent reset.' >&2
+            exit 1
+          fi
       - name: Run bounded seed-specific development search (no holdout)
         env:
           RUN_ID: ${{ github.run_id }}
@@ -99,6 +75,8 @@ jobs:
           assert p["zero_failures"] is True, "oracle mismatch"
           assert p["holdout"] is None, "scheduled development must not consume the holdout"
           assert p["instances"] > 0 and p["ledger_rows"] > 0
+          assert all(m["evaluations"] == p["budget_per_method"] for m in p["methods"].values())
+          assert p["ledger_rows"] == len(p["methods"]) * p["budget_per_method"]
           print("Development search passed; model-based cost only, no promotion or speed claim.")
           PY
       - name: Accumulate candidate observations with run provenance
@@ -129,8 +107,19 @@ jobs:
                   key = hashlib.sha256(tree.encode()).hexdigest()
                   db.execute("INSERT OR IGNORE INTO candidates VALUES (?,?)",(key,tree))
                   db.execute("INSERT INTO observations VALUES (?,?,?)",(run,key,json.dumps(raw,sort_keys=True)))
+              db.execute("CREATE TABLE IF NOT EXISTS evaluation_attempts (run_id TEXT NOT NULL REFERENCES runs(id), sequence INTEGER NOT NULL, hash TEXT NOT NULL REFERENCES candidates(hash), data TEXT NOT NULL, PRIMARY KEY(run_id,sequence))")
+              cols = [x[1] for x in src.execute("PRAGMA table_info(evaluation_attempts)")]
+              assert cols[:3] == ["sequence","hash","tree"], cols
+              for row in src.execute("SELECT * FROM evaluation_attempts ORDER BY sequence"):
+                  raw = dict(zip(cols,row))
+                  tree = json.dumps(json.loads(raw["tree"]),separators=(",",":"),sort_keys=True)
+                  key = hashlib.sha256(tree.encode()).hexdigest()
+                  db.execute("INSERT OR IGNORE INTO candidates VALUES (?,?)",(key,tree))
+                  db.execute("INSERT INTO evaluation_attempts VALUES (?,?,?,?)",(run,raw["sequence"],key,json.dumps(raw,sort_keys=True)))
+              assert db.execute("SELECT COUNT(*) FROM evaluation_attempts WHERE run_id=?",(run,)).fetchone()[0] == meta["ledger_rows"]
+              assert db.execute("PRAGMA foreign_key_check").fetchall() == []
               assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
-              stats = {k: db.execute("SELECT COUNT(*) FROM "+k).fetchone()[0] for k in ("runs","candidates","observations")}
+              stats = {k: db.execute("SELECT COUNT(*) FROM "+k).fetchone()[0] for k in ("runs","candidates","observations","evaluation_attempts")}
               print(json.dumps(stats,sort_keys=True))
               (p/"history-summary.json").write_text(json.dumps(stats,sort_keys=True)+"\n")
           PY

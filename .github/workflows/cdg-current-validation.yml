@@ -1,0 +1,48 @@
+name: CDG independent exact-count validation
+
+on:
+  schedule:
+    - cron: '13 */3 * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/cdg-current-validation.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdg-exact-count-validation-${{ github.event_name == 'pull_request' && 'validation' || 'scheduled' }}
+  cancel-in-progress: false
+
+jobs:
+  current-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4e2d49657c86eef2c0b38aaef866523b313f82c7
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research dependencies
+        run: python -m pip install --disable-pip-version-check zstandard==0.25.0 rapidfuzz==3.14.3
+      - name: Build native FTS5 phrase count
+        run: |
+          set -euo pipefail
+          test -f /usr/include/sqlite3ext.h || sudo apt-get install -y libsqlite3-dev
+          gcc -O2 -fPIC -shared experiments/round-300/phrasecount.c -o experiments/round-302/phrasecount.so
+      - name: Run current R302 correctness and archived-evidence gates
+        run: |
+          set -euo pipefail
+          mkdir -p run-output
+          git rev-parse HEAD > run-output/research-sha.txt
+          python experiments/round-302/test_round302.py 2>&1 | tee run-output/validation.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cdg-current-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: run-output/
+          retention-days: 30
