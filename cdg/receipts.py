@@ -95,7 +95,17 @@ def validate_structure(receipt: Mapping[str, Any]) -> None:
     _require(isinstance(body["generation"], int) and not isinstance(body["generation"], bool) and body["generation"] >= 0, "bad generation")
     _require(isinstance(body["generation_digest"], str) and bool(_HEX.match(body["generation_digest"])), "bad generation digest")
     _require(isinstance(body["scope"], Mapping), "scope must be a mapping")
-    _require(body["scope"].get("kind") in ("active", "all_history", "revision_range"), "bad scope kind")
+    scope = body["scope"]
+    _require(scope.get("kind") in ("active", "all_history", "revision_range"), "bad scope kind")
+    if scope["kind"] == "revision_range":
+        _require(set(scope) == {"kind", "start_seq", "end_seq"}, "unexpected range scope fields")
+        _require(isinstance(scope["start_seq"], int) and not isinstance(scope["start_seq"], bool), "bad range start")
+        _require(isinstance(scope["end_seq"], int) and not isinstance(scope["end_seq"], bool), "bad range end")
+        _require(0 <= scope["start_seq"] <= scope["end_seq"], "bad range bounds")
+    else:
+        _require(set(scope) == {"kind", "generation"}, "unexpected pinned scope fields")
+        _require(isinstance(scope["generation"], int) and not isinstance(scope["generation"], bool), "bad scope generation")
+        _require(scope["generation"] == body["generation"], "scope generation disagrees with body")
     _require(isinstance(body["phrase"], str) and body["phrase"] != "", "bad phrase")
     _require(isinstance(body["phrase_tokens"], list) and body["phrase_tokens"], "bad phrase tokens")
     _require(all(isinstance(token, str) and token for token in body["phrase_tokens"]), "bad phrase token")
@@ -104,6 +114,7 @@ def validate_structure(receipt: Mapping[str, Any]) -> None:
     results = body["results"]
     _require(isinstance(results, list), "results must be a list")
     total = 0
+    keys: set[tuple[str, str]] = set()
     for entry in results:
         _require(isinstance(entry, Mapping) and set(entry) == set(RESULT_KEYS), "unexpected result fields")
         _require(isinstance(entry["document_id"], str) and entry["document_id"], "bad document id")
@@ -112,6 +123,9 @@ def validate_structure(receipt: Mapping[str, Any]) -> None:
         _require(isinstance(entry["byte_spans_sha256"], str) and bool(_HEX.match(entry["byte_spans_sha256"])), "bad span digest")
         _require(isinstance(entry["source_sha256"], str) and bool(_HEX.match(entry["source_sha256"])), "bad source digest")
         _require(isinstance(entry["frame_sha256"], str) and bool(_HEX.match(entry["frame_sha256"])), "bad frame digest")
+        key = (entry["document_id"], entry["revision_id"])
+        _require(key not in keys, "duplicate result revision")
+        keys.add(key)
         total += entry["count"]
     _require(isinstance(body["total_count"], int) and not isinstance(body["total_count"], bool), "bad total")
     _require(body["total_count"] == total, "total_count does not equal the sum of entries")

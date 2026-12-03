@@ -53,7 +53,7 @@ import sys
 import time
 from bisect import bisect_left
 from pathlib import Path
-from typing import Any, Iterable, Iterator, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 from . import tokenizer
 from .errors import (
@@ -69,7 +69,6 @@ from .errors import (
     UnsupportedOperation,
     UnknownGeneration,
 )
-from .kernels import get_kernel
 from .model import (
     CountEntry,
     CountResult,
@@ -213,7 +212,6 @@ class Engine:
         self._vocab_dirty = False
         self._shared_mode = bool(shared_index)
         self._limits = limits or Limits()
-        self._manifest_sha256: str = ""
 
         manifest_path = self.root / MANIFEST
         if manifest_path.exists():
@@ -267,7 +265,6 @@ class Engine:
                 "tokenizer fingerprint mismatch: store was built with "
                 f"{manifest.get('tokenizer')!r}, this runtime is {tokenizer.fingerprint()!r}"
             )
-        self._manifest_sha256 = hashlib.sha256(raw).hexdigest()
         # Index mode is a property of the store, fixed at creation.
         self._manifest_shared = bool(manifest.get("shared_index", False))
         self._shared_mode = self._manifest_shared
@@ -441,7 +438,6 @@ class Engine:
     def _write_manifest(self) -> None:
         data = canonical_bytes(self._manifest()) + b"\n"
         _atomic_write(self.root / MANIFEST, data)
-        self._manifest_sha256 = hashlib.sha256(data).hexdigest()
 
     @property
     def _vocab_sha256(self) -> str:
@@ -786,12 +782,14 @@ class Engine:
                 and not candidate["deleted"]
             ]
         elif scope.kind == "revision_range":
-            # Only committed revisions: a pending sequence number is not visible
-            # to queries even when it falls inside the requested interval.
+            # Only committed revisions up to the generation's high-water mark: a
+            # pending or later sequence number is not visible to a query pinned
+            # at this generation, even when it falls inside the interval.
             selected = [
                 candidate
                 for candidate in self._records.values()
                 if scope.start_seq <= candidate["seq"] < scope.end_seq
+                and candidate["seq"] <= record["max_seq"]
                 and candidate["generation"] < len(self._generations)
                 and not candidate["deleted"]
             ]
@@ -1106,9 +1104,39 @@ class Engine:
         tokens = tokenizer.tokenize_phrase(body["phrase"])
         if list(tokens) != body["phrase_tokens"]:
             raise ReceiptVerificationError("phrase tokens do not re-tokenize identically")
+        # A receipt is a statement about one pinned scope.  It is not enough to
+        # recompute the entries the caller chose: the expected result set must be
+        # derived from the generation and scope, and the receipt must match it
+        # exactly (no omissions, duplicates or out-of-scope revisions).
+        scope_info = body["scope"]
+        if scope_info["kind"] == "revision_range":
+            scope = Scope(
+                "revision_range",
+                start_seq=scope_info["start_seq"],
+                end_seq=scope_info["end_seq"],
+            )
+        else:
+            if scope_info.get("generation") != generation:
+                raise ReceiptVerificationError("receipt scope generation disagrees with its body")
+            scope = Scope(scope_info["kind"], generation=generation)
+        token_ids = tuple(self._vocab_index.get(token, -1) for token in tokens)
+        expected: dict[tuple[str, str], int] = {}
+        if all(token_id >= 0 for token_id in token_ids):
+            for record in self._select(scope, generation):
+                candidate_count = self._count_positional(record, token_ids)[0]
+                if candidate_count:
+                    expected[(record["document_id"], record["revision_id"])] = candidate_count
+        seen: set[tuple[str, str]] = set()
         total = 0
         for entry in body["results"]:
             key = (entry["document_id"], entry["revision_id"])
+            if key in seen:
+                raise ReceiptVerificationError(f"duplicate result for {key}")
+            seen.add(key)
+            if key not in expected:
+                raise ReceiptVerificationError(
+                    f"receipt names a revision outside its pinned scope: {key}"
+                )
             record = self._records.get(key)
             if record is None:
                 raise StaleEvidenceError(f"revision {key} is gone")
@@ -1118,10 +1146,11 @@ class Engine:
                 raise StaleEvidenceError("source digest changed")
             if record["frame_sha256"] != entry["frame_sha256"]:
                 raise StaleEvidenceError("frame digest changed")
+            if entry["count"] != expected[key]:
+                raise ReceiptVerificationError(
+                    f"count mismatch for {key}: receipt says {entry['count']}, scope says {expected[key]}"
+                )
             frame = self._frame(record)
-            token_ids = tuple(self._vocab_index.get(token, -1) for token in tokens)
-            if any(token_id < 0 for token_id in token_ids):
-                raise ReceiptVerificationError("receipt phrase is no longer in the vocabulary")
             starts = self._occurrences_from_positions(frame, token_ids)
             if len(starts) != entry["count"]:
                 raise ReceiptVerificationError(
@@ -1132,6 +1161,11 @@ class Engine:
                 raise ReceiptVerificationError(f"span digest mismatch for {key}")
             self._sources.get(entry["source_sha256"])
             total += entry["count"]
+        if seen != set(expected):
+            missing = sorted(set(expected) - seen)
+            raise ReceiptVerificationError(
+                f"receipt omits revisions that its pinned scope selects: {missing}"
+            )
         if total != body["total_count"]:
             raise ReceiptVerificationError("receipt total does not recompute")
         return {

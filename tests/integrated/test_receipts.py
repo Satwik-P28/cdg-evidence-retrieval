@@ -142,6 +142,66 @@ class ReceiptTests(unittest.TestCase):
             reopened.verify_receipt(result.receipt_id)
         reopened.close()
 
+    def _forge(self, body):
+        forged = build_receipt(body, self.engine._receipt_log.last_id)
+        self.engine._receipt_log.append(forged)
+        return forged
+
+    def test_receipt_omitting_a_selected_revision_is_rejected(self):
+        result = self.issue("a", Scope.all_history())
+        self.assertEqual(len(result.entries), 2)
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["results"] = body["results"][:1]
+        body["total_count"] = sum(entry["count"] for entry in body["results"])
+        forged = self._forge(body)
+        with self.assertRaises(ReceiptVerificationError):
+            self.engine.verify_receipt(forged["receipt_id"])
+
+    def test_receipt_with_duplicate_result_is_rejected(self):
+        result = self.issue("a", Scope.all_history())
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["results"] = [body["results"][0], body["results"][0]]
+        body["total_count"] = sum(entry["count"] for entry in body["results"])
+        with self.assertRaises(ReceiptVerificationError):
+            self._forge(body)
+
+    def test_receipt_naming_a_revision_outside_its_scope_is_rejected(self):
+        result = self.issue("a", Scope.all_history())
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        # r1 is superseded under active at generation 1; only r2 is live.
+        body["scope"] = {"kind": "active", "generation": body["generation"]}
+        forged = self._forge(body)
+        with self.assertRaises(ReceiptVerificationError):
+            self.engine.verify_receipt(forged["receipt_id"])
+
+    def test_receipt_cannot_claim_active_after_its_revision_is_superseded(self):
+        result = self.issue()
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        self.engine.add_revision("doc", "r3", b"a a a")
+        self.engine.commit_generation()
+        body = deepcopy(stored["body"])
+        generation = self.engine._generations[2]
+        body["generation"] = 2
+        body["generation_digest"] = generation["digest"]
+        body["vocab_sha256"] = generation["vocab_sha256"]
+        body["scope"] = {"kind": "active", "generation": 2}
+        forged = self._forge(body)
+        with self.assertRaises(ReceiptVerificationError):
+            self.engine.verify_receipt(forged["receipt_id"])
+
+    def test_range_receipt_verifies_after_later_generations(self):
+        result = self.issue("a", Scope.revision_range(0, 99))
+        pinned = self.engine._select(Scope.revision_range(0, 99), 1)
+        self.engine.add_revision("doc", "r3", b"a a a")
+        self.engine.commit_generation()
+        self.assertTrue(self.engine.verify_receipt(result.receipt_id)["verified"])
+        later = self.engine._select(Scope.revision_range(0, 99), 2)
+        self.assertEqual({record["revision_id"] for record in pinned}, {"r1", "r2", "n1"})
+        self.assertIn("r3", {record["revision_id"] for record in later})
+
     def test_receipt_for_range_scope(self):
         result = self.engine.count_phrase("a a", Scope.revision_range(0, 2), receipt=True)
         self.assertEqual(sorted((entry.revision_id, entry.count) for entry in result.entries),
