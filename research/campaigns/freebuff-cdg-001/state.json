@@ -23,15 +23,16 @@
     "python3 benchmarks/integrated/kernel_analyze.py --reports ... --out research/campaigns/freebuff-cdg-001/analysis-kernel.json"
   ],
   "test_outcomes": {
-    "unittest": "103 tests, OK",
-    "randomized_differential": "100,000 comparisons, 0 mismatches, negative controls all detected, 15.4 s",
-    "answers_checked": "4,779 exact answers per integrated runner (46 queries x 9 blocks)"
+    "unittest": "112 tests, OK (includes receipt-forgery and native/gap contract regressions)",
+    "randomized_differential": "100,000 comparisons, 0 mismatches, negative controls all detected, 16.2 s",
+    "answers_checked": "4,779 exact answers per integrated runner (59 queries x 9 arms x 9 blocks)"
   },
   "benchmark_outcomes": {
     "gate_A": "pass",
-    "gate_B_kernel_prepare_and_count": "fail (1.0448 / 1.0872 / 1.0315; wins 6/9, 9/9, 7/9)",
-    "gate_B_kernel_count_only": "pass on all three runners (1.925 / 2.210 / 2.683; 9/9)",
-    "gate_C_full_system": "fail: cdg_positional is 0.559-0.651x the speed of the R300 gap cursor (0-1 wins/9) and 19.5% larger in complete durable bytes; compact shared is 28.6% smaller but ~27x slower than FTS5",
+    "gate_B_kernel_prepare_and_count": "fail (0.979 / 1.094 / 0.962; wins 1/9, 8/9, 1/9)",
+    "gate_B_kernel_count_only": "pass on all three runners (1.573 / 2.247 / 2.307; 9/9)",
+    "gate_C_full_system": "fail: cdg_positional is 0.842/0.757/0.697x the speed of the R300 gap cursor (0-3 wins/9) and 19.5% larger in complete durable bytes; compact shared is 28.6% smaller but 36-47x slower than FTS5/gap",
+    "lifecycle": "cdg_positional reopen 2.97 ms, update 28.7 ms, active/all/range p50 15.9/26.2/24.7 us, verify 715 us, read_evidence 789 us; cdg_shared is 36-48x slower per query",
     "storage": "cdg_positional 614,146 B; cdg_shared 628,956 B; cdg_shared_compact 438,631 B; FTS5 552,960 B; R300 gap 513,706 B; plain positional 4,845,568 B; git pack 65,983 B; zstd archive 129,193 B"
   },
   "remaining_blockers": [
@@ -40,5 +41,5 @@
     "The system interpreter is PEP-668 managed and has no zstandard; the primary screens' archive arm used the LZMA fallback and is labeled substituted/blocked. Genuine Zstandard was measured separately with .venv-test (zstandard 0.25.0, seed 20261206).",
     "R292 endpoint algebra module is missing from the pinned tree, so the endpoint algebra was reimplemented and independently checked"
   ],
-  "next_action": "Wire the compact shared representation into Engine as a storage mode that serves spans by reconstructing from the reference plus local tokens, then re-run the same three-screen protocol."
+  "next_action": "Wire the compact shared representation into Engine as a storage mode that serves spans by reconstructing from the reference plus local tokens, add a block-checkpoint and a compressed-source arm, then re-run the same three-screen protocol."
 }

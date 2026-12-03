@@ -30,6 +30,12 @@ def _scope(args: argparse.Namespace) -> Scope:
     raise InvalidQuery(f"unknown scope {args.scope!r}")
 
 
+def _require_existing_root(root: str) -> None:
+    """Queries must not silently create an empty engine for a mistyped path."""
+    if not Path(root).exists():
+        raise InvalidQuery(f"engine directory not found: {root}")
+
+
 def _ingest(engine: Engine, path: Path) -> int:
     if not path.exists():
         raise InvalidQuery(f"fixture not found: {path}")
@@ -94,6 +100,7 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 def cmd_query(args: argparse.Namespace) -> int:
     scope = _scope(args)
+    _require_existing_root(args.root)
     with Engine(args.root, write=args.receipt) as engine:
         result = engine.count_phrase(
             args.phrase, scope, strategy=args.strategy, receipt=args.receipt
@@ -111,6 +118,7 @@ def cmd_query(args: argparse.Namespace) -> int:
 
 def cmd_matches(args: argparse.Namespace) -> int:
     scope = _scope(args)
+    _require_existing_root(args.root)
     with Engine(args.root, write=False) as engine:
         matches = engine.find_matches(args.phrase, scope)
     payload = [
@@ -134,6 +142,7 @@ def cmd_matches(args: argparse.Namespace) -> int:
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
+    _require_existing_root(args.root)
     with Engine(args.root, write=False) as engine:
         if args.all:
             count = engine.verify_all_receipts()
@@ -147,6 +156,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
 
 
 def cmd_stats(args: argparse.Namespace) -> int:
+    _require_existing_root(args.root)
     with Engine(args.root, write=False) as engine:
         stats = engine.storage_stats()
     if args.json:

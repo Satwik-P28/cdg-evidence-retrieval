@@ -21,7 +21,6 @@ from __future__ import annotations
 import hashlib
 import json
 import lzma
-import os
 import shutil
 import sqlite3
 import subprocess
@@ -179,8 +178,6 @@ class SharedCompactArm(Arm):
 
         self.documents: dict[str, dict] = {}
         self.shared: dict[tuple[str, str], SharedIndex] = {}
-        reference_frames = 0
-        shared_bytes = 0
         for document_id in dict.fromkeys(revision.document_id for revision in self.corpus.revisions):
             revisions = [revision for revision in self.corpus.revisions if revision.document_id == document_id]
             reference = revisions[0]
@@ -197,7 +194,6 @@ class SharedCompactArm(Arm):
             )
             path = self.root / f"ref-{hashlib.sha256(document_id.encode()).hexdigest()[:16]}.bin"
             path.write_bytes(blob)
-            reference_frames += len(blob)
             self.documents[document_id] = {
                 "reference": reference.key,
                 "reference_ids": tuple(reference_ids),
@@ -209,7 +205,6 @@ class SharedCompactArm(Arm):
                 package = SharedIndex.build(reference_ids, revision_ids)
                 payload = package.encode()
                 (self.root / f"shared-{hashlib.sha256('/'.join(revision.key).encode()).hexdigest()[:16]}.bin").write_bytes(payload)
-                shared_bytes += len(payload)
                 self.shared[revision.key] = package
                 self.documents[document_id]["shared"].append(revision.key)
         (self.root / "vocab.bin").write_bytes(encode_vocab(self.vocabulary))

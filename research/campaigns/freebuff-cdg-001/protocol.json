@@ -31,13 +31,13 @@
       "id": "H1",
       "statement": "A shared-reference representation with exact corrections reduces complete durable bytes by at least 20% versus full positional postings on high-redundancy histories, and versus native FTS5, while query latency stays within 1.5x of the full positional engine.",
       "status": "rejected",
-      "reason": "Storage target met on the real corpus (28.6% below cdg_positional, 20.7% below FTS5) and on synthetic append/replace histories, but count latency is 27-45x slower than FTS5/gap cursor and the compact representation does not serve spans."
+      "reason": "Storage target met on the real corpus (28.6% below cdg_positional, 20.7% below FTS5) and on synthetic append/replace histories, but count latency is 36-47x slower than FTS5/gap cursor and the compact representation does not serve spans."
     },
     {
       "id": "H2",
       "statement": "Prepared endpoint-major counting improves the prepare-and-query component by at least 1.10x paired median over the strongest alternative kernel, with at least 8/9 wins.",
       "status": "rejected",
-      "reason": "Paired medians were 1.0448, 1.0872 and 1.0315 with 6, 9 and 7 wins out of 9 when preparation is charged. The count-only sub-regime passes (1.93x-2.68x, 9/9)."
+      "reason": "Paired medians were 0.979, 1.094 and 0.962 with 1, 8 and 1 wins out of 9 when row construction and preparation are charged. The count-only sub-regime passes (1.57x-2.31x, 9/9)."
     },
     {
       "id": "H3",
@@ -53,14 +53,14 @@
     }
   ],
   "endpoints": {
-    "integrated": ["build seconds", "9 paired blocks x 46 queries", "p50/p95 query latency", "complete durable bytes", "component bytes", "peak process RSS (high-water)"],
+    "integrated": ["build seconds", "9 paired blocks x 59 queries", "p50/p95 query latency", "complete durable bytes", "component bytes", "reopen/update/reconstruction/verification (lifecycle.py)", "peak process RSS (high-water)"],
     "kernel": ["paired block times for prepare+count", "paired block times for count-only, pre-prepared"],
     "storage_policy": "complete durable bytes = every file the arm leaves behind after close, including sources, manifests and SQLite sidecars; raw git and zstd archives are counted with their manifests"
   },
   "gates": {
     "A_correctness": "all engine/scope/span/receipt operations match the independent oracle; 100,000 differential comparisons, zero mismatches",
     "B_component": ">= 1.10x paired median, >= 8/9 wins, all 3 runner screens",
-    "C_full_system": ">= 1.5x end-to-end speedup or >= 20% durable-storage reduction versus the strongest equivalent baseline on favorable workloads",
+    "C_full_system": ">= 1.5x end-to-end speedup or >= 20% durable-storage reduction versus the strongest equivalent count-serving baseline on favorable workloads; archive arms are reported as reference only, not selected as the baseline",
     "D_reproducibility": "commit, dependency versions, seeds, manifest digests, raw observations, analysis output and commands"
   },
   "analysis_rules": {
@@ -82,6 +82,11 @@
     },
     {
       "seq": 3,
+      "date": "2026-12-03",
+      "change": "Post-audit correctness fix: verify_receipt now derives the expected result map from the pinned generation and scope and requires an exact match (no omissions, duplicates or out-of-scope revisions); revision_range is capped by the pinned generation's max_seq. No benchmark endpoint, arm or gate changed; engine screens were rerun on the fixed engine and all 100,000 comparisons still pass."
+    },
+    {
+      "seq": 4,
       "date": "2026-12-03",
       "change": "The three primary runner screens executed under the system interpreter, which has no zstandard module (PEP 668), so the archive arm fell back to LZMA and is labeled a substituted/blocked Zstandard baseline. A fourth run under .venv-test (zstandard 0.25.0, seed 20261206) measured genuine Zstandard: 132,308 durable bytes, 22.8 us p50, 1,367.94 ms per 59-query block. Gate C is evaluated against the gap cursor, not the archive."
     }

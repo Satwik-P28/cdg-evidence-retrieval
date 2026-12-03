@@ -30,15 +30,15 @@ python3 -m venv .venv
 ```bash
 python -m cdg build   --root DIR [--fixture fixtures/demo.jsonl] [--shared-index]
 python -m cdg query   --root DIR --phrase "cursor gap" --scope active|all|range \
-                      [--generation N] [--start N --end N] [--strategy positional|shared]
+                      [--generation N] [--start N --end N] [--strategy positional|shared] [--receipt]
 python -m cdg matches --root DIR --phrase "..." --scope active
 python -m cdg verify  --root DIR [--receipt FILE | --chain]
 python -m cdg stats   --root DIR
 python -m cdg demo    --root DIR
 ```
 
-`build` imports a JSONL fixture of `{"document_id", "revision_id", "source_b64"}` records and
-commits one generation. `query` prints exact counts per matching revision; `matches` prints
+`build` imports a JSONL fixture of `{"document_id", "revision_id", "source"}` records, where
+`source` is the document text as a JSON string, and commits one generation. `query` prints exact counts per matching revision; `matches` prints
 `(document, revision, token_start, byte_start, byte_end)` rows; `verify` checks a receipt's source
 digest and chain link.
 
@@ -49,5 +49,6 @@ digest and chain link.
 - Single writer per engine directory (`fcntl.flock`); readers pin a generation and never observe a
   partially written one.
 - `shared_index=True` stores shared-reference corrections **in addition to** full frames; it is not
-  a compression mode. `find_matches` on the shared strategy raises `UnsupportedOperation`.
+  a compression mode, and counts on that store can use `strategy="shared"`. `find_matches` reads
+  the persisted frames, so it returns the same byte spans in either mode.
 - No ranked retrieval, no BM25, no distributed operation.

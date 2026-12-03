@@ -6,14 +6,14 @@
         "answers_checked": 4779,
         "blocks": 9,
         "bootstrap_95": [
-          0.5382481284503625,
-          0.6664619730418496
+          0.6217729330762353,
+          1.217136015405076
         ],
         "build": {
           "brute": {
-            "build_seconds": 0.00040864200013857044,
-            "build_seconds_probe": 0.0004626190000180941,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.0004227450003781996,
+            "build_seconds_probe": 0.0005574520000664052,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "manifest": 1815,
@@ -24,9 +24,9 @@
             }
           },
           "cdg_positional": {
-            "build_seconds": 0.1882188470001438,
-            "build_seconds_probe": 0.18617963799988502,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.21623002200021801,
+            "build_seconds_probe": 0.1899518850000277,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "frames": 225330,
@@ -45,9 +45,9 @@
             }
           },
           "cdg_shared": {
-            "build_seconds": 0.3539435099999082,
-            "build_seconds_probe": 0.363563116000023,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.39275634400019044,
+            "build_seconds_probe": 0.3640680319999774,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "frames": 225330,
@@ -66,9 +66,9 @@
             }
           },
           "cdg_shared_compact": {
-            "build_seconds": 0.17098412099994675,
-            "build_seconds_probe": 0.16481677000001582,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.1808690780003417,
+            "build_seconds_probe": 0.17270458199982386,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "manifest": 1815,
@@ -83,9 +83,9 @@
             }
           },
           "fts5_native": {
-            "build_seconds": 0.00994044499998381,
-            "build_seconds_probe": 0.011810401000047932,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.015062830999795551,
+            "build_seconds_probe": 0.16655175599998984,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "sqlite": 552960
@@ -96,21 +96,21 @@
             }
           },
           "git_pack": {
-            "build_seconds": 0.08872985299990432,
-            "build_seconds_probe": 0.07746318499994231,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.08259976299996197,
+            "build_seconds_probe": 0.1187350739996873,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
-                "git_dir": 65983
+                "git_dir": 65978
               },
-              "durable_bytes": 65983,
+              "durable_bytes": 65978,
               "serialized_index_bytes": null
             }
           },
           "plain_positional": {
-            "build_seconds": 0.08355056699997476,
-            "build_seconds_probe": 0.080368376000024,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.09337487700031488,
+            "build_seconds_probe": 0.08664397499978804,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "sqlite": 4845568
@@ -120,9 +120,9 @@
             }
           },
           "r300_gap": {
-            "build_seconds": 0.09053400099992359,
-            "build_seconds_probe": 0.08797688100003143,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.0961776330000248,
+            "build_seconds_probe": 0.0974433860001227,
+            "peak_rss_kb": 56740,
             "storage": {
               "components": {
                 "gap_bodies": 146523,
@@ -134,9 +134,9 @@
             }
           },
           "zstd_archive": {
-            "build_seconds": 0.07324661899997409,
-            "build_seconds_probe": 0.07585421400017367,
-            "peak_rss_kb": 57168,
+            "build_seconds": 0.0740754260000358,
+            "build_seconds_probe": 0.09465300100009699,
+            "peak_rss_kb": 56740,
             "storage": {
               "codec": "lzma",
               "components": {
@@ -150,22 +150,22 @@
         },
         "candidate_serves_spans": true,
         "confirmation_block_ratios": [
-          0.6664619730418496,
-          0.5487612805535139,
-          0.676238533538912,
-          0.587320254538377,
-          0.6358278921239031,
-          0.5857753180433141,
-          1.051248261037671,
-          0.5200895063789994,
-          0.5382481284503625
+          0.01893941523867443,
+          1.217136015405076,
+          0.7107496413027309,
+          0.6217729330762353,
+          0.8976153072665183,
+          0.815355562733769,
+          3.0864433606774706,
+          1.1106367118596532,
+          0.8423736506179071
         ],
         "corpus": {
           "active": 4,
           "documents": 4,
           "name": "real_git",
           "provenance": {
-            "base_commit": "505af23050a08c379850e0d423195b992dfabbde",
+            "base_commit": "627b204b14b85c15c00e2059cf7e8e7989530fca",
             "files": {
               "README.md": [
                 {
@@ -271,55 +271,69 @@
           "zstandard": "no"
         },
         "feature_note": "candidate and selected baseline both return exact counts; span service differs by arm as documented",
-        "paired_median_ratio": 0.587320254538377,
+        "paired_median_ratio": 0.8423736506179071,
         "percentiles_ns": {
           "brute": {
-            "p50": 28259702,
-            "p95": 47395008,
-            "p99": 57709682
+            "p50": 30987394,
+            "p95": 73993494,
+            "p99": 110998062
           },
           "cdg_positional": {
-            "p50": 21961,
-            "p95": 46695,
-            "p99": 92230
+            "p50": 22162,
+            "p95": 52686,
+            "p99": 106765
           },
           "cdg_shared": {
-            "p50": 637952,
-            "p95": 1266031,
-            "p99": 2857971
+            "p50": 689297,
+            "p95": 2595112,
+            "p99": 7553915
           },
           "cdg_shared_compact": {
-            "p50": 670080,
-            "p95": 900494,
-            "p99": 1716480
+            "p50": 662534,
+            "p95": 1176469,
+            "p99": 3055005
           },
           "fts5_native": {
-            "p50": 18219,
-            "p95": 38882,
-            "p99": 144913
+            "p50": 18327,
+            "p95": 39691,
+            "p99": 114706
           },
           "git_pack": {
-            "p50": 31401561,
-            "p95": 52508651,
-            "p99": 61510234
+            "p50": 36252127,
+            "p95": 84553614,
+            "p99": 137172957
           },
           "plain_positional": {
-            "p50": 98901,
-            "p95": 377061,
-            "p99": 565351
+            "p50": 107340,
+            "p95": 414456,
+            "p99": 2251497
           },
           "r300_gap": {
-            "p50": 13791,
-            "p95": 42264,
-            "p99": 69421
+            "p50": 15062,
+            "p95": 47515,
+            "p99": 85789
           },
           "zstd_archive": {
-            "p50": 31052749,
-            "p95": 49327674,
-            "p99": 62224233
+            "p50": 31471651,
+            "p95": 89229259,
+            "p99": 116591644
           }
         },
-        "protocol_sha256": "d219b2eb467bd0facb87c05a93067d6f6915f62025f1de697efc8645f550445a",
+        "protocol_sha256": "59cb27f176b9fcd6eec3f453a7f2b845806b2cccba0f4f87a1d64ea67116e1c3",
+        "reference_arms": {
+          "brute": {
+            "block_median_ns": 1917676291,
+            "durable_bytes": 367183
+          },
+          "git_pack": {
+            "block_median_ns": 2243600389,
+            "durable_bytes": 65978
+          },
+          "zstd_archive": {
+            "block_median_ns": 1972750001,
+            "durable_bytes": 129193
+          }
+        },
         "screen_pass": false,
         "screen_rule": {
           "blocks": 9,
@@ -359,108 +373,105 @@
         },
         "unfavorable_queries": [
           {
-            "baseline_median_ns": 4073,
-            "candidate_median_ns": 16369,
-            "query": "absenttoken9347",
-            "ratio": 0.24882399657889914
+            "baseline_median_ns": 3724,
+            "candidate_median_ns": 12702,
+            "query": "leads",
+            "ratio": 0.29318217603527
           },
           {
-            "baseline_median_ns": 4094,
-            "candidate_median_ns": 13723,
-            "query": "own",
-            "ratio": 0.29833126867303067
+            "baseline_median_ns": 5094,
+            "candidate_median_ns": 16170,
+            "query": "out",
+            "ratio": 0.3150278293135436
           },
           {
-            "baseline_median_ns": 4601,
-            "candidate_median_ns": 14969,
-            "query": "to",
-            "ratio": 0.30736856169416793
+            "baseline_median_ns": 5052,
+            "candidate_median_ns": 15404,
+            "query": "analysis",
+            "ratio": 0.32796676188003115
           },
           {
-            "baseline_median_ns": 8093,
-            "candidate_median_ns": 23646,
-            "query": "this export source code",
-            "ratio": 0.3422566184555527
+            "baseline_median_ns": 4975,
+            "candidate_median_ns": 15134,
+            "query": "requirement",
+            "ratio": 0.3287300118937492
           },
           {
-            "baseline_median_ns": 12477,
-            "candidate_median_ns": 36310,
-            "query": "source families offset shifts ambiguous spans copied citations",
-            "ratio": 0.34362434591021757
+            "baseline_median_ns": 4856,
+            "candidate_median_ns": 14608,
+            "query": "pinned",
+            "ratio": 0.332420591456736
           },
           {
-            "baseline_median_ns": 4673,
-            "candidate_median_ns": 13546,
-            "query": "november",
-            "ratio": 0.34497268566366457
+            "baseline_median_ns": 6181,
+            "candidate_median_ns": 17183,
+            "query": "or",
+            "ratio": 0.35971599837048246
           },
           {
-            "baseline_median_ns": 4248,
-            "candidate_median_ns": 12283,
-            "query": "invalid",
-            "ratio": 0.34584384922250266
+            "baseline_median_ns": 13651,
+            "candidate_median_ns": 37019,
+            "query": "three batches show no meaningful information gain change",
+            "ratio": 0.3687565844566304
           },
           {
-            "baseline_median_ns": 12054,
-            "candidate_median_ns": 34671,
-            "query": "on development data 2 internally reproduced the original",
-            "ratio": 0.34766807995154453
+            "baseline_median_ns": 7312,
+            "candidate_median_ns": 18191,
+            "query": "www crossref",
+            "ratio": 0.40195701170908693
           },
           {
-            "baseline_median_ns": 5903,
-            "candidate_median_ns": 16911,
-            "query": "seed and",
-            "ratio": 0.3490627402282538
+            "baseline_median_ns": 9908,
+            "candidate_median_ns": 24125,
+            "query": "experiment review cited references",
+            "ratio": 0.4106943005181347
           },
           {
-            "baseline_median_ns": 6070,
-            "candidate_median_ns": 17279,
-            "query": "and",
-            "ratio": 0.3512934776318074
+            "baseline_median_ns": 8398,
+            "candidate_median_ns": 19867,
+            "query": "appearing in a",
+            "ratio": 0.4227110283384507
           }
         ],
         "validation_medians_ns": {
-          "brute": 905958789.0,
-          "cdg_positional": 828931.0,
-          "cdg_shared": 22947604.0,
-          "cdg_shared_compact": 21606809.0,
-          "fts5_native": 713424.0,
-          "git_pack": 885031995.0,
-          "plain_positional": 3600813.0,
-          "r300_gap": 537052.0,
-          "zstd_archive": 1024388786.0
+          "cdg_positional": 769392.0,
+          "cdg_shared": 22786955.0,
+          "cdg_shared_compact": 20877305.0,
+          "fts5_native": 560165.0,
+          "plain_positional": 5312312.0,
+          "r300_gap": 450215.0
         },
-        "wins": 1,
+        "wins": 3,
         "worst_query_ratios": [
           {
-            "baseline_median_ns": 4073,
-            "candidate_median_ns": 16369,
-            "query": "absenttoken9347",
-            "ratio": 0.24882399657889914
+            "baseline_median_ns": 3724,
+            "candidate_median_ns": 12702,
+            "query": "leads",
+            "ratio": 0.29318217603527
           },
           {
-            "baseline_median_ns": 4094,
-            "candidate_median_ns": 13723,
-            "query": "own",
-            "ratio": 0.29833126867303067
+            "baseline_median_ns": 5094,
+            "candidate_median_ns": 16170,
+            "query": "out",
+            "ratio": 0.3150278293135436
           },
           {
-            "baseline_median_ns": 4601,
-            "candidate_median_ns": 14969,
-            "query": "to",
-            "ratio": 0.30736856169416793
+            "baseline_median_ns": 5052,
+            "candidate_median_ns": 15404,
+            "query": "analysis",
+            "ratio": 0.32796676188003115
           },
           {
-            "baseline_median_ns": 8093,
-            "candidate_median_ns": 23646,
-            "query": "this export source code",
-            "ratio": 0.3422566184555527
+            "baseline_median_ns": 4975,
+            "candidate_median_ns": 15134,
+            "query": "requirement",
+            "ratio": 0.3287300118937492
           },
           {
-            "baseline_median_ns": 12477,
-            "candidate_median_ns": 36310,
-            "query": "source families offset shifts ambiguous spans copied citations",
-            "ratio": 0.34362434591021757
+            "baseline_median_ns": 4856,
+            "candidate_median_ns": 14608,
+            "query": "pinned",
+            "ratio": 0.332420591456736
           }
         ]
       },
@@ -471,14 +482,14 @@
         "answers_checked": 4779,
         "blocks": 9,
         "bootstrap_95": [
-          0.5361885276578757,
-          0.72751828347333
+          0.6769330348065973,
+          0.9456530936768176
         ],
         "build": {
           "brute": {
-            "build_seconds": 0.0006416219998754968,
-            "build_seconds_probe": 0.0006042210000032355,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.0005718019997402735,
+            "build_seconds_probe": 0.0006837309997536067,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "manifest": 1815,
@@ -489,9 +500,9 @@
             }
           },
           "cdg_positional": {
-            "build_seconds": 0.5490901369998937,
-            "build_seconds_probe": 0.28746167799999967,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.43357395400016685,
+            "build_seconds_probe": 0.32214924099980635,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "frames": 225330,
@@ -510,9 +521,9 @@
             }
           },
           "cdg_shared": {
-            "build_seconds": 0.6973118109999632,
-            "build_seconds_probe": 0.510077309000053,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.906163615999958,
+            "build_seconds_probe": 0.8621580940002787,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "frames": 225330,
@@ -531,9 +542,9 @@
             }
           },
           "cdg_shared_compact": {
-            "build_seconds": 0.4223058189998028,
-            "build_seconds_probe": 0.2483337510000183,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.46043708300021535,
+            "build_seconds_probe": 0.5325128970002879,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "manifest": 1815,
@@ -548,9 +559,9 @@
             }
           },
           "fts5_native": {
-            "build_seconds": 0.01596120699991843,
-            "build_seconds_probe": 0.02545029600014459,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.014539020000029268,
+            "build_seconds_probe": 0.030606408000039664,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "sqlite": 552960
@@ -561,21 +572,21 @@
             }
           },
           "git_pack": {
-            "build_seconds": 0.12827711699992506,
-            "build_seconds_probe": 0.13111519900007806,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.23889894900003128,
+            "build_seconds_probe": 0.2070089819999339,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
-                "git_dir": 66031
+                "git_dir": 66030
               },
-              "durable_bytes": 66031,
+              "durable_bytes": 66030,
               "serialized_index_bytes": null
             }
           },
           "plain_positional": {
-            "build_seconds": 0.17360685700009526,
-            "build_seconds_probe": 0.14967505000004167,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.19757336600014241,
+            "build_seconds_probe": 0.24321758599990062,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "sqlite": 4845568
@@ -585,9 +596,9 @@
             }
           },
           "r300_gap": {
-            "build_seconds": 0.16387277300009373,
-            "build_seconds_probe": 0.215043039999955,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.14552847699997074,
+            "build_seconds_probe": 0.17695820900007675,
+            "peak_rss_kb": 57128,
             "storage": {
               "components": {
                 "gap_bodies": 146523,
@@ -599,9 +610,9 @@
             }
           },
           "zstd_archive": {
-            "build_seconds": 0.1189961630000198,
-            "build_seconds_probe": 0.09112441799993576,
-            "peak_rss_kb": 56900,
+            "build_seconds": 0.21998720800002047,
+            "build_seconds_probe": 0.15872823399968183,
+            "peak_rss_kb": 57128,
             "storage": {
               "codec": "lzma",
               "components": {
@@ -615,22 +626,22 @@
         },
         "candidate_serves_spans": true,
         "confirmation_block_ratios": [
-          0.5361885276578757,
-          0.6185400136849901,
-          0.546629012264703,
-          0.7283281999217983,
-          0.72751828347333,
-          0.3529353720602501,
-          0.5593903241682331,
-          0.5225986579078736,
-          0.6120522704918534
+          0.023219265763767045,
+          0.8721450858477644,
+          0.9456530936768176,
+          0.757325383932938,
+          0.7318577715368696,
+          0.7570282257030789,
+          0.801457378683904,
+          0.6769330348065973,
+          1.0553855167175776
         ],
         "corpus": {
           "active": 4,
           "documents": 4,
           "name": "real_git",
           "provenance": {
-            "base_commit": "505af23050a08c379850e0d423195b992dfabbde",
+            "base_commit": "627b204b14b85c15c00e2059cf7e8e7989530fca",
             "files": {
               "README.md": [
                 {
@@ -736,55 +747,69 @@
           "zstandard": "no"
         },
         "feature_note": "candidate and selected baseline both return exact counts; span service differs by arm as documented",
-        "paired_median_ratio": 0.5593903241682331,
+        "paired_median_ratio": 0.757325383932938,
         "percentiles_ns": {
           "brute": {
-            "p50": 25629364,
-            "p95": 33330275,
-            "p99": 39846935
+            "p50": 31430480,
+            "p95": 58959245,
+            "p99": 82675678
           },
           "cdg_positional": {
-            "p50": 20733,
-            "p95": 43694,
-            "p99": 89941
+            "p50": 23443,
+            "p95": 44410,
+            "p99": 88194
           },
           "cdg_shared": {
-            "p50": 631794,
-            "p95": 791655,
-            "p99": 2692810
+            "p50": 751371,
+            "p95": 1781943,
+            "p99": 2942603
           },
           "cdg_shared_compact": {
-            "p50": 613033,
-            "p95": 790111,
-            "p99": 945511
+            "p50": 768053,
+            "p95": 1966038,
+            "p99": 3337436
           },
           "fts5_native": {
-            "p50": 17180,
-            "p95": 30683,
-            "p99": 97403
+            "p50": 20848,
+            "p95": 49310,
+            "p99": 303090
           },
           "git_pack": {
-            "p50": 30321421,
-            "p95": 37757922,
-            "p99": 43942899
+            "p50": 38531125,
+            "p95": 77165985,
+            "p99": 139536936
           },
           "plain_positional": {
-            "p50": 94772,
-            "p95": 329891,
-            "p99": 441988
+            "p50": 109553,
+            "p95": 440459,
+            "p99": 2331858
           },
           "r300_gap": {
-            "p50": 12720,
-            "p95": 36761,
-            "p99": 63846
+            "p50": 16663,
+            "p95": 49462,
+            "p99": 69838
           },
           "zstd_archive": {
-            "p50": 26749261,
-            "p95": 31167121,
-            "p99": 35696801
+            "p50": 34312861,
+            "p95": 52398285,
+            "p99": 65795658
           }
         },
-        "protocol_sha256": "d219b2eb467bd0facb87c05a93067d6f6915f62025f1de697efc8645f550445a",
+        "protocol_sha256": "59cb27f176b9fcd6eec3f453a7f2b845806b2cccba0f4f87a1d64ea67116e1c3",
+        "reference_arms": {
+          "brute": {
+            "block_median_ns": 1954551405,
+            "durable_bytes": 367183
+          },
+          "git_pack": {
+            "block_median_ns": 2383540467,
+            "durable_bytes": 66030
+          },
+          "zstd_archive": {
+            "block_median_ns": 2129326749,
+            "durable_bytes": 129193
+          }
+        },
         "screen_pass": false,
         "screen_rule": {
           "blocks": 9,
@@ -824,108 +849,105 @@
         },
         "unfavorable_queries": [
           {
-            "baseline_median_ns": 3667,
-            "candidate_median_ns": 14258,
-            "query": "absenttoken9347",
-            "ratio": 0.25718894655631924
+            "baseline_median_ns": 4809,
+            "candidate_median_ns": 15732,
+            "query": "pinned",
+            "ratio": 0.3056826849733028
           },
           {
-            "baseline_median_ns": 3956,
-            "candidate_median_ns": 12582,
-            "query": "invalid",
-            "ratio": 0.3144174217135591
+            "baseline_median_ns": 6174,
+            "candidate_median_ns": 18276,
+            "query": "out",
+            "ratio": 0.33782009192383455
           },
           {
-            "baseline_median_ns": 4490,
-            "candidate_median_ns": 13705,
-            "query": "november",
-            "ratio": 0.32761765778912805
+            "baseline_median_ns": 5954,
+            "candidate_median_ns": 16838,
+            "query": "analysis",
+            "ratio": 0.3536049412044186
           },
           {
-            "baseline_median_ns": 4913,
-            "candidate_median_ns": 14554,
-            "query": "to",
-            "ratio": 0.33757042737391785
+            "baseline_median_ns": 5325,
+            "candidate_median_ns": 14411,
+            "query": "leads",
+            "ratio": 0.3695094025397266
           },
           {
-            "baseline_median_ns": 4161,
-            "candidate_median_ns": 12259,
-            "query": "own",
-            "ratio": 0.33942409658210293
+            "baseline_median_ns": 6725,
+            "candidate_median_ns": 17810,
+            "query": "or",
+            "ratio": 0.3775968556990455
           },
           {
-            "baseline_median_ns": 5849,
-            "candidate_median_ns": 17116,
-            "query": "and",
-            "ratio": 0.3417270390278102
+            "baseline_median_ns": 6668,
+            "candidate_median_ns": 17574,
+            "query": "requirement",
+            "ratio": 0.3794241493114829
           },
           {
-            "baseline_median_ns": 11204,
-            "candidate_median_ns": 32214,
-            "query": "on development data 2 internally reproduced the original",
-            "ratio": 0.34779909356180544
+            "baseline_median_ns": 7697,
+            "candidate_median_ns": 18457,
+            "query": "www crossref",
+            "ratio": 0.4170233515739286
           },
           {
-            "baseline_median_ns": 6634,
-            "candidate_median_ns": 18295,
-            "query": "a",
-            "ratio": 0.36261273572014213
+            "baseline_median_ns": 9265,
+            "candidate_median_ns": 21051,
+            "query": "appearing in a",
+            "ratio": 0.44012160942473044
           },
           {
-            "baseline_median_ns": 8954,
-            "candidate_median_ns": 24492,
-            "query": "dataset split preprocessing baseline",
-            "ratio": 0.36558876367793564
+            "baseline_median_ns": 9001,
+            "candidate_median_ns": 20140,
+            "query": "metadata rest",
+            "ratio": 0.44692154915590865
           },
           {
-            "baseline_median_ns": 7900,
-            "candidate_median_ns": 21183,
-            "query": "length policy exceeded",
-            "ratio": 0.372940565547845
+            "baseline_median_ns": 10376,
+            "candidate_median_ns": 22483,
+            "query": "shipped in historical",
+            "ratio": 0.46150424765378284
           }
         ],
         "validation_medians_ns": {
-          "brute": 781250221.0,
-          "cdg_positional": 713397.0,
-          "cdg_shared": 20518896.0,
-          "cdg_shared_compact": 18409823.0,
-          "fts5_native": 615291.0,
-          "git_pack": 920683969.0,
-          "plain_positional": 3495905.0,
-          "r300_gap": 517183.0,
-          "zstd_archive": 809868353.0
+          "cdg_positional": 736669.0,
+          "cdg_shared": 23879666.0,
+          "cdg_shared_compact": 29452577.0,
+          "fts5_native": 576122.0,
+          "plain_positional": 5132492.0,
+          "r300_gap": 495209.0
         },
-        "wins": 0,
+        "wins": 1,
         "worst_query_ratios": [
           {
-            "baseline_median_ns": 3667,
-            "candidate_median_ns": 14258,
-            "query": "absenttoken9347",
-            "ratio": 0.25718894655631924
+            "baseline_median_ns": 4809,
+            "candidate_median_ns": 15732,
+            "query": "pinned",
+            "ratio": 0.3056826849733028
           },
           {
-            "baseline_median_ns": 3956,
-            "candidate_median_ns": 12582,
-            "query": "invalid",
-            "ratio": 0.3144174217135591
+            "baseline_median_ns": 6174,
+            "candidate_median_ns": 18276,
+            "query": "out",
+            "ratio": 0.33782009192383455
           },
           {
-            "baseline_median_ns": 4490,
-            "candidate_median_ns": 13705,
-            "query": "november",
-            "ratio": 0.32761765778912805
+            "baseline_median_ns": 5954,
+            "candidate_median_ns": 16838,
+            "query": "analysis",
+            "ratio": 0.3536049412044186
           },
           {
-            "baseline_median_ns": 4913,
-            "candidate_median_ns": 14554,
-            "query": "to",
-            "ratio": 0.33757042737391785
+            "baseline_median_ns": 5325,
+            "candidate_median_ns": 14411,
+            "query": "leads",
+            "ratio": 0.3695094025397266
           },
           {
-            "baseline_median_ns": 4161,
-            "candidate_median_ns": 12259,
-            "query": "own",
-            "ratio": 0.33942409658210293
+            "baseline_median_ns": 6725,
+            "candidate_median_ns": 17810,
+            "query": "or",
+            "ratio": 0.3775968556990455
           }
         ]
       },
@@ -936,14 +958,14 @@
         "answers_checked": 4779,
         "blocks": 9,
         "bootstrap_95": [
-          0.5847803584910173,
-          0.7346729232738859
+          0.5877525185303496,
+          0.7455178014139227
         ],
         "build": {
           "brute": {
-            "build_seconds": 0.00042597399988153484,
-            "build_seconds_probe": 0.0005208350003158557,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.0005080109999653359,
+            "build_seconds_probe": 0.0005347629999050696,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "manifest": 1815,
@@ -954,9 +976,9 @@
             }
           },
           "cdg_positional": {
-            "build_seconds": 0.20673396800020782,
-            "build_seconds_probe": 0.21215126300012344,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.2546536350000679,
+            "build_seconds_probe": 0.4478993239999909,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "frames": 225330,
@@ -975,9 +997,9 @@
             }
           },
           "cdg_shared": {
-            "build_seconds": 0.40895368400015286,
-            "build_seconds_probe": 0.4139052310001716,
-            "peak_rss_kb": 56976,
+            "build_seconds": 2.0251043319999553,
+            "build_seconds_probe": 0.4568753500002458,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "frames": 225330,
@@ -996,9 +1018,9 @@
             }
           },
           "cdg_shared_compact": {
-            "build_seconds": 0.1879814020003323,
-            "build_seconds_probe": 0.18270006900002045,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.20924173799994605,
+            "build_seconds_probe": 0.20139184499976182,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "manifest": 1815,
@@ -1013,9 +1035,9 @@
             }
           },
           "fts5_native": {
-            "build_seconds": 0.010851472000013018,
-            "build_seconds_probe": 0.009868193999864161,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.01311019100012345,
+            "build_seconds_probe": 0.015420928999901662,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "sqlite": 552960
@@ -1026,21 +1048,21 @@
             }
           },
           "git_pack": {
-            "build_seconds": 0.09124824900027306,
-            "build_seconds_probe": 0.09484056600012991,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.09121620099995198,
+            "build_seconds_probe": 0.10724131999995734,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
-                "git_dir": 66030
+                "git_dir": 66031
               },
-              "durable_bytes": 66030,
+              "durable_bytes": 66031,
               "serialized_index_bytes": null
             }
           },
           "plain_positional": {
-            "build_seconds": 0.08591394199993374,
-            "build_seconds_probe": 0.08664082299992515,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.11611821199994665,
+            "build_seconds_probe": 0.09243171900016023,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "sqlite": 4845568
@@ -1050,9 +1072,9 @@
             }
           },
           "r300_gap": {
-            "build_seconds": 0.10236122500009515,
-            "build_seconds_probe": 0.1791211109998585,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.10159337199957008,
+            "build_seconds_probe": 0.11623339700008728,
+            "peak_rss_kb": 56832,
             "storage": {
               "components": {
                 "gap_bodies": 146523,
@@ -1064,9 +1086,9 @@
             }
           },
           "zstd_archive": {
-            "build_seconds": 0.07990286599988394,
-            "build_seconds_probe": 0.07855847600012567,
-            "peak_rss_kb": 56976,
+            "build_seconds": 0.13199098599989156,
+            "build_seconds_probe": 0.10445749800010162,
+            "peak_rss_kb": 56832,
             "storage": {
               "codec": "lzma",
               "components": {
@@ -1080,22 +1102,22 @@
         },
         "candidate_serves_spans": true,
         "confirmation_block_ratios": [
-          0.6442987020569941,
-          0.7346729232738859,
-          0.7469724622175872,
-          0.657482634006039,
-          0.5847803584910173,
-          0.6183938516915145,
-          0.6723988873853556,
-          0.6505486034744298,
-          0.514676040958023
+          0.018649945664480166,
+          0.648688815201035,
+          0.7006545741737407,
+          0.7455178014139227,
+          0.7097564150298011,
+          0.5877525185303496,
+          0.6182181448018159,
+          0.8183544294768736,
+          0.6970663348926518
         ],
         "corpus": {
           "active": 4,
           "documents": 4,
           "name": "real_git",
           "provenance": {
-            "base_commit": "505af23050a08c379850e0d423195b992dfabbde",
+            "base_commit": "627b204b14b85c15c00e2059cf7e8e7989530fca",
             "files": {
               "README.md": [
                 {
@@ -1201,55 +1223,69 @@
           "zstandard": "no"
         },
         "feature_note": "candidate and selected baseline both return exact counts; span service differs by arm as documented",
-        "paired_median_ratio": 0.6505486034744298,
+        "paired_median_ratio": 0.6970663348926518,
         "percentiles_ns": {
           "brute": {
-            "p50": 22950938,
-            "p95": 26588219,
-            "p99": 32623028
+            "p50": 25922631,
+            "p95": 37031221,
+            "p99": 50908942
           },
           "cdg_positional": {
-            "p50": 18131,
-            "p95": 33235,
-            "p99": 72516
+            "p50": 21096,
+            "p95": 42481,
+            "p99": 86360
           },
           "cdg_shared": {
-            "p50": 585464,
-            "p95": 688063,
-            "p99": 2666979
+            "p50": 654516,
+            "p95": 887558,
+            "p99": 1153743
           },
           "cdg_shared_compact": {
-            "p50": 563863,
-            "p95": 645600,
-            "p99": 706828
+            "p50": 619627,
+            "p95": 748284,
+            "p99": 1112290
           },
           "fts5_native": {
-            "p50": 16198,
-            "p95": 27792,
-            "p99": 81112
+            "p50": 17200,
+            "p95": 34911,
+            "p99": 101100
           },
           "git_pack": {
-            "p50": 27541036,
-            "p95": 31490665,
-            "p99": 36014099
+            "p50": 32479550,
+            "p95": 46904156,
+            "p99": 57926261
           },
           "plain_positional": {
-            "p50": 86786,
-            "p95": 308538,
-            "p99": 410801
+            "p50": 98161,
+            "p95": 368494,
+            "p99": 442866
           },
           "r300_gap": {
-            "p50": 11818,
-            "p95": 34047,
-            "p99": 44168
+            "p50": 13085,
+            "p95": 36589,
+            "p99": 46378
           },
           "zstd_archive": {
-            "p50": 24493621,
-            "p95": 28977961,
-            "p99": 38170540
+            "p50": 27725686,
+            "p95": 42219675,
+            "p99": 59425119
           }
         },
-        "protocol_sha256": "d219b2eb467bd0facb87c05a93067d6f6915f62025f1de697efc8645f550445a",
+        "protocol_sha256": "59cb27f176b9fcd6eec3f453a7f2b845806b2cccba0f4f87a1d64ea67116e1c3",
+        "reference_arms": {
+          "brute": {
+            "block_median_ns": 1668250105,
+            "durable_bytes": 367183
+          },
+          "git_pack": {
+            "block_median_ns": 1978656880,
+            "durable_bytes": 66031
+          },
+          "zstd_archive": {
+            "block_median_ns": 1685609448,
+            "durable_bytes": 129193
+          }
+        },
         "screen_pass": false,
         "screen_rule": {
           "blocks": 9,
@@ -1289,108 +1325,105 @@
         },
         "unfavorable_queries": [
           {
-            "baseline_median_ns": 3484,
-            "candidate_median_ns": 12005,
-            "query": "absenttoken9347",
-            "ratio": 0.2902124114952103
+            "baseline_median_ns": 4294,
+            "candidate_median_ns": 16165,
+            "query": "requirement",
+            "ratio": 0.26563563253943706
           },
           {
-            "baseline_median_ns": 3838,
-            "candidate_median_ns": 11097,
-            "query": "invalid",
-            "ratio": 0.3458592412363702
+            "baseline_median_ns": 4671,
+            "candidate_median_ns": 14710,
+            "query": "analysis",
+            "ratio": 0.31753908905506456
           },
           {
-            "baseline_median_ns": 5239,
-            "candidate_median_ns": 15147,
-            "query": "and",
-            "ratio": 0.3458770713672674
+            "baseline_median_ns": 4276,
+            "candidate_median_ns": 13085,
+            "query": "pinned",
+            "ratio": 0.326786396637371
           },
           {
-            "baseline_median_ns": 4623,
-            "candidate_median_ns": 13280,
-            "query": "to",
-            "ratio": 0.3481174698795181
+            "baseline_median_ns": 4019,
+            "candidate_median_ns": 11869,
+            "query": "leads",
+            "ratio": 0.33861319403488077
           },
           {
-            "baseline_median_ns": 3840,
-            "candidate_median_ns": 10958,
-            "query": "own",
-            "ratio": 0.35042891038510676
+            "baseline_median_ns": 12235,
+            "candidate_median_ns": 34836,
+            "query": "three batches show no meaningful information gain change",
+            "ratio": 0.35121713170283614
           },
           {
-            "baseline_median_ns": 11179,
-            "candidate_median_ns": 28748,
-            "query": "on development data 2 internally reproduced the original",
-            "ratio": 0.38886183386670375
+            "baseline_median_ns": 5483,
+            "candidate_median_ns": 15102,
+            "query": "or",
+            "ratio": 0.3630644947689048
           },
           {
-            "baseline_median_ns": 6426,
-            "candidate_median_ns": 16282,
-            "query": "a",
-            "ratio": 0.39466895958727427
+            "baseline_median_ns": 5027,
+            "candidate_median_ns": 13786,
+            "query": "out",
+            "ratio": 0.36464529232554765
           },
           {
-            "baseline_median_ns": 4886,
-            "candidate_median_ns": 12068,
-            "query": "november",
-            "ratio": 0.4048723897911833
+            "baseline_median_ns": 7754,
+            "candidate_median_ns": 19796,
+            "query": "shipped in historical",
+            "ratio": 0.39169529197817743
           },
           {
-            "baseline_median_ns": 7185,
-            "candidate_median_ns": 17361,
-            "query": "length policy exceeded",
-            "ratio": 0.41385864869535166
+            "baseline_median_ns": 6606,
+            "candidate_median_ns": 16403,
+            "query": "metadata rest",
+            "ratio": 0.4027312077059075
           },
           {
-            "baseline_median_ns": 5798,
-            "candidate_median_ns": 13990,
-            "query": "seed and",
-            "ratio": 0.4144388849177984
+            "baseline_median_ns": 13612,
+            "candidate_median_ns": 32502,
+            "query": "badging https www acm org publications policies artifact",
+            "ratio": 0.4188049966155929
           }
         ],
         "validation_medians_ns": {
-          "brute": 707398750.0,
-          "cdg_positional": 637142.0,
-          "cdg_shared": 17854544.0,
-          "cdg_shared_compact": 17142429.0,
-          "fts5_native": 560121.0,
-          "git_pack": 851489865.0,
-          "plain_positional": 3279063.0,
-          "r300_gap": 486270.0,
-          "zstd_archive": 739273863.0
+          "cdg_positional": 657214.0,
+          "cdg_shared": 18965686.0,
+          "cdg_shared_compact": 18406533.0,
+          "fts5_native": 529275.0,
+          "plain_positional": 4502085.0,
+          "r300_gap": 417614.0
         },
         "wins": 0,
         "worst_query_ratios": [
           {
-            "baseline_median_ns": 3484,
-            "candidate_median_ns": 12005,
-            "query": "absenttoken9347",
-            "ratio": 0.2902124114952103
+            "baseline_median_ns": 4294,
+            "candidate_median_ns": 16165,
+            "query": "requirement",
+            "ratio": 0.26563563253943706
           },
           {
-            "baseline_median_ns": 3838,
-            "candidate_median_ns": 11097,
-            "query": "invalid",
-            "ratio": 0.3458592412363702
+            "baseline_median_ns": 4671,
+            "candidate_median_ns": 14710,
+            "query": "analysis",
+            "ratio": 0.31753908905506456
           },
           {
-            "baseline_median_ns": 5239,
-            "candidate_median_ns": 15147,
-            "query": "and",
-            "ratio": 0.3458770713672674
+            "baseline_median_ns": 4276,
+            "candidate_median_ns": 13085,
+            "query": "pinned",
+            "ratio": 0.326786396637371
           },
           {
-            "baseline_median_ns": 4623,
-            "candidate_median_ns": 13280,
-            "query": "to",
-            "ratio": 0.3481174698795181
+            "baseline_median_ns": 4019,
+            "candidate_median_ns": 11869,
+            "query": "leads",
+            "ratio": 0.33861319403488077
           },
           {
-            "baseline_median_ns": 3840,
-            "candidate_median_ns": 10958,
-            "query": "own",
-            "ratio": 0.35042891038510676
+            "baseline_median_ns": 12235,
+            "candidate_median_ns": 34836,
+            "query": "three batches show no meaningful information gain change",
+            "ratio": 0.35121713170283614
           }
         ]
       },
@@ -1399,10 +1432,10 @@
   ],
   "independent_machines": false,
   "runner_medians": [
-    0.587320254538377,
-    0.5593903241682331,
-    0.6505486034744298
+    0.8423736506179071,
+    0.757325383932938,
+    0.6970663348926518
   ],
   "runners": 3,
-  "worst_median": 0.5593903241682331
+  "worst_median": 0.6970663348926518
 }

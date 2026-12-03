@@ -5,7 +5,7 @@
     "documents": 4,
     "name": "real_git",
     "provenance": {
-      "base_commit": "505af23050a08c379850e0d423195b992dfabbde",
+      "base_commit": "627b204b14b85c15c00e2059cf7e8e7989530fca",
       "files": {
         "README.md": [
           {
@@ -105,117 +105,118 @@
   "mean_endpoints": 31.24,
   "mean_occurrences": 25.873333333333335,
   "passes": 20,
+  "preparation_scope": "real instances rebuild EndpointRow via Alignment.endpoints_for per query; synthetic rows are prepared only",
   "real_instances": 70,
   "regimes": {
     "count_only": {
       "arm_median_ratio_vs_baseline": {
-        "endpoint_major": 0.9374152022042838,
-        "hybrid": 2.6826420050912954,
-        "hybrid_weighted": 2.489930202233772,
-        "occurrence_major": 1.5089280785939148,
+        "endpoint_major": 0.9277764812682915,
+        "hybrid": 2.3069418928244545,
+        "hybrid_weighted": 2.0748506648374585,
+        "occurrence_major": 0.9425039668204619,
         "prepared_endpoint": 1.0,
-        "sweep": 1.111483353587138
+        "sweep": 0.9075564112344177
       },
       "arm_ns_per_call": {
-        "endpoint_major": 2268.94,
-        "hybrid": 785.2166666666667,
-        "hybrid_weighted": 868.2206666666667,
-        "occurrence_major": 1429.7073333333333,
-        "prepared_endpoint": 2150.464,
-        "sweep": 1926.6613333333332
+        "endpoint_major": 1192.164,
+        "hybrid": 483.54333333333335,
+        "hybrid_weighted": 539.8993333333333,
+        "occurrence_major": 1171.7593333333334,
+        "prepared_endpoint": 1107.848,
+        "sweep": 1237.1326666666666
       },
       "arm_wins_vs_baseline": {
         "endpoint_major": 0,
         "hybrid": 9,
         "hybrid_weighted": 9,
-        "occurrence_major": 9,
+        "occurrence_major": 0,
         "prepared_endpoint": 0,
-        "sweep": 9
+        "sweep": 0
       },
       "blocks": 9,
       "bootstrap_95": [
-        2.5808929296055303,
-        2.8502519474455035
+        2.2176623272635068,
+        2.365756963999977
       ],
       "confirmation_block_ratios": [
-        2.652457137700008,
-        2.5030092991389985,
-        2.790698640163201,
-        2.868496352326458,
-        2.657409268814482,
-        2.5808929296055303,
-        2.8502519474455035,
-        2.797713797565782,
-        2.6826420050912954
+        2.005476154474249,
+        2.263479714762638,
+        2.365756963999977,
+        2.277604658743708,
+        2.2176623272635068,
+        2.386935997551881,
+        2.3069418928244545,
+        2.3662792490489766,
+        2.343700323307804
       ],
-      "paired_median_ratio": 2.6826420050912954,
+      "paired_median_ratio": 2.3069418928244545,
       "screen_pass": true,
       "selected_baseline": "prepared_endpoint",
       "selected_candidate": "hybrid",
       "validation_ns_per_call": {
-        "endpoint_major": 1272.2553333333333,
-        "hybrid": 510.54333333333335,
-        "hybrid_weighted": 553.276,
-        "occurrence_major": 1219.668,
-        "prepared_endpoint": 1173.344,
-        "sweep": 1306.714
+        "endpoint_major": 2150.3366666666666,
+        "hybrid": 740.9133333333333,
+        "hybrid_weighted": 801.28,
+        "occurrence_major": 1319.546,
+        "prepared_endpoint": 2021.1953333333333,
+        "sweep": 1783.704
       },
       "wins": 9
     },
     "prepare_and_count": {
       "arm_median_ratio_vs_baseline": {
-        "endpoint_major": 0.9570857919944403,
-        "hybrid": 1.031549653377417,
-        "hybrid_weighted": 1.0163400594900267,
-        "occurrence_major": 0.8392023188665985,
+        "endpoint_major": 0.9830779824868909,
+        "hybrid": 0.9896644781789482,
+        "hybrid_weighted": 0.9736471796919316,
+        "occurrence_major": 0.8161774197141746,
         "prepared_endpoint": 1.0,
-        "sweep": 1.1307019157014297
+        "sweep": 0.9619435374347405
       },
       "arm_ns_per_call": {
-        "endpoint_major": 2790.0906666666665,
-        "hybrid": 2579.7553333333335,
-        "hybrid_weighted": 2608.264,
-        "occurrence_major": 3261.574,
-        "prepared_endpoint": 2665.82,
-        "sweep": 2428.426
+        "endpoint_major": 3245.918,
+        "hybrid": 3184.0353333333333,
+        "hybrid_weighted": 3254.1206666666667,
+        "occurrence_major": 3920.0153333333333,
+        "prepared_endpoint": 3154.7906666666668,
+        "sweep": 3279.6006666666667
       },
       "arm_wins_vs_baseline": {
         "endpoint_major": 2,
-        "hybrid": 7,
-        "hybrid_weighted": 9,
+        "hybrid": 3,
+        "hybrid_weighted": 2,
         "occurrence_major": 1,
         "prepared_endpoint": 0,
-        "sweep": 8
+        "sweep": 1
       },
       "blocks": 9,
       "bootstrap_95": [
-        1.0049060037889945,
-        1.0729653283235114
+        0.9403947660026488,
+        0.9809679513159859
       ],
       "confirmation_block_ratios": [
-        1.0729653283235114,
-        1.0049060037889945,
-        1.0553046236960955,
-        1.031549653377417,
-        1.032598698636279,
-        0.9931281028035225,
-        1.0293690671024809,
-        0.9451669803838003,
-        1.120988038588409
+        0.9809679513159859,
+        1.2950258241296737,
+        0.6834458306483823,
+        0.9508236486219325,
+        0.9558909531069971,
+        0.9403947660026488,
+        0.9729824248673009,
+        0.9686723481956859,
+        0.9619435374347405
       ],
-      "paired_median_ratio": 1.031549653377417,
+      "paired_median_ratio": 0.9619435374347405,
       "screen_pass": false,
       "selected_baseline": "prepared_endpoint",
-      "selected_candidate": "hybrid",
+      "selected_candidate": "sweep",
       "validation_ns_per_call": {
-        "endpoint_major": 1766.9026666666666,
-        "hybrid": 1746.9426666666666,
-        "hybrid_weighted": 1769.6293333333333,
-        "occurrence_major": 2439.35,
-        "prepared_endpoint": 1713.7546666666667,
-        "sweep": 1809.6833333333334
+        "endpoint_major": 4204.663333333333,
+        "hybrid": 3981.248,
+        "hybrid_weighted": 4115.791333333334,
+        "occurrence_major": 4735.475333333334,
+        "prepared_endpoint": 4116.886,
+        "sweep": 3937.246
       },
-      "wins": 7
+      "wins": 1
     }
   },
   "repeats": 9,
