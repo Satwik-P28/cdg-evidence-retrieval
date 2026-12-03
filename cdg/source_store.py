@@ -2,14 +2,18 @@
 
 Layout::
 
-    CDGSRC1\n
+    CDGSRC1\\n
     repeat: 0x01 | sha256(payload) (32 raw bytes) | uvarint length | payload
 
 Identical payloads are stored once.  Every read re-hashes the bytes, so a
-truncated, reordered or locally edited pack is detected instead of being
-returned as if it were evidence.  Opening a pack with a truncated trailing
-record raises :class:`~cdg.errors.CorruptionError`: the store does not silently
-drop an interrupted write.
+reordered or locally edited pack is detected instead of being returned as if it
+were evidence.
+
+An interrupted append can leave a *trailing* partial record.  A writable open
+truncates it back to the last complete record; a read-only open ignores it, so
+an unpublished failed write cannot make otherwise valid committed generations
+unreadable.  A complete record with a wrong digest, a duplicate digest, or a
+missing digest that the manifest references is still a hard corruption error.
 """
 
 from __future__ import annotations
@@ -32,9 +36,11 @@ def sha256_hex(data: bytes) -> str:
 class SourceStore:
     """Deduplicating, verifying blob store for exact source bytes."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, *, writable: bool = False):
         self.path = Path(path)
+        self.writable = bool(writable)
         self._index: dict[str, tuple[int, int]] = {}
+        self._valid_end = len(MAGIC)
         if self.path.exists():
             self._load()
         else:
@@ -52,9 +58,12 @@ class SourceStore:
             raise CorruptionError("source store: bad magic")
         offset = len(MAGIC)
         index: dict[str, tuple[int, int]] = {}
+        trailing = 0
         while offset < len(data):
+            record_start = offset
             if len(data) - offset < 33:
-                raise CorruptionError("source store: truncated record header")
+                trailing = len(data) - offset
+                break
             if data[offset] != RECORD:
                 raise CorruptionError("source store: unknown record tag")
             offset += 1
@@ -63,9 +72,15 @@ class SourceStore:
             try:
                 length, offset = read_uvarint(data, offset)
             except CorruptionError as exc:
+                # A malformed length in the final bytes is treated as an
+                # interrupted append, not as a corrupted committed record.
+                if record_start + 33 <= len(data) and len(data) - record_start < 64:
+                    trailing = len(data) - record_start
+                    break
                 raise CorruptionError(f"source store: {exc}") from exc
             if offset + length > len(data):
-                raise CorruptionError("source store: truncated payload")
+                trailing = len(data) - record_start
+                break
             payload = data[offset : offset + length]
             if sha256_hex(payload) != digest:
                 raise CorruptionError("source store: payload digest mismatch")
@@ -73,13 +88,29 @@ class SourceStore:
                 raise CorruptionError("source store: duplicate record for one digest")
             index[digest] = (offset, length)
             offset += length
+            self._valid_end = offset
+        if trailing:
+            if not self.writable:
+                # Keep the committed prefix readable; the incomplete record is
+                # not in the index and can never be served as evidence.
+                pass
+            else:
+                self._truncate(self._valid_end)
         self._index = index
+
+    def _truncate(self, size: int) -> None:
+        with open(self.path, "r+b") as handle:
+            handle.truncate(size)
+            handle.flush()
+            os.fsync(handle.fileno())
 
     # ------------------------------------------------------------- mutation
 
     def put(self, payload: bytes) -> str:
-        if not isinstance(payload, (bytes, bytearray, memoryview)):
-            raise TypeError("source payload must be bytes-like")
+        if not self.path.exists():
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.path, "wb") as handle:
+                handle.write(MAGIC)
         data = bytes(payload)
         digest = sha256_hex(data)
         if digest in self._index:
@@ -100,6 +131,7 @@ class SourceStore:
             os.fsync(handle.fileno())
         start = self.path.stat().st_size - len(data)
         self._index[digest] = (start, len(data))
+        self._valid_end = self.path.stat().st_size
         return digest
 
     # ------------------------------------------------------------- reads

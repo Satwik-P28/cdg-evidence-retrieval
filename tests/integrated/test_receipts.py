@@ -13,6 +13,7 @@ from cdg import Engine, Scope
 from cdg.errors import (
     CorruptionError,
     ReceiptVerificationError,
+    SchemaError,
     StaleEvidenceError,
     UnsupportedOperation,
 )
@@ -231,6 +232,52 @@ class ReceiptTests(unittest.TestCase):
             reader.count_phrase("a a", Scope.active(), receipt=True)
         reader.close()
         self.engine = Engine(self.root, write=False)
+
+    def test_reordered_entries_remain_valid(self):
+        result = self.issue("a", Scope.all_history())
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["results"] = list(reversed(body["results"]))
+        body["total_count"] = sum(entry["count"] for entry in body["results"])
+        reordered = self._forge(body)
+        self.assertTrue(self.engine.verify_receipt(reordered["receipt_id"])["verified"])
+
+    def test_tokenizer_fingerprint_mismatch_is_rejected(self):
+        result = self.issue()
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["tokenizer"] = "not-this-tokenizer"
+        forged = self._forge(body)
+        with self.assertRaises(SchemaError):
+            self.engine.verify_receipt(forged["receipt_id"])
+
+    def test_wrong_generation_vocabulary_identity_is_rejected(self):
+        result = self.issue()
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["vocab_sha256"] = "e" * 64
+        forged = self._forge(body)
+        with self.assertRaises(StaleEvidenceError):
+            self.engine.verify_receipt(forged["receipt_id"])
+
+    def test_invalid_generation_reference_is_rejected(self):
+        result = self.issue()
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["generation"] = 999
+        body["scope"] = {"kind": "active", "generation": 999}
+        forged = self._forge(body)
+        with self.assertRaises((ReceiptVerificationError, StaleEvidenceError)):
+            self.engine.verify_receipt(forged["receipt_id"])
+
+    def test_incorrect_range_scope_boundary_is_rejected(self):
+        result = self.issue("a", Scope.revision_range(0, 2))
+        stored = deepcopy(self.engine._receipt_log.get(result.receipt_id))
+        body = deepcopy(stored["body"])
+        body["scope"]["end_seq"] = 1
+        forged = self._forge(body)
+        with self.assertRaises(ReceiptVerificationError):
+            self.engine.verify_receipt(forged["receipt_id"])
 
     def test_receipt_bytes_are_canonical(self):
         result = self.issue()

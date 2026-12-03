@@ -101,6 +101,7 @@ from .temporal import SharedIndex
 ENGINE_FORMAT = "cdg-engine/1"
 MANIFEST = "manifest.json"
 VOCAB = "vocab.bin"
+VOCAB_DIR = "vocab"
 SOURCES = "sources.pack"
 FRAMES = "frames"
 SHARED = "shared"
@@ -221,7 +222,8 @@ class Engine:
         if manifest_path.exists():
             self._load()
             self._receipt_log = ReceiptLog(self.root / RECEIPTS)
-            self._sources = SourceStore(self.root / SOURCES)
+            self._sources = SourceStore(self.root / SOURCES, writable=self.write)
+            self._check_source_references()
             if self.write:
                 self._acquire_writer_lock()
         else:
@@ -248,7 +250,7 @@ class Engine:
             ]
             self._current_generation = 0
             self._receipt_log = ReceiptLog(self.root / RECEIPTS)
-            self._sources = SourceStore(self.root / SOURCES)
+            self._sources = SourceStore(self.root / SOURCES, writable=True)
             self._write_vocab()
             self._write_manifest()
 
@@ -278,12 +280,12 @@ class Engine:
         # Frame checkpoints are a property of the store, fixed at creation.
         self._frame_block_size = block_size
         self._limits = Limits(**manifest["limits"])
-        self._vocab_list = list(
-            decode_vocab(
-                (self.root / VOCAB).read_bytes(),
-                expected_sha256=manifest["vocab"]["sha256"],
-            )
-        )
+        # Immutable, content-addressed vocabulary snapshots are authoritative;
+        # the single vocab.bin file is only a legacy fallback for stores built
+        # before snapshots existed.  A crash after writing a new snapshot but
+        # before publishing the manifest therefore leaves the old generation
+        # readable through the old snapshot.
+        self._vocab_list = list(decode_vocab(self._read_vocab(manifest["vocab"]["sha256"])))
         if len(self._vocab_list) != manifest["vocab"]["count"]:
             raise CorruptionError("vocabulary count disagrees with the manifest")
         self._vocab_index = {token: index for index, token in enumerate(self._vocab_list)}
@@ -365,6 +367,18 @@ class Engine:
                 raise CorruptionError(f"generation {record['gid']} active map is inconsistent")
         self._check_references()
 
+    def _check_source_references(self) -> None:
+        # Every committed revision must have its source payload present.  An
+        # unreferenced trailing record may be an interrupted write, but a
+        # committed reference is never silently dropped.
+        for record in self._records.values():
+            if record["deleted"]:
+                continue
+            if record["source_sha256"] not in self._sources:
+                raise CorruptionError(
+                    f"committed source {record['source_sha256']} is missing from the store"
+                )
+
     def _check_references(self) -> None:
         for document_id, document in self._documents.items():
             reference = document["reference"]
@@ -378,6 +392,7 @@ class Engine:
             first = self._first_live_revision(document_id)
             if first is None or first["revision_id"] != reference:
                 raise CorruptionError(f"document {document_id!r} reference is not its first live revision")
+
 
     # ------------------------------------------------------------- manifest
 
@@ -455,10 +470,30 @@ class Engine:
             return hashlib.sha256(encode_vocab(self._vocab_list)).hexdigest()
         return self._vocab_digest_cache
 
+    def _vocab_snapshot_path(self, digest: str) -> Path:
+        return self.root / VOCAB_DIR / f"{digest}.bin"
+
+    def _read_vocab(self, digest: str) -> bytes:
+        candidates = (self._vocab_snapshot_path(digest), self.root / VOCAB)
+        for path in candidates:
+            if path.exists():
+                blob = path.read_bytes()
+                if sha256_hex(blob) == digest:
+                    return blob
+        raise CorruptionError(
+            f"vocabulary snapshot {digest} is missing or does not match its digest"
+        )
+
     def _write_vocab(self) -> None:
         blob = encode_vocab(self._vocab_list)
-        _atomic_write(self.root / VOCAB, blob)
-        self._vocab_digest_cache = hashlib.sha256(blob).hexdigest()
+        digest = hashlib.sha256(blob).hexdigest()
+        snapshot = self._vocab_snapshot_path(digest)
+        if snapshot.exists():
+            if sha256_hex(snapshot.read_bytes()) != digest:
+                raise CorruptionError("existing vocabulary snapshot does not match its name")
+        else:
+            _atomic_write(snapshot, blob)
+        self._vocab_digest_cache = digest
         self._vocab_dirty = False
 
     # ------------------------------------------------------------- locking
@@ -467,9 +502,12 @@ class Engine:
         handle = open(self.root / LOCK, "a+b")
         try:
             import fcntl
-        except ImportError:  # pragma: no cover - non-POSIX
-            self._lock_handle = handle
-            return
+        except ImportError as exc:  # pragma: no cover - non-POSIX
+            handle.close()
+            raise StorageError(
+                "writable engines require POSIX fcntl locking; refusing to allow "
+                "concurrent writers on this platform"
+            ) from exc
         try:
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
@@ -1235,11 +1273,20 @@ class Engine:
             if _shared_path(self.root, digest).exists()
         )
         manifest_bytes = (self.root / MANIFEST).stat().st_size
-        vocab_bytes = (self.root / VOCAB).stat().st_size
+        snapshot_bytes = self._directory_bytes(self.root / VOCAB_DIR)
+        legacy_vocab = self.root / VOCAB
+        legacy_vocab_bytes = legacy_vocab.stat().st_size if legacy_vocab.exists() else 0
+        vocabulary_bytes = snapshot_bytes + legacy_vocab_bytes
+        live_vocab_digest = self._generations[self._current_generation]["vocab_sha256"]
+        live_snapshot = self._vocab_snapshot_path(live_vocab_digest)
+        vocab_live_bytes = (
+            live_snapshot.stat().st_size if live_snapshot.exists() else legacy_vocab_bytes
+        )
         lock_bytes = (self.root / LOCK).stat().st_size if (self.root / LOCK).exists() else 0
         components = {
             "manifest": manifest_bytes,
-            "vocabulary": vocab_bytes,
+            "vocabulary": vocab_live_bytes,
+            "vocab_snapshots": vocabulary_bytes,
             "sources_pack": self._sources.bytes,
             "frames": frames_bytes,
             "shared": shared_bytes,
@@ -1248,8 +1295,8 @@ class Engine:
             "orphan_frames": frames_bytes - live_frame_bytes,
             "orphan_shared": shared_bytes - live_shared_bytes,
         }
-        serialized = vocab_bytes + live_frame_bytes + live_shared_bytes
-        durable = manifest_bytes + vocab_bytes + self._sources.bytes + frames_bytes
+        serialized = vocab_live_bytes + live_frame_bytes + live_shared_bytes
+        durable = manifest_bytes + vocabulary_bytes + self._sources.bytes + frames_bytes
         durable += shared_bytes + self._receipt_log.bytes + lock_bytes
         live = [record for record in self._records.values() if not record["deleted"]]
         active_tokens = sum(

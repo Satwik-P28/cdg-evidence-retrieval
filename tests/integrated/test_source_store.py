@@ -55,13 +55,21 @@ class SourceStoreTests(unittest.TestCase):
         with self.assertRaises(CorruptionError):
             SourceStore(self.path)
 
-    def test_truncated_record_is_detected(self):
+    def test_truncated_trailing_record_is_ignored_then_repaired(self):
         store = SourceStore(self.path)
-        store.put(b"abcdefghij")
+        digest = store.put(b"abcdefghij")
         raw = self.path.read_bytes()
         self.path.write_bytes(raw[:-4])
+        reader = SourceStore(self.path, writable=False)
+        self.assertEqual(reader.blob_count, 0)
+        self.assertNotIn(digest, reader)
         with self.assertRaises(CorruptionError):
-            SourceStore(self.path)
+            reader.get(digest)
+        writer = SourceStore(self.path, writable=True)
+        self.assertEqual(writer.blob_count, 0)
+        self.assertEqual(self.path.read_bytes(), raw[: len(b"CDGSRC1\n")])
+        writer.put(b"abcdefghij")
+        self.assertEqual(writer.get(digest), b"abcdefghij")
 
     def test_bad_magic(self):
         self.path.write_bytes(b"NOTTHESTORE")
