@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/subtree_projection_experiment.py'
+      - 'scripts/benchmark_interned_projection.py'
       - '.github/workflows/subtree-projection-oracle.yml'
   workflow_dispatch:
 permissions:
@@ -43,7 +44,11 @@ jobs:
           assert rows[-1]["queries"] > 0
           assert rows[-1]["threshold_met"] is True, "operation-count hypothesis not supported"
           PY
-          sha256sum evidence/*.jsonl evidence/*.txt > evidence/SHA256SUMS
+      - name: Measure full-cost interning with independent scalar oracle and paired blocks
+        run: |
+          set -euo pipefail
+          python workflow-source/scripts/benchmark_interned_projection.py --engine experiments/round-292/engine.py --out evidence/interning-benchmark.json
+          sha256sum evidence/*.jsonl evidence/*.txt evidence/*.json > evidence/SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
