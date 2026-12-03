@@ -4,6 +4,7 @@ on:
     paths:
       - 'scripts/subtree_projection_experiment.py'
       - 'scripts/benchmark_interned_projection.py'
+      - 'scripts/benchmark_projection_prospective.py'
       - '.github/workflows/subtree-projection-oracle.yml'
   workflow_dispatch:
 permissions:
@@ -56,6 +57,10 @@ jobs:
         run: |
           set -euo pipefail
           python workflow-source/scripts/benchmark_interned_projection.py --engine experiments/round-292/engine.py --out evidence/interning-benchmark.json
+      - name: Fresh deeper-expression test against prepared exact baseline
+        run: |
+          set -euo pipefail
+          python workflow-source/scripts/benchmark_projection_prospective.py --engine experiments/round-292/engine.py --out evidence/prospective.json
           sha256sum evidence/*.jsonl evidence/*.txt evidence/*.json > evidence/SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
