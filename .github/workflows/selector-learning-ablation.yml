@@ -1,7 +1,12 @@
-name: CDG matched budget cross batch learning ablation
+name: CDG selector learning and planted recovery
 on:
   pull_request:
-    paths: ['scripts/selector_learning_ablation.py', '.github/workflows/selector-learning-ablation.yml']
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['scripts/selector_learning_ablation.py', 'scripts/selector_planted_recovery.py', '.github/workflows/selector-learning-ablation.yml']
+  push:
+    branches: [research/outcome-conditioned-selector-ablation-20261203]
+    paths: ['scripts/selector_learning_ablation.py', 'scripts/selector_planted_recovery.py', '.github/workflows/selector-learning-ablation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +35,7 @@ jobs:
           test "$(git rev-parse HEAD)" = 013a618e28d63f3b575c23d73d852614e2eb78ba
           mkdir -p evidence
           python workflow-source/scripts/selector_learning_ablation.py --engine experiments/round-292/engine.py --out evidence | tee evidence/run.log
+          python workflow-source/scripts/selector_planted_recovery.py --engine experiments/round-292/engine.py --out evidence/recovery.json | tee evidence/recovery.log
           git -C workflow-source rev-parse HEAD > evidence/execution.txt
           python -m pip freeze --all > evidence/dependencies.txt
           sha256sum evidence/* > "$RUNNER_TEMP/SHA256SUMS"
