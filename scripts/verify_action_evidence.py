@@ -104,7 +104,7 @@ def controls():
     require(bind(s,run,job,art)=="c"*64,"positive metadata fixture failed")
     mutations=[
         (0,"head","b"*40),(0,"run",11),(0,"job",12),(0,"artifact",13),(0,"workflow_id",14),
-        (1,"path",".github/workflows/other.yml"),(1,"head_sha","b"*40"),(1,"conclusion","failure"),
+        (1,"path",".github/workflows/other.yml"),(1,"head_sha","b"*40),(1,"conclusion","failure"),
         (1,"status","in_progress"),(1,"head_repository",dict(full_name="other/repo",id=10)),
         (2,"run_id",11),(2,"name","other"),(2,"conclusion","skipped"),(2,"steps",[]),
         (2,"steps",[dict(name="evaluate",status="completed",conclusion="skipped")]),
