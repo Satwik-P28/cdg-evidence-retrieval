@@ -1,8 +1,12 @@
 name: CDG bounded development selector discovery
 
 on:
+  # R292's modeled objective has an exact analytic optimum (merged PR #107).
+  # Retain one weekly legacy checkpoint renewal, not hourly discovery.
+  # Manual dispatch still supports historical reproduction; never reuse old
+  # holdout or interpret the maintenance run as a new scientific result.
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23 4 * * 1'
   workflow_dispatch:
   push:
     branches: [main]
