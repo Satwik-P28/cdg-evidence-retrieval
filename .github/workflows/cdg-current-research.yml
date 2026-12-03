@@ -4,9 +4,13 @@ on:
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cdg-current-research.yml'
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py', 'scripts/kernel_vector_selector_search.py']
+    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py', 'scripts/kernel_vector_selector_search.py', 'scripts/verify_selector_ledger.py']
 
 permissions:
   contents: read
@@ -61,7 +65,7 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          prior=$(gh api "repos/$REPO/actions/workflows/cdg-current-research.yml/runs?branch=main&status=success&per_page=30" --jq '.workflow_runs | map(select(.event == "schedule" or .event == "workflow_dispatch")) | .[].id')
+          prior=$(gh api "repos/$REPO/actions/workflows/cdg-current-research.yml/runs?branch=main&status=success&per_page=30" --jq '.workflow_runs | map(select(.event == "schedule" or .event == "workflow_dispatch" or .event == "push")) | .[].id')
           mkdir -p run-output
           restored=''
           for run in $prior; do
@@ -71,6 +75,12 @@ jobs:
             if [ "$count" -gt 0 ]; then
               gh run download "$run" --repo "$REPO" -n cdg-cumulative-ledger -D run-output
               test -s run-output/history.sqlite
+              if [ -f run-output/ledger.sha256 ]; then
+                sha256sum --check run-output/ledger.sha256
+              else
+                echo '::warning::Legacy ledger without hash sidecar; validating committed contents before resealing.'
+              fi
+              python workflow-source/scripts/verify_selector_ledger.py run-output/history.sqlite run-output/history-summary.json
               restored="$run"
               printf '%s\n' "$run" > run-output/restored-run-id.txt
               break
@@ -162,17 +172,32 @@ jobs:
                               "repeated_evaluations_within_run":meta["ledger_rows"]-distinct_this_run,
                               "new_candidate_fraction":new_candidates/max(1,meta["ledger_rows"]),
                               "scope":"new syntactic candidate identities, not new scientific discoveries"}
-              (p/"yield.json").write_text(json.dumps(yield_report,sort_keys=True)+"\n")
-              print(json.dumps(yield_report,sort_keys=True))
-              print(json.dumps(stats,sort_keys=True))
-              (p/"history-summary.json").write_text(json.dumps(stats,sort_keys=True)+"\n")
+          # Reopen after the write transaction committed. Publish only committed counts.
+          with sqlite3.connect(p / "history.sqlite") as db:
+              committed = {k: db.execute("SELECT COUNT(*) FROM "+k).fetchone()[0] for k in ("runs","candidates","observations","evaluation_attempts")}
+              assert committed == stats
+              assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+              assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+          for name, value in (("yield.json",yield_report),("history-summary.json",committed)):
+              tmp=p/(name+".tmp")
+              tmp.write_text(json.dumps(value,sort_keys=True)+"\n")
+              tmp.replace(p/name)
+          print(json.dumps(yield_report,sort_keys=True))
+          print(json.dumps(committed,sort_keys=True))
           PY
+      - name: Independently validate committed ledger and rollback controls
+        run: |
+          set -euo pipefail
+          python workflow-source/scripts/verify_selector_ledger.py --self-test
+          python workflow-source/scripts/verify_selector_ledger.py run-output/history.sqlite run-output/history-summary.json
+          sha256sum run-output/history.sqlite run-output/history-summary.json > run-output/ledger.sha256
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cdg-cumulative-ledger
           path: |
             run-output/history.sqlite
             run-output/history-summary.json
+            run-output/ledger.sha256
           retention-days: 30
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
