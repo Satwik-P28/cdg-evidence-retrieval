@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import random
 import subprocess
 from dataclasses import dataclass
@@ -210,6 +211,81 @@ def git_corpus(
     )
 
 
+def bips_corpus(max_revisions: int = 8) -> Corpus:
+    """Bounded external family: Bitcoin Improvement Proposals.
+
+    The clone is not committed to this repository.  Acquire it with:
+
+        git clone --filter=blob:limit=200k --depth 40 \
+            https://github.com/bitcoin/bips .scratch-pinned/bips
+        git -C .scratch-pinned/bips fetch --deepen=400 --filter=blob:limit=200k origin master
+
+    and set ``CDG_BIPS_REPO`` to override the default path.  Only proposal
+    text is read; license terms are those of the upstream repository.
+    """
+    repo = Path(os.environ.get("CDG_BIPS_REPO", ROOT / ".scratch-pinned" / "bips"))
+    if not repo.exists():
+        raise RuntimeError(f"bips clone not found at {repo}; see corpus.bips_corpus")
+    head = subprocess.run(
+        ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    paths = (
+        "bip-0001.mediawiki",
+        "bip-0002.mediawiki",
+        "bip-0016.mediawiki",
+        "bip-0141.mediawiki",
+    )
+    revisions: list[Revision] = []
+    provenance: dict = {
+        "kind": "external_git",
+        "family": "bitcoin/bips",
+        "repository": "https://github.com/bitcoin/bips",
+        "base_commit": head,
+        "license": "upstream repository terms; sources not redistributed",
+        "files": {},
+    }
+    for path in paths:
+        log = subprocess.run(
+            ["git", "-C", str(repo), "log", "--format=%H", "--", path],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.splitlines()
+        commits = [line for line in log if line.strip()][:max_revisions]
+        commits.reverse()
+        file_entries = []
+        for commit in commits:
+            blob = subprocess.run(
+                ["git", "-C", str(repo), "show", f"{commit}:{path}"],
+                capture_output=True,
+            )
+            if blob.returncode != 0 or len(blob.stdout) > MAX_DOCUMENT_BYTES:
+                continue
+            revision = _revision(path, commit[:12], blob.stdout)
+            revisions.append(revision)
+            file_entries.append(
+                {
+                    "commit": commit,
+                    "revision_id": revision.revision_id,
+                    "sha256": revision.digest,
+                    "bytes": len(blob.stdout),
+                    "tokens": len(revision.tokens),
+                }
+            )
+        if file_entries:
+            provenance["files"][path] = file_entries
+    if not revisions:
+        raise RuntimeError("no BIP history available; check the clone")
+    active = _active_keys(revisions)
+    return Corpus(
+        name="bips",
+        revisions=tuple(revisions),
+        active=active,
+        queries=_queries(revisions, active, 20261203),
+        provenance=provenance,
+    )
+
+
 def fixture_corpus() -> Corpus:
     path = ROOT / "fixtures" / "demo.jsonl"
     revisions: list[Revision] = []
@@ -233,6 +309,8 @@ def fixture_corpus() -> Corpus:
 def load(name: str) -> Corpus:
     if name == "real_git":
         return git_corpus()
+    if name == "bips":
+        return bips_corpus()
     if name == "fixture":
         return fixture_corpus()
     if name.startswith("synthetic_"):

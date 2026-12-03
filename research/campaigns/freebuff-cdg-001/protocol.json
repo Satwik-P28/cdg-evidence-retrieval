@@ -31,13 +31,13 @@
       "id": "H1",
       "statement": "A shared-reference representation with exact corrections reduces complete durable bytes by at least 20% versus full positional postings on high-redundancy histories, and versus native FTS5, while query latency stays within 1.5x of the full positional engine.",
       "status": "rejected",
-      "reason": "Storage target met on the real corpus (28.6% below cdg_positional, 20.7% below FTS5) and on synthetic append/replace histories, but count latency is 36-47x slower than FTS5/gap cursor and the compact representation does not serve spans."
+      "reason": "Storage target met on the real corpus (28.6% below cdg_positional, 20.7% below FTS5) and on synthetic append/replace histories, but count latency is 35-50x slower than FTS5/gap cursor and the compact representation does not serve spans."
     },
     {
       "id": "H2",
       "statement": "Prepared endpoint-major counting improves the prepare-and-query component by at least 1.10x paired median over the strongest alternative kernel, with at least 8/9 wins.",
       "status": "rejected",
-      "reason": "Paired medians were 0.979, 1.094 and 0.962 with 1, 8 and 1 wins out of 9 when row construction and preparation are charged. The count-only sub-regime passes (1.57x-2.31x, 9/9)."
+      "reason": "Paired medians were 0.985, 1.103 and 0.959 with 2, 9 and 0 wins out of 9 when row construction and preparation are charged; the screens disagree, so the reproduced screen fails. The count-only sub-regime passes (1.57x-2.27x, 9/9)."
     },
     {
       "id": "H3",

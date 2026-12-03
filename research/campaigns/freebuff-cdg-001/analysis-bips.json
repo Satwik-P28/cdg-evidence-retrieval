@@ -1,0 +1,1870 @@
+{
+  "all_screens_pass": false,
+  "analyses": [
+    {
+      "analysis": {
+        "answers_checked": 5400,
+        "blocks": 9,
+        "bootstrap_95": [
+          0.2857408821379254,
+          1.2284541836958638
+        ],
+        "build": {
+          "brute": {
+            "build_seconds": 0.0008627480001450749,
+            "build_seconds_probe": 0.0008400910001000739,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "manifest": 5339,
+                "source_pack": 694425
+              },
+              "durable_bytes": 699764,
+              "serialized_index_bytes": null
+            }
+          },
+          "cdg_checkpoint": {
+            "build_seconds": 0.40053808399989066,
+            "build_seconds_probe": 0.4022973640003329,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "frames": 417476,
+                "lock": 0,
+                "manifest": 10574,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 0,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1139565,
+              "resident_bytes_estimate": 168527,
+              "serialized_index_bytes": 433414
+            }
+          },
+          "cdg_positional": {
+            "build_seconds": 0.40632720299981884,
+            "build_seconds_probe": 0.40330781700049556,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "frames": 416728,
+                "lock": 0,
+                "manifest": 10573,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 0,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1138816,
+              "resident_bytes_estimate": 168527,
+              "serialized_index_bytes": 432666
+            }
+          },
+          "cdg_shared": {
+            "build_seconds": 0.9835715439994601,
+            "build_seconds_probe": 0.9448334720000275,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "frames": 416728,
+                "lock": 0,
+                "manifest": 12308,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 3481,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1144032,
+              "resident_bytes_estimate": 765103,
+              "serialized_index_bytes": 436147
+            }
+          },
+          "cdg_shared_compact": {
+            "build_seconds": 0.5130107839995617,
+            "build_seconds_probe": 0.49966421099998115,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "manifest": 5339,
+                "reference_frames": 54759,
+                "shared_indexes": 3896,
+                "source_pack": 694425,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 774357,
+              "serialized_index_bytes": 74593,
+              "serves_spans": false
+            }
+          },
+          "fts5_native": {
+            "build_seconds": 0.01676064699950075,
+            "build_seconds_probe": 0.02436400999977195,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "sqlite": 987136
+              },
+              "durable_bytes": 987136,
+              "serialized_index_bytes": null,
+              "tokenizer": "unicode61 tokenchars '_'"
+            }
+          },
+          "git_pack": {
+            "build_seconds": 0.2422055699998964,
+            "build_seconds_probe": 0.23830301499947382,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "git_dir": 124103
+              },
+              "durable_bytes": 124103,
+              "serialized_index_bytes": null
+            }
+          },
+          "plain_positional": {
+            "build_seconds": 0.16931067900077323,
+            "build_seconds_probe": 0.16843935700035217,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "sqlite": 11563008
+              },
+              "durable_bytes": 11563008,
+              "serialized_index_bytes": null
+            }
+          },
+          "r300_gap": {
+            "build_seconds": 0.15937114799999108,
+            "build_seconds_probe": 0.15891023600033805,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "components": {
+                "gap_bodies": 244941,
+                "manifest": 5339,
+                "source_pack": 694425
+              },
+              "durable_bytes": 944705,
+              "serialized_index_bytes": null
+            }
+          },
+          "zstd_archive": {
+            "build_seconds": 0.14073755700064794,
+            "build_seconds_probe": 0.14390119300060178,
+            "peak_rss_kb": 65204,
+            "storage": {
+              "codec": "lzma",
+              "components": {
+                "archive": 240672,
+                "manifest": 6367
+              },
+              "durable_bytes": 247039,
+              "serialized_index_bytes": null
+            }
+          }
+        },
+        "candidate_serves_spans": true,
+        "confirmation_block_ratios": [
+          0.03718344728844286,
+          1.1621650972341615,
+          1.2284541836958638,
+          1.0998935219905246,
+          1.150920429490274,
+          1.1878803081305023,
+          1.1534915968865835,
+          1.3098024105207835,
+          0.2857408821379254
+        ],
+        "corpus": {
+          "active": 4,
+          "documents": 4,
+          "name": "bips",
+          "provenance": {
+            "base_commit": "78255e0eb44953ad8d2541b87e0e492a10b63e09",
+            "family": "bitcoin/bips",
+            "files": {
+              "bip-0001.mediawiki": [
+                {
+                  "bytes": 16571,
+                  "commit": "468e9759ba3ab9b58d1cadd300b92f5bd43727dc",
+                  "revision_id": "468e9759ba3a",
+                  "sha256": "ada5190dfba936448071bb09c52eefd2fff12177c6484d15b02d90591a6b0f8c",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16569,
+                  "commit": "66defbdc03ad64ccddfd373e1c59af9a41ab990f",
+                  "revision_id": "66defbdc03ad",
+                  "sha256": "472867c70743df283b07fa98bea8bf10d2a4b4a985f5cf6d4f2546abdf4a5d9c",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16576,
+                  "commit": "ff1f3b36f8a535930ddaa76733fe628739372f70",
+                  "revision_id": "ff1f3b36f8a5",
+                  "sha256": "a00a73d4ae5981f21a0a86bc5447e606c594f46053963370b9030085bddd6ef9",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16468,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "52b6705b71b34b220c65f05ee856957263285c9b80d3589d78d329054718c32a",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16469,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "66eaef29a392ab859e85a0c48577dbfdbad4da0a4761608521d688afaf9835ac",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16470,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "8e9102f901ffd51edf6b2c848cf5fb8bc83a26204dd5b8f53c52b6979817b21d",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16470,
+                  "commit": "b3a069464a8879dd858c392a788c9d19a9f7a075",
+                  "revision_id": "b3a069464a88",
+                  "sha256": "d3fef5912e1e2409180de0db24884bf5e107c21f56e181c8f3a287c6e68cfb7f",
+                  "tokens": 2666
+                },
+                {
+                  "bytes": 16562,
+                  "commit": "92d5ce5684960f6fe86235a325e294463a778eb5",
+                  "revision_id": "92d5ce568496",
+                  "sha256": "4c3165d7b17bdea9c8461d22fe8f5a13e7528c696a04dcc41f6aeedab35a4c41",
+                  "tokens": 2680
+                }
+              ],
+              "bip-0002.mediawiki": [
+                {
+                  "bytes": 35195,
+                  "commit": "ff1f3b36f8a535930ddaa76733fe628739372f70",
+                  "revision_id": "ff1f3b36f8a5",
+                  "sha256": "f2ff119b8000513df28a6f1ec98734ea8f26f82f6ae4ef7d520289841e418352",
+                  "tokens": 5731
+                },
+                {
+                  "bytes": 35087,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "01225c15a2a9a07d078945be487bd1a003751c6a339f0b610fe7dd83f2609f52",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35088,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "bdc6220485ca62e0cb5fa814ea9a15cb5291393f0da56e37924067651793fca0",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35089,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "2776e121d3c4097a8c3b1322dc37566b7e5c430c0dde15a7e9ac2d63db10e741",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35081,
+                  "commit": "2885f13d3f37890e328683166dbcbc60b488d13a",
+                  "revision_id": "2885f13d3f37",
+                  "sha256": "1e005f43e35178fb1f342169ee888c37c5de2ef5bd092db4498f6b55d2ea2121",
+                  "tokens": 5716
+                },
+                {
+                  "bytes": 35092,
+                  "commit": "764409cb37d22c9b017d60c96aa296dc6ab4bf90",
+                  "revision_id": "764409cb37d2",
+                  "sha256": "76ec9fb28654c221807cae799dcc78793717c2ec03fd95652d6fdc0fdc2c4c17",
+                  "tokens": 5722
+                },
+                {
+                  "bytes": 35098,
+                  "commit": "8586c32fa26de94b6a8a91b30a9e3d93f8ee0555",
+                  "revision_id": "8586c32fa26d",
+                  "sha256": "e3a15639c1f3e27d06d0faf64e74450f73d470e59a176aa4839e12ceb0a25f01",
+                  "tokens": 5724
+                },
+                {
+                  "bytes": 35098,
+                  "commit": "b3a069464a8879dd858c392a788c9d19a9f7a075",
+                  "revision_id": "b3a069464a88",
+                  "sha256": "0cd7bfaed9285cd0a84eba504ddcadbeac7aa33c7318dae35418dbce40e00c66",
+                  "tokens": 5724
+                }
+              ],
+              "bip-0016.mediawiki": [
+                {
+                  "bytes": 8849,
+                  "commit": "18f43a6b2a8423850c2cac617fa3053faf420007",
+                  "revision_id": "18f43a6b2a84",
+                  "sha256": "237cb9933671ccf476469e797f74e67e19ee997b15af2e6eaa3361841ab04f9e",
+                  "tokens": 1340
+                },
+                {
+                  "bytes": 8892,
+                  "commit": "0d77964a6b458f55dd8566295a0dd15179a44d9d",
+                  "revision_id": "0d77964a6b45",
+                  "sha256": "4ae0a2513104df10ffaa8d4021dbb196196c911126409cf9bcce9effe597d611",
+                  "tokens": 1346
+                },
+                {
+                  "bytes": 8900,
+                  "commit": "5d06b3b976753e397d6b4b8de52a4977bae42722",
+                  "revision_id": "5d06b3b97675",
+                  "sha256": "ed7d135c2808ad1ae64f078b47b527379b79fe58cbb604feeb381e206c59fbcf",
+                  "tokens": 1347
+                },
+                {
+                  "bytes": 8903,
+                  "commit": "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+                  "revision_id": "5d3ceb37734f",
+                  "sha256": "4691984adb9dcc302c8f6d49c7ec140c86d8166ec37bb8103776a581b7ce9f74",
+                  "tokens": 1347
+                },
+                {
+                  "bytes": 8901,
+                  "commit": "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+                  "revision_id": "a233bde4af52",
+                  "sha256": "58cea576d7cd70764ffb07ee53689d163a358696df1db8b4c6a9a64b06ace17e",
+                  "tokens": 1346
+                },
+                {
+                  "bytes": 8793,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "0c982f4dc15159230c0a76e2dd9617c0c87aacd2266454be53bcffb63b49ba6e",
+                  "tokens": 1330
+                },
+                {
+                  "bytes": 8794,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "1b71260eb65803176952c841b07eb67a9828e59e5fa38f2e62877b78e1f3a7ce",
+                  "tokens": 1330
+                },
+                {
+                  "bytes": 8795,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "9f89c0731bd718ae084802c897c95eb6f85ed2730d01fbc3233ee963b4679feb",
+                  "tokens": 1330
+                }
+              ],
+              "bip-0141.mediawiki": [
+                {
+                  "bytes": 25992,
+                  "commit": "979ee894b8a4a2e9bd7c07093273588f0cd241d6",
+                  "revision_id": "979ee894b8a4",
+                  "sha256": "ee0b380fa626512e6cf85a68b2fbaac0fc365b15cbca8bd7e082b0ceae731db0",
+                  "tokens": 4064
+                },
+                {
+                  "bytes": 26431,
+                  "commit": "50e750a882f525cc9a297b75ca35682f3deb1f95",
+                  "revision_id": "50e750a882f5",
+                  "sha256": "034b0b9dcbd7cf4aed2ecdb2ec88bfb944e20f9255f96701f34f62537f4abb9c",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26417,
+                  "commit": "9a56d3544eac1f949a747c251810f7a440d63fb9",
+                  "revision_id": "9a56d3544eac",
+                  "sha256": "8324424d92d24f0c2f4fdb70ba72f4f9dc371305ef16911621daef65c4e795fd",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26420,
+                  "commit": "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+                  "revision_id": "5d3ceb37734f",
+                  "sha256": "baeb55d8593de5be51eeb598ec2fbf8e258849477d92bea2cc5eacd7ec8be0cd",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26418,
+                  "commit": "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+                  "revision_id": "a233bde4af52",
+                  "sha256": "bd3072f639cc52e71c7cfa374a9a80f7f77c5b90a48555570260fcb2afa54ddf",
+                  "tokens": 4135
+                },
+                {
+                  "bytes": 26310,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "0e24bb74934a3856d5b511745a3c2b14aa773292d34e0beb09feededcc5f5ffd",
+                  "tokens": 4119
+                },
+                {
+                  "bytes": 26313,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "11581f87582ffbd15fd9912805d0d32e06e75029938d976cd40e2be66cd9349f",
+                  "tokens": 4119
+                },
+                {
+                  "bytes": 26314,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "d72409335872a32494f75e7547589abf4b3b23b6beebe6bc6999c7a84b135e2c",
+                  "tokens": 4119
+                }
+              ]
+            },
+            "kind": "external_git",
+            "license": "upstream repository terms; sources not redistributed",
+            "repository": "https://github.com/bitcoin/bips"
+          },
+          "queries": 60,
+          "revisions": 32,
+          "source_bytes": 694425,
+          "tokens": 110808
+        },
+        "environment": {
+          "cpu_count": 2,
+          "git": "git version 2.43.0",
+          "machine": "x86_64",
+          "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "sqlite": "3.45.1",
+          "zstandard": "no"
+        },
+        "feature_note": "candidate and selected baseline both return exact counts; span service differs by arm as documented",
+        "paired_median_ratio": 1.1534915968865835,
+        "percentiles_ns": {
+          "brute": {
+            "p50": 25815488,
+            "p95": 29182675,
+            "p99": 34285518
+          },
+          "cdg_checkpoint": {
+            "p50": 21376,
+            "p95": 53482,
+            "p99": 66259
+          },
+          "cdg_positional": {
+            "p50": 20505,
+            "p95": 40986,
+            "p99": 62777
+          },
+          "cdg_shared": {
+            "p50": 173305,
+            "p95": 249862,
+            "p99": 294322
+          },
+          "cdg_shared_compact": {
+            "p50": 149429,
+            "p95": 228553,
+            "p99": 270366
+          },
+          "fts5_native": {
+            "p50": 24335,
+            "p95": 47469,
+            "p99": 78375
+          },
+          "git_pack": {
+            "p50": 30228670,
+            "p95": 34250214,
+            "p99": 39842952
+          },
+          "plain_positional": {
+            "p50": 290464,
+            "p95": 1346373,
+            "p99": 1867986
+          },
+          "r300_gap": {
+            "p50": 38013,
+            "p95": 97271,
+            "p99": 379242
+          },
+          "zstd_archive": {
+            "p50": 27177792,
+            "p95": 30376157,
+            "p99": 34215517
+          }
+        },
+        "protocol_sha256": "a5357ab0b0e58e0c2c08e62f34698a85d1993512400b141cb386a6987031c01c",
+        "reference_arms": {
+          "brute": {
+            "block_median_ns": 1582772610,
+            "durable_bytes": 699764
+          },
+          "git_pack": {
+            "block_median_ns": 1826948423,
+            "durable_bytes": 124103
+          },
+          "zstd_archive": {
+            "block_median_ns": 1648226301,
+            "durable_bytes": 247039
+          }
+        },
+        "screen_pass": false,
+        "screen_rule": {
+          "blocks": 9,
+          "min_median_ratio": 1.1,
+          "min_wins": 8
+        },
+        "selected_baseline": "fts5_native",
+        "selected_candidate": "cdg_positional",
+        "storage": {
+          "baseline": {
+            "components": {
+              "sqlite": 987136
+            },
+            "durable_bytes": 987136,
+            "serialized_index_bytes": null,
+            "tokenizer": "unicode61 tokenchars '_'"
+          },
+          "candidate": {
+            "components": {
+              "frames": 416728,
+              "lock": 0,
+              "manifest": 10573,
+              "orphan_frames": 0,
+              "orphan_shared": 0,
+              "receipts_log": 0,
+              "shared": 0,
+              "sources_pack": 695577,
+              "vocabulary": 15938
+            },
+            "durable_bytes": 1138816,
+            "resident_bytes_estimate": 655079,
+            "serialized_index_bytes": 432666
+          },
+          "complete_durable_bytes": true,
+          "durable_bytes_ratio": 0.866809036753962
+        },
+        "unfavorable_queries": [
+          {
+            "baseline_median_ns": 16639,
+            "candidate_median_ns": 18110,
+            "query": "earlier than 1333238400",
+            "ratio": 0.918774157923799
+          },
+          {
+            "baseline_median_ns": 17537,
+            "candidate_median_ns": 19044,
+            "query": "any byte",
+            "ratio": 0.9208674648183155
+          },
+          {
+            "baseline_median_ns": 22529,
+            "candidate_median_ns": 22797,
+            "query": "org luke_bipeditor dashjr org",
+            "ratio": 0.9882440672018248
+          },
+          {
+            "baseline_median_ns": 30203,
+            "candidate_median_ns": 30512,
+            "query": "additionally many ideas have been brought forward for",
+            "ratio": 0.989872836916623
+          }
+        ],
+        "validation_medians_ns": {
+          "cdg_checkpoint": 641574.0,
+          "cdg_positional": 621614.0,
+          "cdg_shared": 5161107.0,
+          "cdg_shared_compact": 4463231.0,
+          "fts5_native": 704586.0,
+          "plain_positional": 11151793.0,
+          "r300_gap": 1120819.0
+        },
+        "wins": 7,
+        "worst_query_ratios": [
+          {
+            "baseline_median_ns": 16639,
+            "candidate_median_ns": 18110,
+            "query": "earlier than 1333238400",
+            "ratio": 0.918774157923799
+          },
+          {
+            "baseline_median_ns": 17537,
+            "candidate_median_ns": 19044,
+            "query": "any byte",
+            "ratio": 0.9208674648183155
+          },
+          {
+            "baseline_median_ns": 22529,
+            "candidate_median_ns": 22797,
+            "query": "org luke_bipeditor dashjr org",
+            "ratio": 0.9882440672018248
+          },
+          {
+            "baseline_median_ns": 30203,
+            "candidate_median_ns": 30512,
+            "query": "additionally many ideas have been brought forward for",
+            "ratio": 0.989872836916623
+          },
+          {
+            "baseline_median_ns": 18914,
+            "candidate_median_ns": 18535,
+            "query": "code hashmerkleroot code",
+            "ratio": 1.0204478014567036
+          }
+        ]
+      },
+      "report": "research/campaigns/freebuff-cdg-001/run-bips-r1.json"
+    },
+    {
+      "analysis": {
+        "answers_checked": 5400,
+        "blocks": 9,
+        "bootstrap_95": [
+          1.065846564804712,
+          1.206058789014247
+        ],
+        "build": {
+          "brute": {
+            "build_seconds": 0.0007420330002787523,
+            "build_seconds_probe": 0.0008511490004821098,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "manifest": 5339,
+                "source_pack": 694425
+              },
+              "durable_bytes": 699764,
+              "serialized_index_bytes": null
+            }
+          },
+          "cdg_checkpoint": {
+            "build_seconds": 0.4043093720001707,
+            "build_seconds_probe": 0.3751939370004038,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "frames": 417476,
+                "lock": 0,
+                "manifest": 10574,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 0,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1139565,
+              "resident_bytes_estimate": 168527,
+              "serialized_index_bytes": 433414
+            }
+          },
+          "cdg_positional": {
+            "build_seconds": 0.37262662300054217,
+            "build_seconds_probe": 0.37534566300018923,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "frames": 416728,
+                "lock": 0,
+                "manifest": 10573,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 0,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1138816,
+              "resident_bytes_estimate": 168527,
+              "serialized_index_bytes": 432666
+            }
+          },
+          "cdg_shared": {
+            "build_seconds": 0.9502045300005193,
+            "build_seconds_probe": 0.9405504970000038,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "frames": 416728,
+                "lock": 0,
+                "manifest": 12308,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 3481,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1144032,
+              "resident_bytes_estimate": 765103,
+              "serialized_index_bytes": 436147
+            }
+          },
+          "cdg_shared_compact": {
+            "build_seconds": 0.5151979870006471,
+            "build_seconds_probe": 0.5021923919994151,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "manifest": 5339,
+                "reference_frames": 54759,
+                "shared_indexes": 3896,
+                "source_pack": 694425,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 774357,
+              "serialized_index_bytes": 74593,
+              "serves_spans": false
+            }
+          },
+          "fts5_native": {
+            "build_seconds": 0.015688077000049816,
+            "build_seconds_probe": 0.017911379999532073,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "sqlite": 987136
+              },
+              "durable_bytes": 987136,
+              "serialized_index_bytes": null,
+              "tokenizer": "unicode61 tokenchars '_'"
+            }
+          },
+          "git_pack": {
+            "build_seconds": 0.21338126299997384,
+            "build_seconds_probe": 0.22648317700077314,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "git_dir": 124104
+              },
+              "durable_bytes": 124104,
+              "serialized_index_bytes": null
+            }
+          },
+          "plain_positional": {
+            "build_seconds": 0.16563549100010277,
+            "build_seconds_probe": 0.1732050230002642,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "sqlite": 11563008
+              },
+              "durable_bytes": 11563008,
+              "serialized_index_bytes": null
+            }
+          },
+          "r300_gap": {
+            "build_seconds": 0.1570132309998371,
+            "build_seconds_probe": 0.15479690699976345,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "components": {
+                "gap_bodies": 244941,
+                "manifest": 5339,
+                "source_pack": 694425
+              },
+              "durable_bytes": 944705,
+              "serialized_index_bytes": null
+            }
+          },
+          "zstd_archive": {
+            "build_seconds": 0.1338219389999722,
+            "build_seconds_probe": 0.1361643099999128,
+            "peak_rss_kb": 64408,
+            "storage": {
+              "codec": "lzma",
+              "components": {
+                "archive": 240672,
+                "manifest": 6367
+              },
+              "durable_bytes": 247039,
+              "serialized_index_bytes": null
+            }
+          }
+        },
+        "candidate_serves_spans": true,
+        "confirmation_block_ratios": [
+          0.03601411702554021,
+          1.065846564804712,
+          1.1914348689258818,
+          1.206058789014247,
+          1.1781082149266884,
+          1.0891241185283482,
+          1.232426975631399,
+          1.1721667381709169,
+          1.151742952797158
+        ],
+        "corpus": {
+          "active": 4,
+          "documents": 4,
+          "name": "bips",
+          "provenance": {
+            "base_commit": "78255e0eb44953ad8d2541b87e0e492a10b63e09",
+            "family": "bitcoin/bips",
+            "files": {
+              "bip-0001.mediawiki": [
+                {
+                  "bytes": 16571,
+                  "commit": "468e9759ba3ab9b58d1cadd300b92f5bd43727dc",
+                  "revision_id": "468e9759ba3a",
+                  "sha256": "ada5190dfba936448071bb09c52eefd2fff12177c6484d15b02d90591a6b0f8c",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16569,
+                  "commit": "66defbdc03ad64ccddfd373e1c59af9a41ab990f",
+                  "revision_id": "66defbdc03ad",
+                  "sha256": "472867c70743df283b07fa98bea8bf10d2a4b4a985f5cf6d4f2546abdf4a5d9c",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16576,
+                  "commit": "ff1f3b36f8a535930ddaa76733fe628739372f70",
+                  "revision_id": "ff1f3b36f8a5",
+                  "sha256": "a00a73d4ae5981f21a0a86bc5447e606c594f46053963370b9030085bddd6ef9",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16468,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "52b6705b71b34b220c65f05ee856957263285c9b80d3589d78d329054718c32a",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16469,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "66eaef29a392ab859e85a0c48577dbfdbad4da0a4761608521d688afaf9835ac",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16470,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "8e9102f901ffd51edf6b2c848cf5fb8bc83a26204dd5b8f53c52b6979817b21d",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16470,
+                  "commit": "b3a069464a8879dd858c392a788c9d19a9f7a075",
+                  "revision_id": "b3a069464a88",
+                  "sha256": "d3fef5912e1e2409180de0db24884bf5e107c21f56e181c8f3a287c6e68cfb7f",
+                  "tokens": 2666
+                },
+                {
+                  "bytes": 16562,
+                  "commit": "92d5ce5684960f6fe86235a325e294463a778eb5",
+                  "revision_id": "92d5ce568496",
+                  "sha256": "4c3165d7b17bdea9c8461d22fe8f5a13e7528c696a04dcc41f6aeedab35a4c41",
+                  "tokens": 2680
+                }
+              ],
+              "bip-0002.mediawiki": [
+                {
+                  "bytes": 35195,
+                  "commit": "ff1f3b36f8a535930ddaa76733fe628739372f70",
+                  "revision_id": "ff1f3b36f8a5",
+                  "sha256": "f2ff119b8000513df28a6f1ec98734ea8f26f82f6ae4ef7d520289841e418352",
+                  "tokens": 5731
+                },
+                {
+                  "bytes": 35087,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "01225c15a2a9a07d078945be487bd1a003751c6a339f0b610fe7dd83f2609f52",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35088,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "bdc6220485ca62e0cb5fa814ea9a15cb5291393f0da56e37924067651793fca0",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35089,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "2776e121d3c4097a8c3b1322dc37566b7e5c430c0dde15a7e9ac2d63db10e741",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35081,
+                  "commit": "2885f13d3f37890e328683166dbcbc60b488d13a",
+                  "revision_id": "2885f13d3f37",
+                  "sha256": "1e005f43e35178fb1f342169ee888c37c5de2ef5bd092db4498f6b55d2ea2121",
+                  "tokens": 5716
+                },
+                {
+                  "bytes": 35092,
+                  "commit": "764409cb37d22c9b017d60c96aa296dc6ab4bf90",
+                  "revision_id": "764409cb37d2",
+                  "sha256": "76ec9fb28654c221807cae799dcc78793717c2ec03fd95652d6fdc0fdc2c4c17",
+                  "tokens": 5722
+                },
+                {
+                  "bytes": 35098,
+                  "commit": "8586c32fa26de94b6a8a91b30a9e3d93f8ee0555",
+                  "revision_id": "8586c32fa26d",
+                  "sha256": "e3a15639c1f3e27d06d0faf64e74450f73d470e59a176aa4839e12ceb0a25f01",
+                  "tokens": 5724
+                },
+                {
+                  "bytes": 35098,
+                  "commit": "b3a069464a8879dd858c392a788c9d19a9f7a075",
+                  "revision_id": "b3a069464a88",
+                  "sha256": "0cd7bfaed9285cd0a84eba504ddcadbeac7aa33c7318dae35418dbce40e00c66",
+                  "tokens": 5724
+                }
+              ],
+              "bip-0016.mediawiki": [
+                {
+                  "bytes": 8849,
+                  "commit": "18f43a6b2a8423850c2cac617fa3053faf420007",
+                  "revision_id": "18f43a6b2a84",
+                  "sha256": "237cb9933671ccf476469e797f74e67e19ee997b15af2e6eaa3361841ab04f9e",
+                  "tokens": 1340
+                },
+                {
+                  "bytes": 8892,
+                  "commit": "0d77964a6b458f55dd8566295a0dd15179a44d9d",
+                  "revision_id": "0d77964a6b45",
+                  "sha256": "4ae0a2513104df10ffaa8d4021dbb196196c911126409cf9bcce9effe597d611",
+                  "tokens": 1346
+                },
+                {
+                  "bytes": 8900,
+                  "commit": "5d06b3b976753e397d6b4b8de52a4977bae42722",
+                  "revision_id": "5d06b3b97675",
+                  "sha256": "ed7d135c2808ad1ae64f078b47b527379b79fe58cbb604feeb381e206c59fbcf",
+                  "tokens": 1347
+                },
+                {
+                  "bytes": 8903,
+                  "commit": "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+                  "revision_id": "5d3ceb37734f",
+                  "sha256": "4691984adb9dcc302c8f6d49c7ec140c86d8166ec37bb8103776a581b7ce9f74",
+                  "tokens": 1347
+                },
+                {
+                  "bytes": 8901,
+                  "commit": "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+                  "revision_id": "a233bde4af52",
+                  "sha256": "58cea576d7cd70764ffb07ee53689d163a358696df1db8b4c6a9a64b06ace17e",
+                  "tokens": 1346
+                },
+                {
+                  "bytes": 8793,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "0c982f4dc15159230c0a76e2dd9617c0c87aacd2266454be53bcffb63b49ba6e",
+                  "tokens": 1330
+                },
+                {
+                  "bytes": 8794,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "1b71260eb65803176952c841b07eb67a9828e59e5fa38f2e62877b78e1f3a7ce",
+                  "tokens": 1330
+                },
+                {
+                  "bytes": 8795,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "9f89c0731bd718ae084802c897c95eb6f85ed2730d01fbc3233ee963b4679feb",
+                  "tokens": 1330
+                }
+              ],
+              "bip-0141.mediawiki": [
+                {
+                  "bytes": 25992,
+                  "commit": "979ee894b8a4a2e9bd7c07093273588f0cd241d6",
+                  "revision_id": "979ee894b8a4",
+                  "sha256": "ee0b380fa626512e6cf85a68b2fbaac0fc365b15cbca8bd7e082b0ceae731db0",
+                  "tokens": 4064
+                },
+                {
+                  "bytes": 26431,
+                  "commit": "50e750a882f525cc9a297b75ca35682f3deb1f95",
+                  "revision_id": "50e750a882f5",
+                  "sha256": "034b0b9dcbd7cf4aed2ecdb2ec88bfb944e20f9255f96701f34f62537f4abb9c",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26417,
+                  "commit": "9a56d3544eac1f949a747c251810f7a440d63fb9",
+                  "revision_id": "9a56d3544eac",
+                  "sha256": "8324424d92d24f0c2f4fdb70ba72f4f9dc371305ef16911621daef65c4e795fd",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26420,
+                  "commit": "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+                  "revision_id": "5d3ceb37734f",
+                  "sha256": "baeb55d8593de5be51eeb598ec2fbf8e258849477d92bea2cc5eacd7ec8be0cd",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26418,
+                  "commit": "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+                  "revision_id": "a233bde4af52",
+                  "sha256": "bd3072f639cc52e71c7cfa374a9a80f7f77c5b90a48555570260fcb2afa54ddf",
+                  "tokens": 4135
+                },
+                {
+                  "bytes": 26310,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "0e24bb74934a3856d5b511745a3c2b14aa773292d34e0beb09feededcc5f5ffd",
+                  "tokens": 4119
+                },
+                {
+                  "bytes": 26313,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "11581f87582ffbd15fd9912805d0d32e06e75029938d976cd40e2be66cd9349f",
+                  "tokens": 4119
+                },
+                {
+                  "bytes": 26314,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "d72409335872a32494f75e7547589abf4b3b23b6beebe6bc6999c7a84b135e2c",
+                  "tokens": 4119
+                }
+              ]
+            },
+            "kind": "external_git",
+            "license": "upstream repository terms; sources not redistributed",
+            "repository": "https://github.com/bitcoin/bips"
+          },
+          "queries": 60,
+          "revisions": 32,
+          "source_bytes": 694425,
+          "tokens": 110808
+        },
+        "environment": {
+          "cpu_count": 2,
+          "git": "git version 2.43.0",
+          "machine": "x86_64",
+          "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "sqlite": "3.45.1",
+          "zstandard": "no"
+        },
+        "feature_note": "candidate and selected baseline both return exact counts; span service differs by arm as documented",
+        "paired_median_ratio": 1.1721667381709169,
+        "percentiles_ns": {
+          "brute": {
+            "p50": 26164551,
+            "p95": 29319698,
+            "p99": 31885582
+          },
+          "cdg_checkpoint": {
+            "p50": 21221,
+            "p95": 40647,
+            "p99": 67207
+          },
+          "cdg_positional": {
+            "p50": 21852,
+            "p95": 40376,
+            "p99": 66668
+          },
+          "cdg_shared": {
+            "p50": 180795,
+            "p95": 293119,
+            "p99": 390781
+          },
+          "cdg_shared_compact": {
+            "p50": 156769,
+            "p95": 298593,
+            "p99": 387944
+          },
+          "fts5_native": {
+            "p50": 24799,
+            "p95": 47996,
+            "p99": 84042
+          },
+          "git_pack": {
+            "p50": 31326530,
+            "p95": 37006741,
+            "p99": 50038970
+          },
+          "plain_positional": {
+            "p50": 316370,
+            "p95": 1838803,
+            "p99": 2715903
+          },
+          "r300_gap": {
+            "p50": 38655,
+            "p95": 102213,
+            "p99": 385056
+          },
+          "zstd_archive": {
+            "p50": 28063170,
+            "p95": 32395611,
+            "p99": 39016334
+          }
+        },
+        "protocol_sha256": "a5357ab0b0e58e0c2c08e62f34698a85d1993512400b141cb386a6987031c01c",
+        "reference_arms": {
+          "brute": {
+            "block_median_ns": 1595961335,
+            "durable_bytes": 699764
+          },
+          "git_pack": {
+            "block_median_ns": 1898972582,
+            "durable_bytes": 124104
+          },
+          "zstd_archive": {
+            "block_median_ns": 1705653706,
+            "durable_bytes": 247039
+          }
+        },
+        "screen_pass": true,
+        "screen_rule": {
+          "blocks": 9,
+          "min_median_ratio": 1.1,
+          "min_wins": 8
+        },
+        "selected_baseline": "fts5_native",
+        "selected_candidate": "cdg_checkpoint",
+        "storage": {
+          "baseline": {
+            "components": {
+              "sqlite": 987136
+            },
+            "durable_bytes": 987136,
+            "serialized_index_bytes": null,
+            "tokenizer": "unicode61 tokenchars '_'"
+          },
+          "candidate": {
+            "components": {
+              "frames": 417476,
+              "lock": 0,
+              "manifest": 10574,
+              "orphan_frames": 0,
+              "orphan_shared": 0,
+              "receipts_log": 0,
+              "shared": 0,
+              "sources_pack": 695577,
+              "vocabulary": 15938
+            },
+            "durable_bytes": 1139565,
+            "resident_bytes_estimate": 655079,
+            "serialized_index_bytes": 433414
+          },
+          "complete_durable_bytes": true,
+          "durable_bytes_ratio": 0.8662393106141378
+        },
+        "unfavorable_queries": [
+          {
+            "baseline_median_ns": 17674,
+            "candidate_median_ns": 20286,
+            "query": "any byte",
+            "ratio": 0.8712412501232377
+          },
+          {
+            "baseline_median_ns": 16662,
+            "candidate_median_ns": 18929,
+            "query": "earlier than 1333238400",
+            "ratio": 0.880236673886629
+          },
+          {
+            "baseline_median_ns": 30539,
+            "candidate_median_ns": 32094,
+            "query": "additionally many ideas have been brought forward for",
+            "ratio": 0.9515485760578302
+          },
+          {
+            "baseline_median_ns": 22541,
+            "candidate_median_ns": 22990,
+            "query": "org luke_bipeditor dashjr org",
+            "ratio": 0.9804697694649848
+          },
+          {
+            "baseline_median_ns": 18926,
+            "candidate_median_ns": 19136,
+            "query": "code hashmerkleroot code",
+            "ratio": 0.9890259197324415
+          }
+        ],
+        "validation_medians_ns": {
+          "cdg_checkpoint": 639850.0,
+          "cdg_positional": 644367.0,
+          "cdg_shared": 5249136.0,
+          "cdg_shared_compact": 4598297.0,
+          "fts5_native": 724382.0,
+          "plain_positional": 11569021.0,
+          "r300_gap": 1165014.0
+        },
+        "wins": 8,
+        "worst_query_ratios": [
+          {
+            "baseline_median_ns": 17674,
+            "candidate_median_ns": 20286,
+            "query": "any byte",
+            "ratio": 0.8712412501232377
+          },
+          {
+            "baseline_median_ns": 16662,
+            "candidate_median_ns": 18929,
+            "query": "earlier than 1333238400",
+            "ratio": 0.880236673886629
+          },
+          {
+            "baseline_median_ns": 30539,
+            "candidate_median_ns": 32094,
+            "query": "additionally many ideas have been brought forward for",
+            "ratio": 0.9515485760578302
+          },
+          {
+            "baseline_median_ns": 22541,
+            "candidate_median_ns": 22990,
+            "query": "org luke_bipeditor dashjr org",
+            "ratio": 0.9804697694649848
+          },
+          {
+            "baseline_median_ns": 18926,
+            "candidate_median_ns": 19136,
+            "query": "code hashmerkleroot code",
+            "ratio": 0.9890259197324415
+          }
+        ]
+      },
+      "report": "research/campaigns/freebuff-cdg-001/run-bips-r2.json"
+    },
+    {
+      "analysis": {
+        "answers_checked": 5400,
+        "blocks": 9,
+        "bootstrap_95": [
+          1.132226705166607,
+          1.2556207166874715
+        ],
+        "build": {
+          "brute": {
+            "build_seconds": 0.0007102580002538161,
+            "build_seconds_probe": 0.0008041299997785245,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "manifest": 5339,
+                "source_pack": 694425
+              },
+              "durable_bytes": 699764,
+              "serialized_index_bytes": null
+            }
+          },
+          "cdg_checkpoint": {
+            "build_seconds": 0.4110009399992123,
+            "build_seconds_probe": 0.4550031270000545,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "frames": 417476,
+                "lock": 0,
+                "manifest": 10574,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 0,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1139565,
+              "resident_bytes_estimate": 168527,
+              "serialized_index_bytes": 433414
+            }
+          },
+          "cdg_positional": {
+            "build_seconds": 0.39456572600010986,
+            "build_seconds_probe": 0.40139502700003504,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "frames": 416728,
+                "lock": 0,
+                "manifest": 10573,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 0,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1138816,
+              "resident_bytes_estimate": 168527,
+              "serialized_index_bytes": 432666
+            }
+          },
+          "cdg_shared": {
+            "build_seconds": 0.9520128399999521,
+            "build_seconds_probe": 0.9634295109999584,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "frames": 416728,
+                "lock": 0,
+                "manifest": 12308,
+                "orphan_frames": 0,
+                "orphan_shared": 0,
+                "receipts_log": 0,
+                "shared": 3481,
+                "sources_pack": 695577,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 1144032,
+              "resident_bytes_estimate": 765103,
+              "serialized_index_bytes": 436147
+            }
+          },
+          "cdg_shared_compact": {
+            "build_seconds": 0.5218319010000414,
+            "build_seconds_probe": 0.49822774499989464,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "manifest": 5339,
+                "reference_frames": 54759,
+                "shared_indexes": 3896,
+                "source_pack": 694425,
+                "vocabulary": 15938
+              },
+              "durable_bytes": 774357,
+              "serialized_index_bytes": 74593,
+              "serves_spans": false
+            }
+          },
+          "fts5_native": {
+            "build_seconds": 0.014807671000198752,
+            "build_seconds_probe": 0.01593830800084106,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "sqlite": 987136
+              },
+              "durable_bytes": 987136,
+              "serialized_index_bytes": null,
+              "tokenizer": "unicode61 tokenchars '_'"
+            }
+          },
+          "git_pack": {
+            "build_seconds": 0.23268033800013654,
+            "build_seconds_probe": 0.2601912159998392,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "git_dir": 124099
+              },
+              "durable_bytes": 124099,
+              "serialized_index_bytes": null
+            }
+          },
+          "plain_positional": {
+            "build_seconds": 0.16617520799991325,
+            "build_seconds_probe": 0.16808491200026765,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "sqlite": 11563008
+              },
+              "durable_bytes": 11563008,
+              "serialized_index_bytes": null
+            }
+          },
+          "r300_gap": {
+            "build_seconds": 0.18886935800037463,
+            "build_seconds_probe": 0.18643424800029607,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "components": {
+                "gap_bodies": 244941,
+                "manifest": 5339,
+                "source_pack": 694425
+              },
+              "durable_bytes": 944705,
+              "serialized_index_bytes": null
+            }
+          },
+          "zstd_archive": {
+            "build_seconds": 0.13483783199990285,
+            "build_seconds_probe": 0.13699411300058273,
+            "peak_rss_kb": 65384,
+            "storage": {
+              "codec": "lzma",
+              "components": {
+                "archive": 240672,
+                "manifest": 6367
+              },
+              "durable_bytes": 247039,
+              "serialized_index_bytes": null
+            }
+          }
+        },
+        "candidate_serves_spans": true,
+        "confirmation_block_ratios": [
+          0.032008691445492496,
+          1.2617430282993503,
+          1.1716646964617565,
+          1.2556207166874715,
+          1.1575399496748473,
+          1.1655829846988064,
+          1.1986908554955893,
+          1.1786002125615767,
+          1.132226705166607
+        ],
+        "corpus": {
+          "active": 4,
+          "documents": 4,
+          "name": "bips",
+          "provenance": {
+            "base_commit": "78255e0eb44953ad8d2541b87e0e492a10b63e09",
+            "family": "bitcoin/bips",
+            "files": {
+              "bip-0001.mediawiki": [
+                {
+                  "bytes": 16571,
+                  "commit": "468e9759ba3ab9b58d1cadd300b92f5bd43727dc",
+                  "revision_id": "468e9759ba3a",
+                  "sha256": "ada5190dfba936448071bb09c52eefd2fff12177c6484d15b02d90591a6b0f8c",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16569,
+                  "commit": "66defbdc03ad64ccddfd373e1c59af9a41ab990f",
+                  "revision_id": "66defbdc03ad",
+                  "sha256": "472867c70743df283b07fa98bea8bf10d2a4b4a985f5cf6d4f2546abdf4a5d9c",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16576,
+                  "commit": "ff1f3b36f8a535930ddaa76733fe628739372f70",
+                  "revision_id": "ff1f3b36f8a5",
+                  "sha256": "a00a73d4ae5981f21a0a86bc5447e606c594f46053963370b9030085bddd6ef9",
+                  "tokens": 2678
+                },
+                {
+                  "bytes": 16468,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "52b6705b71b34b220c65f05ee856957263285c9b80d3589d78d329054718c32a",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16469,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "66eaef29a392ab859e85a0c48577dbfdbad4da0a4761608521d688afaf9835ac",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16470,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "8e9102f901ffd51edf6b2c848cf5fb8bc83a26204dd5b8f53c52b6979817b21d",
+                  "tokens": 2662
+                },
+                {
+                  "bytes": 16470,
+                  "commit": "b3a069464a8879dd858c392a788c9d19a9f7a075",
+                  "revision_id": "b3a069464a88",
+                  "sha256": "d3fef5912e1e2409180de0db24884bf5e107c21f56e181c8f3a287c6e68cfb7f",
+                  "tokens": 2666
+                },
+                {
+                  "bytes": 16562,
+                  "commit": "92d5ce5684960f6fe86235a325e294463a778eb5",
+                  "revision_id": "92d5ce568496",
+                  "sha256": "4c3165d7b17bdea9c8461d22fe8f5a13e7528c696a04dcc41f6aeedab35a4c41",
+                  "tokens": 2680
+                }
+              ],
+              "bip-0002.mediawiki": [
+                {
+                  "bytes": 35195,
+                  "commit": "ff1f3b36f8a535930ddaa76733fe628739372f70",
+                  "revision_id": "ff1f3b36f8a5",
+                  "sha256": "f2ff119b8000513df28a6f1ec98734ea8f26f82f6ae4ef7d520289841e418352",
+                  "tokens": 5731
+                },
+                {
+                  "bytes": 35087,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "01225c15a2a9a07d078945be487bd1a003751c6a339f0b610fe7dd83f2609f52",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35088,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "bdc6220485ca62e0cb5fa814ea9a15cb5291393f0da56e37924067651793fca0",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35089,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "2776e121d3c4097a8c3b1322dc37566b7e5c430c0dde15a7e9ac2d63db10e741",
+                  "tokens": 5715
+                },
+                {
+                  "bytes": 35081,
+                  "commit": "2885f13d3f37890e328683166dbcbc60b488d13a",
+                  "revision_id": "2885f13d3f37",
+                  "sha256": "1e005f43e35178fb1f342169ee888c37c5de2ef5bd092db4498f6b55d2ea2121",
+                  "tokens": 5716
+                },
+                {
+                  "bytes": 35092,
+                  "commit": "764409cb37d22c9b017d60c96aa296dc6ab4bf90",
+                  "revision_id": "764409cb37d2",
+                  "sha256": "76ec9fb28654c221807cae799dcc78793717c2ec03fd95652d6fdc0fdc2c4c17",
+                  "tokens": 5722
+                },
+                {
+                  "bytes": 35098,
+                  "commit": "8586c32fa26de94b6a8a91b30a9e3d93f8ee0555",
+                  "revision_id": "8586c32fa26d",
+                  "sha256": "e3a15639c1f3e27d06d0faf64e74450f73d470e59a176aa4839e12ceb0a25f01",
+                  "tokens": 5724
+                },
+                {
+                  "bytes": 35098,
+                  "commit": "b3a069464a8879dd858c392a788c9d19a9f7a075",
+                  "revision_id": "b3a069464a88",
+                  "sha256": "0cd7bfaed9285cd0a84eba504ddcadbeac7aa33c7318dae35418dbce40e00c66",
+                  "tokens": 5724
+                }
+              ],
+              "bip-0016.mediawiki": [
+                {
+                  "bytes": 8849,
+                  "commit": "18f43a6b2a8423850c2cac617fa3053faf420007",
+                  "revision_id": "18f43a6b2a84",
+                  "sha256": "237cb9933671ccf476469e797f74e67e19ee997b15af2e6eaa3361841ab04f9e",
+                  "tokens": 1340
+                },
+                {
+                  "bytes": 8892,
+                  "commit": "0d77964a6b458f55dd8566295a0dd15179a44d9d",
+                  "revision_id": "0d77964a6b45",
+                  "sha256": "4ae0a2513104df10ffaa8d4021dbb196196c911126409cf9bcce9effe597d611",
+                  "tokens": 1346
+                },
+                {
+                  "bytes": 8900,
+                  "commit": "5d06b3b976753e397d6b4b8de52a4977bae42722",
+                  "revision_id": "5d06b3b97675",
+                  "sha256": "ed7d135c2808ad1ae64f078b47b527379b79fe58cbb604feeb381e206c59fbcf",
+                  "tokens": 1347
+                },
+                {
+                  "bytes": 8903,
+                  "commit": "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+                  "revision_id": "5d3ceb37734f",
+                  "sha256": "4691984adb9dcc302c8f6d49c7ec140c86d8166ec37bb8103776a581b7ce9f74",
+                  "tokens": 1347
+                },
+                {
+                  "bytes": 8901,
+                  "commit": "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+                  "revision_id": "a233bde4af52",
+                  "sha256": "58cea576d7cd70764ffb07ee53689d163a358696df1db8b4c6a9a64b06ace17e",
+                  "tokens": 1346
+                },
+                {
+                  "bytes": 8793,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "0c982f4dc15159230c0a76e2dd9617c0c87aacd2266454be53bcffb63b49ba6e",
+                  "tokens": 1330
+                },
+                {
+                  "bytes": 8794,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "1b71260eb65803176952c841b07eb67a9828e59e5fa38f2e62877b78e1f3a7ce",
+                  "tokens": 1330
+                },
+                {
+                  "bytes": 8795,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "9f89c0731bd718ae084802c897c95eb6f85ed2730d01fbc3233ee963b4679feb",
+                  "tokens": 1330
+                }
+              ],
+              "bip-0141.mediawiki": [
+                {
+                  "bytes": 25992,
+                  "commit": "979ee894b8a4a2e9bd7c07093273588f0cd241d6",
+                  "revision_id": "979ee894b8a4",
+                  "sha256": "ee0b380fa626512e6cf85a68b2fbaac0fc365b15cbca8bd7e082b0ceae731db0",
+                  "tokens": 4064
+                },
+                {
+                  "bytes": 26431,
+                  "commit": "50e750a882f525cc9a297b75ca35682f3deb1f95",
+                  "revision_id": "50e750a882f5",
+                  "sha256": "034b0b9dcbd7cf4aed2ecdb2ec88bfb944e20f9255f96701f34f62537f4abb9c",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26417,
+                  "commit": "9a56d3544eac1f949a747c251810f7a440d63fb9",
+                  "revision_id": "9a56d3544eac",
+                  "sha256": "8324424d92d24f0c2f4fdb70ba72f4f9dc371305ef16911621daef65c4e795fd",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26420,
+                  "commit": "5d3ceb37734f80b2ec206fc94245e3bfd6d5b0f0",
+                  "revision_id": "5d3ceb37734f",
+                  "sha256": "baeb55d8593de5be51eeb598ec2fbf8e258849477d92bea2cc5eacd7ec8be0cd",
+                  "tokens": 4136
+                },
+                {
+                  "bytes": 26418,
+                  "commit": "a233bde4af52c6a11269e2e6dd9707abce441ffe",
+                  "revision_id": "a233bde4af52",
+                  "sha256": "bd3072f639cc52e71c7cfa374a9a80f7f77c5b90a48555570260fcb2afa54ddf",
+                  "tokens": 4135
+                },
+                {
+                  "bytes": 26310,
+                  "commit": "59730dec4fb641a41589aa1b91d3c452f13e0e36",
+                  "revision_id": "59730dec4fb6",
+                  "sha256": "0e24bb74934a3856d5b511745a3c2b14aa773292d34e0beb09feededcc5f5ffd",
+                  "tokens": 4119
+                },
+                {
+                  "bytes": 26313,
+                  "commit": "5207ef92a52d0b8902895b0dbb40823a4d698ec9",
+                  "revision_id": "5207ef92a52d",
+                  "sha256": "11581f87582ffbd15fd9912805d0d32e06e75029938d976cd40e2be66cd9349f",
+                  "tokens": 4119
+                },
+                {
+                  "bytes": 26314,
+                  "commit": "24e96e870fffaa257b465ce1f0370c14aac588e8",
+                  "revision_id": "24e96e870fff",
+                  "sha256": "d72409335872a32494f75e7547589abf4b3b23b6beebe6bc6999c7a84b135e2c",
+                  "tokens": 4119
+                }
+              ]
+            },
+            "kind": "external_git",
+            "license": "upstream repository terms; sources not redistributed",
+            "repository": "https://github.com/bitcoin/bips"
+          },
+          "queries": 60,
+          "revisions": 32,
+          "source_bytes": 694425,
+          "tokens": 110808
+        },
+        "environment": {
+          "cpu_count": 2,
+          "git": "git version 2.43.0",
+          "machine": "x86_64",
+          "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+          "python": "3.12.3",
+          "sqlite": "3.45.1",
+          "zstandard": "no"
+        },
+        "feature_note": "candidate and selected baseline both return exact counts; span service differs by arm as documented",
+        "paired_median_ratio": 1.1716646964617565,
+        "percentiles_ns": {
+          "brute": {
+            "p50": 25790311,
+            "p95": 29526975,
+            "p99": 36580789
+          },
+          "cdg_checkpoint": {
+            "p50": 20735,
+            "p95": 38726,
+            "p99": 63492
+          },
+          "cdg_positional": {
+            "p50": 20690,
+            "p95": 39558,
+            "p99": 63508
+          },
+          "cdg_shared": {
+            "p50": 175191,
+            "p95": 263083,
+            "p99": 289385
+          },
+          "cdg_shared_compact": {
+            "p50": 150730,
+            "p95": 231055,
+            "p99": 273747
+          },
+          "fts5_native": {
+            "p50": 24168,
+            "p95": 49244,
+            "p99": 83741
+          },
+          "git_pack": {
+            "p50": 30232971,
+            "p95": 34914527,
+            "p99": 45430985
+          },
+          "plain_positional": {
+            "p50": 289711,
+            "p95": 1341312,
+            "p99": 1884656
+          },
+          "r300_gap": {
+            "p50": 38251,
+            "p95": 96589,
+            "p99": 379297
+          },
+          "zstd_archive": {
+            "p50": 27224000,
+            "p95": 30145269,
+            "p99": 33282875
+          }
+        },
+        "protocol_sha256": "a5357ab0b0e58e0c2c08e62f34698a85d1993512400b141cb386a6987031c01c",
+        "reference_arms": {
+          "brute": {
+            "block_median_ns": 1591215362,
+            "durable_bytes": 699764
+          },
+          "git_pack": {
+            "block_median_ns": 1864499229,
+            "durable_bytes": 124099
+          },
+          "zstd_archive": {
+            "block_median_ns": 1655123584,
+            "durable_bytes": 247039
+          }
+        },
+        "screen_pass": true,
+        "screen_rule": {
+          "blocks": 9,
+          "min_median_ratio": 1.1,
+          "min_wins": 8
+        },
+        "selected_baseline": "fts5_native",
+        "selected_candidate": "cdg_positional",
+        "storage": {
+          "baseline": {
+            "components": {
+              "sqlite": 987136
+            },
+            "durable_bytes": 987136,
+            "serialized_index_bytes": null,
+            "tokenizer": "unicode61 tokenchars '_'"
+          },
+          "candidate": {
+            "components": {
+              "frames": 416728,
+              "lock": 0,
+              "manifest": 10573,
+              "orphan_frames": 0,
+              "orphan_shared": 0,
+              "receipts_log": 0,
+              "shared": 0,
+              "sources_pack": 695577,
+              "vocabulary": 15938
+            },
+            "durable_bytes": 1138816,
+            "resident_bytes_estimate": 655079,
+            "serialized_index_bytes": 432666
+          },
+          "complete_durable_bytes": true,
+          "durable_bytes_ratio": 0.866809036753962
+        },
+        "unfavorable_queries": [
+          {
+            "baseline_median_ns": 17465,
+            "candidate_median_ns": 18976,
+            "query": "any byte",
+            "ratio": 0.9203731028667791
+          },
+          {
+            "baseline_median_ns": 16731,
+            "candidate_median_ns": 18109,
+            "query": "earlier than 1333238400",
+            "ratio": 0.923905240488155
+          },
+          {
+            "baseline_median_ns": 22546,
+            "candidate_median_ns": 23456,
+            "query": "org luke_bipeditor dashjr org",
+            "ratio": 0.9612039563437926
+          },
+          {
+            "baseline_median_ns": 30547,
+            "candidate_median_ns": 30751,
+            "query": "additionally many ideas have been brought forward for",
+            "ratio": 0.9933660693961172
+          },
+          {
+            "baseline_median_ns": 29344,
+            "candidate_median_ns": 29492,
+            "query": "rules or they will reject bitcoins as invalid",
+            "ratio": 0.994981689949817
+          }
+        ],
+        "validation_medians_ns": {
+          "cdg_checkpoint": 627918.0,
+          "cdg_positional": 626870.0,
+          "cdg_shared": 5205744.0,
+          "cdg_shared_compact": 4476736.0,
+          "fts5_native": 717550.0,
+          "plain_positional": 11297026.0,
+          "r300_gap": 1115524.0
+        },
+        "wins": 8,
+        "worst_query_ratios": [
+          {
+            "baseline_median_ns": 17465,
+            "candidate_median_ns": 18976,
+            "query": "any byte",
+            "ratio": 0.9203731028667791
+          },
+          {
+            "baseline_median_ns": 16731,
+            "candidate_median_ns": 18109,
+            "query": "earlier than 1333238400",
+            "ratio": 0.923905240488155
+          },
+          {
+            "baseline_median_ns": 22546,
+            "candidate_median_ns": 23456,
+            "query": "org luke_bipeditor dashjr org",
+            "ratio": 0.9612039563437926
+          },
+          {
+            "baseline_median_ns": 30547,
+            "candidate_median_ns": 30751,
+            "query": "additionally many ideas have been brought forward for",
+            "ratio": 0.9933660693961172
+          },
+          {
+            "baseline_median_ns": 29344,
+            "candidate_median_ns": 29492,
+            "query": "rules or they will reject bitcoins as invalid",
+            "ratio": 0.994981689949817
+          }
+        ]
+      },
+      "report": "research/campaigns/freebuff-cdg-001/run-bips-r3.json"
+    }
+  ],
+  "independent_machines": false,
+  "runner_medians": [
+    1.1534915968865835,
+    1.1721667381709169,
+    1.1716646964617565
+  ],
+  "runners": 3,
+  "worst_median": 1.1534915968865835
+}

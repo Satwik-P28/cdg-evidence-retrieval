@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "campaign": "CDG-FB-001",
-  "status": "preregistered before any comparative measurement in this campaign",
+  "status": "Preregistered before any comparative measurement; the file is updated with timestamped amendments for every post-measurement change, listed at the end.",
   "frozen_at": "2026-12-03",
   "scope": "Development-tier comparison of exact active-set phrase counting and complete durable storage. Not a claim of novelty or independent confirmation.",
   "hypotheses": {
@@ -12,6 +12,7 @@
   },
   "workloads": {
     "real_git": "Histories of documentation files from this repository at pinned commits (development only, exposed).",
+    "bips": "Four Bitcoin Improvement Proposals from bitcoin/bips at a pinned commit, last 8 commits per file (external development family, not used for tuning).",
     "synthetic_append": "Append-heavy synthetic histories.",
     "synthetic_replace": "Replacement-heavy synthetic histories.",
     "synthetic_adversarial": "Independent random revisions with no reusable structure."
@@ -89,6 +90,11 @@
       "seq": 5,
       "date": "2026-12-03",
       "change": "Post-audit P3 addition: Engine accepts a persisted frame_block_size, and a cdg_checkpoint arm (32-position checkpoints) was added. It is a query-capable positional variant; screens were rerun for all arms. A storage-only storage_variants.py measurement reports checkpoint sizes for 0/16/32/64/128 and a compressed-source projection clearly labeled non-query-capable."
+    },
+    {
+      "seq": 6,
+      "date": "2026-12-03",
+      "change": "Added the external bips development family after the primary screens. Same arms, seeds and endpoints; the family was not used to choose arms, thresholds or queries. On it the strongest equivalent baseline is FTS5 and CDG is 1.15-1.17x faster but 15.3% larger, so the winner is corpus-dependent and the strict Gate C targets still fail."
     }
   ],
   "known_limitations": [

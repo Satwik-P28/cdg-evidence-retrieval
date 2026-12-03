@@ -24,7 +24,7 @@ other hardware, other corpora, or cold-cache behaviour.
 | Negative controls | same runner | all constructed wrong candidates rejected |
 | Receipt forgery regression tests | `test_receipts.py` | omitted, duplicated and out-of-scope results, and an active receipt superseded by a later generation, are all rejected |
 | Native/FTS5 and gap contract | `test_baseline_contract.py` | `a a a a a` / `a a` = 4 in both baselines; native source counts through `xInstCount` |
-| Exact answers re-checked by the benchmark | `benchmarks/integrated/run.py` | 4,779 answers per runner, every arm against the oracle |
+| Exact answers re-checked by the benchmark | `benchmarks/integrated/run.py` | 5,310 answers per runner (59 queries x 10 arms x 9 blocks), every arm against the oracle |
 
 The 100,000 comparisons are split as kernels 35,000, temporal structure 45,000,
 engine positional 10,000, engine shared 10,000. The run was repeated after the shared-kernel
@@ -42,14 +42,23 @@ selection at the pinned generation's sequence high-water mark.
 | Corpus | Documents | Revisions | Tokens | Median doc tokens | Queries | Phrase lengths |
 | --- | --- | --- | --- | --- | --- | --- |
 | `real_git` (this repository's docs) | 4 | 11 | 53,470 | 7,790 | 59 | 1,2,3,4,8 |
+| `bips` (`bitcoin/bips`, external) | 4 | 32 | 110,808 | 27,702 | 60 | 1,2,3,4,8 |
 | `synthetic_append` | 3 | 24 | 5,352 | 223 | 43 | 1,2,3,4,8 |
 | `synthetic_replace` | 3 | 24 | 5,280 | 220 | 43 | 1,2,3,4,8 |
 | `synthetic_adversarial` | 3 | 24 | 4,320 | 180 | 43 | 1,2,3,4,8 |
 
 `real_git` is read from the local object store, bounded to the last 12 commits of four
-documentation paths. It is **development data**: the repository's exposed families were not
-re-acquired, no frozen holdout was opened, and no external confirmation cohort exists for this
-campaign.
+documentation paths.
+
+`bips` is the second, independent family: four Bitcoin Improvement Proposals from
+`https://github.com/bitcoin/bips` at commit `78255e0eb44953ad8d2541b87e0e492a10b63e09`, last 8
+commits per file (4 documents, 32 revisions, 110,808 tokens, 60 queries). It was cloned with
+`git clone --filter=blob:limit=200k --depth 40 ...` plus `fetch --deepen=400`; sources are not
+committed and upstream license terms apply. It was not used to choose any arm, threshold or
+protocol, but it is still development data, not a frozen prospective cohort.
+
+Both families are **development data**: no frozen holdout was opened, and no external confirmation
+cohort exists for this campaign.
 
 ## Gate B (kernel component) — mixed
 
@@ -75,7 +84,7 @@ Ranges are the three runner screens.
 
 | Arm | Block median (ms) | p50 query (µs) | Durable bytes |
 | --- | --- | --- | --- |
-| `cdg_positional` | 1.21–1.25 | 17.6–18.3 | 614,167 |
+| `cdg_positional` | 1.21–1.27 | 17.6–18.3 | 614,167 |
 | `cdg_checkpoint` (32-position) | 1.22–1.31 | 18.0–18.4 | 614,363 |
 | `cdg_shared` (engine, additive) | 33.4–34.0 | 573–583 | 628,977 |
 | `cdg_shared_compact` (counts only) | 32.6–33.3 | 557–567 | 438,631 |
@@ -90,8 +99,8 @@ Ranges are the three runner screens.
 Paired ratio baseline/candidate (`r300_gap` / `cdg_positional`) on the preregistered confirmation
 half, with 10,000-resample bootstrap intervals: 0.7467 [0.6513, 0.7560], 0.7315 [0.6984, 0.7573],
 0.7379 [0.6005, 0.7841]; wins 0/9 on every runner. The candidate is about 1.35x slower on the
-confirmation half and 19.5% larger in complete durable bytes than the gap cursor. **Gate C fails.**
-The 32-position checkpoint arm is 1–5% slower still and 196 bytes larger, so checkpoints do not
+confirmation half and 19.6% larger in complete durable bytes than the gap cursor. **Gate C fails.**
+The 32-position checkpoint arm is 0.8–3.1% slower still and 196 bytes larger, so checkpoints do not
 pay for themselves when counting requires a full frame decode. The selected baseline
 returns counts but not source-byte spans, while `cdg_positional` serves spans; no span-serving
 gap/FTS5 baseline was built, so this is a documented feature-difference comparison, not a
@@ -183,6 +192,33 @@ adversarial corpus, because it pays alignment/local-token overhead without reusa
 Its advantage over `cdg_positional` on adversarial histories comes from omitting spans, not from
 sharing. H4 is rejected for the isofeature comparison.
 
+## Second family (`bips`) — different winner, same gates
+
+Three runner screens, 60 queries per block, 9 blocks, same arms and seeds.
+
+| Arm | Block median (ms) | p50 query (µs) | Durable bytes |
+| --- | --- | --- | --- |
+| `cdg_positional` | 1.42–1.47 | 20.5–21.9 | 1,138,816 |
+| `cdg_checkpoint` | 1.40–1.44 | 20.7–21.4 | 1,139,565 |
+| `cdg_shared` | 10.8–11.1 | 173–181 | 1,144,032 |
+| `cdg_shared_compact` | 9.3–9.6 | 149–157 | 774,357 |
+| `fts5_native` | 1.62–1.66 | 24.1–24.7 | 987,136 |
+| `r300_gap` | 2.63–2.73 | 38.0–38.6 | 944,705 |
+| `plain_positional` | 27.5–29.1 | 290–315 | 11,563,008 |
+| `git_pack` | 1,827–1,899 | 30,200–31,300 | 124,099–124,104 |
+| `zstd_archive` | 1,648–1,706 | 27,200–28,100 | 247,039 |
+| `brute` | 1,583–1,596 | 25,800–26,200 | 699,764 |
+
+On this family the strongest equivalent baseline is `fts5_native`. CDG is 1.15–1.17x faster than
+FTS5 (wins 7/9, 8/9, 8/9) and about 1.8x faster than the gap cursor, but it stores 15.3% more
+complete durable bytes than FTS5. The checkpoint arm is marginally fastest here (1.40–1.44 ms) and
+still larger on disk. **The strict Gate C targets (1.5x latency or 20% storage) are not met on
+either family, and the winner is corpus-dependent**: the gap cursor wins on this repository's docs,
+CDG wins on BIPs. No universal-superiority claim is made.
+
+The compact shared representation again cuts storage (774,357 vs 1,138,816, −32%) at ~7x the query
+cost of positional on this family, and still serves no spans.
+
 ## Failures, limitations and unsupported claims
 
 - Gate C is not met; no 1.5x end-to-end speedup and no 20% durable-storage reduction against the
@@ -192,8 +228,8 @@ sharing. H4 is rejected for the isofeature comparison.
   machines and do not establish external replication.
 - Measurements are warm-cache; no attempt was made to drop OS page cache, and no cold-cache claim
   is made. Physical device I/O was not measured; only logical sizes.
-- `real_git` is small (4 documents, 11 revisions, 53k tokens) and development-only. No prospective
-  confirmation cohort was frozen.
+- Both families are small (4 documents each; 11 and 32 revisions) and development-only. No
+  prospective confirmation cohort was frozen, and the BIP family was not used to tune the engine.
 - The archive arm in the three primary screens is LZMA, clearly labeled; genuine Zstandard was
   measured in a separate venv run. The Zstandard baseline is therefore **partially blocked** in the
   primary environment.
