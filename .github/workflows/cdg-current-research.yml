@@ -10,7 +10,7 @@ on:
       - '.github/workflows/cdg-current-research.yml'
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py']
+    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py', 'scripts/kernel_vector_selector_search.py', 'scripts/verify_selector_ledger.py']
 
 permissions:
   contents: read
@@ -46,6 +46,18 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = 013a618e28d63f3b575c23d73d852614e2eb78ba
           python workflow-source/scripts/memoized_selector_search.py --engine experiments/round-292/engine.py --out run-output --validate
+      - name: Explore exact bounded kernel-vector scoring (independent from production search)
+        shell: bash
+        env:
+          RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$EVENT" != pull_request ]; then
+            args+=(--seed "$((RUN_ID % 2147483647))")
+          fi
+          python workflow-source/scripts/kernel_vector_selector_search.py --engine experiments/round-292/engine.py --out run-output/kernel-vector-validation.json "${args[@]}"
       - name: Restore latest successful scheduled ledger
         if: github.event_name != 'pull_request'
         env:
@@ -62,7 +74,12 @@ jobs:
             count=$(gh api "repos/$REPO/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "cdg-cumulative-ledger" and .expired == false)] | length')
             if [ "$count" -gt 0 ]; then
               gh run download "$run" --repo "$REPO" -n cdg-cumulative-ledger -D run-output
-                test -s run-output/history.sqlite
+              test -s run-output/history.sqlite
+              if [ -f run-output/ledger.sha256 ]; then
+                sha256sum --check run-output/ledger.sha256
+              else
+                echo '::warning::Legacy ledger without hash sidecar; validating committed contents before resealing.'
+              fi
               python workflow-source/scripts/verify_selector_ledger.py run-output/history.sqlite run-output/history-summary.json
               restored="$run"
               printf '%s\n' "$run" > run-output/restored-run-id.txt
