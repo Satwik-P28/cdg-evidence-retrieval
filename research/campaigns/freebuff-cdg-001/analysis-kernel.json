@@ -1,0 +1,137 @@
+{
+  "runners": [
+    {
+      "corpus": "real_git",
+      "regimes": {
+        "count_only": {
+          "blocks": 9,
+          "bootstrap_95": [
+            1.8489625645172487,
+            1.9518805719507075
+          ],
+          "paired_median_ratio": 1.9252109715816523,
+          "screen_pass": true,
+          "selected_baseline": "prepared_endpoint",
+          "selected_candidate": "hybrid_weighted",
+          "wins": 9
+        },
+        "prepare_and_count": {
+          "blocks": 9,
+          "bootstrap_95": [
+            0.8482142375633482,
+            1.2607256351020324
+          ],
+          "paired_median_ratio": 1.0448201652896036,
+          "screen_pass": false,
+          "selected_baseline": "prepared_endpoint",
+          "selected_candidate": "sweep",
+          "wins": 6
+        }
+      },
+      "report": "research/campaigns/freebuff-cdg-001/kernel-real-r1.json",
+      "seed": 20261203
+    },
+    {
+      "corpus": "real_git",
+      "regimes": {
+        "count_only": {
+          "blocks": 9,
+          "bootstrap_95": [
+            2.151294396771345,
+            2.3119432883999536
+          ],
+          "paired_median_ratio": 2.2104806314089,
+          "screen_pass": true,
+          "selected_baseline": "prepared_endpoint",
+          "selected_candidate": "hybrid_weighted",
+          "wins": 9
+        },
+        "prepare_and_count": {
+          "blocks": 9,
+          "bootstrap_95": [
+            1.0653314737861617,
+            1.1306794603132
+          ],
+          "paired_median_ratio": 1.087169027870275,
+          "screen_pass": false,
+          "selected_baseline": "prepared_endpoint",
+          "selected_candidate": "hybrid",
+          "wins": 9
+        }
+      },
+      "report": "research/campaigns/freebuff-cdg-001/kernel-real-r2.json",
+      "seed": 20261204
+    },
+    {
+      "corpus": "real_git",
+      "regimes": {
+        "count_only": {
+          "blocks": 9,
+          "bootstrap_95": [
+            2.5808929296055303,
+            2.8502519474455035
+          ],
+          "paired_median_ratio": 2.6826420050912954,
+          "screen_pass": true,
+          "selected_baseline": "prepared_endpoint",
+          "selected_candidate": "hybrid",
+          "wins": 9
+        },
+        "prepare_and_count": {
+          "blocks": 9,
+          "bootstrap_95": [
+            1.0049060037889945,
+            1.0729653283235114
+          ],
+          "paired_median_ratio": 1.031549653377417,
+          "screen_pass": false,
+          "selected_baseline": "prepared_endpoint",
+          "selected_candidate": "hybrid",
+          "wins": 7
+        }
+      },
+      "report": "research/campaigns/freebuff-cdg-001/kernel-real-r3.json",
+      "seed": 20261205
+    }
+  ],
+  "summary": {
+    "gate": {
+      "blocks": 9,
+      "min_median_ratio": 1.1,
+      "min_wins": 8
+    },
+    "regimes": {
+      "count_only": {
+        "all_runners_pass": true,
+        "median_of_medians": 2.2104806314089,
+        "min_wins": 9,
+        "runner_medians": [
+          1.9252109715816523,
+          2.2104806314089,
+          2.6826420050912954
+        ],
+        "runner_wins": [
+          9,
+          9,
+          9
+        ]
+      },
+      "prepare_and_count": {
+        "all_runners_pass": false,
+        "median_of_medians": 1.0448201652896036,
+        "min_wins": 6,
+        "runner_medians": [
+          1.0448201652896036,
+          1.087169027870275,
+          1.031549653377417
+        ],
+        "runner_wins": [
+          6,
+          9,
+          7
+        ]
+      }
+    },
+    "runners": 3
+  }
+}
