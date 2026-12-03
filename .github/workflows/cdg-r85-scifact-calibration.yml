@@ -6,7 +6,17 @@ on:
     paths:
       - "experiments/round-85/**"
       - ".github/workflows/cdg-r85-scifact-calibration.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - 'experiments/round-85/**'
+      - '.github/workflows/cdg-r85-scifact-calibration.yml'
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-r85-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   scifact-verified-model:
     strategy:
@@ -16,8 +26,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
       - name: Pin released pretrained checkers, CPU and TF-IDF runtime
@@ -35,8 +47,8 @@ jobs:
         run: python experiments/round-85/real_grounding.py --model ${{ matrix.model }} --out experiments/round-85/ci-${{ matrix.model }}.json
       - name: Keep only aggregate source integrity, dev accuracy and CPU costs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cdg-r85-scifact-${{ matrix.model }}
           path: experiments/round-85/ci-${{ matrix.model }}.json
-          if-no-files-found: ignore
+          if-no-files-found: error
