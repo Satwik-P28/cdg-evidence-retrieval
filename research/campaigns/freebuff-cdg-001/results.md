@@ -1,5 +1,10 @@
 # Results
 
+Handoff: base `505af23050a08c379850e0d423195b992dfabbde`, branch
+`freebuff/6f1f2d6c0382beb73a39b972`, tested code/evidence commit `f8e3d00` (later commits only
+record protocol amendments and this handoff identity). No push or PR was performed from the
+workspace; the local branch contains every commit.
+
 All numbers below were produced in this workspace on 2026-12-03. Nothing here is a claim about
 other hardware, other corpora, or cold-cache behaviour.
 
@@ -19,7 +24,7 @@ other hardware, other corpora, or cold-cache behaviour.
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Unit/integration suite | `PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py'` | 113 tests, OK |
+| Unit/integration suite | `PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py'` | 115 tests, OK |
 | Randomized differential | `python3 tests/integrated/randomized.py --comparisons 100000 --seed 20261203 ...` | 100,000 comparisons, 0 mismatches, 16.2 s |
 | Negative controls | same runner | all constructed wrong candidates rejected |
 | Receipt forgery regression tests | `test_receipts.py` | omitted, duplicated and out-of-scope results, and an active receipt superseded by a later generation, are all rejected |

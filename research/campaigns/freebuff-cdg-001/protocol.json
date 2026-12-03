@@ -89,6 +89,16 @@
       "seq": 4,
       "date": "2026-12-03",
       "change": "The three primary runner screens executed under the system interpreter, which has no zstandard module (PEP 668), so the archive arm fell back to LZMA and is labeled a substituted/blocked Zstandard baseline. A fourth run under .venv-test (zstandard 0.25.0, seed 20261206) measured genuine Zstandard: 132,308 durable bytes, 22.8 us p50, 1,367.94 ms per 59-query block. Gate C is evaluated against the gap cursor, not the archive."
+    },
+    {
+      "seq": 5,
+      "date": "2026-12-03",
+      "change": "Post-audit P3 addition: Engine accepts a persisted frame_block_size, and a cdg_checkpoint arm (32-position checkpoints) was added and screened with all other arms. A storage-only storage_variants.py measurement reports checkpoint sizes for 0/16/32/64/128 and a compressed-source projection clearly labeled non-query-capable."
+    },
+    {
+      "seq": 6,
+      "date": "2026-12-03",
+      "change": "Added the external bips development family (bitcoin/bips at 78255e0, 4 documents, 32 revisions, 60 queries) after the primary results. Same arms, seeds and gates; it was not used to tune the engine. On it CDG is 1.15-1.17x faster than the strongest baseline (FTS5) but 15.3% larger, so the winner is corpus-dependent and Gate C still fails."
     }
   ]
 }

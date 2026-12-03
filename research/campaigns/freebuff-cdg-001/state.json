@@ -1,7 +1,7 @@
 {
   "campaign_id": "CDG-FB-001",
   "base_commit": "505af23050a08c379850e0d423195b992dfabbde",
-  "current_commit": "see results.md / git log on this branch",
+  "current_commit": "f8e3d00 (tested code/evidence commit; record-only commits follow on the branch)",
   "completed_stages": ["P0", "P1", "P2", "P5"],
   "partial_stages": ["P3 (checkpoint arm and storage-only variants; no query-capable compressed-source or sparse/dense arm)", "P4 (two development families, including external bitcoin/bips; no frozen prospective confirmation cohort)"],
   "active_hypothesis": "H1 (shared-reference storage) rejected on latency; H2 rejected when preparation is charged; H4 rejected for isofeature adversarial comparison",
@@ -24,7 +24,7 @@
     "python3 benchmarks/integrated/kernel_analyze.py --reports ... --out research/campaigns/freebuff-cdg-001/analysis-kernel.json"
   ],
   "test_outcomes": {
-    "unittest": "113 tests, OK (includes receipt-forgery, native/gap contract and lifecycle regressions)",
+    "unittest": "115 tests, OK (includes receipt-forgery, native/gap contract, lifecycle and external-corpus regressions)",
     "randomized_differential": "100,000 comparisons, 0 mismatches, negative controls all detected, 16.2 s",
     "answers_checked": "5,310 exact answers per integrated runner (59 queries x 10 arms x 9 blocks)"
   },
