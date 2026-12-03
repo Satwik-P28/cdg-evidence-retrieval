@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "task": {
+    "id": "RQ-CDG-001",
+    "issue": 100,
+    "base_sha": "d6c124cb93c03a4640f77663c27b1d56ba3ec086",
+    "branch": "research/subtree-projection-oracle-20261203",
+    "path": "scripts/subtree_projection_experiment.py"
+  },
+  "protocol": {
+    "hypothesis": "Exact column interning may reduce projected-key overhead while preserving bitwise evaluator semantics.",
+    "scope": "Development synthetic expression evaluation only; not retrieval speed or published paper result.",
+    "baseline": "Exact per-kernel memoization and existing projected cache.",
+    "oracle": "Frozen scalar engine 013a618e28d63f3b575c23d73d852614e2eb78ba; unequal-domain and signed-zero controls.",
+    "acceptance": "Zero mismatches including all prior 48 regressions. Report full-cost timing, setup and memory; do not promote speed without prospective paired confirmation.",
+    "budget": "Bounded 10-minute development job, fixed recorded trial counts.",
+    "partition": "Development only, no exposed holdout.",
+    "stopping_rule": "Stop at fixed trial budget; retain slower or inconclusive arms.",
+    "reproduction": "Pin engine and candidate, save raw paired timings, replay scalar equivalence and memory measurements independently."
+  },
+  "events": [
+    {
+      "seq": 1,
+      "state": "PROPOSED",
+      "actor": "manager",
+      "next_action": "Assign scoped research task"
+    },
+    {
+      "seq": 2,
+      "state": "ASSIGNED",
+      "actor": "manager",
+      "owner": "algorithm",
+      "next_action": "Read linked issue and latest receipts, then resume exact scoped work branch and path."
+    }
+  ]
+}
