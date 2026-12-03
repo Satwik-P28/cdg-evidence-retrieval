@@ -28,7 +28,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned research dependencies
-        run: python -m pip install --only-binary=:all: zstandard==0.25.0 rapidfuzz==3.14.3
+        run: |
+          python -m pip install --only-binary=:all: zstandard==0.25.0 rapidfuzz==3.14.3
       - name: Run exact matched-budget memory ablation and record all attempts
         run: |
           set -euo pipefail
