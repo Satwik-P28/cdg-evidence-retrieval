@@ -1,0 +1,1262 @@
+"""Single-writer, generation-snapshotted exact retrieval engine.
+
+Public contract
+---------------
+Identities
+    * ``document_id`` and ``revision_id`` are caller-supplied non-empty strings
+      (max 512 chars, no NUL).  A revision id is unique within its document.
+    * Re-adding the same ``(document, revision)`` with byte-identical source is
+      an idempotent no-op returning the existing revision; re-adding it with
+      different bytes raises :class:`~cdg.errors.DuplicateRevision`.
+    * Each document has one declared *reference revision*: the first non-deleted
+      revision added for it.  The reference is the anchor of the shared index.
+Scopes
+    * ``active`` = the revision live for each document at the generation.
+    * ``all_history`` = every non-tombstone revision committed at or before the
+      generation, superseded revisions included.  The two are never merged.
+    * ``revision_range`` = global commit sequence in ``[start, end)``.
+Counts
+    * Phrases are tokenized with the declared tokenizer; overlapping
+      occurrences are counted.  A phrase that tokenizes to nothing is rejected.
+    * Counts are exact; no ranking, BM25 or approximate scoring exists.
+      ``ranked_search`` raises :class:`~cdg.errors.UnsupportedOperation`.
+    * A phrase token absent from the vocabulary makes every count zero; it is
+      not an error.
+Spans and evidence
+    * ``find_matches`` returns half-open source-byte spans relative to the
+      revision's exact source bytes (identified by SHA-256).
+    * ``read_evidence`` returns those bytes after re-verifying their digest.
+Persistence
+    * Frames, source blobs and shared indexes are content-addressed and
+      immutable; the manifest is replaced atomically at commit.
+    * Only committed generations are visible to queries.  Reopening never needs
+      construction-time token arrays: frames are decoded from disk.
+Concurrency
+    * One writer process per root (POSIX ``flock``); a second writer fails fast.
+    * Readers may open ``write=False`` concurrently and see only committed
+      generations.  An open :class:`GenerationView` is pinned: later commits
+      never change what it returns, because its files are immutable.
+    * No multi-writer, distributed or cross-process cache coherence is claimed.
+Errors
+    * ``InvalidIdentifier``, ``InvalidQuery``, ``DuplicateRevision``,
+      ``UnknownGeneration``, ``CorruptionError``, ``SchemaError``,
+      ``StaleEvidenceError``, ``ReceiptVerificationError``,
+      ``ResourceLimitError``, ``UnsupportedOperation``, ``StorageError``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import time
+from bisect import bisect_left
+from pathlib import Path
+from typing import Any, Iterable, Iterator, Mapping, Sequence
+
+from . import tokenizer
+from .errors import (
+    CorruptionError,
+    DuplicateRevision,
+    InvalidIdentifier,
+    InvalidQuery,
+    ReceiptVerificationError,
+    ResourceLimitError,
+    SchemaError,
+    StaleEvidenceError,
+    StorageError,
+    UnsupportedOperation,
+    UnknownGeneration,
+)
+from .kernels import get_kernel
+from .model import (
+    CountEntry,
+    CountResult,
+    Limits,
+    Match,
+    Receipt,
+    RevisionRef,
+    Scope,
+    StorageStats,
+)
+from .postings import (
+    decode_frame,
+    decode_vocab,
+    encode_frame,
+    encode_vocab,
+    Frame,
+)
+from .receipts import (
+    ENGINE_ID,
+    ReceiptLog,
+    build_receipt,
+    canonical_bytes,
+    digest_object,
+    digest_spans,
+    validate_structure,
+)
+from .source_store import SourceStore, sha256_hex
+from .temporal import SharedIndex
+
+ENGINE_FORMAT = "cdg-engine/1"
+MANIFEST = "manifest.json"
+VOCAB = "vocab.bin"
+SOURCES = "sources.pack"
+FRAMES = "frames"
+SHARED = "shared"
+RECEIPTS = "receipts.log"
+LOCK = "LOCK"
+SCHEMA = 1
+
+
+def _validate_identifier(value: str, what: str) -> str:
+    if not isinstance(value, str):
+        raise InvalidIdentifier(f"{what} must be str, got {type(value).__name__}")
+    if not value or len(value) > 512:
+        raise InvalidIdentifier(f"{what} must be 1..512 characters")
+    if "\x00" in value:
+        raise InvalidIdentifier(f"{what} must not contain NUL")
+    return value
+
+
+def _atomic_write(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".tmp")
+    with open(temporary, "wb") as handle:
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    os.replace(temporary, path)
+    try:
+        directory = os.open(path.parent, os.O_RDONLY)
+    except OSError:  # pragma: no cover - platform specific
+        return
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def _frame_path(root: Path, digest: str) -> Path:
+    return root / FRAMES / digest[:2] / f"{digest}.bin"
+
+
+def _shared_path(root: Path, digest: str) -> Path:
+    return root / SHARED / digest[:2] / f"{digest}.bin"
+
+
+class GenerationView:
+    """Pinned read view of one committed generation."""
+
+    def __init__(self, engine: "Engine", generation_id: int):
+        self._engine = engine
+        self.generation_id = generation_id
+        record = engine._generations[generation_id]
+        self.digest: str = record["digest"]
+        self.max_seq: int = record["max_seq"]
+        self.created_ns: int = record["created_ns"]
+        self.active: dict[str, str] = dict(record["active"])
+
+    def revisions(self) -> tuple[RevisionRef, ...]:
+        return tuple(
+            self._engine._ref(record)
+            for record in self._engine._records_in_generation(self.generation_id)
+        )
+
+    def count_phrase(
+        self, phrase: str, scope: str = "active", *, strategy: str = "positional"
+    ) -> CountResult:
+        if scope not in ("active", "all_history"):
+            raise ValueError("generation view supports 'active' and 'all_history'")
+        resolved = Scope(scope, generation=self.generation_id)
+        return self._engine.count_phrase(phrase, resolved, strategy=strategy)
+
+    def find_matches(self, phrase: str, scope: str = "active") -> tuple[Match, ...]:
+        if scope not in ("active", "all_history"):
+            raise ValueError("generation view supports 'active' and 'all_history'")
+        return self._engine.find_matches(phrase, Scope(scope, generation=self.generation_id))
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return f"GenerationView(gid={self.generation_id}, digest={self.digest[:12]})"
+
+
+class Engine:
+    """Local exact temporal retrieval engine (single writer)."""
+
+    def __init__(
+        self,
+        root: str | os.PathLike[str],
+        *,
+        write: bool = True,
+        shared_index: bool = False,
+        limits: Limits | None = None,
+        clock=time.time_ns,
+    ):
+        self.root = Path(root)
+        self.write = bool(write)
+        self._clock = clock
+        self._lock_handle = None
+        self._closed = False
+        self._frame_cache: dict[str, Frame] = {}
+        self._shared_cache: dict[str, SharedIndex] = {}
+        self._token_array_cache: dict[str, tuple[int, ...]] = {}
+        self._manifest_shared = bool(shared_index)
+        self._records: dict[tuple[str, str], dict[str, Any]] = {}
+        self._documents: dict[str, dict[str, Any]] = {}
+        self._generations: list[dict[str, Any]] = []
+        self._current_generation = 0
+        self._next_seq = 0
+        self._pending: list[dict[str, Any]] = []
+        self._vocab_list: list[str] = []
+        self._vocab_index: dict[str, int] = {}
+        self._vocab_dirty = False
+        self._shared_mode = bool(shared_index)
+        self._limits = limits or Limits()
+        self._manifest_sha256: str = ""
+
+        manifest_path = self.root / MANIFEST
+        if manifest_path.exists():
+            self._load()
+            self._receipt_log = ReceiptLog(self.root / RECEIPTS)
+            self._sources = SourceStore(self.root / SOURCES)
+            if self.write:
+                self._acquire_writer_lock()
+        else:
+            if not self.write:
+                raise StorageError(f"no CDG engine at {self.root}")
+            self.root.mkdir(parents=True, exist_ok=True)
+            self._acquire_writer_lock()
+            self._generations = [
+                {
+                    "gid": 0,
+                    "created_ns": self._clock(),
+                    "max_seq": -1,
+                    "active": {},
+                    "vocab_sha256": hashlib.sha256(encode_vocab([])).hexdigest(),
+                    "vocab_count": 0,
+                    "digest": self._generation_digest(
+                        0,
+                        {},
+                        -1,
+                        hashlib.sha256(encode_vocab([])).hexdigest(),
+                        0,
+                    ),
+                }
+            ]
+            self._current_generation = 0
+            self._receipt_log = ReceiptLog(self.root / RECEIPTS)
+            self._sources = SourceStore(self.root / SOURCES)
+            self._write_vocab()
+            self._write_manifest()
+
+    # ------------------------------------------------------------- loading
+
+    def _load(self) -> None:
+        raw = (self.root / MANIFEST).read_bytes()
+        try:
+            manifest = json.loads(raw)
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise CorruptionError(f"manifest is not valid JSON: {exc}") from exc
+        if not isinstance(manifest, dict):
+            raise CorruptionError("manifest is not an object")
+        if manifest.get("schema") != SCHEMA or manifest.get("format") != ENGINE_FORMAT:
+            raise SchemaError("unsupported engine manifest schema/format")
+        if manifest.get("tokenizer") != tokenizer.fingerprint():
+            raise SchemaError(
+                "tokenizer fingerprint mismatch: store was built with "
+                f"{manifest.get('tokenizer')!r}, this runtime is {tokenizer.fingerprint()!r}"
+            )
+        self._manifest_sha256 = hashlib.sha256(raw).hexdigest()
+        # Index mode is a property of the store, fixed at creation.
+        self._manifest_shared = bool(manifest.get("shared_index", False))
+        self._shared_mode = self._manifest_shared
+        self._limits = Limits(**manifest["limits"])
+        self._vocab_list = list(
+            decode_vocab(
+                (self.root / VOCAB).read_bytes(),
+                expected_sha256=manifest["vocab"]["sha256"],
+            )
+        )
+        if len(self._vocab_list) != manifest["vocab"]["count"]:
+            raise CorruptionError("vocabulary count disagrees with the manifest")
+        self._vocab_index = {token: index for index, token in enumerate(self._vocab_list)}
+        if len(self._vocab_index) != len(self._vocab_list):
+            raise CorruptionError("vocabulary contains duplicate entries")
+        self._vocab_digest_cache = manifest["vocab"]["sha256"]
+
+        self._generations = list(manifest["generations"])
+        if not self._generations:
+            raise CorruptionError("manifest has no generations")
+        previous_vocab = -1
+        for gid, record in enumerate(self._generations):
+            if record.get("gid") != gid:
+                raise CorruptionError("generation ids are not dense and ordered")
+            if record.get("digest") != self._generation_digest(
+                gid, record["active"], record["max_seq"], record["vocab_sha256"], record["vocab_count"]
+            ):
+                raise CorruptionError(f"generation {gid} digest mismatch")
+            if not 0 <= record["vocab_count"] <= len(self._vocab_list):
+                raise CorruptionError("generation vocab count out of range")
+            if record["vocab_count"] < previous_vocab:
+                raise CorruptionError("generation vocab counts decrease")
+            previous_vocab = record["vocab_count"]
+            prefix = encode_vocab(self._vocab_list[: record["vocab_count"]])
+            if hashlib.sha256(prefix).hexdigest() != record["vocab_sha256"]:
+                raise CorruptionError(f"generation {gid} vocabulary digest mismatch")
+        max_seq = -1
+        for document_id, document in manifest["documents"].items():
+            revisions = document["revisions"]
+            if not revisions:
+                raise CorruptionError(f"document {document_id!r} has no revisions")
+            self._documents[document_id] = {
+                "reference": document["reference"],
+                "revision_ids": [],
+            }
+            for record in revisions:
+                revision_id = record["revision_id"]
+                key = (document_id, revision_id)
+                if key in self._records:
+                    raise CorruptionError("duplicate revision record")
+                if record["deleted"]:
+                    if record["source_sha256"] is not None or record["frame_sha256"] is not None:
+                        raise CorruptionError("tombstone carries source or frame bytes")
+                else:
+                    if not isinstance(record["source_sha256"], str) or not isinstance(
+                        record["frame_sha256"], str
+                    ):
+                        raise CorruptionError("live revision is missing digests")
+                for field in ("seq", "generation", "n_tokens"):
+                    if not isinstance(record[field], int) or isinstance(record[field], bool):
+                        raise CorruptionError(f"revision field {field} is not an int")
+                self._records[key] = {**record, "document_id": document_id}
+                self._documents[document_id]["revision_ids"].append(revision_id)
+                max_seq = max(max_seq, record["seq"])
+        self._next_seq = max_seq + 1
+        self._current_generation = int(manifest["current_generation"])
+        if not 0 <= self._current_generation < len(self._generations):
+            raise CorruptionError("current_generation is out of range")
+        # Every active entry must be a known revision committed in time, and the
+        # active map must be exactly the last revision per document up to the
+        # generation's sequence high-water mark.
+        for record in self._generations:
+            for document_id, revision_id in record["active"].items():
+                key = (document_id, revision_id)
+                if key not in self._records:
+                    raise CorruptionError("generation names an unknown revision")
+                if self._records[key]["generation"] > record["gid"]:
+                    raise CorruptionError("generation names a revision from the future")
+            expected: dict[str, str] = {}
+            for document_id, state in self._documents.items():
+                latest = None
+                for revision_id in state["revision_ids"]:
+                    candidate = self._records[(document_id, revision_id)]
+                    if candidate["seq"] <= record["max_seq"]:
+                        latest = candidate
+                if latest is not None:
+                    expected[document_id] = latest["revision_id"]
+            if expected != record["active"]:
+                raise CorruptionError(f"generation {record['gid']} active map is inconsistent")
+        self._check_references()
+
+    def _check_references(self) -> None:
+        for document_id, document in self._documents.items():
+            reference = document["reference"]
+            if reference is None:
+                continue
+            key = (document_id, reference)
+            if key not in self._records:
+                raise CorruptionError(f"document {document_id!r} names an unknown reference")
+            if self._records[key]["deleted"]:
+                raise CorruptionError(f"document {document_id!r} reference is a tombstone")
+            first = self._first_live_revision(document_id)
+            if first is None or first["revision_id"] != reference:
+                raise CorruptionError(f"document {document_id!r} reference is not its first live revision")
+
+    # ------------------------------------------------------------- manifest
+
+    @staticmethod
+    def _generation_digest(
+        gid: int,
+        active: Mapping[str, str],
+        max_seq: int,
+        vocab_sha256: str,
+        vocab_count: int,
+    ) -> str:
+        return digest_object(
+            {
+                "gid": gid,
+                "active": dict(sorted(active.items())),
+                "max_seq": max_seq,
+                "vocab_sha256": vocab_sha256,
+                "vocab_count": vocab_count,
+            }
+        )
+
+    def _manifest(self) -> dict[str, Any]:
+        documents: dict[str, Any] = {}
+        for document_id, state in self._documents.items():
+            records = [
+                self._records[(document_id, revision_id)]
+                for revision_id in state["revision_ids"]
+            ]
+            records.sort(key=lambda record: record["seq"])
+            documents[document_id] = {
+                "reference": state["reference"],
+                "revisions": [self._record_json(record) for record in records],
+            }
+        return {
+            "schema": SCHEMA,
+            "format": ENGINE_FORMAT,
+            "tokenizer": tokenizer.fingerprint(),
+            "shared_index": self._shared_mode,
+            "limits": {
+                "max_source_bytes": self._limits.max_source_bytes,
+                "max_revisions": self._limits.max_revisions,
+                "max_tokens_per_revision": self._limits.max_tokens_per_revision,
+                "max_phrase_tokens": self._limits.max_phrase_tokens,
+                "max_frame_bytes": self._limits.max_frame_bytes,
+                "max_spans": self._limits.max_spans,
+            },
+            "vocab": {"sha256": self._vocab_sha256, "count": len(self._vocab_list)},
+            "documents": documents,
+            "generations": self._generations,
+            "current_generation": self._current_generation,
+        }
+
+    @staticmethod
+    def _record_json(record: Mapping[str, Any]) -> dict[str, Any]:
+        return {
+            "revision_id": record["revision_id"],
+            "seq": record["seq"],
+            "generation": record["generation"],
+            "source_sha256": record["source_sha256"],
+            "frame_sha256": record["frame_sha256"],
+            "shared_sha256": record["shared_sha256"],
+            "n_tokens": record["n_tokens"],
+            "deleted": record["deleted"],
+            "language": record["language"],
+        }
+
+    def _write_manifest(self) -> None:
+        data = canonical_bytes(self._manifest()) + b"\n"
+        _atomic_write(self.root / MANIFEST, data)
+        self._manifest_sha256 = hashlib.sha256(data).hexdigest()
+
+    @property
+    def _vocab_sha256(self) -> str:
+        if not hasattr(self, "_vocab_digest_cache") or self._vocab_dirty:
+            return hashlib.sha256(encode_vocab(self._vocab_list)).hexdigest()
+        return self._vocab_digest_cache
+
+    def _write_vocab(self) -> None:
+        blob = encode_vocab(self._vocab_list)
+        _atomic_write(self.root / VOCAB, blob)
+        self._vocab_digest_cache = hashlib.sha256(blob).hexdigest()
+        self._vocab_dirty = False
+
+    # ------------------------------------------------------------- locking
+
+    def _acquire_writer_lock(self) -> None:
+        handle = open(self.root / LOCK, "a+b")
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover - non-POSIX
+            self._lock_handle = handle
+            return
+        try:
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            handle.close()
+            raise StorageError("another writer already holds this engine root") from exc
+        self._lock_handle = handle
+
+    # ------------------------------------------------------------- mutation
+
+    def add_revision(
+        self,
+        document_id: str,
+        revision_id: str,
+        source_bytes: bytes,
+        *,
+        language: str | None = None,
+    ) -> RevisionRef:
+        self._require_writable()
+        document_id = _validate_identifier(document_id, "document_id")
+        revision_id = _validate_identifier(revision_id, "revision_id")
+        if not isinstance(source_bytes, (bytes, bytearray, memoryview)):
+            raise TypeError("source_bytes must be bytes-like")
+        source = bytes(source_bytes)
+        if len(source) > self._limits.max_source_bytes:
+            raise ResourceLimitError(
+                f"source is {len(source)} bytes, limit is {self._limits.max_source_bytes}"
+            )
+        if len(self._records) + len(self._pending) >= self._limits.max_revisions:
+            raise ResourceLimitError("revision limit reached")
+        digest = sha256_hex(source)
+        existing = self._records.get((document_id, revision_id))
+        if existing is not None:
+            if existing["deleted"] or existing["source_sha256"] != digest:
+                raise DuplicateRevision(
+                    f"{document_id}/{revision_id} already exists with different content"
+                )
+            return self._ref(existing)
+        for candidate in self._pending:
+            if candidate["document_id"] == document_id and candidate["revision_id"] == revision_id:
+                if candidate["source_sha256"] != digest:
+                    raise DuplicateRevision(
+                        f"{document_id}/{revision_id} is already pending with different content"
+                    )
+                return self._ref(candidate)
+
+        tokens = tokenizer.tokenize(source)
+        if len(tokens) > self._limits.max_tokens_per_revision:
+            raise ResourceLimitError(
+                f"revision has {len(tokens)} tokens, limit is {self._limits.max_tokens_per_revision}"
+            )
+        token_ids, new_tokens = self._intern(tokens)
+        positions: dict[int, list[int]] = {}
+        for position, token_id in enumerate(token_ids):
+            positions.setdefault(token_id, []).append(position)
+        spans = [(token.start, token.end) for token in tokens]
+        frame_blob = encode_frame(positions, spans, len(tokens))
+        if len(frame_blob) > self._limits.max_frame_bytes:
+            raise ResourceLimitError("frame exceeds max_frame_bytes")
+        frame_sha = sha256_hex(frame_blob)
+        self._install_blob(_frame_path(self.root, frame_sha), frame_blob)
+        source_sha = self._sources.put(source)
+
+        state = self._documents.get(document_id)
+        if state is None:
+            state = {"reference": None, "revision_ids": []}
+            self._documents[document_id] = state
+        reference = state["reference"]
+        shared_sha = None
+        if self._shared_mode and reference is not None:
+            reference_record = self._records.get((document_id, reference))
+            if reference_record is None:
+                reference_record = next(
+                    (
+                        candidate
+                        for candidate in self._pending
+                        if candidate["document_id"] == document_id
+                        and candidate["revision_id"] == reference
+                    ),
+                    None,
+                )
+            if reference_record is None:
+                raise CorruptionError("reference revision record is missing")
+            reference_ids = self._token_array(reference_record)
+            shared = SharedIndex.build(reference_ids, token_ids)
+            shared_blob = shared.encode()
+            shared_sha = sha256_hex(shared_blob)
+            self._install_blob(_shared_path(self.root, shared_sha), shared_blob)
+
+        record = {
+            "document_id": document_id,
+            "revision_id": revision_id,
+            "seq": self._next_seq,
+            "generation": len(self._generations),
+            "source_sha256": source_sha,
+            "frame_sha256": frame_sha,
+            "shared_sha256": shared_sha,
+            "n_tokens": len(tokens),
+            "deleted": False,
+            "language": language,
+        }
+        self._next_seq += 1
+        self._records[(document_id, revision_id)] = record
+        state["revision_ids"].append(revision_id)
+        if reference is None:
+            state["reference"] = revision_id
+        self._pending.append(record)
+        if new_tokens:
+            self._vocab_dirty = True
+        return self._ref(record)
+
+    def add_deletion(self, document_id: str, revision_id: str) -> RevisionRef:
+        """Commit a tombstone revision; the document leaves the active set."""
+        self._require_writable()
+        document_id = _validate_identifier(document_id, "document_id")
+        revision_id = _validate_identifier(revision_id, "revision_id")
+        existing = self._records.get((document_id, revision_id))
+        if existing is not None:
+            if not existing["deleted"]:
+                raise DuplicateRevision(
+                    f"{document_id}/{revision_id} already exists as a live revision"
+                )
+            return self._ref(existing)
+        state = self._documents.get(document_id)
+        if state is None:
+            state = {"reference": None, "revision_ids": []}
+            self._documents[document_id] = state
+        record = {
+            "document_id": document_id,
+            "revision_id": revision_id,
+            "seq": self._next_seq,
+            "generation": len(self._generations),
+            "source_sha256": None,
+            "frame_sha256": None,
+            "shared_sha256": None,
+            "n_tokens": 0,
+            "deleted": True,
+            "language": None,
+        }
+        self._next_seq += 1
+        self._records[(document_id, revision_id)] = record
+        state["revision_ids"].append(revision_id)
+        self._pending.append(record)
+        return self._ref(record)
+
+    def commit_generation(self, label: str | None = None) -> int:
+        """Atomically publish every pending revision as a new generation."""
+        self._require_writable()
+        if not self._pending:
+            return self._current_generation
+        if self._vocab_dirty:
+            self._write_vocab()
+        gid = len(self._generations)
+        active = dict(self._generations[self._current_generation]["active"])
+        max_seq = self._generations[self._current_generation]["max_seq"]
+        for record in self._pending:
+            record["generation"] = gid
+            active[record["document_id"]] = record["revision_id"]
+            max_seq = max(max_seq, record["seq"])
+        vocab_sha = self._vocab_sha256
+        record = {
+            "gid": gid,
+            "created_ns": self._clock(),
+            "max_seq": max_seq,
+            "active": active,
+            "vocab_sha256": vocab_sha,
+            "vocab_count": len(self._vocab_list),
+            "digest": self._generation_digest(
+                gid, active, max_seq, vocab_sha, len(self._vocab_list)
+            ),
+            "label": label,
+        }
+        self._generations.append(record)
+        self._current_generation = gid
+        self._pending = []
+        self._write_manifest()
+        return gid
+
+    def _intern(self, tokens: Sequence[tokenizer.Token]) -> tuple[list[int], list[str]]:
+        ids: list[int] = []
+        new: list[str] = []
+        index = self._vocab_index
+        for token in tokens:
+            token_id = index.get(token.text)
+            if token_id is None:
+                token_id = len(self._vocab_list)
+                self._vocab_list.append(token.text)
+                index[token.text] = token_id
+                new.append(token.text)
+            ids.append(token_id)
+        return ids, new
+
+    def _install_blob(self, path: Path, blob: bytes) -> None:
+        if path.exists():
+            if path.stat().st_size != len(blob):
+                raise CorruptionError(f"content-addressed blob {path.name} has wrong size")
+            return
+        _atomic_write(path, blob)
+
+    # ------------------------------------------------------------- reads
+
+    def _require_open(self) -> None:
+        if self._closed:
+            raise StorageError("engine is closed")
+
+    def _require_writable(self) -> None:
+        self._require_open()
+        if not self.write:
+            raise UnsupportedOperation("engine was opened read-only")
+
+    def _ref(self, record: Mapping[str, Any]) -> RevisionRef:
+        return RevisionRef(
+            document_id=record["document_id"],
+            revision_id=record["revision_id"],
+            seq=record["seq"],
+            generation=record["generation"],
+            source_sha256=record["source_sha256"],
+            frame_sha256=record["frame_sha256"],
+            n_tokens=record["n_tokens"],
+            deleted=record["deleted"],
+            language=record["language"],
+        )
+
+    def _records_in_generation(self, gid: int) -> list[dict[str, Any]]:
+        record = self._generations[gid]
+        max_seq = record["max_seq"]
+        records = [
+            item for item in self._records.values() if item["seq"] <= max_seq
+        ]
+        records.sort(key=lambda item: (item["document_id"], item["seq"]))
+        return records
+
+    def _first_live_revision(self, document_id: str) -> dict[str, Any] | None:
+        state = self._documents.get(document_id)
+        if state is None:
+            return None
+        for revision_id in state["revision_ids"]:
+            record = self._records[(document_id, revision_id)]
+            if not record["deleted"]:
+                return record
+        return None
+
+    def _frame(self, record: Mapping[str, Any]) -> Frame:
+        digest = record["frame_sha256"]
+        cached = self._frame_cache.get(digest)
+        if cached is not None:
+            return cached
+        path = _frame_path(self.root, digest)
+        try:
+            blob = path.read_bytes()
+        except FileNotFoundError as exc:
+            raise CorruptionError(f"frame {digest} is missing") from exc
+        frame = decode_frame(blob, expected_sha256=digest, vocab_size=len(self._vocab_list))
+        if len(self._frame_cache) >= 64:
+            self._frame_cache.pop(next(iter(self._frame_cache)))
+        self._frame_cache[digest] = frame
+        return frame
+
+    def _shared(self, record: Mapping[str, Any]) -> SharedIndex:
+        digest = record["shared_sha256"]
+        cached = self._shared_cache.get(digest)
+        if cached is not None:
+            return cached
+        path = _shared_path(self.root, digest)
+        try:
+            blob = path.read_bytes()
+        except FileNotFoundError as exc:
+            raise CorruptionError("shared index blob is missing") from exc
+        if sha256_hex(blob) != digest:
+            raise CorruptionError("shared index digest mismatch")
+        shared = SharedIndex.decode(blob, vocab_size=len(self._vocab_list))
+        if len(self._shared_cache) >= 64:
+            self._shared_cache.pop(next(iter(self._shared_cache)))
+        self._shared_cache[digest] = shared
+        return shared
+
+    def _token_array(self, record: Mapping[str, Any]) -> tuple[int, ...]:
+        """Reconstruct the token-id sequence of a revision from its postings."""
+        digest = record["frame_sha256"]
+        cached = self._token_array_cache.get(digest)
+        if cached is not None:
+            return cached
+        frame = self._frame(record)
+        array = [0] * frame.n_tokens
+        covered = 0
+        for token_id, positions in frame.positions.items():
+            for position in positions:
+                array[position] = token_id
+                covered += 1
+        if covered != frame.n_tokens:
+            raise CorruptionError("frame does not cover every position")
+        value = tuple(array)
+        if len(self._token_array_cache) >= 4:
+            self._token_array_cache.pop(next(iter(self._token_array_cache)))
+        self._token_array_cache[digest] = value
+        return value
+
+    def _resolve_generation(self, generation: int | None) -> int:
+        if generation is None:
+            return self._current_generation
+        if not isinstance(generation, int) or isinstance(generation, bool):
+            raise UnknownGeneration("generation must be an int")
+        if not 0 <= generation < len(self._generations):
+            raise UnknownGeneration(f"generation {generation} was never committed")
+        return generation
+
+    def _select(self, scope: Scope, generation: int) -> list[dict[str, Any]]:
+        record = self._generations[generation]
+        if scope.kind == "active":
+            selected = []
+            for document_id, revision_id in record["active"].items():
+                candidate = self._records.get((document_id, revision_id))
+                if candidate is not None and not candidate["deleted"]:
+                    selected.append(candidate)
+        elif scope.kind == "all_history":
+            selected = [
+                candidate
+                for candidate in self._records.values()
+                if candidate["seq"] <= record["max_seq"]
+                and candidate["generation"] < len(self._generations)
+                and not candidate["deleted"]
+            ]
+        elif scope.kind == "revision_range":
+            # Only committed revisions: a pending sequence number is not visible
+            # to queries even when it falls inside the requested interval.
+            selected = [
+                candidate
+                for candidate in self._records.values()
+                if scope.start_seq <= candidate["seq"] < scope.end_seq
+                and candidate["generation"] < len(self._generations)
+                and not candidate["deleted"]
+            ]
+        else:  # pragma: no cover - Scope validates
+            raise ValueError(f"unknown scope {scope.kind}")
+        selected.sort(key=lambda item: (item["document_id"], item["seq"]))
+        return selected
+
+    def _phrase(self, phrase: str) -> tuple[tuple[str, ...], tuple[int, ...]]:
+        if not isinstance(phrase, str):
+            raise TypeError("phrase must be str")
+        tokens = tokenizer.tokenize_phrase(phrase)
+        if not tokens:
+            raise InvalidQuery("phrase contains no token under the declared tokenizer")
+        if len(tokens) > self._limits.max_phrase_tokens:
+            raise ResourceLimitError(
+                f"phrase has {len(tokens)} tokens, limit is {self._limits.max_phrase_tokens}"
+            )
+        ids = tuple(self._vocab_index.get(token, -1) for token in tokens)
+        return tokens, ids
+
+    @staticmethod
+    def _occurrences_from_positions(
+        frame: Frame, token_ids: Sequence[int]
+    ) -> list[int]:
+        lists: list[Sequence[int]] = []
+        for token_id in token_ids:
+            positions = frame.positions.get(token_id)
+            if not positions:
+                return []
+            lists.append(positions)
+        if len(lists) == 1:
+            return list(lists[0])
+        pivot = min(range(len(lists)), key=lambda index: len(lists[index]))
+        pivot_list = lists[pivot]
+        others = [(index - pivot, lists[index]) for index in range(len(lists)) if index != pivot]
+        starts: list[int] = []
+        for position in pivot_list:
+            for shift, other in others:
+                target = position + shift
+                found = bisect_left(other, target)
+                if found == len(other) or other[found] != target:
+                    break
+            else:
+                starts.append(position - pivot)
+        return starts
+
+    def _span_tuples(
+        self, frame: Frame, starts: Iterable[int], phrase_length: int
+    ) -> tuple[tuple[int, int], ...]:
+        spans = frame.spans
+        return tuple((spans[start][0], spans[start + phrase_length - 1][1]) for start in starts)
+
+    def _count_positional(
+        self, record: Mapping[str, Any], token_ids: Sequence[int]
+    ) -> tuple[int, list[int]]:
+        frame = self._frame(record)
+        starts = self._occurrences_from_positions(frame, token_ids)
+        return len(starts), starts
+
+    def _reference_occurrences(
+        self,
+        document_id: str,
+        token_ids: Sequence[int],
+        cache: dict[tuple[str, tuple[int, ...]], list[int]],
+    ) -> list[int]:
+        key = (document_id, tuple(token_ids))
+        if key in cache:
+            return cache[key]
+        state = self._documents.get(document_id)
+        if state is None or state["reference"] is None:
+            cache[key] = []
+            return []
+        reference = self._records[(document_id, state["reference"])]
+        if reference["deleted"]:
+            cache[key] = []
+            return []
+        frame = self._frame(reference)
+        starts = self._occurrences_from_positions(frame, token_ids)
+        cache[key] = starts
+        return starts
+
+    def _count_revision(
+        self,
+        record: Mapping[str, Any],
+        token_ids: Sequence[int],
+        strategy: str,
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]],
+    ) -> int:
+        if strategy == "positional":
+            return self._count_positional(record, token_ids)[0]
+        if strategy != "shared":
+            raise ValueError(f"unknown count strategy {strategy!r}")
+        if not self._shared_mode:
+            raise UnsupportedOperation("this store has no shared index")
+        document_id = record["document_id"]
+        state = self._documents[document_id]
+        if state["reference"] == record["revision_id"]:
+            return self._count_positional(record, token_ids)[0]
+        if record["shared_sha256"] is None:
+            raise UnsupportedOperation("revision has no shared index")
+        shared = self._shared(record)
+        reference = self._records[(document_id, state["reference"])]
+        reference_ids = self._token_array(reference)
+        occurrences = self._reference_occurrences(document_id, token_ids, reference_cache)
+        return shared.count(token_ids, occurrences, reference_ids)
+
+    def count_phrase(
+        self,
+        phrase: str,
+        scope: Scope,
+        *,
+        strategy: str = "positional",
+        receipt: bool = False,
+    ) -> CountResult:
+        """Exact occurrence count over an explicit scope.
+
+        ``entries`` contains only revisions with a positive count; the sum is
+        ``total_count``.  ``strategy='shared'`` requires a shared-index store and
+        answers exactly the same numbers (verified differentially in tests).
+        """
+        self._require_open()
+        if not isinstance(scope, Scope):
+            raise TypeError("scope must be a cdg.model.Scope")
+        generation = self._resolve_generation(scope.generation)
+        tokens, token_ids = self._phrase(phrase)
+        selected = self._select(scope, generation)
+        entries: list[CountEntry] = []
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]] = {}
+        missing = any(token_id < 0 for token_id in token_ids)
+        if not missing:
+            for record in selected:
+                count = self._count_revision(record, token_ids, strategy, reference_cache)
+                if count:
+                    entries.append(
+                        CountEntry(
+                            document_id=record["document_id"],
+                            revision_id=record["revision_id"],
+                            count=count,
+                        )
+                    )
+        total = sum(entry.count for entry in entries)
+        receipt_id = None
+        if receipt:
+            receipt_id = self._issue_receipt(
+                phrase=phrase,
+                tokens=tokens,
+                token_ids=token_ids,
+                scope=scope,
+                generation=generation,
+                entries=entries,
+                selected=selected,
+            )
+        return CountResult(
+            phrase=phrase,
+            scope=scope.resolved(generation),
+            generation=generation,
+            total_count=total,
+            entries=tuple(entries),
+            receipt_id=receipt_id,
+        )
+
+    def find_matches(self, phrase: str, scope: Scope) -> tuple[Match, ...]:
+        """Exact matches with source-byte spans (positional index only)."""
+        self._require_open()
+        if not isinstance(scope, Scope):
+            raise TypeError("scope must be a cdg.model.Scope")
+        generation = self._resolve_generation(scope.generation)
+        tokens, token_ids = self._phrase(phrase)
+        matches: list[Match] = []
+        total_spans = 0
+        if all(token_id >= 0 for token_id in token_ids):
+            for record in self._select(scope, generation):
+                frame = self._frame(record)
+                starts = self._occurrences_from_positions(frame, token_ids)
+                if not starts:
+                    continue
+                total_spans += len(starts)
+                if total_spans > self._limits.max_spans:
+                    raise ResourceLimitError(
+                        f"result would exceed max_spans={self._limits.max_spans}"
+                    )
+                matches.append(
+                    Match(
+                        document_id=record["document_id"],
+                        revision_id=record["revision_id"],
+                        count=len(starts),
+                        byte_spans=self._span_tuples(frame, starts, len(tokens)),
+                        source_sha256=record["source_sha256"],
+                    )
+                )
+        return tuple(matches)
+
+    def open_generation(self, generation_id: int) -> GenerationView:
+        self._require_open()
+        return GenerationView(self, self._resolve_generation(generation_id))
+
+    @property
+    def current_generation(self) -> int:
+        return self._current_generation
+
+    def generations(self) -> tuple[int, ...]:
+        return tuple(range(len(self._generations)))
+
+    def revision(self, document_id: str, revision_id: str) -> RevisionRef:
+        try:
+            record = self._records[(document_id, revision_id)]
+        except KeyError as exc:
+            raise KeyError(f"unknown revision {document_id}/{revision_id}") from exc
+        return self._ref(record)
+
+    def document_ids(self) -> tuple[str, ...]:
+        return tuple(sorted(self._documents))
+
+    def reference_revision(self, document_id: str) -> str | None:
+        state = self._documents.get(document_id)
+        return None if state is None else state["reference"]
+
+    def ranked_search(self, *args: Any, **kwargs: Any) -> None:
+        raise UnsupportedOperation(
+            "ranked retrieval is not implemented; exact counts and matches only"
+        )
+
+    # ------------------------------------------------------------- receipts
+
+    def _issue_receipt(
+        self,
+        *,
+        phrase: str,
+        tokens: Sequence[str],
+        token_ids: Sequence[int],
+        scope: Scope,
+        generation: int,
+        entries: Sequence[CountEntry],
+        selected: Sequence[Mapping[str, Any]],
+    ) -> str:
+        self._require_writable()
+        by_key = {(record["document_id"], record["revision_id"]): record for record in selected}
+        results = []
+        for entry in entries:
+            record = by_key[(entry.document_id, entry.revision_id)]
+            frame = self._frame(record)
+            starts = self._occurrences_from_positions(frame, token_ids)
+            if len(starts) != entry.count:
+                raise CorruptionError("count disagrees with span enumeration")
+            spans = self._span_tuples(frame, starts, len(tokens))
+            results.append(
+                {
+                    "document_id": entry.document_id,
+                    "revision_id": entry.revision_id,
+                    "count": entry.count,
+                    "byte_spans_sha256": digest_spans(spans),
+                    "source_sha256": record["source_sha256"],
+                    "frame_sha256": record["frame_sha256"],
+                }
+            )
+        body = {
+            "schema": SCHEMA,
+            "engine": ENGINE_ID,
+            "generation": generation,
+            "generation_digest": self._generations[generation]["digest"],
+            "scope": scope.resolved(generation),
+            "phrase": phrase,
+            "phrase_tokens": list(tokens),
+            "tokenizer": tokenizer.fingerprint(),
+            "vocab_sha256": self._vocab_sha256,
+            "results": results,
+            "total_count": sum(entry.count for entry in entries),
+            "issued_ns": self._clock(),
+        }
+        receipt = build_receipt(body, self._receipt_log.last_id)
+        self._receipt_log.append(receipt)
+        return receipt["receipt_id"]
+
+    def _resolve_receipt(self, receipt: Receipt | Mapping[str, Any] | str) -> dict[str, Any]:
+        if isinstance(receipt, str):
+            return self._receipt_log.get(receipt)
+        if isinstance(receipt, Receipt):
+            candidate = receipt.to_json()
+        elif isinstance(receipt, Mapping):
+            candidate = dict(receipt)
+        else:
+            raise TypeError("receipt must be a Receipt, mapping or receipt id")
+        validate_structure(candidate)
+        stored = self._receipt_log.get(candidate["receipt_id"])
+        if canonical_bytes(stored) != canonical_bytes(candidate):
+            raise ReceiptVerificationError("receipt differs from the one this engine issued")
+        return stored
+
+    def verify_receipt(self, receipt: Receipt | Mapping[str, Any] | str) -> dict[str, Any]:
+        """Recompute a receipt's counts and evidence from persisted state."""
+        self._require_open()
+        stored = self._resolve_receipt(receipt)
+        body = stored["body"]
+        generation = body["generation"]
+        if generation >= len(self._generations):
+            raise StaleEvidenceError(f"generation {generation} is not in the manifest")
+        generation_record = self._generations[generation]
+        if generation_record["digest"] != body["generation_digest"]:
+            raise StaleEvidenceError("generation digest no longer matches")
+        if body["tokenizer"] != tokenizer.fingerprint():
+            raise SchemaError("receipt was issued under a different tokenizer")
+        if body["vocab_sha256"] != generation_record["vocab_sha256"]:
+            raise StaleEvidenceError("receipt vocabulary digest disagrees with its generation")
+        count = generation_record["vocab_count"]
+        if count > len(self._vocab_list):
+            raise StaleEvidenceError("vocabulary prefix is shorter than the receipt requires")
+        if hashlib.sha256(encode_vocab(self._vocab_list[:count])).hexdigest() != body[
+            "vocab_sha256"
+        ]:
+            raise StaleEvidenceError("vocabulary prefix changed since the receipt was issued")
+        tokens = tokenizer.tokenize_phrase(body["phrase"])
+        if list(tokens) != body["phrase_tokens"]:
+            raise ReceiptVerificationError("phrase tokens do not re-tokenize identically")
+        total = 0
+        for entry in body["results"]:
+            key = (entry["document_id"], entry["revision_id"])
+            record = self._records.get(key)
+            if record is None:
+                raise StaleEvidenceError(f"revision {key} is gone")
+            if record["deleted"]:
+                raise ReceiptVerificationError("receipt names a tombstone revision")
+            if record["source_sha256"] != entry["source_sha256"]:
+                raise StaleEvidenceError("source digest changed")
+            if record["frame_sha256"] != entry["frame_sha256"]:
+                raise StaleEvidenceError("frame digest changed")
+            frame = self._frame(record)
+            token_ids = tuple(self._vocab_index.get(token, -1) for token in tokens)
+            if any(token_id < 0 for token_id in token_ids):
+                raise ReceiptVerificationError("receipt phrase is no longer in the vocabulary")
+            starts = self._occurrences_from_positions(frame, token_ids)
+            if len(starts) != entry["count"]:
+                raise ReceiptVerificationError(
+                    f"count mismatch for {key}: receipt says {entry['count']}, index says {len(starts)}"
+                )
+            spans = self._span_tuples(frame, starts, len(tokens))
+            if digest_spans(spans) != entry["byte_spans_sha256"]:
+                raise ReceiptVerificationError(f"span digest mismatch for {key}")
+            self._sources.get(entry["source_sha256"])
+            total += entry["count"]
+        if total != body["total_count"]:
+            raise ReceiptVerificationError("receipt total does not recompute")
+        return {
+            "receipt_id": stored["receipt_id"],
+            "generation": generation,
+            "results": len(body["results"]),
+            "occurrences": total,
+            "verified": True,
+        }
+
+    def read_evidence(
+        self, receipt: Receipt | Mapping[str, Any] | str
+    ) -> dict[tuple[str, str], bytes]:
+        """Return exact source bytes for every revision named by a receipt."""
+        self.verify_receipt(receipt)
+        stored = self._resolve_receipt(receipt)
+        evidence: dict[tuple[str, str], bytes] = {}
+        for entry in stored["body"]["results"]:
+            key = (entry["document_id"], entry["revision_id"])
+            evidence[key] = self._sources.get(entry["source_sha256"])
+        return evidence
+
+    def verify_all_receipts(self) -> int:
+        self._require_open()
+        count = self._receipt_log.verify_chain()
+        for receipt in self._receipt_log.all():
+            self.verify_receipt(receipt)
+        return count
+
+    # ------------------------------------------------------------- stats
+
+    def _directory_bytes(self, path: Path) -> int:
+        if not path.exists():
+            return 0
+        return sum(item.stat().st_size for item in path.rglob("*") if item.is_file())
+
+    def storage_stats(self) -> StorageStats:
+        self._require_open()
+        frames_bytes = self._directory_bytes(self.root / FRAMES)
+        shared_bytes = self._directory_bytes(self.root / SHARED)
+        referenced_frames = {
+            record["frame_sha256"] for record in self._records.values() if record["frame_sha256"]
+        }
+        referenced_shared = {
+            record["shared_sha256"] for record in self._records.values() if record["shared_sha256"]
+        }
+        live_frame_bytes = sum(
+            _frame_path(self.root, digest).stat().st_size
+            for digest in referenced_frames
+            if _frame_path(self.root, digest).exists()
+        )
+        live_shared_bytes = sum(
+            _shared_path(self.root, digest).stat().st_size
+            for digest in referenced_shared
+            if _shared_path(self.root, digest).exists()
+        )
+        manifest_bytes = (self.root / MANIFEST).stat().st_size
+        vocab_bytes = (self.root / VOCAB).stat().st_size
+        lock_bytes = (self.root / LOCK).stat().st_size if (self.root / LOCK).exists() else 0
+        components = {
+            "manifest": manifest_bytes,
+            "vocabulary": vocab_bytes,
+            "sources_pack": self._sources.bytes,
+            "frames": frames_bytes,
+            "shared": shared_bytes,
+            "receipts_log": self._receipt_log.bytes,
+            "lock": lock_bytes,
+            "orphan_frames": frames_bytes - live_frame_bytes,
+            "orphan_shared": shared_bytes - live_shared_bytes,
+        }
+        serialized = vocab_bytes + live_frame_bytes + live_shared_bytes
+        durable = manifest_bytes + vocab_bytes + self._sources.bytes + frames_bytes
+        durable += shared_bytes + self._receipt_log.bytes + lock_bytes
+        live = [record for record in self._records.values() if not record["deleted"]]
+        active_tokens = sum(
+            self._records[(document_id, revision_id)]["n_tokens"]
+            for document_id, revision_id in self._generations[self._current_generation][
+                "active"
+            ].items()
+            if not self._records[(document_id, revision_id)]["deleted"]
+        )
+        return StorageStats(
+            components=components,
+            serialized_index_bytes=serialized,
+            durable_bytes=durable,
+            resident_bytes=self._resident_estimate(),
+            revisions=len(self._records),
+            live_revisions=len(live),
+            generations=len(self._generations),
+            tokens_live=active_tokens,
+            distinct_tokens=len(self._vocab_list),
+        )
+
+    def _resident_estimate(self) -> int:
+        total = sys.getsizeof(self._records) + sys.getsizeof(self._documents)
+        total += sys.getsizeof(self._vocab_list) + sys.getsizeof(self._vocab_index)
+        for token in self._vocab_list:
+            total += sys.getsizeof(token)
+        for frame in self._frame_cache.values():
+            total += sys.getsizeof(frame)
+            total += sys.getsizeof(frame.spans)
+            total += sys.getsizeof(frame.positions)
+            for values in frame.positions.values():
+                total += sys.getsizeof(values)
+        for array in self._token_array_cache.values():
+            total += sys.getsizeof(array)
+        return total
+
+    # ------------------------------------------------------------- lifecycle
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        self._frame_cache.clear()
+        self._shared_cache.clear()
+        self._token_array_cache.clear()
+        if self._lock_handle is not None:
+            try:
+                self._lock_handle.close()
+            finally:
+                self._lock_handle = None
+
+    def __enter__(self) -> "Engine":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
