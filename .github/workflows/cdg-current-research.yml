@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [main]
-    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py']
+    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py', 'scripts/kernel_vector_selector_search.py']
 
 permissions:
   contents: read
@@ -42,6 +42,18 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = 013a618e28d63f3b575c23d73d852614e2eb78ba
           python workflow-source/scripts/memoized_selector_search.py --engine experiments/round-292/engine.py --out run-output --validate
+      - name: Explore exact bounded kernel-vector scoring (independent from production search)
+        shell: bash
+        env:
+          RUN_ID: ${{ github.run_id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$EVENT" != pull_request ]; then
+            args+=(--seed "$((RUN_ID % 2147483647))")
+          fi
+          python workflow-source/scripts/kernel_vector_selector_search.py --engine experiments/round-292/engine.py --out run-output/kernel-vector-validation.json "${args[@]}"
       - name: Restore latest successful scheduled ledger
         if: github.event_name != 'pull_request'
         env:
