@@ -15,6 +15,10 @@ jobs:
   exact-development:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        replica: [1, 2, 3]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -35,6 +39,10 @@ jobs:
           mkdir -p evidence
           test "$(git rev-parse HEAD)" = 013a618e28d63f3b575c23d73d852614e2eb78ba
           git -C workflow-source rev-parse HEAD > evidence/workflow-sha.txt
+          printf '%s\n' '${{ github.event.pull_request.head.sha || github.sha }}' > evidence/candidate-sha.txt
+          printf '%s\n' '${{ github.run_id }}/${{ github.run_attempt }}/${{ matrix.replica }}' > evidence/replica.txt
+          python -m pip freeze --all > evidence/dependencies.txt
+          uname -a > evidence/environment.txt
           python workflow-source/scripts/subtree_projection_experiment.py --engine experiments/round-292/engine.py | tee evidence/projection.jsonl
           python - <<'PY'
           import json
@@ -52,7 +60,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: subtree-projection-${{ github.run_id }}
+          name: subtree-projection-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.replica }}
           path: evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
