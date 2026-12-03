@@ -140,7 +140,7 @@ def measure(instances, repeats, seed, regime):
     return totals, calls
 
 
-def bootstrap_interval(values, seed=20261203, resamples=2000):
+def bootstrap_interval(values, seed=20261203, resamples=10000):
     rng = random.Random(seed)
     medians = sorted(statistics.median([rng.choice(values) for _ in values]) for _ in range(resamples))
     return medians[int(0.025 * len(medians))], medians[min(len(medians) - 1, int(0.975 * len(medians)))]

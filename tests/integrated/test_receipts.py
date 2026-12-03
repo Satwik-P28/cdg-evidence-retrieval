@@ -157,6 +157,10 @@ class ReceiptTests(unittest.TestCase):
         forged = self._forge(body)
         with self.assertRaises(ReceiptVerificationError):
             self.engine.verify_receipt(forged["receipt_id"])
+        with self.assertRaises(ReceiptVerificationError):
+            self.engine.read_evidence(forged["receipt_id"])
+        with self.assertRaises(ReceiptVerificationError):
+            self.engine.verify_all_receipts()
 
     def test_receipt_with_duplicate_result_is_rejected(self):
         result = self.issue("a", Scope.all_history())

@@ -189,11 +189,15 @@ class Engine:
         *,
         write: bool = True,
         shared_index: bool = False,
+        frame_block_size: int = 0,
         limits: Limits | None = None,
         clock=time.time_ns,
     ):
+        if not isinstance(frame_block_size, int) or isinstance(frame_block_size, bool) or frame_block_size < 0:
+            raise ValueError("frame_block_size must be a non-negative int")
         self.root = Path(root)
         self.write = bool(write)
+        self._frame_block_size = frame_block_size
         self._clock = clock
         self._lock_handle = None
         self._closed = False
@@ -268,6 +272,11 @@ class Engine:
         # Index mode is a property of the store, fixed at creation.
         self._manifest_shared = bool(manifest.get("shared_index", False))
         self._shared_mode = self._manifest_shared
+        block_size = manifest.get("frame_block_size", 0)
+        if not isinstance(block_size, int) or isinstance(block_size, bool) or block_size < 0:
+            raise CorruptionError("manifest frame_block_size is invalid")
+        # Frame checkpoints are a property of the store, fixed at creation.
+        self._frame_block_size = block_size
         self._limits = Limits(**manifest["limits"])
         self._vocab_list = list(
             decode_vocab(
@@ -407,6 +416,7 @@ class Engine:
             "format": ENGINE_FORMAT,
             "tokenizer": tokenizer.fingerprint(),
             "shared_index": self._shared_mode,
+            "frame_block_size": self._frame_block_size,
             "limits": {
                 "max_source_bytes": self._limits.max_source_bytes,
                 "max_revisions": self._limits.max_revisions,
@@ -515,7 +525,9 @@ class Engine:
         for position, token_id in enumerate(token_ids):
             positions.setdefault(token_id, []).append(position)
         spans = [(token.start, token.end) for token in tokens]
-        frame_blob = encode_frame(positions, spans, len(tokens))
+        frame_blob = encode_frame(
+            positions, spans, len(tokens), block_size=self._frame_block_size
+        )
         if len(frame_blob) > self._limits.max_frame_bytes:
             raise ResourceLimitError("frame exceeds max_frame_bytes")
         frame_sha = sha256_hex(frame_blob)

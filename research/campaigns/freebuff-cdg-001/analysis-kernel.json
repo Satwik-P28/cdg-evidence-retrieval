@@ -6,10 +6,10 @@
         "count_only": {
           "blocks": 9,
           "bootstrap_95": [
-            1.5566364770450738,
-            1.6486347601163496
+            1.5382883371627023,
+            1.580292932499432
           ],
-          "paired_median_ratio": 1.5725203361904507,
+          "paired_median_ratio": 1.5651935421244179,
           "screen_pass": true,
           "selected_baseline": "prepared_endpoint",
           "selected_candidate": "hybrid",
@@ -18,14 +18,14 @@
         "prepare_and_count": {
           "blocks": 9,
           "bootstrap_95": [
-            0.7828412771061573,
-            0.9897563422896278
+            0.9709558778950593,
+            1.0000117183302992
           ],
-          "paired_median_ratio": 0.9785338843045981,
+          "paired_median_ratio": 0.984719588750653,
           "screen_pass": false,
           "selected_baseline": "prepared_endpoint",
           "selected_candidate": "hybrid",
-          "wins": 1
+          "wins": 2
         }
       },
       "report": "research/campaigns/freebuff-cdg-001/kernel-real-r1.json",
@@ -37,10 +37,10 @@
         "count_only": {
           "blocks": 9,
           "bootstrap_95": [
-            2.161946596936552,
-            2.3984223056904654
+            2.2272438416500004,
+            2.3130080488338245
           ],
-          "paired_median_ratio": 2.247427812433075,
+          "paired_median_ratio": 2.2726767995027943,
           "screen_pass": true,
           "selected_baseline": "prepared_endpoint",
           "selected_candidate": "hybrid",
@@ -49,14 +49,14 @@
         "prepare_and_count": {
           "blocks": 9,
           "bootstrap_95": [
-            1.085165547780653,
-            1.1446057795270368
+            1.098234759050908,
+            1.1072186742042227
           ],
-          "paired_median_ratio": 1.094060070882633,
-          "screen_pass": false,
+          "paired_median_ratio": 1.1025152207401099,
+          "screen_pass": true,
           "selected_baseline": "prepared_endpoint",
           "selected_candidate": "hybrid",
-          "wins": 8
+          "wins": 9
         }
       },
       "report": "research/campaigns/freebuff-cdg-001/kernel-real-r2.json",
@@ -68,10 +68,10 @@
         "count_only": {
           "blocks": 9,
           "bootstrap_95": [
-            2.2176623272635068,
-            2.365756963999977
+            2.239899486355896,
+            2.3139940387905633
           ],
-          "paired_median_ratio": 2.3069418928244545,
+          "paired_median_ratio": 2.2735665164875423,
           "screen_pass": true,
           "selected_baseline": "prepared_endpoint",
           "selected_candidate": "hybrid",
@@ -80,14 +80,14 @@
         "prepare_and_count": {
           "blocks": 9,
           "bootstrap_95": [
-            0.9403947660026488,
-            0.9809679513159859
+            0.9509096427134321,
+            0.9670669056866682
           ],
-          "paired_median_ratio": 0.9619435374347405,
+          "paired_median_ratio": 0.9591917415099867,
           "screen_pass": false,
           "selected_baseline": "prepared_endpoint",
           "selected_candidate": "sweep",
-          "wins": 1
+          "wins": 0
         }
       },
       "report": "research/campaigns/freebuff-cdg-001/kernel-real-r3.json",
@@ -103,12 +103,12 @@
     "regimes": {
       "count_only": {
         "all_runners_pass": true,
-        "median_of_medians": 2.247427812433075,
+        "median_of_medians": 2.2726767995027943,
         "min_wins": 9,
         "runner_medians": [
-          1.5725203361904507,
-          2.247427812433075,
-          2.3069418928244545
+          1.5651935421244179,
+          2.2726767995027943,
+          2.2735665164875423
         ],
         "runner_wins": [
           9,
@@ -118,17 +118,17 @@
       },
       "prepare_and_count": {
         "all_runners_pass": false,
-        "median_of_medians": 0.9785338843045981,
-        "min_wins": 1,
+        "median_of_medians": 0.984719588750653,
+        "min_wins": 0,
         "runner_medians": [
-          0.9785338843045981,
-          1.094060070882633,
-          0.9619435374347405
+          0.984719588750653,
+          1.1025152207401099,
+          0.9591917415099867
         ],
         "runner_wins": [
-          1,
-          8,
-          1
+          2,
+          9,
+          0
         ]
       }
     },

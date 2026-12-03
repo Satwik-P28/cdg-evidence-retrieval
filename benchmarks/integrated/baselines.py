@@ -108,11 +108,17 @@ class Arm:
 class CDGArm(Arm):
     name = "cdg_positional"
     shared = False
+    frame_block_size = 0
 
     def build(self) -> None:
         from cdg import Engine
 
-        self.engine = Engine(self.root / "engine", write=True, shared_index=self.shared)
+        self.engine = Engine(
+            self.root / "engine",
+            write=True,
+            shared_index=self.shared,
+            frame_block_size=self.frame_block_size,
+        )
         for revision in self.corpus.revisions:
             self.engine.add_revision(revision.document_id, revision.revision_id, revision.source)
         self.engine.commit_generation()
@@ -141,6 +147,13 @@ class CDGArm(Arm):
 class CDGSharedArm(CDGArm):
     name = "cdg_shared"
     shared = True
+
+
+class CDGCheckpointArm(CDGArm):
+    """Positional frames with 32-position block checkpoints."""
+
+    name = "cdg_checkpoint"
+    frame_block_size = 32
 
 
 class SharedCompactArm(Arm):
@@ -594,6 +607,7 @@ def build_arm(name: str, corpus, root: Path, extension: Path | None = None) -> A
     arms = {
         "cdg_positional": lambda: CDGArm(corpus, root),
         "cdg_shared": lambda: CDGSharedArm(corpus, root),
+        "cdg_checkpoint": lambda: CDGCheckpointArm(corpus, root),
         "cdg_shared_compact": lambda: SharedCompactArm(corpus, root),
         "plain_positional": lambda: PlainPositionalArm(corpus, root),
         "fts5_native": lambda: Fts5Arm(corpus, root, extension),
@@ -612,6 +626,7 @@ def build_arm(name: str, corpus, root: Path, extension: Path | None = None) -> A
 ARM_NAMES = (
     "cdg_positional",
     "cdg_shared",
+    "cdg_checkpoint",
     "cdg_shared_compact",
     "plain_positional",
     "fts5_native",

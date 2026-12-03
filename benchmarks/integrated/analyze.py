@@ -25,7 +25,7 @@ EQUIVALENT_BASELINES = (
     "r300_gap",
 )
 REFERENCE_ARMS = ("git_pack", "zstd_archive", "brute")
-CANDIDATES = ("cdg_positional", "cdg_shared", "cdg_shared_compact")
+CANDIDATES = ("cdg_positional", "cdg_shared", "cdg_checkpoint", "cdg_shared_compact")
 SCREEN = {"min_median_ratio": 1.10, "min_wins": 8, "blocks": 9}
 
 

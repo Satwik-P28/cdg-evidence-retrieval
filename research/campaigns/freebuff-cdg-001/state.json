@@ -8,7 +8,7 @@
     "cdg/ (engine package and CLI)",
     "fixtures/demo.jsonl",
     "tests/integrated/ (103 tests + 100k differential runner)",
-    "benchmarks/integrated/ (protocol, corpora, baselines, runner, analysis, kernel bench)",
+    "benchmarks/integrated/ (protocol, corpora, baselines, runner, analysis, kernel bench, lifecycle, storage variants)",
     "research/campaigns/freebuff-cdg-001/ (evidence)",
     ".github/workflows/cdg-integrated-experiment.yml",
     "pyproject.toml",
@@ -23,16 +23,17 @@
     "python3 benchmarks/integrated/kernel_analyze.py --reports ... --out research/campaigns/freebuff-cdg-001/analysis-kernel.json"
   ],
   "test_outcomes": {
-    "unittest": "112 tests, OK (includes receipt-forgery and native/gap contract regressions)",
+    "unittest": "113 tests, OK (includes receipt-forgery, native/gap contract and lifecycle regressions)",
     "randomized_differential": "100,000 comparisons, 0 mismatches, negative controls all detected, 16.2 s",
     "answers_checked": "4,779 exact answers per integrated runner (59 queries x 9 arms x 9 blocks)"
   },
   "benchmark_outcomes": {
     "gate_A": "pass",
-    "gate_B_kernel_prepare_and_count": "fail (0.979 / 1.094 / 0.962; wins 1/9, 8/9, 1/9)",
-    "gate_B_kernel_count_only": "pass on all three runners (1.573 / 2.247 / 2.307; 9/9)",
-    "gate_C_full_system": "fail: cdg_positional is 0.842/0.757/0.697x the speed of the R300 gap cursor (0-3 wins/9) and 19.5% larger in complete durable bytes; compact shared is 28.6% smaller but 36-47x slower than FTS5/gap",
+    "gate_B_kernel_prepare_and_count": "fail (0.985 / 1.103 / 0.959; wins 2/9, 9/9, 0/9)",
+    "gate_B_kernel_count_only": "pass on all three runners (1.565 / 2.273 / 2.274; 9/9)",
+    "gate_C_full_system": "fail: cdg_positional is 0.747/0.732/0.738x the speed of the R300 gap cursor (0/9 wins on all runners) and 19.5% larger in complete durable bytes; compact shared is 28.6% smaller but 35-50x slower than FTS5/gap; the 32-position checkpoint arm is 1-5% slower and 196 bytes larger",
     "lifecycle": "cdg_positional reopen 2.97 ms, update 28.7 ms, active/all/range p50 15.9/26.2/24.7 us, verify 715 us, read_evidence 789 us; cdg_shared is 36-48x slower per query",
+    "storage_variants": "frame checkpoints add 0.008-0.24% bytes with no latency gain; LZMA-compressed sources would project a 274,960-byte total (55.2% below cdg_positional) but are storage-only, not query-capable",
     "storage": "cdg_positional 614,146 B; cdg_shared 628,956 B; cdg_shared_compact 438,631 B; FTS5 552,960 B; R300 gap 513,706 B; plain positional 4,845,568 B; git pack 65,983 B; zstd archive 129,193 B"
   },
   "remaining_blockers": [
