@@ -37,7 +37,8 @@ class ProjectionCache:
         if t[0] == "f":
             return ("f", tuple(struct.pack(">d", v) for v in self.column(k,t[1])))
         if t[0] == "c":
-            return ("c", struct.pack(">d", float(t[1])))
+            # Constant vectors depend on the evaluation domain length, even if no feature is read.
+            return ("c", len(self.features[k]), struct.pack(">d", float(t[1])))
         return (t[0], self.key(k,t[1]), self.key(k,t[2]))
 
     def vector(self, k, t):
@@ -45,7 +46,10 @@ class ProjectionCache:
         if key in self.cache:
             self.hits += 1
             self.cache.move_to_end(key)
-            return self.cache[key]
+            cached = self.cache[key]
+            if len(cached) != len(self.features[k]):
+                raise AssertionError("cached vector has wrong evaluation domain")
+            return cached
         op = t[0]
         if op == "f":
             out = self.column(k,t[1])
@@ -56,7 +60,9 @@ class ProjectionCache:
             fn = {"+":lambda x,y:x+y,"-":lambda x,y:x-y,
                   "*":lambda x,y:x*y,"min":lambda x,y:x if x<y else y,
                   "max":lambda x,y:x if x>y else y}[op]
-            out = tuple(fn(x,y) for x,y in zip(a,b))
+            if len(a) != len(b) or len(a) != len(self.features[k]):
+                raise AssertionError("subtree domain mismatch")
+            out = tuple(fn(x,y) for x,y in zip(a,b,strict=True))
             self.ops += len(out)
         self.cache[key] = out
         if len(self.cache)>self.cap:
@@ -66,11 +72,33 @@ class ProjectionCache:
 def bits(xs):
     return tuple(struct.pack(">d",x) for x in xs)
 
+def check_domain_lengths(engine):
+    # Distinct row counts, including empty domain; constants and nested constant
+    # expressions formerly shared a length-blind key. Check both access orders.
+    features = ((), ((1.0, -0.0),), ((1.0, 0.0), (2.0, -0.0)), ((1.0, 0.0), (2.0, -0.0)))
+    expressions = (("c", 2), ("f", 0), ("f", 1),
+                   ("+", ("c", 2), ("c", 3)),
+                   ("*", ("f", 0), ("+", ("c", 2), ("c", 3))),
+                   ("min", ("f", 1), ("c", -0.0)))
+    checked = 0
+    for order in (range(len(features)), reversed(range(len(features)))):
+        cache = ProjectionCache(features, 8, True)
+        for k in order:
+            for t in expressions:
+                expected = tuple(engine.ev(t, row) for row in features[k])
+                assert bits(cache.vector(k, t)) == bits(expected), (k, t)
+                checked += 1
+    assert ProjectionCache(features).key(1, ("c", 2)) != ProjectionCache(features).key(2, ("c", 2))
+    print(json.dumps({"unequal_domain_regression_cases": checked, "mismatches": 0}))
+    return checked
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--engine",type=Path,required=True)
     a=p.parse_args()
     engine=prior.load_engine(a.engine)
+    check_domain_lengths(engine)
     features=tuple(tuple((float(i+k),float(i%3),-0.0 if i%2 else 0.0)
                          for i in range(8)) for k in range(3))
     leaves=(("f",0),("f",1),("f",2),("c",1),("c",2))
