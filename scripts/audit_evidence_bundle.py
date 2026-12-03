@@ -85,7 +85,9 @@ def campaign():
         mutation("protocol","missing_"+key,lambda d,k=key:d["protocol"].pop(k))
     for key in ("hypothesis","oracle","acceptance","budget","partition"):
         mutation("protocol","blank_"+key,lambda d,k=key:d["protocol"].update({k:" "}))
-    for i in range(7):
+    # A valid prefix ending at REPRODUCED is legal; append_only rejects
+    # deleting an already recorded promotion. Test only removed interior stages here.
+    for i in range(6):
         mutation("transition","remove_stage_"+str(i),lambda d,i=i:d["events"].pop(i))
     for i in (3,4,5):
         for key in ("run_id","job_id","artifact_id","artifact_sha256","execution_sha","candidate_sha","protocol_sha256","command"):
