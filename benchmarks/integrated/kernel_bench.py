@@ -67,6 +67,8 @@ def real_instances(corpus, rng):
                     instances.append(
                         {
                             "row": row,
+                            "alignment": alignment,
+                            "length": length,
                             "occurrences": occurrences,
                             "phrase_length": length,
                             "source": "real",
@@ -116,7 +118,14 @@ def measure(instances, repeats, seed, regime):
             for _pass in range(PASSES):
                 if regime == "prepare_and_count":
                     for item in instances:
-                        answers.append(kernel.count(kernel.prepare(item["row"]), item["occurrences"]))
+                        # Charge what the engine actually does per query: build the
+                        # endpoint row from the alignment, then prepare it.  Rows
+                        # supplied whole (synthetic instances) are prepared only.
+                        if "alignment" in item:
+                            row = item["alignment"].endpoints_for(item["length"])
+                        else:
+                            row = item["row"]
+                        answers.append(kernel.count(kernel.prepare(row), item["occurrences"]))
                 else:
                     for index, item in enumerate(instances):
                         answers.append(kernel.count(prepared[arm][index], item["occurrences"]))
@@ -143,8 +152,9 @@ def run(corpus_name: str, repeats: int, seed: int):
     instances = real_instances(corpus, rng) + synthetic_instances(rng)
     if len(instances) < 20:
         raise SystemExit("insufficient instances")
-    validation = [item for index, item in enumerate(instances) if index % 2 == 0]
-    confirmation = [item for index, item in enumerate(instances) if index % 2 == 1]
+    # Preregistered split: odd indices validate, even indices confirm.
+    validation = [item for index, item in enumerate(instances) if index % 2 == 1]
+    confirmation = [item for index, item in enumerate(instances) if index % 2 == 0]
 
     report = {
         "campaign": "CDG-FB-001",
@@ -157,6 +167,7 @@ def run(corpus_name: str, repeats: int, seed: int):
         "repeats": repeats,
         "seed": seed,
         "passes": PASSES,
+        "preparation_scope": "real instances rebuild EndpointRow via Alignment.endpoints_for per query; synthetic rows are prepared only",
         "regimes": {},
     }
 

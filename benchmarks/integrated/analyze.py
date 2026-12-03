@@ -19,19 +19,17 @@ import statistics
 from pathlib import Path
 from typing import Sequence
 
-BASELINES = (
+EQUIVALENT_BASELINES = (
     "plain_positional",
     "fts5_native",
     "r300_gap",
-    "git_pack",
-    "zstd_archive",
-    "brute",
 )
+REFERENCE_ARMS = ("git_pack", "zstd_archive", "brute")
 CANDIDATES = ("cdg_positional", "cdg_shared", "cdg_shared_compact")
 SCREEN = {"min_median_ratio": 1.10, "min_wins": 8, "blocks": 9}
 
 
-def bootstrap_interval(values: Sequence[float], seed: int = 20261203, resamples: int = 2000):
+def bootstrap_interval(values: Sequence[float], seed: int = 20261203, resamples: int = 10000):
     rng = random.Random(seed)
     medians = []
     for _ in range(resamples):
@@ -52,11 +50,17 @@ def _percentile(values: Sequence[float], point: float) -> float:
 
 def analyze_report(report: dict) -> dict:
     queries = report["queries"]
-    validation = [index for index in range(len(queries)) if index % 2 == 0]
-    confirmation = [index for index in range(len(queries)) if index % 2 == 1]
+    # Preregistered split: odd indices validate, even indices confirm.
+    validation = [index for index in range(len(queries)) if index % 2 == 1]
+    confirmation = [index for index in range(len(queries)) if index % 2 == 0]
     available = [
         arm
-        for arm in BASELINES
+        for arm in EQUIVALENT_BASELINES
+        if arm in report["arms"] and report["arms"][arm].get("blocks")
+    ]
+    reference_arms = [
+        arm
+        for arm in REFERENCE_ARMS
         if arm in report["arms"] and report["arms"][arm].get("blocks")
     ]
     candidates = [
@@ -65,7 +69,11 @@ def analyze_report(report: dict) -> dict:
         if arm in report["arms"] and report["arms"][arm].get("blocks")
     ]
     if not available:
-        return {"error": "no comparable baseline arm executed", "blocked": list(report["arms"])}
+        return {
+            "error": "no equivalent count-serving baseline executed",
+            "blocked": list(report["arms"]),
+            "reference_arms": reference_arms,
+        }
     if not candidates:
         return {"error": "no candidate arm executed"}
 
@@ -125,6 +133,13 @@ def analyze_report(report: dict) -> dict:
             "complete_durable_bytes": True,
         },
         "candidate_serves_spans": cand_storage.get("serves_spans", True),
+        "reference_arms": {
+            arm: {
+                "block_median_ns": statistics.median(report["arms"][arm]["block_totals_ns"]),
+                "durable_bytes": (storage(arm) or {}).get("durable_bytes"),
+            }
+            for arm in reference_arms
+        },
         "feature_note": (
             "cdg_shared_compact answers exact counts but does not serve source spans; "
             "its latency is therefore not a like-for-like replacement for cdg_positional"

@@ -67,13 +67,20 @@ def extension_path(work: Path) -> Path | None:
         return None
     target = work / "phrasecount.so"
     source = HERE / "phrasecount.c"
-    completed = subprocess.run(
-        ["gcc", "-O2", "-fPIC", "-shared", "-I", str(header_dir), str(source), "-o", str(target)],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        completed = subprocess.run(
+            ["gcc", "-O2", "-fPIC", "-shared", "-I", str(header_dir), str(source), "-o", str(target)],
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        print("gcc not found; FTS5 baseline will be marked blocked", file=sys.stderr)
+        return None
     if completed.returncode != 0:
-        raise SystemExit(f"extension build failed: {completed.stderr.strip()}")
+        # A build failure blocks the baseline; it must not silently fall back to
+        # a weaker counter, and it must not abort the whole comparison.
+        print(f"FTS5 extension build failed: {completed.stderr.strip()}", file=sys.stderr)
+        return None
     return target
 
 

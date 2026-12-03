@@ -46,14 +46,14 @@
   ],
   "analysis": {
     "paired_ratios": "baseline_ns / candidate_ns per block",
-    "interval": "95% percentile bootstrap of the median ratio, 2000 resamples, seed 20261203",
+    "interval": "95% percentile bootstrap of the median ratio, 10000 resamples, seed 20261203",
     "wins": "number of blocks with ratio > 1",
     "unfavorable": "every ratio <= 1 is reported, not dropped",
     "multiplicity": "no correction is claimed for exploratory secondary endpoints"
   },
   "integrity_controls": [
     "Every timed answer is compared with cdg.oracle before it is recorded; a mismatch invalidates the run.",
-    "Baseline tokenization is checked against the oracle token sequence; incompatible tokenization is reported as blocked rather than replaced.",
+    "Every timed answer is compared with the independent oracle per query; an incompatible baseline tokenization shows up as a mismatch and invalidates the run rather than being replaced.",
     "The FTS5 arm refuses to run without the native xInstCount extension; highlight() is never used as an occurrence oracle.",
     "No frozen holdout, submitted manuscript artifact or scheduled workflow is modified."
   ],
@@ -68,6 +68,21 @@
       "seq": 1,
       "date": "2026-12-03",
       "change": "Added the cdg_shared_compact arm (exact counts, no span service) after the first pruned integrated measurement showed that the engine's shared mode is additive in storage. Classified exploratory. No endpoint, workload, analysis rule or acceptance threshold changed."
+    },
+    {
+      "seq": 2,
+      "date": "2026-12-03",
+      "change": "Bootstrap resamples raised from 2000 to 10000 to match the campaign protocol; both analysers now use the preregistered odd=validation / even=confirmation split (the initial code had even=validation). Intervals were recomputed from the stored raw observations; no selection rule, endpoint or gate changed."
+    },
+    {
+      "seq": 3,
+      "date": "2026-12-03",
+      "change": "Kernel prepare_and_count now charges Alignment.endpoints_for per real instance (the engine's per-query row construction), not just kernel.prepare on a prebuilt row. Kernel screens were re-executed; the count_only regime is unchanged."
+    },
+    {
+      "seq": 4,
+      "date": "2026-12-03",
+      "change": "The three primary runner screens ran under the system interpreter without zstandard (PEP 668); their archive arm is an LZMA fallback labeled substituted/blocked. A separate venv run with zstandard==0.25.0 measured genuine Zstandard."
     }
   ],
   "known_limitations": [
