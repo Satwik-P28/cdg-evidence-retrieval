@@ -56,7 +56,9 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
-          python scripts/audit_selector_lineage.py "$RUNNER_TEMP/prior" "$RUNNER_TEMP/current" | tee evidence/lineage.json
+          mapfile -t ids < evidence/run-ids.txt
+          test "${#ids[@]}" -eq 2
+          python scripts/audit_selector_lineage.py "$RUNNER_TEMP/prior" "$RUNNER_TEMP/current" --parent-run "${ids[0]}" --current-run "${ids[1]}" | tee evidence/lineage.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

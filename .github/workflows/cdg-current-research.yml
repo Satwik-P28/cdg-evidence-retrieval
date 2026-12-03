@@ -63,24 +63,33 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          CURRENT_RUN: ${{ github.run_id }}
         run: |
           set -euo pipefail
           prior=$(gh api "repos/$REPO/actions/workflows/cdg-current-research.yml/runs?branch=main&status=success&per_page=30" --jq '.workflow_runs | map(select(.event == "schedule" or .event == "workflow_dispatch" or .event == "push")) | .[].id')
           mkdir -p run-output
           restored=''
           for run in $prior; do
+            [[ "$run" =~ ^[0-9]+$ ]]
+            if [ "$run" = "$CURRENT_RUN" ]; then continue; fi
             # Older successful runs predate the cumulative ledger. Only bootstrap
             # if none of the retained successful runs advertised a checkpoint.
             count=$(gh api "repos/$REPO/actions/runs/$run/artifacts?per_page=100" --jq '[.artifacts[] | select(.name == "cdg-cumulative-ledger" and .expired == false)] | length')
             if [ "$count" -gt 0 ]; then
               gh run download "$run" --repo "$REPO" -n cdg-cumulative-ledger -D run-output
               test -s run-output/history.sqlite
-              if [ -f run-output/ledger.sha256 ]; then
-                sha256sum --check run-output/ledger.sha256
-              else
-                echo '::warning::Legacy ledger without hash sidecar; validating committed contents before resealing.'
-              fi
+              # All production checkpoints after #97 are sealed.
+              test -s run-output/ledger.sha256
+              sha256sum --check run-output/ledger.sha256
               python workflow-source/scripts/verify_selector_ledger.py run-output/history.sqlite run-output/history-summary.json
+              python - "$run" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          p=Path("run-output")
+          names=("history.sqlite","history-summary.json","ledger.sha256")
+          identity={"run_id":sys.argv[1],"sha256":{n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in names}}
+          (p/"parent-checkpoint.json").write_text(json.dumps(identity,sort_keys=True)+"\n")
+          PY
               restored="$run"
               printf '%s\n' "$run" > run-output/restored-run-id.txt
               break
@@ -131,6 +140,9 @@ jobs:
           meta = json.loads((p / "campaign.json").read_text())
           meta["workflow_source_sha"] = (p / "workflow-source-sha.txt").read_text().strip()
           meta["score_reuse"] = json.loads((p / "memoization.json").read_text())
+          # Bind the child ledger to the exact downloaded parent bytes before appending.
+          parent = p / "parent-checkpoint.json"
+          meta["parent_checkpoint"] = json.loads(parent.read_text()) if parent.exists() else None
           assert len(meta["workflow_source_sha"]) == 40
           run = os.environ["RUN_ID"] + "/" + os.environ["ATTEMPT"]
           sha = (p / "research-sha.txt").read_text().strip()
