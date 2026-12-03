@@ -107,6 +107,9 @@ jobs:
           from pathlib import Path
           p = Path("run-output")
           meta = json.loads((p / "campaign.json").read_text())
+          meta["workflow_source_sha"] = (p / "workflow-source-sha.txt").read_text().strip()
+          meta["score_reuse"] = json.loads((p / "memoization.json").read_text())
+          assert len(meta["workflow_source_sha"]) == 40
           run = os.environ["RUN_ID"] + "/" + os.environ["ATTEMPT"]
           sha = (p / "research-sha.txt").read_text().strip()
           seed = int((p / "seed.txt").read_text())
