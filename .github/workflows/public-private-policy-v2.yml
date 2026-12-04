@@ -1,0 +1,113 @@
+name: CDG public plus specialized cost policy v2
+on:
+  push:
+    branches: [research/public-private-policy-v2-20261204]
+    paths: ['experiments/public-private-policy-v2/**','.github/workflows/public-private-policy-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-public-private-policy-v2
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - task: special0
+            run: 47282931658
+            index: 0
+          - task: special4
+            run: 47291069064
+            index: 4
+          - task: special8
+            run: 47291069064
+            index: 8
+          - task: fiqa
+            run: 0
+          - task: scifact
+            run: 0
+          - task: nfcorpus
+            run: 0
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.run != 0
+        with:
+          name: bulk-stage-${{ matrix.index }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: staged/bulk-stage-${{ matrix.index }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.run != 0
+        with:
+          name: bulk-publish-${{ matrix.index }}
+          run-id: ${{ matrix.run }}
+          github-token: ${{ github.token }}
+          path: staged/bulk-publish-${{ matrix.index }}
+      - name: Measure exact costs with rich bounded features
+        env:
+          TASK: ${{ matrix.task }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python -m pip install --only-binary=:all: huggingface_hub==1.27.0 pyarrow==20.0.0 numpy==2.2.6 zstandard==0.25.0
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          /usr/bin/time -v -o evidence/resources.txt python experiments/public-private-policy-v2/collect.py --task "$TASK" --root staged --out evidence/rows.json
+          (cd evidence && sha256sum * > /tmp/cdg-v2-sums && mv /tmp/cdg-v2-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: measured-${{ matrix.task }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
+  train:
+    needs: measure
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: measured-*
+          path: staged
+      - name: Verify artifacts, train, and evaluate frozen transfer partitions
+        env:
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for d in staged/measured-*; do
+            (cd "$d" && sha256sum -c SHA256SUMS && test "$(cat commit.txt)" = "$GITHUB_SHA")
+          done
+          python -m pip install --only-binary=:all: numpy==2.2.6 scikit-learn==1.6.1
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          /usr/bin/time -v -o evidence/resources.txt python experiments/public-private-policy-v2/train.py --root staged --out evidence/model.json
+          (cd evidence && sha256sum * > /tmp/cdg-v2-training-sums && mv /tmp/cdg-v2-training-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: public-specialized-policy-v2
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
