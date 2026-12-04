@@ -142,6 +142,19 @@ class StoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             store.verify_receipt(receipt)
 
+    def test_single_global_dictionary(self):
+        documents = [
+            (f"d{i}", (" ".join(f"word{i}-{j}" for j in range(40))).encode(), "g", "v1")
+            for i in range(40)
+        ]
+        store = HierarchicalStore.build(
+            documents,
+            StoreConfig(chunking="whole", dict_mode="group", group_size=10**9, leaf_dict_bytes=8192),
+        )
+        report = store.storage_report()
+        self.assertEqual(report["dictionary_count"], 1)
+        self.assertEqual(store.verify(deep=True)["documents_verified"], len(store.docs))
+
     def test_incremental_add_is_exact_and_bounded(self):
         store = HierarchicalStore.build(
             [("a", b"alpha " * 200, "g", "v1")],

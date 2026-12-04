@@ -174,14 +174,22 @@ def acceptance(
 ) -> dict[str, Any]:
     storage_rows = []
     for family, data in compression_results.get("families", {}).items():
-        baseline = data["arms"].get("independent", {}).get("total_with_index_bytes") or data["arms"].get("independent", {}).get("total_bytes")
-        best_arm, best_reduction = None, None
+        baseline_arm = data["arms"].get("independent", {})
+        baseline = baseline_arm.get("total_with_index_bytes") or baseline_arm.get("total_bytes")
+        baseline_store = baseline_arm.get("total_bytes")
+        best_arm, best_reduction, best_store_reduction = None, None, None
         for arm in ("grouped_semantic", "global_semantic", "shared_semantic", "hierarchical_semantic"):
-            total = data["arms"].get(arm, {}).get("total_with_index_bytes") or data["arms"].get(arm, {}).get("total_bytes")
+            arm_values = data["arms"].get(arm, {})
+            total = arm_values.get("total_with_index_bytes") or arm_values.get("total_bytes")
             if total and baseline:
                 reduction = 1.0 - total / baseline
+                store_reduction = (
+                    1.0 - arm_values["total_bytes"] / baseline_store
+                    if arm_values.get("total_bytes") and baseline_store
+                    else None
+                )
                 if best_reduction is None or reduction > best_reduction:
-                    best_arm, best_reduction = arm, reduction
+                    best_arm, best_reduction, best_store_reduction = arm, reduction, store_reduction
         storage_rows.append(
             {
                 "family": family,
@@ -189,6 +197,7 @@ def acceptance(
                 "baseline_bytes": baseline,
                 "best_arm": best_arm,
                 "best_reduction": best_reduction,
+                "best_store_reduction": best_store_reduction,
                 "target": 0.30,
                 "target_met": bool(best_reduction is not None and best_reduction >= 0.30),
             }
@@ -344,12 +353,13 @@ def render_markdown(results: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append("## Storage (Phase 2)")
     lines.append("")
-    lines.append("| Family | Independent B + shared BM25 index | Best HECG arm + index | Reduction | Target 30% |")
-    lines.append("|---|---:|---|---:|---|")
+    lines.append("| Family | Independent B + shared BM25 index | Best HECG arm + index | Reduction incl. index | Store-only reduction | Target 30% |")
+    lines.append("|---|---:|---|---:|---:|---|")
     for row in results["acceptance"]["storage"]:
         lines.append(
             f"| {row['family']} | {row['baseline_bytes']} | {row['best_arm']} | "
-            f"{row['best_reduction'] * 100:.2f}% | {row['target_met']} |"
+            f"{row['best_reduction'] * 100:.2f}% | "
+            f"{(row['best_store_reduction'] or 0) * 100:.2f}% | {row['target_met']} |"
         )
     lines.append("")
     lines.append("## Retrieval (Phases 5 and 8)")

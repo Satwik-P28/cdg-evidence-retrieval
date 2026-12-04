@@ -418,7 +418,10 @@ def run(
             selection_cost["C_lexical_route"] = lexical_route_ns + lexical_search_ns
             selection_cost["D_semantic_route"] = embed_ns + semantic_route_ns + semantic_search_ns
             selection_cost["E_learned_route"] = embed_ns + learned_route_ns + learned_search_ns
-            selection_cost["F_adaptive"] = embed_ns + learned_route_ns + policy_ns
+            # F's fallback candidates come from the same flat BM25 pool that
+            # A/B already pay for.  Charge that search to F as well; omitting it
+            # made the adaptive arm look faster than the baseline it reuses.
+            selection_cost["F_adaptive"] = flat_ns + embed_ns + learned_route_ns + policy_ns
             selections = {
                 "A_raw": flat_ranked,
                 "B_independent": flat_ranked,
