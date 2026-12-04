@@ -193,7 +193,7 @@ class PolicyTests(unittest.TestCase):
             )
         return candidates
 
-    def test_greedy_respects_budgets_and_the_published_bound(self):
+    def test_greedy_respects_budgets_and_reports_no_guarantee(self):
         ratios = []
         for seed in range(20):
             candidates = self._candidates(seed)
@@ -204,7 +204,19 @@ class PolicyTests(unittest.TestCase):
             if optimum["utility"] > 0:
                 ratios.append(greedy.utility / optimum["utility"])
         self.assertTrue(ratios)
-        self.assertGreaterEqual(min(ratios), 0.5 * (1.0 - 1.0 / math.e) - 1e-9)
+        self.assertTrue(all(0.0 <= x <= 1.0 + 1e-9 for x in ratios))
+        self.assertIn('none claimed', greedy.guarantee)
+
+    def test_dual_budget_counterexample(self):
+        # A cheap document consumes the entire token budget. Ten individually
+        # feasible, mutually orthogonal alternatives have ten times utility.
+        candidates=[Candidate('trap',1.0,1,10,vector={0:1.0})]
+        candidates += [Candidate(f'd{i}',1.0,2,1,vector={i+1:1.0}) for i in range(10)]
+        greedy=greedy_select(candidates,byte_budget=20,token_budget=10,cost_mode='additive',use_best_singleton=True)
+        oracle=brute_force_optimum(candidates,byte_budget=20,token_budget=10)
+        self.assertEqual(greedy.selected,['trap'])
+        self.assertAlmostEqual(greedy.utility/oracle['utility'],0.1)
+        self.assertIn('none claimed',greedy.guarantee)
 
     def test_shared_cost_never_exceeds_independent_cost(self):
         candidates = self._candidates(4)

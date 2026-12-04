@@ -13,10 +13,9 @@ dictionaries and one document record, plus an evidence-token budget.
 Two cost modes are exposed because they have different theory:
 
 ``additive``
-    Every candidate is charged its full independent cost.  Density greedy for
-    monotone submodular maximisation under a knapsack constraint has the
-    standard ``(1 - 1/e) / 2`` guarantee (Khuller-Moss-Naor via the
-    Krause-Golovin survey).  The result string states exactly that bound.
+    Every candidate is charged its full independent cost. This implementation
+    has both a byte and a token constraint; no single-knapsack approximation
+    guarantee is claimed.
 ``shared``
     Only objects not already acquired are charged.  Costs are then submodular,
     not modular, so the classical guarantee does not apply; the implementation
@@ -225,6 +224,8 @@ def greedy_select(
                 improvement = row[item] - best_similarity[item]
                 if improvement > 0.0:
                     gain += weight * improvement
+            if gain <= 0.0:
+                continue
             density = gain / cost if cost > 0 else float("inf")
             key = (density, gain, -index)
             if best is None or key > best[0]:
@@ -251,7 +252,7 @@ def greedy_select(
                 "cumulative_tokens": tokens_read,
             }
         )
-    if use_best_singleton and selected:
+    if use_best_singleton and cost_mode == "additive":
         # Khuller-Moss-Naor requires comparing against the best singleton.
         affordable = [
             index
@@ -261,7 +262,7 @@ def greedy_select(
         if affordable:
             singleton = max(
                 affordable,
-                key=lambda index: (relevance[index], -candidates[index].bytes, -index),
+                key=lambda index: (_utility([index], relevance, similarities), -candidates[index].bytes, -index),
             )
             singleton_utility = _utility([singleton], relevance, similarities)
             greedy_utility = _utility(selected, relevance, similarities)
@@ -283,8 +284,7 @@ def greedy_select(
                 ]
     utility = _utility(selected, relevance, similarities)
     guarantee = (
-        "(1-1/e)/2 for additive costs (monotone submodular facility location, "
-        "density greedy under a knapsack constraint)"
+        "none claimed: two-budget density heuristic"
         if cost_mode == "additive"
         else "none claimed: costs are submodular under cache sharing; measured heuristic"
     )
