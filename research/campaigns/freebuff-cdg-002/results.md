@@ -86,7 +86,7 @@ Complete durable store, bips (694,425 source bytes, 32 revisions):
 | fixed | 16384 | 722,340 | 36.6% | 276,150 | 262,324 | 9,655 | 60 | 5,659 | 14,321 |
 | fixed | 65536 | 716,115 | 37.2% | 269,925 | 260,399 | 7,287 | 32 | 9,084 | 24,288 |
 
-The target of at least 30% complete durable-byte reduction is met by every compressed mode on
+The "Source bytes" column is the raw append-only record total (payload plus 1-byte tag, 32-byte\ndigest and varint length per record); unique payload bytes are 365,368 for real_git and 694,425 for\nbips.  Durable bytes include the manifest, mapping digests, frame/index records and vocabulary\nsnapshots, not just the columns shown.\n\nThe target of at least 30% complete durable-byte reduction is met by every compressed mode on
 real_git and by CDC/fixed-4K/16K/64K/whole on bips (512/1K frames miss the 30% bips target).  Small fixed frames minimize bytes read per
 evidence request but pay large mapping costs; CDC is the best all-round storage choice and was
 selected before the full-system runs (protocol amendment 1).  The earlier 274,960-byte projection
@@ -131,8 +131,8 @@ Findings:
   second, CDG is smallest by 15.0% versus gap and 26.3% versus FTS5.
 - On bips CDG is fastest: 1.79x over gap and 1.11x over FTS5 for counts; 1.61x/1.29x for matches.
   CDG is 14.3% smaller than gap and 21.1% smaller than FTS5.
-- The P4 Pareto table below combines latency from `equiv-*.json` (positional CDG) and
-  `shared.json` (compact); those are separate runs and are not a paired comparison.
+- The P4 table uses positional/additive/compact/adaptive from the paired `shared.json` blocks;
+  its gap point is from the separate equivalent-arm run and is labeled as context.
 - No single baseline wins both families, and no arm wins speed and 20% storage against the same
   strongest baseline simultaneously.  This is a corpus-dependent Pareto result.
 - Evidence-span reads are nearly equal because all arms use the same compressed store; CDG does
@@ -199,9 +199,9 @@ peak-RSS costs are not in the objective because they were not measured per repre
 
 - `157 tests, OK` under Python 3.12 with zstandard 0.25.0 and the native FTS5 extension.  The
   system interpreter without those optional builds reports `OK (skipped=2)`; no test fails there.
-- 100,000 randomized differential comparisons: 35,000 kernels, 45,000 temporal, 10,000 positional
-  engines, 6,666 additive shared, 3,334 compact; **0 mismatches**, all negative controls detected,
-  13.5 s.  Report `randomized-100k.json`.
+- 100,000 randomized differential comparisons: 35,000 kernels, 45,000 temporal, 9,000 positional
+  engines, 6,000 additive shared, 3,000 compact, 1,000 CDC-compressed-source, 1,000 adaptive;
+  **0 mismatches**, all negative controls detected, 10.9 s.  Report `randomized-100k.json`.
 - Nine-block equivalent-arm runs: 0 validation failures; 727 and 884 unique verified spans per arm.
 - Source-storage grid: exact reconstruction and span checks for every run.
 - CLI demo and compact compressed CLI build/query smoke passed.
@@ -209,9 +209,10 @@ peak-RSS costs are not in the objective because they were not measured per repre
 ## 7. Reproduced previous results
 
 - Previous 115 tests remain in the suite and pass; the suite now has 157.
-- Previous 100,000-comparison protocol still reaches zero mismatches and now also covers compact.
-- Uncompressed positional durable bytes are 614,562 versus the prior 614,167; bips 1,139,711
-  versus 1,139,736.  The difference is added manifest accounting (immutable vocabulary snapshot
+- Previous 100,000-comparison protocol still reaches zero mismatches and now covers compact,
+  CDC-compressed-source and adaptive engines.
+- Uncompressed positional durable bytes are 614,562 versus the prior 614,167; bips 1,139,736
+  versus 1,138,888.  The difference is added manifest accounting (immutable vocabulary snapshot
   plus the nullable per-source mapping digest field), not a changed index result.
 - Prior FTS5/gap counts are reproduced exactly by the new equivalent arms.
 
@@ -228,18 +229,20 @@ GitHub CLI or workflow dispatch is available in this environment.  CI is not rep
 
 - CDG is slower than the gap cursor on real_git (0.68x) and not faster than FTS5 there; the
   full-system 1.25x speed target fails on that family.
-- On bips CDG is 1.71x faster than gap but only 14.3% smaller; against FTS5 it is 21.1% smaller but
-  only 1.09x faster.  The 1.25x speed and 20% storage targets are not met against one baseline.
+- On bips CDG is 1.79x faster than gap but only 14.3% smaller; against FTS5 it is 21.1% smaller
+  but only 1.11x faster.  The 1.25x speed and 20% storage targets are not met against one baseline.
 - Small fixed frames minimize bytes read but have the worst complete storage because of mapping
   overhead.
-- Compact counts are 3.0-3.9x slower than positional; only storage improves.
+- Compact counts are 2.46x (real_git) and 4.45x (bips) slower than positional; only storage
+  improves.  Adaptive is 1.99x on real_git and 4.40x on bips.
 - Evidence-span latency is dominated by the shared compressed store and shows no CDG advantage.
 - FTS5's `unicode61` tokenizer is configured to preserve diacritics but is still not a general
   NFKC + casefold tokenizer; the equivalence claim covers the validated corpus vocabulary, not
   arbitrary Unicode text.
 - No independent confirmation cohort was frozen; real_git and bips are exposed development data.
 - No page-cache-cold, power-loss, multi-machine or hosted-CI measurement exists.
-- No per-revision selector was implemented; P4 is a measured Pareto analysis.
+- P4 is a deterministic per-revision rule plus a measured Pareto analysis, not a learned or
+  workload-weighted selector; update and RSS costs are not in the objective.
 - The compact format is new and versioned; old stores are never silently reinterpreted.
 
 ## 10. Exact next engineering action

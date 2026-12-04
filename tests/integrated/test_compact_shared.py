@@ -189,6 +189,19 @@ class CompactSharedTests(unittest.TestCase):
         self.assertEqual(reopened.count_phrase("tail", Scope.active()).total_count, 1)
         self.assertTrue(reopened.verify_receipt(receipt.receipt_id)["verified"])
         reopened.close()
+        writer = Engine(
+            self.root / "adaptive",
+            write=True,
+            shared_index=True,
+            compact_shared=True,
+            compact_threshold=0.10,
+        )
+        writer.add_revision("doc", "r3", appended + b" tail2")
+        self.assertEqual(writer.commit_generation(), 2)
+        self.assertEqual(writer.count_phrase("tail2", Scope.active()).total_count, 1)
+        self.assertTrue(writer.verify_receipt(receipt.receipt_id)["verified"])
+        self.assertIsNone(writer._records[("doc", "r3")]["frame_sha256"])
+        writer.close()
 
     def test_tampered_shared_blob_is_rejected(self):
         engine = Engine(self.root / "tamper", write=True, shared_index=True, compact_shared=True)

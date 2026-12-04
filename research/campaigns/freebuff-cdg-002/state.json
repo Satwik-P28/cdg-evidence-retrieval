@@ -68,11 +68,13 @@
   "verification": {
     "unit_tests": 157,
     "unit_tests_status": "pass",
-    "skipped_in_zstd_environment": 1,
+    "skipped_in_zstd_environment": 0,
+    "skipped_without_optional_builds": 2,
     "randomized_comparisons": 100000,
     "randomized_mismatches": 0,
+    "randomized_breakdown": {"kernels": 35000, "temporal": 45000, "positional": 9000, "shared": 6000, "compact": 3000, "compressed": 1000, "adaptive": 1000},
     "negative_controls_detected": true,
-    "randomized_seconds": 13.464
+    "randomized_seconds": 10.863
   },
   "artifacts": {
     "protocol": "protocol.json",

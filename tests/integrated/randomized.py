@@ -11,9 +11,9 @@ Three independent comparison families:
     brute-force occurrence scan over the revision.
 ``engine``
     Full engines with persisted frames, reopened from disk, checked against the
-    oracle for active, all-history and half-open revision-range scopes; the
-    positional and shared strategies are both exercised.  Span lists are checked
-    against an independent tokenization.
+    oracle for active, all-history and half-open revision-range scopes; positional,
+    additive shared, compact, CDC-compressed-source and adaptive engines are all
+    exercised.  Span lists are checked against an independent tokenization.
 
 Every mismatch is preserved as a witness containing the history, query,
 expected and actual output, candidate identity, seed and exact generation, and
@@ -228,8 +228,11 @@ def _rebuild(history, strategy: str):
     engine = Engine(
         Path(directory.name) / "engine",
         write=True,
-        shared_index=strategy in ("shared", "compact"),
-        compact_shared=strategy == "compact",
+        shared_index=strategy in ("shared", "compact", "adaptive"),
+        compact_shared=strategy in ("compact", "adaptive"),
+        compact_threshold=0.10 if strategy == "adaptive" else None,
+        source_mode="cdc" if strategy == "compressed" else None,
+        source_frame_size=4096,
     )
     for document_id, revision_id, source in history:
         engine.add_revision(document_id, revision_id, source)
@@ -247,7 +250,13 @@ def _reproduce(history, phrase: str, scope_spec: dict, strategy: str):
         else:
             scope = Scope.revision_range(scope_spec["start"], scope_spec["end"])
         result = engine.count_phrase(
-            phrase, scope, strategy="shared" if strategy in ("shared", "compact") else "positional"
+            phrase,
+            scope,
+            strategy=(
+                "shared"
+                if strategy in ("shared", "compact", "adaptive")
+                else "positional"
+            ),
         )
         token_map = {}
         for document_id, revision_id, source in history:
@@ -316,7 +325,11 @@ def engine_comparisons(rng: random.Random, target: int, strategy: str, seed: int
                 result = engine.count_phrase(
                     phrase,
                     scope,
-                    strategy="shared" if strategy in ("shared", "compact") else "positional",
+                    strategy=(
+                        "shared"
+                        if strategy in ("shared", "compact", "adaptive")
+                        else "positional"
+                    ),
                 )
                 expected = expected_entries(selected, token_map, phrase_tokens)
                 actual = {
@@ -345,7 +358,7 @@ def engine_comparisons(rng: random.Random, target: int, strategy: str, seed: int
                     witnesses.append(str(write_witness(payload, out_dir)))
                     mismatches.append(payload)
                     continue
-                if strategy in ("positional", "shared", "compact"):
+                if strategy in ("positional", "shared", "compact", "compressed", "adaptive"):
                     sources = {
                         (document_id, revision_id): source
                         for document_id, revision_id, source in history
@@ -461,24 +474,43 @@ def run(
     started = time.time()
     kernel_checked, kernel_mismatches = kernel_comparisons(rng, kernel_target)
     temporal_checked, temporal_mismatches = temporal_comparisons(rng, temporal_target)
+    positional_target = int(engine_target * 0.45)
+    shared_target = int(engine_target * 0.30)
+    compact_target = int(engine_target * 0.15)
+    compressed_target = max(100, int(engine_target * 0.05))
+    adaptive_target = engine_target - positional_target - shared_target - compact_target - compressed_target
     positional_checked, positional_mismatches, positional_witnesses = engine_comparisons(
-        rng, engine_target // 2, "positional", seed, out_dir
+        rng, positional_target, "positional", seed, out_dir
     )
-    shared_target = engine_target // 3
-    compact_target = engine_target - positional_checked - shared_target
     shared_checked, shared_mismatches, shared_witnesses = engine_comparisons(
         rng, shared_target, "shared", seed, out_dir
     )
     compact_checked, compact_mismatches, compact_witnesses = engine_comparisons(
         rng, compact_target, "compact", seed, out_dir
     )
-    total = kernel_checked + temporal_checked + positional_checked + shared_checked + compact_checked
+    compressed_checked, compressed_mismatches, compressed_witnesses = engine_comparisons(
+        rng, compressed_target, "compressed", seed, out_dir
+    )
+    adaptive_checked, adaptive_mismatches, adaptive_witnesses = engine_comparisons(
+        rng, adaptive_target, "adaptive", seed, out_dir
+    )
+    total = (
+        kernel_checked
+        + temporal_checked
+        + positional_checked
+        + shared_checked
+        + compact_checked
+        + compressed_checked
+        + adaptive_checked
+    )
     mismatches = (
         kernel_mismatches
         + temporal_mismatches
         + positional_mismatches
         + shared_mismatches
         + compact_mismatches
+        + compressed_mismatches
+        + adaptive_mismatches
     )
     controls = negative_controls()
     report = {
@@ -492,10 +524,18 @@ def run(
             "engine_positional": positional_checked,
             "engine_shared": shared_checked,
             "engine_compact": compact_checked,
+            "engine_compressed": compressed_checked,
+            "engine_adaptive": adaptive_checked,
         },
         "total_comparisons": total,
         "mismatches": mismatches,
-        "witnesses": positional_witnesses + shared_witnesses + compact_witnesses,
+        "witnesses": (
+            positional_witnesses
+            + shared_witnesses
+            + compact_witnesses
+            + compressed_witnesses
+            + adaptive_witnesses
+        ),
         "negative_controls": controls,
         "negative_controls_all_detected": all(value["detected"] for value in controls.values()),
         "seconds": round(time.time() - started, 3),
