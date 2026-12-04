@@ -22,6 +22,7 @@ reported as ``not_measured`` rather than invented.
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import sqlite3
 import statistics
@@ -131,7 +132,7 @@ def _candidate_for(
         chunk_sizes=template["chunk_sizes"],
         dictionaries=template["dictionaries"],
         dictionary_sizes=template["dictionary_sizes"],
-        metadata_bytes=64,
+        metadata_bytes=template["metadata_bytes"],
         group=template["group"],
         uncertainty=uncertainty,
         vector=vector,
@@ -148,25 +149,53 @@ def _normalise_scores(scored: Sequence[tuple[str, float]]) -> dict[str, float]:
     return {doc: (score - low) / (high - low) for doc, score in scored}
 
 
+def _framed_record_bytes(kind, identifier, record, payload=0):
+    # Explicit logical request layout: length-framed metadata and payload.
+    meta=json.dumps([kind,identifier,record],sort_keys=True,separators=(",",":"),ensure_ascii=False).encode("utf8")
+    return 16+len(meta)+payload
+
+
+def _dependency_template(store, doc_id, token_count):
+    record=store.docs[doc_id]
+    deps=store.dependencies(doc_id)
+    chunks=tuple(deps["chunks"])
+    dictionaries=tuple(deps["dictionaries"])
+    chunk_sizes=tuple(_framed_record_bytes("chunk",k,store.chunks[k].as_dict(),store.chunks[k].payload_length) for k in chunks)
+    dictionary_sizes=tuple(_framed_record_bytes("dictionary",k,store.dictionaries[k].as_dict(),store.dictionaries[k].stored_length) for k in dictionaries)
+    # Generation is bound to each logical document record; this is a cost
+    # model, not a deployed wire format or signed receipt.
+    metadata=_framed_record_bytes("document",doc_id,{"generation":store.generation,"record":record.as_dict()})
+    return {"bytes":metadata+sum(chunk_sizes)+sum(dictionary_sizes),"tokens":token_count,
+            "chunks":chunks,"chunk_sizes":chunk_sizes,"dictionaries":dictionaries,
+            "dictionary_sizes":dictionary_sizes,"metadata_bytes":metadata,"group":record.group}
+
+
+def _logical_cost(templates):
+    chunks={};dictionaries={};metadata=0
+    for t in templates:
+        metadata+=t["metadata_bytes"]
+        for ids,sizes,seen in ((t["chunks"],t["chunk_sizes"],chunks),(t["dictionaries"],t["dictionary_sizes"],dictionaries)):
+            for key,size in zip(ids,sizes):
+                if key in seen and seen[key]!=size:raise ValueError("inconsistent dependency size")
+                seen[key]=size
+    return metadata+sum(chunks.values())+sum(dictionaries.values())
+
+
 def _read_arm(arm: BuiltArm, doc_ids: Sequence[str], store_dictionaries: Mapping[str, int] | None = None) -> dict[str, Any]:
     arm.reset_stats()
-    dictionaries_seen: set[str] = set()
-    dictionary_bytes = 0
+    ids=list(dict.fromkeys(doc_ids))
+    if len(ids)!=len(doc_ids):raise ValueError("duplicate selected documents")
     if arm.store is not None:
-        for doc_id in doc_ids:
-            dependencies = arm.store.dependencies(doc_id)
-            for digest in dependencies["dictionaries"]:
-                if digest not in dictionaries_seen:
-                    dictionaries_seen.add(digest)
-                    dictionary_bytes += arm.store.dictionaries[digest].stored_length
-    for doc_id in doc_ids:
-        arm.get(doc_id)
-    return {
-        "evidence_bytes": arm.bytes_read + dictionary_bytes,
-        "decompressed_bytes": arm.decompressed_bytes,
-        "dictionary_bytes": dictionary_bytes,
-    }
-
+        templates=[_dependency_template(arm.store,k,0) for k in ids]
+        logical=_logical_cost(templates)
+        unique_dicts={k for t in templates for k in t["dictionaries"]}
+        dictionary_bytes=sum(arm.store.dictionaries[k].stored_length for k in unique_dicts)
+        for k in ids:arm.get(k)
+    else:
+        dictionary_bytes=0
+        logical=sum(_framed_record_bytes("raw",k,{},len(arm.get(k))) for k in ids)
+    return {"evidence_bytes":logical,"decoder_payload_bytes":arm.bytes_read,
+            "decompressed_bytes":arm.decompressed_bytes,"dictionary_bytes":dictionary_bytes}
 
 def _fts5_index(documents: Mapping[str, bytes], path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
@@ -237,27 +266,7 @@ def run(
         }
         candidate_templates: dict[str, dict[str, Any]] = {}
         for doc_id, source in documents.items():
-            record = semantic_store.store.docs[doc_id]
-            chunk_sizes = [semantic_store.store.chunks[chunk].payload_length for chunk in record.chunks]
-            dictionaries = sorted(
-                {
-                    semantic_store.store.chunks[chunk].dictionary
-                    for chunk in record.chunks
-                    if semantic_store.store.chunks[chunk].dictionary
-                }
-            )
-            dictionary_sizes = [
-                semantic_store.store.dictionaries[digest].stored_length for digest in dictionaries
-            ]
-            candidate_templates[doc_id] = {
-                "bytes": sum(chunk_sizes) + sum(dictionary_sizes) + 64,
-                "tokens": len(document_tokens[doc_id]),
-                "chunks": tuple(record.chunks),
-                "chunk_sizes": tuple(chunk_sizes),
-                "dictionaries": tuple(dictionaries),
-                "dictionary_sizes": tuple(dictionary_sizes),
-                "group": record.group,
-            }
+            candidate_templates[doc_id]=_dependency_template(semantic_store.store,doc_id,len(document_tokens[doc_id]))
         docs_by_root: dict[str, set[str]] = {root: set() for root in space.root_paths}
         for doc_id, path in space.path_by_id.items():
             docs_by_root.setdefault(space.path_root.get(path, ""), set()).add(doc_id)
@@ -439,6 +448,9 @@ def run(
                     started = time.perf_counter_ns()
                     read_stats = _read_arm(arm, selected)
                     read_elapsed = time.perf_counter_ns() - started
+                    if arm_name == "F_adaptive":
+                        if read_stats["evidence_bytes"] != policy_result.bytes_read or read_stats["evidence_bytes"] > policy.byte_budget:
+                            raise ValueError("logical acquisition budget mismatch")
                     arm.reset_stats()
                     span_bytes = 0
                     span_decompressed = 0
@@ -456,7 +468,7 @@ def run(
                         span_decompressed += arm.decompressed_bytes
                         arm.reset_stats()
                     span_elapsed = time.perf_counter_ns() - span_started
-                    elapsed = read_elapsed + span_elapsed + selection_cost[arm_name]
+                    elapsed = read_elapsed + selection_cost[arm_name]
                     evidence_tokens = sum(len(document_tokens[doc]) for doc in selected)
                     if arm_name == "C_lexical_route":
                         route_docs = lexical_docs
@@ -475,8 +487,10 @@ def run(
                             "recall_at_k": recall_at_k(selected, query.gold_docs, top_k),
                             "complete": all(doc in set(selected[:top_k]) for doc in query.gold_docs),
                             "selected": selected,
-                            "evidence_bytes": read_stats["evidence_bytes"] + span_bytes,
-                            "decompressed_bytes": read_stats["decompressed_bytes"] + span_decompressed,
+                            "evidence_bytes": read_stats["evidence_bytes"],
+                            "decoder_payload_bytes":read_stats["decoder_payload_bytes"],
+                            "decompressed_bytes": read_stats["decompressed_bytes"],
+                            "offline_span_decompressed_bytes":span_decompressed,
                             "dictionary_bytes": read_stats["dictionary_bytes"],
                             "evidence_tokens": evidence_tokens,
                             "spans_verified": spans_verified,
@@ -514,6 +528,7 @@ def run(
             "policy_budgets": {"bytes": policy.byte_budget, "tokens": policy.token_budget},
             "policy_relevance_power": policy.relevance_power,
             "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+            "policy_budget_basis":"top_k * median raw document bytes * multiplier",
             "arms": {},
             "fts5": {
                 "median_latency_ns": statistics.median(row["latency_ns"] for row in fts_rows),
@@ -537,6 +552,8 @@ def run(
                 "recall_at_k": statistics.mean(row["recall_at_k"] for row in once),
                 "complete_evidence_recall": statistics.mean(1.0 if row["complete"] else 0.0 for row in once),
                 "median_evidence_bytes": statistics.median(row["evidence_bytes"] for row in once),
+                "median_decoder_payload_bytes":statistics.median(row["decoder_payload_bytes"] for row in once),
+                "acquisition_scope":"framed logical union; decoder payload counters separate; no physical I/O",
                 "median_decompressed_bytes": statistics.median(row["decompressed_bytes"] for row in once),
                 "median_evidence_tokens": statistics.median(row["evidence_tokens"] for row in once),
                 "median_span_bytes": statistics.median(row["span_bytes"] for row in once),
