@@ -1,0 +1,45 @@
+name: CDG HECG real-corpus budget regression
+on:
+  push:
+    branches: [fix/hecg-budget-contract-20261204]
+    paths:
+      - '.github/workflows/hecg-budget-real.yml'
+      - 'benchmarks/integrated/hecg/budget_replay.py'
+      - 'research/hecg-budget-replay/**'
+permissions:
+  contents: read
+concurrency:
+  group: hecg-budget-real-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned runtime
+        run: |
+          python3 -m venv /tmp/hecg-audit
+          /tmp/hecg-audit/bin/pip install --only-binary=:all: zstandard==0.25.0 tiktoken==0.14.0
+      - name: Run three public corpora
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg-budget-real
+          /tmp/hecg-audit/bin/pip freeze > evidence/hecg-budget-real/dependencies.txt
+          lscpu > evidence/hecg-budget-real/cpu.txt
+          /tmp/hecg-audit/bin/python -m unittest tests.test_hecg
+          /tmp/hecg-audit/bin/python benchmarks/integrated/hecg/budget_replay.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg-budget-real/commit.txt
+          cp research/hecg-budget-replay/protocol.md evidence/hecg-budget-real/PROTOCOL.md
+          (cd evidence/hecg-budget-real && sha256sum results.json dependencies.txt cpu.txt commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-budget-real-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg-budget-real/
+          if-no-files-found: error
+          retention-days: 14
