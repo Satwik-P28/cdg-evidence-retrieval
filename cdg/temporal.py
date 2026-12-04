@@ -340,6 +340,8 @@ class SharedIndex:
         anchor_offset: int,
         anchor_occurrences: Sequence[int],
         local_postings: Mapping[int, Sequence[int]],
+        *,
+        revision_token_ids: tuple[int, ...] | None = None,
     ) -> tuple[int, ...]:
         """All exact revision start positions, copied and non-copied.
 
@@ -371,12 +373,19 @@ class SharedIndex:
         ))
         # Anchor positions belong to one disjoint copied region or the local
         # complement. Only these non-interior windows require exact checking.
-        for start in candidates:
-            for offset in range(m):
-                if self.token_id_at(start+offset, reference_token_ids) != phrase_token_ids[offset]:
-                    break
-            else:
-                copied.append(start)
+        if revision_token_ids is not None:
+            if len(revision_token_ids) != self.rev_len:
+                raise CorruptionError("cached revision length disagrees with shared index")
+            phrase = tuple(phrase_token_ids)
+            copied.extend(start for start in candidates
+                          if revision_token_ids[start:start+m] == phrase)
+        else:
+            for start in candidates:
+                for offset in range(m):
+                    if self.token_id_at(start+offset, reference_token_ids) != phrase_token_ids[offset]:
+                        break
+                else:
+                    copied.append(start)
         return tuple(sorted(copied))
 
     def count_anchor(
