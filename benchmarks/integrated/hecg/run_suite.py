@@ -436,6 +436,20 @@ def render_markdown(results: Mapping[str, Any]) -> str:
             f"{f['fallback_fraction']:.2f} |"
         )
     lines.append("")
+    lines.append("F guardrails (warm policy bytes exclude resident dictionaries):")
+    lines.append("")
+    lines.append("| Family | Median policy bytes | Max policy bytes | Byte budget | Max selected | Queries over budget | Cold dictionary bytes |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|")
+    for family, data in results["retrieval"]["families"].items():
+        if "arms" not in data:
+            continue
+        f = data["arms"]["F_adaptive"]
+        lines.append(
+            f"| {family} | {f['median_policy_bytes']:.0f} | {f['max_policy_bytes']} | "
+            f"{data['policy_budgets']['bytes']} | {f['max_selected']} | {f['queries_over_budget']} | "
+            f"{f['median_cold_dictionary_bytes']:.0f} |"
+        )
+    lines.append("")
     lines.append("## Identifiers (Phase 3)")
     lines.append("")
     lines.append("| Family | Semantic path tokens | Evidence id tokens | Reduction | Refit unchanged |")

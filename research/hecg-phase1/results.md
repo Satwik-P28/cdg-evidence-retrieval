@@ -1,17 +1,17 @@
 # HECG phases 2–5: development results
 
 This is a development run on pinned public data, not a held-out confirmation. It has no
-reader, so answer quality is **not measured**. The raw artifacts are in
-`evidence/hecg/`; `evidence/hecg/RESULTS.md` is machine-generated from
+reader, so answer quality is **not measured**; this is a retrieval-only result. The raw
+artifacts are in `evidence/hecg/`; `evidence/hecg/RESULTS.md` is machine-generated from
 `evidence/hecg/results.json`. This page is the reviewable summary.
 
 ## Receipt
 
 | Item | Value |
 |---|---|
-| Code | `2b986b7` (`research/hecg-phase2-20261204`, merge of `3dfa5b8`) |
+| Code | `bf5a5ab` (`research/hecg-phase2-20261204`, merge of `3dfa5b8`) |
 | Command | `.venv/bin/python benchmarks/integrated/hecg/run_suite.py --output evidence/hecg` |
-| Wall time | 851.3 s |
+| Wall time | 877.6 s |
 | Host | Linux x86_64, Python 3.12.3, zstandard 0.25.0, tiktoken 0.14.0 |
 | Protocol SHA-256 | `b71eac416c120ae83355eccb3b3f5c68c55aaef918e1fdf1e958ee3f313515c24` |
 | Unit tests | 18/18 pass (`.venv/bin/python -m unittest tests.test_hecg`) |
@@ -32,10 +32,10 @@ declared as such; it is not a held-out generalisation result.
 
 | Target | Result |
 |---|---|
-| ≥30% storage reduction vs strong compressed baseline | **Not met.** Best store-only 20.19–26.27%; with the shared index 14.26–19.64%. Full F is 1.2–5.5% **larger** than B+index once its address model is charged. |
-| ≥20% latency improvement | **Not met.** F is 23.8–40.4% slower than B after charging its shared BM25 search and policy. |
-| Complete-evidence recall noninferior or better | **Not met.** F 0.545/0.083/0.638 vs B 0.705/0.111/0.690; paired 95% intervals exclude noninferiority. |
-| Exact reconstruction | **Met** for every built store (every document decode-equal). |
+| ≥30% storage reduction vs strong compressed baseline | **Not met in any family.** Best store-only 20.19–26.27%; with the shared index 14.26–19.64%. Full F is 1.2–5.5% **larger** than B+index once its address model is charged. |
+| ≥20% latency improvement | **Not met in any family.** F is 27.0–38.7% slower than B after charging its shared BM25 search and policy. |
+| Complete-evidence recall noninferior or better | **Not met in any family.** F 0.545/0.083/0.638 vs B 0.705/0.111/0.690; paired 95% intervals exclude noninferiority. |
+| Exact reconstruction | **Met** for every built store; 68,999 document-arm checks, each decode-equal (the same documents recur across arms, so this is not a unique-document count). |
 | No material answer degradation | **Not measured** (no reader); this run is retrieval-only. |
 | Reduced compute where demonstrated | **Not demonstrated**; one-time build cost is reported separately. |
 | ≥3 independent dataset families | **Met** (three). |
@@ -58,7 +58,8 @@ metadata or per-chunk frames. Against the strong random-access baseline, one sha
 dictionary per corpus beats grouped dictionaries but misses 30%.
 
 Full F is not the best storage arm. Its hierarchical store, semantic codebook/router and
-shared index together are **larger** than B+index:
+shared index together are **larger** than B+index. F is built from its own semantic codebook,
+so its store can differ slightly from the Phase 2 `hierarchical_semantic` arm:
 
 | Family | F store | F address model | Shared index | F total | Reduction vs B+index |
 |---|---:|---:|---:|---:|---:|
@@ -79,34 +80,40 @@ well-trained shared dictionary on these corpora. Larger dictionaries were tried 
 development and did not close the gap either; the recorded 32 KiB arm is the best measured
 configuration in this artifact.
 
+The C lexical route recomputes title/term groups from source, so its routing index is **not
+charged**; C is a diagnostic routing arm and its recall should not be read as a
+storage-controlled win. D/E/F pay the semantic address model and router shown above.
+
 ## Retrieval (Phases 5 and 8)
 
 Development queries, BM25 reader-free relevance, fixed k = 10, byte budget 3× the median
 flat evidence size, token budget top-k × mean evidence tokens. Latency is wall-clock per
 query and includes query encoding, routing, selection and evidence materialisation on a warm
-process. The paired interval is a source-cluster bootstrap of the mean recall difference.
+process. Warm bytes include compressed chunks and one 64-byte record per selected document;
+cold resident dictionaries are reported separately. The paired interval is a source-cluster
+bootstrap of the mean recall difference.
 
 | Family | Arm | Recall@10 | Complete recall | p50 ms | p95 ms | Median warm bytes | Median tokens | Route recall | Fallback |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| HotpotQA | B flat | 0.830 | 0.705 | 5.45 | 8.11 | 3,738 | 828 | 1.000 | 0.00 |
-| HotpotQA | C lexical | 0.614 | 0.341 | 1.42 | 1.76 | 2,966 | 1,012 | 0.614 | 0.00 |
-| HotpotQA | E learned | 0.136 | 0.023 | 0.93 | 1.22 | 2,838 | 1,016 | 0.148 | 0.00 |
-| HotpotQA | F adaptive | 0.693 | 0.545 | 7.65 | 13.55 | 2,391 | 846 | 0.148 | 0.77 |
-| MuSiQue | B flat | 0.387 | 0.111 | 8.62 | 12.15 | 3,559 | 911 | 1.000 | 0.00 |
-| MuSiQue | C lexical | 0.306 | 0.056 | 2.15 | 2.50 | 2,958 | 1,044 | 0.356 | 0.00 |
-| MuSiQue | E learned | 0.106 | 0.000 | 1.36 | 2.20 | 2,586 | 893 | 0.169 | 0.00 |
-| MuSiQue | F adaptive | 0.296 | 0.083 | 11.66 | 15.56 | 2,228 | 784 | 0.169 | 0.75 |
-| SciFact | B flat | 0.703 | 0.690 | 17.28 | 29.02 | 7,952 | 2,330 | 1.000 | 0.00 |
-| SciFact | C lexical | 0.476 | 0.466 | 3.65 | 4.92 | 6,335 | 2,436 | 0.476 | 0.00 |
-| SciFact | E learned | 0.193 | 0.172 | 2.25 | 4.40 | 5,783 | 2,248 | 0.244 | 0.00 |
-| SciFact | F adaptive | 0.649 | 0.638 | 21.39 | 34.83 | 5,600 | 2,151 | 0.244 | 0.88 |
+| HotpotQA | B flat | 0.830 | 0.705 | 5.24 | 7.98 | 4,378 | 828 | 1.000 | 0.00 |
+| HotpotQA | C lexical | 0.614 | 0.341 | 1.37 | 1.75 | 3,606 | 1,012 | 0.614 | 0.00 |
+| HotpotQA | E learned | 0.136 | 0.023 | 0.88 | 1.25 | 3,478 | 1,016 | 0.148 | 0.00 |
+| HotpotQA | F adaptive | 0.693 | 0.545 | 7.27 | 11.10 | 3,031 | 846 | 0.148 | 0.77 |
+| MuSiQue | B flat | 0.387 | 0.111 | 8.58 | 12.90 | 4,199 | 911 | 1.000 | 0.00 |
+| MuSiQue | C lexical | 0.306 | 0.056 | 2.13 | 2.74 | 3,598 | 1,044 | 0.356 | 0.00 |
+| MuSiQue | E learned | 0.106 | 0.000 | 1.53 | 2.38 | 3,226 | 893 | 0.169 | 0.00 |
+| MuSiQue | F adaptive | 0.296 | 0.083 | 11.32 | 16.40 | 2,868 | 784 | 0.169 | 0.75 |
+| SciFact | B flat | 0.703 | 0.690 | 19.21 | 34.99 | 8,592 | 2,330 | 1.000 | 0.00 |
+| SciFact | C lexical | 0.476 | 0.466 | 4.43 | 7.70 | 6,975 | 2,436 | 0.476 | 0.00 |
+| SciFact | E learned | 0.193 | 0.172 | 3.30 | 5.37 | 6,423 | 2,248 | 0.244 | 0.00 |
+| SciFact | F adaptive | 0.649 | 0.638 | 24.39 | 42.83 | 6,238 | 2,151 | 0.244 | 0.88 |
 
 F charges the shared flat BM25 search because its fallback uses that pool. Its warm evidence
-is **smaller** than B (2.2–5.6 KB vs 3.6–8.0 KB), but it is 23.8–40.4% slower because routing,
-policy selection and fallback search dominate; its cold resident dictionaries are 50–80 KB
-and are charged to the store, not to every query. The policy budget is respected: median
-policy bytes are 2.7/2.7/5.9 KB against budgets 14.9/12.5/42.8 KB, and F selects at most 10
-documents.
+is **smaller** than B (2.9–6.2 KB vs 4.2–8.6 KB), but it is 27.0–38.7% slower because
+routing, policy selection and fallback search dominate; its cold resident dictionaries are
+50–80 KB and are charged to store size, not to every query. The policy budget is respected:
+median policy bytes are 2.7/2.7/5.9 KB and maxima 3.4/3.0/6.7 KB against budgets
+14.9/12.5/42.8 KB; `queries_over_budget` is 0 and `max_selected` is 10 in every family.
 
 Routing diagnostics show where the loss is:
 
@@ -141,22 +148,22 @@ Queries fit on 124–176 examples, evaluated on 36–58. Inference is single-que
 
 | Family | Model | Top-1 path | Gold leaf R@3 | Train s | Infer µs | Tokens | FLOPs | Peak MB | Fallback |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| HotpotQA | logistic | 0.000 | 0.000 | 87.3 | 294 | 152,460 | 2.59e8 | 0.2 | 0.86 |
-| HotpotQA | MLP | 0.000 | 0.000 | 63.0 | 284 | 127,050 | 2.16e8 | 0.3 | 0.34 |
-| HotpotQA | GBDT | 0.000 | 0.045 | 14.6 | 176 | 25,410 | 2.59e8 | 0.7 | 0.93 |
-| HotpotQA | contrastive | 0.000 | 0.068 | 14.3 | 377 | 38,115 | 2.7e6 | 0.2 | 0.00 |
-| MuSiQue | logistic | 0.083 | 0.194 | 66.2 | 238 | 136,200 | 1.99e8 | 0.2 | 0.69 |
-| MuSiQue | MLP | 0.028 | 0.250 | 44.4 | 256 | 113,500 | 1.68e8 | 0.2 | 0.31 |
-| MuSiQue | GBDT | 0.028 | 0.222 | 10.8 | 142 | 22,700 | 1.99e8 | 0.6 | 0.92 |
-| MuSiQue | contrastive | 0.083 | 0.222 | 11.1 | 373 | 34,050 | 2.1e6 | 0.2 | 0.00 |
-| SciFact | logistic | 0.069 | 0.121 | 101.1 | 273 | 141,360 | 2.92e8 | 0.3 | 0.67 |
-| SciFact | MLP | 0.052 | 0.138 | 76.7 | 296 | 117,800 | 2.43e8 | 0.3 | 0.24 |
-| SciFact | GBDT | 0.103 | 0.121 | 16.0 | 153 | 23,560 | 2.92e8 | 0.7 | 0.84 |
-| SciFact | contrastive | 0.086 | 0.121 | 15.3 | 378 | 35,340 | 3.0e6 | 0.2 | 0.00 |
+| HotpotQA | logistic | 0.000 | 0.000 | 90.9 | 303 | 152,460 | 2.59e8 | 0.2 | 0.86 |
+| HotpotQA | MLP | 0.000 | 0.000 | 63.7 | 262 | 127,050 | 2.16e8 | 0.3 | 0.34 |
+| HotpotQA | GBDT | 0.000 | 0.045 | 13.8 | 171 | 25,410 | 2.59e8 | 0.7 | 0.93 |
+| HotpotQA | contrastive | 0.000 | 0.068 | 15.0 | 374 | 38,115 | 2.7e6 | 0.2 | 0.00 |
+| MuSiQue | logistic | 0.083 | 0.194 | 67.7 | 301 | 136,200 | 1.99e8 | 0.2 | 0.69 |
+| MuSiQue | MLP | 0.028 | 0.250 | 45.8 | 277 | 113,500 | 1.68e8 | 0.2 | 0.31 |
+| MuSiQue | GBDT | 0.028 | 0.222 | 10.9 | 169 | 22,700 | 1.99e8 | 0.6 | 0.92 |
+| MuSiQue | contrastive | 0.083 | 0.222 | 11.5 | 376 | 34,050 | 2.1e6 | 0.2 | 0.00 |
+| SciFact | logistic | 0.069 | 0.121 | 100.5 | 256 | 141,360 | 2.92e8 | 0.3 | 0.67 |
+| SciFact | MLP | 0.052 | 0.138 | 77.1 | 427 | 117,800 | 2.43e8 | 0.3 | 0.24 |
+| SciFact | GBDT | 0.103 | 0.121 | 15.5 | 168 | 23,560 | 2.92e8 | 0.7 | 0.84 |
+| SciFact | contrastive | 0.086 | 0.121 | 16.4 | 373 | 35,340 | 3.0e6 | 0.2 | 0.00 |
 
 The majority-path baseline already gets 0.045/0.056/0.034 top-1, so most learned models are at
-or near a trivial baseline. GBDT is 5–7× faster to train and 1.6–1.8× faster to infer than the
-MLP, but none of the routers is accurate enough to replace flat search.
+or near a trivial baseline. GBDT is 5–7× faster to train than logistic and 1.5–2.5× faster to
+infer than the MLP on this run, but none of the routers is accurate enough to replace flat search.
 
 ## Audit findings
 
@@ -165,10 +172,12 @@ serialized index bytes are charged (AUD-1/2/6), complete recall and latency use 
 repetitions (AUD-7), Zstandard replaces zlib (AUD-8), the fallback is exercised on 75–88% of
 F queries (AUD-3), route arms pay their index share (AUD-4), dictionary generalisation is
 declared transductive (AUD-5), update amplification and random-access spans are recorded
-(AUD-10), and truncation remains non-triggered (AUD-9). The post-audit pass also removed the
+(AUD-10), and truncation remains non-triggered (AUD-9). The post-audit passes also removed the
 duplicate IDF table, charged the semantic address model and router, separated cold dictionary
-bytes from warm query bytes, capped F at top-k, and replaced the degenerate median recall
-interval with a paired cluster bootstrap of the mean.
+bytes from warm query bytes, included the per-document record in warm bytes, capped F at
+top-k, exposed per-query maxima and over-budget counts, required every family for aggregate
+targets, and replaced the degenerate median recall interval with a paired cluster bootstrap
+of the mean.
 
 ## Negative findings
 
@@ -179,9 +188,9 @@ interval with a paired cluster bootstrap of the mean.
    chance, not identity). Only 0.6–1.0% survive a full refit.
 4. Learned query-to-path routing does not beat a deterministic lexical baseline; root coverage
    is near or only modestly above chance (0.167) and routed document recall is worse still.
-5. Adaptive F is 23.8–40.4% slower than flat B, its paired recall interval excludes
+5. Adaptive F is 27.0–38.7% slower than flat B, its paired recall interval excludes
    noninferiority, and full F storage is 1.2–5.5% larger once the address model is charged.
-   It does keep warm evidence bytes below B and respects its own byte and token budgets.
+   It does keep warm evidence bytes below B and respects its own byte, token and item budgets.
 6. The 30% storage and 20% latency targets are not met. The monolithic archive remains smaller
    than any random-access store.
 
@@ -199,4 +208,6 @@ lexical prefixes instead of unsupervised semantic roots. Store-only reduction is
 and the shared dictionary cannot reach 30%; the largest measured win available is to encode
 one document and express its near-duplicates as bounded deltas while keeping exact
 reconstruction. On the routing side, C (lexical) already doubles E's document recall, so
-improving the address space should come before adding model capacity.
+improving the address space should come before adding model capacity. After that, one strong
+external baseline (RAPTOR or ColBERTv2/PLAID) and one fixed reader are required before any
+comparative or answer-quality claim.

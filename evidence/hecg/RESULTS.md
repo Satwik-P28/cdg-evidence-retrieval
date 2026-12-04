@@ -1,6 +1,6 @@
 # HECG development results
 
-Development-only run at `2b986b7412c7`. No novelty, answer-quality or held-out confirmation claim. Reader model: none.
+Development-only run at `bf5a5ab21bd5`. No novelty, answer-quality or held-out confirmation claim. Reader model: none.
 
 ## Provenance
 
@@ -32,9 +32,17 @@ Full F storage (hierarchical store + semantic address model + shared BM25):
 
 | Family | B recall@10 | E recall@10 | F recall@10 | F paired 95% CI | B p50 ms | F p50 ms | F latency change | F fallback |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
-| hotpotqa | 0.830 | 0.136 | 0.693 | [-0.250, -0.045] | 5.45 | 7.65 | -40.3% | 0.77 |
-| musique | 0.387 | 0.106 | 0.296 | [-0.157, -0.032] | 8.62 | 11.66 | -35.2% | 0.75 |
-| scifact | 0.703 | 0.193 | 0.649 | [-0.120, -0.006] | 17.28 | 21.39 | -23.8% | 0.88 |
+| hotpotqa | 0.830 | 0.136 | 0.693 | [-0.250, -0.045] | 5.24 | 7.27 | -38.7% | 0.77 |
+| musique | 0.387 | 0.106 | 0.296 | [-0.157, -0.032] | 8.58 | 11.32 | -32.0% | 0.75 |
+| scifact | 0.703 | 0.193 | 0.649 | [-0.120, -0.006] | 19.21 | 24.39 | -27.0% | 0.88 |
+
+F guardrails (warm policy bytes exclude resident dictionaries):
+
+| Family | Median policy bytes | Max policy bytes | Byte budget | Max selected | Queries over budget | Cold dictionary bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| hotpotqa | 2694 | 3381 | 14880 | 10 | 0 | 50038 |
+| musique | 2690 | 3003 | 12495 | 10 | 0 | 51526 |
+| scifact | 5884 | 6674 | 42780 | 10 | 0 | 80053 |
 
 ## Identifiers (Phase 3)
 
@@ -48,30 +56,32 @@ Full F storage (hierarchical store + semantic address model + shared BM25):
 
 | Family | Model | Top-1 path | Gold leaf R@3 | Train s | Inference us | Tokens | FLOPs |
 |---|---|---:|---:|---:|---:|---:|---:|
-| hotpotqa | logistic | 0.000 | 0.000 | 87.296 | 293.5 | 152460 | 2.59e+08 |
-| hotpotqa | mlp | 0.000 | 0.000 | 62.991 | 283.6 | 127050 | 2.16e+08 |
-| hotpotqa | gbdt | 0.000 | 0.045 | 14.563 | 175.9 | 25410 | 2.59e+08 |
-| hotpotqa | hierarchical | 0.023 | 0.045 | 10.059 | 65.0 | 101640 | 1.94e+08 |
-| hotpotqa | contrastive | 0.000 | 0.068 | 14.348 | 377.2 | 38115 | 2.7e+06 |
-| musique | logistic | 0.083 | 0.194 | 66.189 | 238.1 | 136200 | 1.99e+08 |
-| musique | mlp | 0.028 | 0.250 | 44.388 | 255.9 | 113500 | 1.68e+08 |
-| musique | gbdt | 0.028 | 0.222 | 10.750 | 141.7 | 22700 | 1.99e+08 |
-| musique | hierarchical | 0.028 | 0.167 | 8.036 | 51.4 | 90800 | 1.54e+08 |
-| musique | contrastive | 0.083 | 0.222 | 11.077 | 373.1 | 34050 | 2.14e+06 |
-| scifact | logistic | 0.069 | 0.121 | 101.060 | 272.5 | 141360 | 2.92e+08 |
-| scifact | mlp | 0.052 | 0.138 | 76.748 | 296.3 | 117800 | 2.43e+08 |
-| scifact | gbdt | 0.103 | 0.121 | 15.965 | 153.1 | 23560 | 2.92e+08 |
-| scifact | hierarchical | 0.034 | 0.103 | 12.130 | 51.0 | 94240 | 2.19e+08 |
-| scifact | contrastive | 0.086 | 0.121 | 15.287 | 377.5 | 35340 | 3.04e+06 |
+| hotpotqa | contrastive | 0.000 | 0.068 | 15.040 | 374.1 | 38115 | 2.7e+06 |
+| hotpotqa | gbdt | 0.000 | 0.045 | 13.781 | 171.4 | 25410 | 2.59e+08 |
+| hotpotqa | hierarchical | 0.023 | 0.045 | 10.920 | 65.9 | 101640 | 1.94e+08 |
+| hotpotqa | logistic | 0.000 | 0.000 | 90.898 | 303.1 | 152460 | 2.59e+08 |
+| hotpotqa | mlp | 0.000 | 0.000 | 63.665 | 262.2 | 127050 | 2.16e+08 |
+| musique | contrastive | 0.083 | 0.222 | 11.543 | 375.5 | 34050 | 2.14e+06 |
+| musique | gbdt | 0.028 | 0.222 | 10.887 | 169.1 | 22700 | 1.99e+08 |
+| musique | hierarchical | 0.028 | 0.167 | 8.244 | 52.4 | 90800 | 1.54e+08 |
+| musique | logistic | 0.083 | 0.194 | 67.707 | 301.2 | 136200 | 1.99e+08 |
+| musique | mlp | 0.028 | 0.250 | 45.786 | 277.2 | 113500 | 1.68e+08 |
+| scifact | contrastive | 0.086 | 0.121 | 16.446 | 372.5 | 35340 | 3.04e+06 |
+| scifact | gbdt | 0.103 | 0.121 | 15.453 | 167.6 | 23560 | 2.92e+08 |
+| scifact | hierarchical | 0.034 | 0.103 | 11.459 | 51.1 | 94240 | 2.19e+08 |
+| scifact | logistic | 0.069 | 0.121 | 100.519 | 255.8 | 141360 | 2.92e+08 |
+| scifact | mlp | 0.052 | 0.138 | 77.140 | 427.3 | 117800 | 2.43e+08 |
 
 ## Acceptance
 
 - storage_reduction_30pct: `False`
 - latency_improvement_20pct: `False`
+- storage_target_by_family: `{'hotpotqa': False, 'musique': False, 'scifact': False}`
+- latency_target_by_family: `{'hotpotqa': False, 'musique': False, 'scifact': False}`
 - recall_noninferior: `False`
 - three_dataset_families: `True`
 - answer_quality: `not measured: no reader model`
-- Exact reconstruction documents: `68999`
+- Exact reconstruction document checks (same docs across arms, so not unique): `68999`
 
 Negative findings:
 - hotpotqa/shared_semantic: 915076 bytes >= independent 896656 bytes (no storage gain)
