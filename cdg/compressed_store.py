@@ -176,6 +176,12 @@ class FrameSourceStore:
                 break
             payload = data[offset : offset + comp_len]
             if sha256_hex(payload) != comp_digest:
+                # A torn final append may be unpublished.  Dropping it is safe:
+                # if a committed source mapping references this frame, the
+                # mapping check rejects the store as missing its frame.
+                if offset + comp_len == len(data):
+                    trailing = True
+                    break
                 raise CorruptionError("compressed source pack: compressed frame digest mismatch")
             if raw_digest in frames and frames[raw_digest][2] != raw_len:
                 raise CorruptionError("compressed frame has conflicting raw lengths")
@@ -218,6 +224,13 @@ class FrameSourceStore:
             digest = data[offset : offset + 32].hex()
             offset += 32
             if sha256_hex(payload) != digest:
+                # Same recovery rule as the frame pack: an unreadable trailing
+                # mapping is uncommitted unless a committed source needs it, in
+                # which case the engine's source-reference check fails.
+                if offset == len(data):
+                    if self.writable:
+                        self._truncate(self.index_path, self._index_valid_end)
+                    break
                 raise CorruptionError("compressed source index: record checksum mismatch")
             try:
                 record = json.loads(payload)

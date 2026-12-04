@@ -156,12 +156,14 @@ def main(argv=None) -> int:
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
     report = {"blocks": args.blocks, "seed": args.seed, "corpora": {}}
+    failed = False
     for name in [item for item in args.corpora.split(",") if item]:
         try:
             report["corpora"][name] = run(name, args.blocks, args.seed)
         except Exception as exc:
             report["corpora"][name] = {"error": f"{type(exc).__name__}: {exc}"}
             print(f"{name}: {exc}", file=sys.stderr)
+            failed = True
             continue
         for config, values in report["corpora"][name]["configs"].items():
             print(
@@ -176,7 +178,7 @@ def main(argv=None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
     print(text)
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

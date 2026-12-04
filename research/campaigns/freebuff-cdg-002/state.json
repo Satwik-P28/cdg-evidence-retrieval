@@ -8,9 +8,13 @@
       "tests_added": [
         "process killed after vocabulary snapshot and before manifest publication",
         "second-process writer rejection",
+        "losing writer cannot mutate the winner source tail",
         "partial manifest temp ignored",
         "trailing source record ignored and repaired",
         "committed truncated source rejected",
+        "committed complete torn source rejected",
+        "unreferenced complete torn source ignored and repaired",
+        "committed and unreferenced torn compressed frames",
         "orphan source record remains unservable",
         "receipt omission, duplicate, reordering, tokenizer, vocabulary, scope and generation forgery"
       ],
@@ -32,7 +36,8 @@
       "shared_span_mapping": true,
       "native_fts5_xinst": true,
       "validation_failures": 0,
-      "verified_spans": {"real_git": 2181, "bips": 2652}
+      "verified_spans": {"real_git": 727, "bips": 884},
+      "match_checks_across_arms": {"real_git": 2181, "bips": 2652}
     },
     "P3_shared": {
       "anchor_candidate_generation": true,
@@ -52,13 +57,13 @@
     }
   },
   "verification": {
-    "unit_tests": 148,
+    "unit_tests": 154,
     "unit_tests_status": "pass",
     "skipped_in_zstd_environment": 1,
     "randomized_comparisons": 100000,
     "randomized_mismatches": 0,
     "negative_controls_detected": true,
-    "randomized_seconds": 11.012
+    "randomized_seconds": 10.613
   },
   "artifacts": {
     "protocol": "protocol.json",

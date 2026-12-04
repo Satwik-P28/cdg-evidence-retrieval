@@ -58,10 +58,12 @@ jobs:
       - name: Unit and integration tests
         shell: bash
         run: |
+          set -euo pipefail
           PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py' 2>&1 | tee evidence/unittest.log
       - name: 100,000 randomized differential comparisons
         shell: bash
         run: |
+          set -euo pipefail
           PYTHONPATH=.:tests/integrated python3 tests/integrated/randomized.py \
             --comparisons 100000 --seed 20261203 \
             --out evidence/randomized-100k.json \
@@ -72,6 +74,7 @@ jobs:
         env:
           SEED: ${{ 20261202 + matrix.runner }}
         run: |
+          set -euo pipefail
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/run.py \
             --corpus real_git --repeats 9 --seed "$SEED" \
             --out "evidence/run-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/run-r${{ matrix.runner }}.log"
@@ -80,7 +83,10 @@ jobs:
             --out "evidence/kernel-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/kernel-r${{ matrix.runner }}.log"
       - name: Compressed-store and feature-equivalent tracks
         shell: bash
+        env:
+          SEED: ${{ 20261202 + matrix.runner }}
         run: |
+          set -euo pipefail
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/source_storage.py \
             --corpora real_git --out evidence/source-storage-r${{ matrix.runner }}.json \
             2>&1 | tee "evidence/source-storage-r${{ matrix.runner }}.log"
@@ -93,6 +99,7 @@ jobs:
       - name: Analyse this runner
         shell: bash
         run: |
+          set -euo pipefail
           python3 benchmarks/integrated/analyze.py \
             --reports "evidence/run-real-r${{ matrix.runner }}.json" \
             --out "evidence/analysis-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/analysis-r${{ matrix.runner }}.log"
@@ -103,6 +110,7 @@ jobs:
         if: always()
         shell: bash
         run: |
+          set -uo pipefail
           test -f evidence/fts5-blocked.txt || echo "FTS5 baseline built" > evidence/fts5-status.txt
           sha256sum evidence/*.json > evidence/SHA256SUMS 2>/dev/null || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

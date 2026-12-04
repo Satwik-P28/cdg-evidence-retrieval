@@ -117,7 +117,10 @@ def validate(corpus, arms) -> dict:
             for key, spans in matches.items():
                 revision = corpus.revision(key)
                 for start, end in spans:
-                    checked["spans"] += 1
+                    if name == "cdg":
+                        # One physical span check per request; other arms are
+                        # still validated but are not counted three times.
+                        checked["spans"] += 1
                     if tokenizer.token_texts(revision.source[start:end]) != tokens:
                         failures.append(
                             {"query": phrase, "arm": name, "kind": "span", "key": list(key), "span": [start, end]}
@@ -146,13 +149,10 @@ def time_arm(arm, corpus, blocks: int, seed: int) -> dict:
     count_times: list[float] = []
     match_times: list[float] = []
     evidence_times: list[float] = []
-    raw_blocks = []
     evidence_spans = []
     for block in range(blocks):
         shuffled = list(queries)
         rng.shuffle(shuffled)
-        block_counts = []
-        block_matches = []
         for phrase in shuffled:
             tokens = tokenizer.tokenize_phrase(phrase)
             started = time.perf_counter_ns()
@@ -165,7 +165,6 @@ def time_arm(arm, corpus, blocks: int, seed: int) -> dict:
                 for key, spans in matches.items():
                     for start, end in spans:
                         evidence_spans.append((key, start, end))
-        raw_blocks.append({"block": block, "count_ns": block_counts, "match_ns": block_matches})
     # Evidence reads use one deterministic set of spans, repeated per block.
     for block in range(blocks):
         for key, start, end in evidence_spans:
@@ -295,12 +294,14 @@ def main(argv=None) -> int:
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
     report = {"blocks": args.blocks, "seed": args.seed, "corpora": {}}
+    failed = False
     for corpus_name in [name for name in args.corpora.split(",") if name]:
         try:
             result = run_corpus(corpus_name, args.blocks, args.seed)
         except Exception as exc:
             report["corpora"][corpus_name] = {"error": f"{type(exc).__name__}: {exc}"}
             print(f"{corpus_name}: {exc}", file=sys.stderr)
+            failed = True
             continue
         report["corpora"][corpus_name] = result
         for name in ARMS:
@@ -314,12 +315,13 @@ def main(argv=None) -> int:
             )
         if result["validation"]["failures"]:
             print(f"{corpus_name}: {len(result['validation']['failures'])} validation failures", file=sys.stderr)
+            failed = True
     text = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
     print(text)
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

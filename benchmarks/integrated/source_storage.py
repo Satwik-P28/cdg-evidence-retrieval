@@ -134,7 +134,14 @@ def measure(corpus_name: str, mode: str, frame_size: int = 4096, level: int = 3)
                 raise AssertionError("exact source reconstruction failed")
             full_reads += len(payload)
         spans = _evidence_spans(engine, corpus)
+        by_digest = {revision.digest: revision.source for revision in corpus.revisions}
         span_measure = _measure_spans(engine, spans)
+        for request in span_measure["requests"]:
+            start, end = request["start"], request["end"]
+            expected = by_digest[request["source_sha256"]][start:end]
+            actual = engine.source_span(request["source_sha256"], start, end)
+            if actual != expected:
+                raise AssertionError("evidence span payload mismatch")
         query_count = engine.count_phrase(corpus.queries[0], Scope.active()).total_count
         engine.close()
         components = dict(stats.components)
@@ -166,6 +173,7 @@ def main(argv=None) -> int:
         ("fixed", size) for size in FRAME_SIZES
     ]
     report = {"configurations": [], "corpora": {}}
+    failed = False
     for corpus_name in [name for name in args.corpora.split(",") if name]:
         runs = []
         try:
@@ -181,6 +189,7 @@ def main(argv=None) -> int:
         except Exception as exc:
             report["corpora"][corpus_name] = {"error": f"{type(exc).__name__}: {exc}"}
             print(f"{corpus_name}: unavailable: {exc}", file=sys.stderr)
+            failed = True
             continue
         raw = next(run for run in runs if run["mode"] == RAW)
         for run in runs:
@@ -200,7 +209,7 @@ def main(argv=None) -> int:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
     print(text)
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

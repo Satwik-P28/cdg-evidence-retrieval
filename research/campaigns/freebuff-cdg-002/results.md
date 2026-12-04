@@ -18,12 +18,18 @@ Base campaign head `77e42b584f76f74f306b8eee3ac4a237e8181463`; work continues on
    phrase absent, then recovers and commits generation 2.
 2. **Silent non-POSIX writer fallback.**  A writable engine without `fcntl` used to continue
    without a lock.  It now raises `StorageError`; two real processes are tested
-   (`test_second_process_writer_is_rejected`, second child exits 3).
-3. **Interrupted source tail made the store unopenable.**  Readers ignored neither a partial
-   trailing record nor a complete unreferenced one.  Read-only opens now ignore an incomplete
-   trailing record; writable opens truncate it to the last complete record before appending.
-   A committed source that is missing or truncated is still fatal, checked on open
-   (`test_truncated_committed_source_is_rejected_on_open`).  A complete orphan record remains
+   (`test_second_process_writer_is_rejected`, second child exits 3).  The lock is acquired before
+   any writable source adapter is constructed, so a losing writer cannot truncate the winner's
+   interrupted tail (`test_losing_writer_cannot_mutate_the_winner_source_tail` asserts the pack is
+   byte-identical after rejection).
+3. **Interrupted source tail made the store unopenable.**  Read-only opens ignored an incomplete
+   trailing record but rejected a complete unreferenced torn record.  They now ignore both when
+   the complete record's digest is not referenced by committed state; writable opens truncate to
+   the last valid record.  A committed source that is missing, truncated or payload-corrupt is
+   still fatal, checked on open (`test_committed_complete_torn_record_is_rejected_on_open`);
+   `test_unreferenced_complete_torn_record_is_ignored_then_repaired` covers recovery.  The
+   compressed frame pack and mapping index use the same last-record recovery rule; a committed
+   frame that disappears is caught by the mapping check.  A complete orphan record remains
    unservable and is not mistaken for committed evidence.
 4. **Receipt completeness.**  Regression tests now cover omitted revisions, duplicate entries,
    invalid generation references, incorrect range boundaries, corrupted source bytes, forged span
@@ -49,7 +55,7 @@ Implementation: `cdg/compressed_store.py` and `cdg/source_store.py`.
 - `source_bytes()` verifies the whole-source digest.  `source_span()` verifies only the frames it
   touches and explicitly does not claim whole-source authentication.
 
-Complete durable store, real_git (365,367 source bytes, 11 revisions):
+Complete durable store, real_git (365,368 source bytes, 11 revisions):
 
 | Mode | Frame size | Durable bytes | Reduction vs raw | Source bytes | Frame payload | Mapping | Frames | Mean bytes read/evidence | Mean decompressed/evidence |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -89,21 +95,21 @@ offsets (`phrase_offsets`) over corpus-tokenized text.  The gap arm uses the R30
 same persisted spans.  Every arm provides counts, match starts and original byte spans.  Historical
 queries and receipts remain CDG-only capabilities and are reported as unmatched.
 
-Validation (`equiv_real` / `equiv_bips`): 59 / 60 queries, 2,181 / 2,652 occurrences, every arm's
-counts equal the independent oracle, every match span re-tokenizes to the query tokens, and all
-three arms agree on the exact match sets.  Zero validation failures.
-Raw artifacts: `equiv-real.json`, `equiv-bips.json`.
+Validation (`equiv-real.json` / `equiv-bips.json`): 59 / 60 queries, 727 / 884 unique
+occurrences per arm (2,181 / 2,652 match checks across the three arms).  Every arm's counts equal
+the independent oracle, every match span re-tokenizes to the query tokens, and all three arms agree
+on the exact match sets.  Zero validation failures.
 
 Nine paired blocks, median per-query milliseconds (warm, fixed warm-up, randomized arm/query order):
 
 | Family | Arm | Count p50 | Match p50 | Evidence p50 | Durable bytes |
 |---|---|---:|---:|---:|---:|
-| real_git | CDG | 0.0191 | 0.0199 | 0.0211 | **333,738** |
-| real_git | FTS5 | **0.0153** | 0.0180 | **0.0202** | 453,875 |
-| real_git | gap | **0.0139** | **0.0142** | **0.0202** | 393,561 |
+| real_git | CDG | 0.0187 | 0.0192 | 0.0206 | **333,738** |
+| real_git | FTS5 | **0.0145** | 0.0170 | **0.0200** | 453,875 |
+| real_git | gap | **0.0120** | **0.0135** | **0.0199** | 393,561 |
 | bips | CDG | **0.0220** | **0.0219** | 0.0226 | **564,663** |
-| bips | FTS5 | 0.0247 | 0.0288 | **0.0212** | 719,337 |
-| bips | gap | 0.0368 | 0.0357 | 0.0213 | 662,399 |
+| bips | FTS5 | 0.0239 | 0.0280 | **0.0219** | 719,337 |
+| bips | gap | 0.0365 | 0.0337 | **0.0199** | 662,399 |
 
 Storage components (same CDC-4096 source store):
 - real_git: CDG frames 225,330 + sources 85,199 + vocabulary 18,589 + manifest/receipts/lock 4,620;
@@ -114,10 +120,12 @@ Storage components (same CDC-4096 source store):
   manifest 5,321.
 
 Findings:
-- On real_git the gap cursor is fastest (CDG/gap count ratio 0.727), FTS5 is second, CDG is
+- On real_git the gap cursor is fastest (CDG/gap count ratio 0.641), FTS5 is second, CDG is
   smallest by 15.2% versus gap and 26.5% versus FTS5.
-- On bips CDG is fastest: 1.67x over gap and 1.12x over FTS5 for counts; 1.63x/1.32x for matches.
+- On bips CDG is fastest: 1.66x over gap and 1.09x over FTS5 for counts; 1.54x/1.28x for matches.
   CDG is 14.8% smaller than gap and 21.5% smaller than FTS5.
+- The P4 Pareto table below combines latency from `equiv-*.json` (positional CDG) and
+  `shared.json` (compact); those are separate runs and are not a paired comparison.
 - No single baseline wins both families, and no arm wins speed and 20% storage against the same
   strongest baseline simultaneously.  This is a corpus-dependent Pareto result.
 - Evidence-span reads are nearly equal because all arms use the same compressed store; CDG does
@@ -152,7 +160,8 @@ latency/storage Pareto improvement, not a free speedup.  Raw artifact: `shared.j
 
 ## 5. P4 representation choice
 
-Measured Pareto points (median count ms, durable bytes; lower is better):
+Exploratory Pareto points (median count ms, durable bytes; lower is better).  These come from
+separate runs (`shared.json` and `equiv-*.json`) and are not a paired comparison:
 
 - real_git: gap (0.0139, 393,561), CDG positional (0.0175, 333,738), CDG compact (0.0439, 161,307).
   FTS5 (0.0153, 453,875) and additive shared (0.0179, 348,548) are dominated.
@@ -166,19 +175,19 @@ per-revision selector was not justified by these measurements and was not built.
 
 ## 6. Verification actually executed
 
-- `148 tests, OK` under Python 3.12 with zstandard 0.25.0 (`OK (skipped=1)`; the skip is the
+- `154 tests, OK` under Python 3.12 with zstandard 0.25.0 (`OK (skipped=1)`; the skip is the
   optional zstd-mode test marker in environments without the package; the system interpreter run
   skips the compression tests).
 - 100,000 randomized differential comparisons: 35,000 kernels, 45,000 temporal, 10,000 positional
   engines, 6,666 additive shared, 3,334 compact; **0 mismatches**, all negative controls detected,
   11.0 s.  Report `randomized-100k.json`.
-- Nine-block equivalent-arm runs: 0 validation failures; 2,181 and 2,652 verified spans.
+- Nine-block equivalent-arm runs: 0 validation failures; 727 and 884 unique verified spans per arm.
 - Source-storage grid: exact reconstruction and span checks for every run.
 - CLI demo and compact compressed CLI build/query smoke passed.
 
 ## 7. Reproduced previous results
 
-- Previous 115 tests remain in the suite and pass; the suite now has 148.
+- Previous 115 tests remain in the suite and pass; the suite now has 154.
 - Previous 100,000-comparison protocol still reaches zero mismatches and now also covers compact.
 - Uncompressed positional durable bytes are 614,262 versus the prior 614,167 (95 bytes of
   immutable vocabulary-snapshot accounting); bips 1,138,911 versus 1,138,888.  The difference is
@@ -196,10 +205,10 @@ GitHub CLI or workflow dispatch is available in this environment.  CI is not rep
 
 ## 9. Negative findings and limitations
 
-- CDG is slower than the gap cursor on real_git (0.73x) and not faster than FTS5 there; the
+- CDG is slower than the gap cursor on real_git (0.64x) and not faster than FTS5 there; the
   full-system 1.25x speed target fails on that family.
-- On bips CDG is 1.67x faster than gap but only 14.8% smaller; against FTS5 it is 21.5% smaller but
-  only 1.12x faster.  The 1.25x speed and 20% storage targets are not met against one baseline.
+- On bips CDG is 1.66x faster than gap but only 14.8% smaller; against FTS5 it is 21.5% smaller but
+  only 1.09x faster.  The 1.25x speed and 20% storage targets are not met against one baseline.
 - Small fixed frames minimize bytes read but have the worst complete storage because of mapping
   overhead.
 - Compact counts are 2.5-4.4x slower than positional; only storage improves.

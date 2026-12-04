@@ -13,7 +13,9 @@ An interrupted append can leave a *trailing* partial record.  A writable open
 truncates it back to the last complete record; a read-only open ignores it, so
 an unpublished failed write cannot make otherwise valid committed generations
 unreadable.  A complete record with a wrong digest, a duplicate digest, or a
-missing digest that the manifest references is still a hard corruption error.
+missing digest that the manifest references is still a hard corruption error.  A complete
+final record whose digest is not referenced is an unpublished torn append and is ignored (or
+truncated by a writable open); direct store users that pass no referenced set stay strict.
 """
 
 from __future__ import annotations
@@ -36,9 +38,16 @@ def sha256_hex(data: bytes) -> str:
 class SourceStore:
     """Deduplicating, verifying blob store for exact source bytes."""
 
-    def __init__(self, path: Path, *, writable: bool = False):
+    def __init__(
+        self,
+        path: Path,
+        *,
+        writable: bool = False,
+        referenced_sources: set[str] | None = None,
+    ):
         self.path = Path(path)
         self.writable = bool(writable)
+        self.referenced_sources = referenced_sources
         self._index: dict[str, tuple[int, int]] = {}
         self._valid_end = len(MAGIC)
         self.last_bytes_read = 0
@@ -89,6 +98,17 @@ class SourceStore:
                 break
             payload = data[offset : offset + length]
             if sha256_hex(payload) != digest:
+                # A complete-looking but torn final append is recoverable when
+                # the engine proves the digest is not committed.  A referenced
+                # digest is never forgiven: the engine's reference check will
+                # reject it if it is absent, and direct callers stay strict.
+                if (
+                    offset + length == len(data)
+                    and self.referenced_sources is not None
+                    and digest not in self.referenced_sources
+                ):
+                    trailing = len(data) - record_start
+                    break
                 raise CorruptionError("source store: payload digest mismatch")
             if digest in index:
                 raise CorruptionError("source store: duplicate record for one digest")
@@ -113,6 +133,8 @@ class SourceStore:
     # ------------------------------------------------------------- mutation
 
     def put(self, payload: bytes) -> str:
+        if not self.writable:
+            raise StorageError("source store is read-only")
         if not self.path.exists():
             self.path.parent.mkdir(parents=True, exist_ok=True)
             with open(self.path, "wb") as handle:

@@ -152,6 +152,36 @@ class CompressedStoreTests(unittest.TestCase):
             engine.source_bytes(digest)
         engine.close()
 
+    def test_unreferenced_torn_frame_at_eof_is_ignored_then_repaired(self):
+        engine, revisions = self.build(self.root / "torn-tail", "fixed")
+        engine.close()
+        pack = self.root / "torn-tail" / "source_frames.pack"
+        valid = pack.read_bytes()
+        payload = b"torn"
+        # Complete declared length and tag, but neither compressed nor raw
+        # digest matches.  No committed mapping references this frame.
+        with open(pack, "ab") as handle:
+            handle.write(b"\x01" + b"\x00" * 64 + bytes([len(payload), len(payload)]) + payload)
+        reader = Engine(self.root / "torn-tail", write=False)
+        digest = hashlib.sha256(revisions[0][2]).hexdigest()
+        self.assertEqual(reader.source_bytes(digest), revisions[0][2])
+        reader.close()
+        writer = Engine(self.root / "torn-tail", write=True)
+        self.assertEqual(pack.stat().st_size, len(valid))
+        writer.close()
+
+    def test_committed_torn_final_frame_is_rejected_on_open(self):
+        engine, revisions = self.build(self.root / "torn-committed", "fixed")
+        engine.close()
+        pack = self.root / "torn-committed" / "source_frames.pack"
+        raw = bytearray(pack.read_bytes())
+        raw[-1] ^= 0x01
+        pack.write_bytes(bytes(raw))
+        with self.assertRaises(CorruptionError):
+            Engine(self.root / "torn-committed", write=False)
+        with self.assertRaises(CorruptionError):
+            Engine(self.root / "torn-committed", write=True)
+
     def test_tampered_index_checksum_is_rejected_on_open(self):
         engine, _ = self.build(self.root / "index-tamper", "fixed")
         engine.close()

@@ -117,6 +117,27 @@ class WriterLockTests(unittest.TestCase):
         self.engine.close()
         self.case.cleanup()
 
+    def test_losing_writer_cannot_mutate_the_winner_source_tail(self):
+        self.engine.add_revision("doc", "r1", b"alpha")
+        self.engine.commit_generation()
+        pack = self.root / "sources.pack"
+        with open(pack, "ab") as handle:
+            handle.write(b"\x01partial-tail")
+        before = pack.read_bytes()
+        script = """
+import sys
+from cdg import Engine
+from cdg.errors import StorageError
+try:
+    Engine(sys.argv[1], write=True)
+except StorageError:
+    raise SystemExit(3)
+raise SystemExit(0)
+"""
+        completed = run_child(script, str(self.root))
+        self.assertEqual(completed.returncode, 3, completed.stdout + completed.stderr)
+        self.assertEqual(pack.read_bytes(), before)
+
     def test_second_process_writer_is_rejected(self):
         script = """
 import sys
@@ -166,6 +187,34 @@ class SourceRecoveryTests(unittest.TestCase):
         self.assertEqual(writer.count_phrase("delta", Scope.active()).total_count, 1)
         writer.close()
         self.assertEqual(pack.stat().st_size > len(valid), True)
+
+    def test_unreferenced_complete_torn_record_is_ignored_then_repaired(self):
+        self._build()
+        pack = self.root / "sources.pack"
+        valid = pack.read_bytes()
+        payload = b"torrent"
+        # Full declared length, valid tag, but a digest that does not match the
+        # payload and is not referenced by the manifest.
+        with open(pack, "ab") as handle:
+            handle.write(b"\x01" + b"\x00" * 32 + bytes([len(payload)]) + payload)
+        reader = Engine(self.root, write=False)
+        self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 1)
+        reader.close()
+        writer = Engine(self.root, write=True)
+        self.assertEqual(pack.stat().st_size, len(valid))
+        writer.close()
+
+    def test_committed_complete_torn_record_is_rejected_on_open(self):
+        self._build()
+        pack = self.root / "sources.pack"
+        data = bytearray(pack.read_bytes())
+        # Keep the record length and digest header intact but corrupt its payload.
+        data[-1] ^= 0x01
+        pack.write_bytes(bytes(data))
+        with self.assertRaises(CorruptionError):
+            Engine(self.root, write=False)
+        with self.assertRaises(CorruptionError):
+            Engine(self.root, write=True)
 
     def test_truncated_committed_source_is_rejected_on_open(self):
         self._build()

@@ -242,11 +242,27 @@ class Engine:
         manifest_path = self.root / MANIFEST
         if manifest_path.exists():
             self._load()
-            self._receipt_log = ReceiptLog(self.root / RECEIPTS)
-            self._open_source_store(writable=self.write)
-            self._check_source_references()
+            # Acquire the writer lock before constructing any writable adapter:
+            # source loading may truncate an interrupted tail, and a losing
+            # second writer must not mutate the winner's files.
             if self.write:
                 self._acquire_writer_lock()
+            try:
+                self._receipt_log = ReceiptLog(self.root / RECEIPTS)
+                referenced_sources = {
+                    record["source_sha256"]
+                    for record in self._records.values()
+                    if not record["deleted"]
+                }
+                self._open_source_store(
+                    writable=self.write, referenced_sources=referenced_sources
+                )
+                self._check_source_references()
+            except Exception:
+                if self._lock_handle is not None:
+                    self._lock_handle.close()
+                    self._lock_handle = None
+                raise
         else:
             if not self.write:
                 raise StorageError(f"no CDG engine at {self.root}")
@@ -414,7 +430,9 @@ class Engine:
                 raise CorruptionError(f"generation {record['gid']} active map is inconsistent")
         self._check_references()
 
-    def _open_source_store(self, *, writable: bool) -> None:
+    def _open_source_store(
+        self, *, writable: bool, referenced_sources: set[str] | None = None
+    ) -> None:
         config = self._source_config
         kind = config.get("kind")
         requested = self._requested_source_mode
@@ -423,7 +441,11 @@ class Engine:
                 raise SchemaError(
                     f"store uses uncompressed sources; requested source_mode={requested!r}"
                 )
-            self._sources = SourceStore(self.root / SOURCES, writable=writable)
+            self._sources = SourceStore(
+                self.root / SOURCES,
+                writable=writable,
+                referenced_sources=referenced_sources,
+            )
             return
         mode = config.get("mode")
         frame_size = config.get("frame_size")
@@ -889,6 +911,33 @@ class Engine:
         self._local_span_cache[digest] = spans
         return spans
 
+    def _anchor_context(
+        self,
+        record: Mapping[str, Any],
+        shared: SharedIndex,
+        token_ids: Sequence[int],
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]],
+    ) -> tuple[int, list[int], Mapping[int, tuple[int, ...]]]:
+        """Rarest-anchor selection shared by count and match enumeration."""
+        digest = record["shared_sha256"]
+        local_postings = self._shared_postings_cache.get(digest)
+        if local_postings is None:
+            local_postings = shared.local_postings()
+            self._shared_postings_cache[digest] = local_postings
+        anchor_offset = 0
+        anchor_weight = None
+        anchor_occurrences: list[int] = []
+        for offset, token_id in enumerate(token_ids):
+            token_occurrences = self._reference_occurrences(
+                record["document_id"], (token_id,), reference_cache
+            )
+            weight = len(token_occurrences) + len(local_postings.get(token_id, ()))
+            if anchor_weight is None or weight < anchor_weight:
+                anchor_weight = weight
+                anchor_offset = offset
+                anchor_occurrences = token_occurrences
+        return anchor_offset, anchor_occurrences, local_postings
+
     def _compact_match_starts(
         self,
         record: Mapping[str, Any],
@@ -901,23 +950,9 @@ class Engine:
         reference = self._records[(document_id, state["reference"])]
         reference_ids = self._token_array(reference)
         occurrences = self._reference_occurrences(document_id, token_ids, reference_cache)
-        digest = record["shared_sha256"]
-        local_postings = self._shared_postings_cache.get(digest)
-        if local_postings is None:
-            local_postings = shared.local_postings()
-            self._shared_postings_cache[digest] = local_postings
-        anchor_offset = 0
-        anchor_weight = None
-        anchor_occurrences: list[int] = []
-        for offset, token_id in enumerate(token_ids):
-            token_occurrences = self._reference_occurrences(
-                document_id, (token_id,), reference_cache
-            )
-            weight = len(token_occurrences) + len(local_postings.get(token_id, ()))
-            if anchor_weight is None or weight < anchor_weight:
-                anchor_weight = weight
-                anchor_offset = offset
-                anchor_occurrences = token_occurrences
+        anchor_offset, anchor_occurrences, local_postings = self._anchor_context(
+            record, shared, token_ids, reference_cache
+        )
         starts = shared.match_starts(
             token_ids,
             occurrences,
@@ -1126,26 +1161,9 @@ class Engine:
         reference = self._records[(document_id, state["reference"])]
         reference_ids = self._token_array(reference)
         occurrences = self._reference_occurrences(document_id, token_ids, reference_cache)
-        digest = record["shared_sha256"]
-        local_postings = self._shared_postings_cache.get(digest)
-        if local_postings is None:
-            local_postings = shared.local_postings()
-            self._shared_postings_cache[digest] = local_postings
-        # Rarest-anchor selection: copied token occurrences plus local postings
-        # bound the candidate volume for each phrase offset.  Ties keep the
-        # earliest offset, which is deterministic.
-        anchor_offset = 0
-        anchor_weight = None
-        anchor_occurrences: list[int] = []
-        for offset, token_id in enumerate(token_ids):
-            token_occurrences = self._reference_occurrences(
-                document_id, (token_id,), reference_cache
-            )
-            weight = len(token_occurrences) + len(local_postings.get(token_id, ()))
-            if anchor_weight is None or weight < anchor_weight:
-                anchor_weight = weight
-                anchor_offset = offset
-                anchor_occurrences = token_occurrences
+        anchor_offset, anchor_occurrences, local_postings = self._anchor_context(
+            record, shared, token_ids, reference_cache
+        )
         return shared.count_anchor(
             token_ids,
             occurrences,
