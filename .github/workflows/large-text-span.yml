@@ -1,0 +1,47 @@
+name: CDG large static text span development
+on:
+  push:
+    branches: [research/large-text-span-20261204]
+    paths:
+      - 'experiments/large-text-span/**'
+      - '.github/workflows/large-text-span.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: large-text-span-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        family: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned compression dependency
+        run: python3 -m pip install --only-binary=:all: zstandard==0.25.0
+      - name: Acquire, validate, build, reconstruct and benchmark
+        env:
+          FAMILY: ${{ matrix.family }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          python3 -m pip freeze > evidence/deps.txt
+          sha256sum experiments/large-text-span/bench.py experiments/large-text-span/protocol.json > evidence/protocol.sha256
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/large-text-span/bench.py --family "$FAMILY" --work "$RUNNER_TEMP/cdg-span" --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/span-sha && mv /tmp/span-sha SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: large-text-span-${{ matrix.family }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
