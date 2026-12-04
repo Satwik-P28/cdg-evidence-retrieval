@@ -1,0 +1,41 @@
+name: CDG HECG contentless index parity
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-phase11.yml', 'benchmarks/integrated/hecg_phase11.py', 'research/hecg-phase11/**']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned runtime
+        run: |
+          python3 -m venv /tmp/hecg11
+          /tmp/hecg11/bin/pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==19.0.1
+      - name: Run index parity experiment
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg11
+          /tmp/hecg11/bin/pip freeze > evidence/hecg11/dependencies.txt
+          lscpu > evidence/hecg11/cpu.txt
+          /tmp/hecg11/bin/python benchmarks/integrated/hecg_phase11.py
+      - name: Bind artifacts
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg11/commit.txt
+          cp research/hecg-phase11/protocol.md evidence/hecg11/PROTOCOL.md
+          (cd evidence/hecg11 && sha256sum results.json dependencies.txt cpu.txt commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase11-${{ github.run_id }}
+          path: evidence/hecg11/
+          if-no-files-found: error
+          retention-days: 14
