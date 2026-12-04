@@ -63,12 +63,15 @@ def storage(s):
     # The flat comparator uses the same global ID order and length-framed frames.
     selected = 0
     wire = []
+    raw_wire = []
     independent = []
     for g, members in enumerate(s["groups"]):
         flat = p.pack([s["flat"][i] for i in members])
         independent.append(flat)
         base = b"F" + flat
         dictionary = s["dictionaries"][g]
+        raw_wire.append(b"R" + p.pack([dictionary, p.encoded(members),
+                                       p.pack([s["frames"][i] for i in members])]))
         compressed_dictionary = zlib.compress(dictionary, 6)
         grouped = b"D" + p.pack([compressed_dictionary,
                         p.encoded(members), p.pack([s["frames"][i] for i in members])])
@@ -87,6 +90,7 @@ def storage(s):
     adaptive = len(p.pack(wire)) + len(p.encoded(s["groups"])) + common
     return {"flat_total_bytes": s["sizes"]["zlib_flat"],
             "adaptive_total_bytes": adaptive,
+            "raw_prefix_total_bytes": len(p.pack(raw_wire)) + len(p.encoded(s["groups"])) + common,
             "adaptive_groups": selected, "groups": len(wire),
             "source_layout_only": len(p.pack(wire)),
             "scope": "serialized layout accounting; no persisted random-access reader"}
