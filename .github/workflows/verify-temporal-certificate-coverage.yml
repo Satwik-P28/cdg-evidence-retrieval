@@ -1,0 +1,61 @@
+name: CDG separate temporal certificate verification
+on:
+  push:
+    branches: [research/temporal-certificate-coverage-20261204]
+    paths: ['benchmarks/integrated/verify_temporal_certificate_coverage.py','.github/workflows/verify-temporal-certificate-coverage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: verify-temporal-certificate-coverage
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: natwar-modani/versions
+          ref: 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          path: external/versions
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: temporal-certificate-coverage-${{ matrix.group }}
+          run-id: 47300058757
+          github-token: ${{ github.token }}
+          path: original
+      - name: Check original hashes and recompute with independent set algorithm
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(git -C external/versions rev-parse HEAD)" = 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          test "$(cat original/commit.txt)" = e4d8a2a7cd399fa33befe7c5c02f77632a0acfea
+          (cd original && sha256sum -c SHA256SUMS)
+          cmp original/PROTOCOL.md experiments/temporal-certificate-coverage/PROTOCOL.md
+          python -m pip install --only-binary=:all: zstandard==0.25.0
+          python benchmarks/integrated/verify_temporal_certificate_coverage.py --root external/versions/version_documents --group "$GROUP" --report original/results.json --out evidence/verification.json
+          git rev-parse HEAD > evidence/commit.txt
+          (cd evidence && sha256sum * > /tmp/verify-sums && mv /tmp/verify-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: certificate-verification-${{ matrix.group }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
