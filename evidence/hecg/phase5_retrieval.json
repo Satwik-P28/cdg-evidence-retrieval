@@ -1,0 +1,902 @@
+{
+  "arms": [
+    "A_raw",
+    "B_independent",
+    "C_lexical_route",
+    "D_semantic_route",
+    "E_learned_route",
+    "F_adaptive"
+  ],
+  "families": {
+    "hotpotqa": {
+      "arms": {
+        "A_raw": {
+          "complete_evidence_recall": 0.7045454545454546,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 1986,
+          "mean_route_recall": 1.0,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 5853.5,
+          "median_evidence_bytes": 5853.5,
+          "median_evidence_tokens": 827.5,
+          "median_latency_ns": 7193833.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 23245.0,
+          "median_selection_ns": 7171083.0,
+          "median_span_bytes": 755.0,
+          "median_span_ns": 5540.0,
+          "n_latency_samples": 132,
+          "n_queries": 44,
+          "p50_latency_ns": 7193833.0,
+          "p95_latency_ns": 12689247.0,
+          "p99_latency_ns": 33682317.5,
+          "policy_guarantee": null,
+          "recall_at_k": 0.8295454545454546,
+          "span_bytes": 33502,
+          "spans_verified": 85,
+          "storage": {
+            "bytes": 1248524,
+            "chunk_bytes": null,
+            "dictionary_bytes": null,
+            "manifest_bytes": null
+          }
+        },
+        "B_independent": {
+          "complete_evidence_recall": 0.7045454545454546,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 1986,
+          "mean_route_recall": 1.0,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 5853.5,
+          "median_evidence_bytes": 3738.5,
+          "median_evidence_tokens": 827.5,
+          "median_latency_ns": 7279328.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 118850.0,
+          "median_selection_ns": 7171083.0,
+          "median_span_bytes": 503.5,
+          "median_span_ns": 15290.0,
+          "n_latency_samples": 132,
+          "n_queries": 44,
+          "p50_latency_ns": 7279328.0,
+          "p95_latency_ns": 12772568.549999999,
+          "p99_latency_ns": 33761120.4,
+          "policy_guarantee": null,
+          "recall_at_k": 0.8295454545454546,
+          "span_bytes": 22598,
+          "spans_verified": 85,
+          "storage": {
+            "bytes": 896656,
+            "chunk_bytes": 682565,
+            "dictionary_bytes": 0,
+            "manifest_bytes": 214079
+          }
+        },
+        "C_lexical_route": {
+          "complete_evidence_recall": 0.3409090909090909,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 64,
+          "mean_route_recall": 0.6136363636363636,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 6420.5,
+          "median_evidence_bytes": 22655.0,
+          "median_evidence_tokens": 1012.0,
+          "median_latency_ns": 1658536.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 165380.5,
+          "median_selection_ns": 1541336.0,
+          "median_span_bytes": 245.0,
+          "median_span_ns": 9255.0,
+          "n_latency_samples": 132,
+          "n_queries": 44,
+          "p50_latency_ns": 1658536.0,
+          "p95_latency_ns": 3818157.4999999967,
+          "p99_latency_ns": 13355827.9,
+          "policy_guarantee": null,
+          "recall_at_k": 0.6136363636363636,
+          "span_bytes": 11757,
+          "spans_verified": 62,
+          "storage": {
+            "bytes": 863668,
+            "chunk_bytes": 511475,
+            "dictionary_bytes": 77157,
+            "manifest_bytes": 275024
+          }
+        },
+        "D_semantic_route": {
+          "complete_evidence_recall": 0.13636363636363635,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 331.75,
+          "mean_route_recall": 0.3181818181818182,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 6074.0,
+          "median_evidence_bytes": 52110.0,
+          "median_evidence_tokens": 993.5,
+          "median_latency_ns": 1347165.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 157340.5,
+          "median_selection_ns": 1228675.5,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 1085.0,
+          "n_latency_samples": 132,
+          "n_queries": 44,
+          "p50_latency_ns": 1347165.0,
+          "p95_latency_ns": 3175511.9999999986,
+          "p99_latency_ns": 14019690.8,
+          "policy_guarantee": null,
+          "recall_at_k": 0.2727272727272727,
+          "span_bytes": 4264,
+          "spans_verified": 26,
+          "storage": {
+            "bytes": 855515,
+            "chunk_bytes": 507328,
+            "dictionary_bytes": 74459,
+            "manifest_bytes": 273716
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 44,
+              "high": 5.362700392634906,
+              "iterations": 1000,
+              "low": 4.84053699467113,
+              "median": 5.142724049353975,
+              "n": 44
+            },
+            "recall_difference": {
+              "clusters": 44,
+              "high": -0.5,
+              "iterations": 1000,
+              "low": -0.75,
+              "median": -0.5,
+              "n": 44
+            }
+          }
+        },
+        "E_learned_route": {
+          "complete_evidence_recall": 0.022727272727272728,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 330.3181818181818,
+          "mean_route_recall": 0.14772727272727273,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 6257.5,
+          "median_evidence_bytes": 51175.0,
+          "median_evidence_tokens": 1016.5,
+          "median_latency_ns": 1115370.5,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 139005.0,
+          "median_selection_ns": 976100.0,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 740.0,
+          "n_latency_samples": 132,
+          "n_queries": 44,
+          "p50_latency_ns": 1115370.5,
+          "p95_latency_ns": 2345126.9999999977,
+          "p99_latency_ns": 2583230.9,
+          "policy_guarantee": null,
+          "recall_at_k": 0.13636363636363635,
+          "span_bytes": 2652,
+          "spans_verified": 16,
+          "storage": {
+            "bytes": 855515,
+            "chunk_bytes": 507328,
+            "dictionary_bytes": 74459,
+            "manifest_bytes": 273716
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 44,
+              "high": 6.661259933421432,
+              "iterations": 1000,
+              "low": 5.3076157753841615,
+              "median": 6.271170269803607,
+              "n": 44
+            },
+            "recall_difference": {
+              "clusters": 44,
+              "high": -0.5,
+              "iterations": 1000,
+              "low": -1.0,
+              "median": -0.5,
+              "n": 44
+            }
+          }
+        },
+        "F_adaptive": {
+          "complete_evidence_recall": 0.5909090909090909,
+          "fallback_fraction": 0.7727272727272727,
+          "mean_route_candidates": 330.3181818181818,
+          "mean_route_recall": 0.14772727272727273,
+          "mean_selected": 10.886363636363637,
+          "median_decompressed_bytes": 6092.0,
+          "median_evidence_bytes": 56261.0,
+          "median_evidence_tokens": 910.5,
+          "median_latency_ns": 10223259.0,
+          "median_policy_bytes": 4313.5,
+          "median_policy_tokens": 910.5,
+          "median_read_ns": 148750.5,
+          "median_selection_ns": 10025824.0,
+          "median_span_bytes": 355.0,
+          "median_span_ns": 13355.0,
+          "n_latency_samples": 132,
+          "n_queries": 44,
+          "p50_latency_ns": 10223259.0,
+          "p95_latency_ns": 21608727.0,
+          "p99_latency_ns": 36249712.4,
+          "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+          "recall_at_k": 0.7045454545454546,
+          "span_bytes": 13783,
+          "spans_verified": 73,
+          "storage": {
+            "bytes": 855515,
+            "chunk_bytes": 507328,
+            "dictionary_bytes": 74459,
+            "manifest_bytes": 273716
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 44,
+              "high": 0.745670166529489,
+              "iterations": 1000,
+              "low": 0.7131740259892806,
+              "median": 0.7251280758755405,
+              "n": 44
+            },
+            "recall_difference": {
+              "clusters": 44,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": 0.0,
+              "median": 0.0,
+              "n": 44
+            }
+          }
+        }
+      },
+      "codebook_seconds": 1.0858819699997184,
+      "dev_queries": 44,
+      "documents": 1986,
+      "fts5": {
+        "median_latency_ns": 3875602.0,
+        "recall_at_k": 0.8068181818181818
+      },
+      "not_measured": {
+        "answer_exact_match": "no reader model; not measured",
+        "answer_f1": "no reader model; not measured",
+        "unsupported_claim_rate": "no reader model; not measured"
+      },
+      "oracle": {
+        "best_learned_route_recall": 0.14772727272727273,
+        "flat_bm25_recall": 0.8295454545454546,
+        "learned_headroom": 0.8522727272727273,
+        "route_recall_upper_bound": 1.0
+      },
+      "policy_budgets": {
+        "bytes": 14880,
+        "tokens": 928
+      },
+      "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+      "policy_relevance_power": 2.0,
+      "root_paths": 12,
+      "router_root_top2_recall": 0.1590909090909091
+    },
+    "musique": {
+      "arms": {
+        "A_raw": {
+          "complete_evidence_recall": 0.1111111111111111,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 2688,
+          "mean_route_recall": 1.0,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 5751.0,
+          "median_evidence_bytes": 5751.0,
+          "median_evidence_tokens": 911.0,
+          "median_latency_ns": 8269513.5,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 24165.0,
+          "median_selection_ns": 8247383.5,
+          "median_span_bytes": 502.0,
+          "median_span_ns": 3440.0,
+          "n_latency_samples": 108,
+          "n_queries": 36,
+          "p50_latency_ns": 8269513.5,
+          "p95_latency_ns": 12086611.999999996,
+          "p99_latency_ns": 12253537.03,
+          "policy_guarantee": null,
+          "recall_at_k": 0.38657407407407407,
+          "span_bytes": 19902,
+          "spans_verified": 36,
+          "storage": {
+            "bytes": 1501938,
+            "chunk_bytes": null,
+            "dictionary_bytes": null,
+            "manifest_bytes": null
+          }
+        },
+        "B_independent": {
+          "complete_evidence_recall": 0.1111111111111111,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 2688,
+          "mean_route_recall": 1.0,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 5751.0,
+          "median_evidence_bytes": 3559.0,
+          "median_evidence_tokens": 911.0,
+          "median_latency_ns": 8345199.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 118580.0,
+          "median_selection_ns": 8247383.5,
+          "median_span_bytes": 305.5,
+          "median_span_ns": 8960.0,
+          "n_latency_samples": 108,
+          "n_queries": 36,
+          "p50_latency_ns": 8345199.0,
+          "p95_latency_ns": 12181457.999999996,
+          "p99_latency_ns": 12359428.5,
+          "policy_guarantee": null,
+          "recall_at_k": 0.38657407407407407,
+          "span_bytes": 12182,
+          "spans_verified": 36,
+          "storage": {
+            "bytes": 1104242,
+            "chunk_bytes": 817948,
+            "dictionary_bytes": 0,
+            "manifest_bytes": 286282
+          }
+        },
+        "C_lexical_route": {
+          "complete_evidence_recall": 0.05555555555555555,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 64,
+          "mean_route_recall": 0.35648148148148145,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 6822.0,
+          "median_evidence_bytes": 18804.5,
+          "median_evidence_tokens": 1044.0,
+          "median_latency_ns": 2124641.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 177440.0,
+          "median_selection_ns": 1970790.5,
+          "median_span_bytes": 164.0,
+          "median_span_ns": 7040.0,
+          "n_latency_samples": 108,
+          "n_queries": 36,
+          "p50_latency_ns": 2124641.0,
+          "p95_latency_ns": 2655094.8499999996,
+          "p99_latency_ns": 4011638.0,
+          "policy_guarantee": null,
+          "recall_at_k": 0.3055555555555555,
+          "span_bytes": 7937,
+          "spans_verified": 27,
+          "storage": {
+            "bytes": 1074789,
+            "chunk_bytes": 616298,
+            "dictionary_bytes": 99002,
+            "manifest_bytes": 359477
+          }
+        },
+        "D_semantic_route": {
+          "complete_evidence_recall": 0.0,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 458.94444444444446,
+          "mean_route_recall": 0.16666666666666666,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 5768.0,
+          "median_evidence_bytes": 48686.0,
+          "median_evidence_tokens": 935.5,
+          "median_latency_ns": 1678535.5,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 156690.0,
+          "median_selection_ns": 1559795.5,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 920.0,
+          "n_latency_samples": 108,
+          "n_queries": 36,
+          "p50_latency_ns": 1678535.5,
+          "p95_latency_ns": 2466159.5,
+          "p99_latency_ns": 3545656.4699999997,
+          "policy_guarantee": null,
+          "recall_at_k": 0.13657407407407407,
+          "span_bytes": 4298,
+          "spans_verified": 14,
+          "storage": {
+            "bytes": 1075566,
+            "chunk_bytes": 610670,
+            "dictionary_bytes": 106196,
+            "manifest_bytes": 358688
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 36,
+              "high": 5.221538906234397,
+              "iterations": 1000,
+              "low": 4.793036991339093,
+              "median": 5.116097081570816,
+              "n": 36
+            },
+            "recall_difference": {
+              "clusters": 36,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": -0.5,
+              "median": -0.25,
+              "n": 36
+            }
+          }
+        },
+        "E_learned_route": {
+          "complete_evidence_recall": 0.0,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 466.77777777777777,
+          "mean_route_recall": 0.16898148148148148,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 5321.0,
+          "median_evidence_bytes": 46147.5,
+          "median_evidence_tokens": 893.0,
+          "median_latency_ns": 1433281.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 150520.0,
+          "median_selection_ns": 1322395.0,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 890.0,
+          "n_latency_samples": 108,
+          "n_queries": 36,
+          "p50_latency_ns": 1433281.0,
+          "p95_latency_ns": 2580026.4999999995,
+          "p99_latency_ns": 3189416.6,
+          "policy_guarantee": null,
+          "recall_at_k": 0.10648148148148148,
+          "span_bytes": 2872,
+          "spans_verified": 10,
+          "storage": {
+            "bytes": 1075566,
+            "chunk_bytes": 610670,
+            "dictionary_bytes": 106196,
+            "manifest_bytes": 358688
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 36,
+              "high": 6.053015212704945,
+              "iterations": 1000,
+              "low": 5.658470643542243,
+              "median": 5.910658599599174,
+              "n": 36
+            },
+            "recall_difference": {
+              "clusters": 36,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": -0.5,
+              "median": -0.41666666666666663,
+              "n": 36
+            }
+          }
+        },
+        "F_adaptive": {
+          "complete_evidence_recall": 0.08333333333333333,
+          "fallback_fraction": 0.75,
+          "mean_route_candidates": 466.77777777777777,
+          "mean_route_recall": 0.16898148148148148,
+          "mean_selected": 9.972222222222221,
+          "median_decompressed_bytes": 4913.5,
+          "median_evidence_bytes": 55105.5,
+          "median_evidence_tokens": 796.0,
+          "median_latency_ns": 11348789.0,
+          "median_policy_bytes": 6880.0,
+          "median_policy_tokens": 796.0,
+          "median_read_ns": 142785.0,
+          "median_selection_ns": 11250880.0,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 1185.0,
+          "n_latency_samples": 108,
+          "n_queries": 36,
+          "p50_latency_ns": 11348789.0,
+          "p95_latency_ns": 15671318.85,
+          "p99_latency_ns": 15790218.9,
+          "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+          "recall_at_k": 0.25462962962962965,
+          "span_bytes": 5248,
+          "spans_verified": 24,
+          "storage": {
+            "bytes": 1075566,
+            "chunk_bytes": 610670,
+            "dictionary_bytes": 106196,
+            "manifest_bytes": 358688
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 36,
+              "high": 0.7663821764518988,
+              "iterations": 1000,
+              "low": 0.7470392123608293,
+              "median": 0.7533904042512034,
+              "n": 36
+            },
+            "recall_difference": {
+              "clusters": 36,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": 0.0,
+              "median": 0.0,
+              "n": 36
+            }
+          }
+        }
+      },
+      "codebook_seconds": 1.419807146000494,
+      "dev_queries": 36,
+      "documents": 2688,
+      "fts5": {
+        "median_latency_ns": 5199457.5,
+        "recall_at_k": 0.3935185185185185
+      },
+      "not_measured": {
+        "answer_exact_match": "no reader model; not measured",
+        "answer_f1": "no reader model; not measured",
+        "unsupported_claim_rate": "no reader model; not measured"
+      },
+      "oracle": {
+        "best_learned_route_recall": 0.16898148148148148,
+        "flat_bm25_recall": 0.38657407407407407,
+        "learned_headroom": 0.8310185185185185,
+        "route_recall_upper_bound": 1.0
+      },
+      "policy_budgets": {
+        "bytes": 12495,
+        "tokens": 814
+      },
+      "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+      "policy_relevance_power": 2.0,
+      "root_paths": 12,
+      "router_root_top2_recall": 0.2777777777777778
+    },
+    "scifact": {
+      "arms": {
+        "A_raw": {
+          "complete_evidence_recall": 0.6896551724137931,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 5183,
+          "mean_route_recall": 1.0,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 16323.0,
+          "median_evidence_bytes": 16323.0,
+          "median_evidence_tokens": 2330.5,
+          "median_latency_ns": 18383158.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 35125.0,
+          "median_selection_ns": 18357158.0,
+          "median_span_bytes": 1252.5,
+          "median_span_ns": 4125.0,
+          "n_latency_samples": 174,
+          "n_queries": 58,
+          "p50_latency_ns": 18383158.0,
+          "p95_latency_ns": 30337142.65,
+          "p99_latency_ns": 44422318.0,
+          "policy_guarantee": null,
+          "recall_at_k": 0.7025862068965517,
+          "span_bytes": 82849,
+          "spans_verified": 48,
+          "storage": {
+            "bytes": 8151557,
+            "chunk_bytes": null,
+            "dictionary_bytes": null,
+            "manifest_bytes": null
+          }
+        },
+        "B_independent": {
+          "complete_evidence_recall": 0.6896551724137931,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 5183,
+          "mean_route_recall": 1.0,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 16323.0,
+          "median_evidence_bytes": 7951.5,
+          "median_evidence_tokens": 2330.5,
+          "median_latency_ns": 18557862.5,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 171780.0,
+          "median_selection_ns": 18357158.0,
+          "median_span_bytes": 627.5,
+          "median_span_ns": 12045.0,
+          "n_latency_samples": 174,
+          "n_queries": 58,
+          "p50_latency_ns": 18557862.5,
+          "p95_latency_ns": 30498419.65,
+          "p99_latency_ns": 44566488.9,
+          "policy_guarantee": null,
+          "recall_at_k": 0.7025862068965517,
+          "span_bytes": 39762,
+          "spans_verified": 48,
+          "storage": {
+            "bytes": 4457192,
+            "chunk_bytes": 3784082,
+            "dictionary_bytes": 0,
+            "manifest_bytes": 673098
+          }
+        },
+        "C_lexical_route": {
+          "complete_evidence_recall": 0.46551724137931033,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 64,
+          "mean_route_recall": 0.4755747126436782,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 17026.5,
+          "median_evidence_bytes": 54484.0,
+          "median_evidence_tokens": 2436.5,
+          "median_latency_ns": 4176866.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 274730.0,
+          "median_selection_ns": 3935196.0,
+          "median_span_bytes": 76.5,
+          "median_span_ns": 5060.0,
+          "n_latency_samples": 174,
+          "n_queries": 58,
+          "p50_latency_ns": 4176866.0,
+          "p95_latency_ns": 6468295.649999999,
+          "p99_latency_ns": 9757630.0,
+          "policy_guarantee": null,
+          "recall_at_k": 0.4755747126436782,
+          "span_bytes": 20156,
+          "spans_verified": 29,
+          "storage": {
+            "bytes": 4432862,
+            "chunk_bytes": 2891792,
+            "dictionary_bytes": 387092,
+            "manifest_bytes": 1153965
+          }
+        },
+        "D_semantic_route": {
+          "complete_evidence_recall": 0.20689655172413793,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 870.5862068965517,
+          "mean_route_recall": 0.2801724137931034,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 15838.0,
+          "median_evidence_bytes": 82090.0,
+          "median_evidence_tokens": 2331.5,
+          "median_latency_ns": 3422991.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 265055.0,
+          "median_selection_ns": 3193336.0,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 725.0,
+          "n_latency_samples": 174,
+          "n_queries": 58,
+          "p50_latency_ns": 3422991.0,
+          "p95_latency_ns": 5796464.849999996,
+          "p99_latency_ns": 8320256.4,
+          "policy_guarantee": null,
+          "recall_at_k": 0.2413793103448276,
+          "span_bytes": 11977,
+          "spans_verified": 18,
+          "storage": {
+            "bytes": 4327788,
+            "chunk_bytes": 2965062,
+            "dictionary_bytes": 220484,
+            "manifest_bytes": 1142229
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 57,
+              "high": 5.580734035985498,
+              "iterations": 1000,
+              "low": 5.054820153794287,
+              "median": 5.445786783603278,
+              "n": 58
+            },
+            "recall_difference": {
+              "clusters": 57,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": -1.0,
+              "median": -0.125,
+              "n": 58
+            }
+          }
+        },
+        "E_learned_route": {
+          "complete_evidence_recall": 0.1724137931034483,
+          "fallback_fraction": 0.0,
+          "mean_route_candidates": 870.3965517241379,
+          "mean_route_recall": 0.2442528735632184,
+          "mean_selected": 10,
+          "median_decompressed_bytes": 15271.5,
+          "median_evidence_bytes": 82035.5,
+          "median_evidence_tokens": 2248.0,
+          "median_latency_ns": 3139371.0,
+          "median_policy_bytes": null,
+          "median_policy_tokens": null,
+          "median_read_ns": 232175.0,
+          "median_selection_ns": 2936946.0,
+          "median_span_bytes": 0.0,
+          "median_span_ns": 755.0,
+          "n_latency_samples": 174,
+          "n_queries": 58,
+          "p50_latency_ns": 3139371.0,
+          "p95_latency_ns": 6119450.499999999,
+          "p99_latency_ns": 10045576.4,
+          "policy_guarantee": null,
+          "recall_at_k": 0.1925287356321839,
+          "span_bytes": 10719,
+          "spans_verified": 13,
+          "storage": {
+            "bytes": 4327788,
+            "chunk_bytes": 2965062,
+            "dictionary_bytes": 220484,
+            "manifest_bytes": 1142229
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 57,
+              "high": 6.14617947407808,
+              "iterations": 1000,
+              "low": 5.6263230826292165,
+              "median": 5.782832798340365,
+              "n": 58
+            },
+            "recall_difference": {
+              "clusters": 57,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": -1.0,
+              "median": -0.7083333333333334,
+              "n": 58
+            }
+          }
+        },
+        "F_adaptive": {
+          "complete_evidence_recall": 0.6724137931034483,
+          "fallback_fraction": 0.8793103448275862,
+          "mean_route_candidates": 870.3965517241379,
+          "mean_route_recall": 0.2442528735632184,
+          "mean_selected": 9.844827586206897,
+          "median_decompressed_bytes": 15867.5,
+          "median_evidence_bytes": 85867.0,
+          "median_evidence_tokens": 2204.0,
+          "median_latency_ns": 23369065.0,
+          "median_policy_bytes": 13283.5,
+          "median_policy_tokens": 2204.0,
+          "median_read_ns": 228800.0,
+          "median_selection_ns": 23146645.0,
+          "median_span_bytes": 419.0,
+          "median_span_ns": 13630.0,
+          "n_latency_samples": 174,
+          "n_queries": 58,
+          "p50_latency_ns": 23369065.0,
+          "p95_latency_ns": 37987669.349999994,
+          "p99_latency_ns": 54274811.57,
+          "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+          "recall_at_k": 0.6724137931034483,
+          "span_bytes": 28824,
+          "spans_verified": 44,
+          "storage": {
+            "bytes": 4327788,
+            "chunk_bytes": 2965062,
+            "dictionary_bytes": 220484,
+            "manifest_bytes": 1142229
+          },
+          "vs_B": {
+            "latency_ratio": {
+              "clusters": 57,
+              "high": 0.7979164548475101,
+              "iterations": 1000,
+              "low": 0.785372486015976,
+              "median": 0.7913331233181133,
+              "n": 58
+            },
+            "recall_difference": {
+              "clusters": 57,
+              "high": 0.0,
+              "iterations": 1000,
+              "low": 0.0,
+              "median": 0.0,
+              "n": 58
+            }
+          }
+        }
+      },
+      "codebook_seconds": 2.319110350000301,
+      "dev_queries": 58,
+      "documents": 5183,
+      "fts5": {
+        "median_latency_ns": 8155853.0,
+        "recall_at_k": 0.7025862068965517
+      },
+      "not_measured": {
+        "answer_exact_match": "no reader model; not measured",
+        "answer_f1": "no reader model; not measured",
+        "unsupported_claim_rate": "no reader model; not measured"
+      },
+      "oracle": {
+        "best_learned_route_recall": 0.2442528735632184,
+        "flat_bm25_recall": 0.7025862068965517,
+        "learned_headroom": 0.7557471264367817,
+        "route_recall_upper_bound": 1.0
+      },
+      "policy_budgets": {
+        "bytes": 42780,
+        "tokens": 2253
+      },
+      "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+      "policy_relevance_power": 2.0,
+      "root_paths": 12,
+      "router_root_top2_recall": 0.22413793103448276
+    }
+  },
+  "scope": "development-tier, in-process warm-cache latency; no reader model",
+  "summary": {
+    "exact_reconstruction": "every store arm verifies every document; gold spans verified per query",
+    "families_evaluated": 3,
+    "latency": {
+      "hotpotqa": {
+        "B_median_ns": 7279328.0,
+        "F_median_ns": 10223259.0,
+        "improvement": -0.4044234577697281
+      },
+      "musique": {
+        "B_median_ns": 8345199.0,
+        "F_median_ns": 11348789.0,
+        "improvement": -0.35991831950322584
+      },
+      "scifact": {
+        "B_median_ns": 18557862.5,
+        "F_median_ns": 23369065.0,
+        "improvement": -0.25925413015642285
+      }
+    },
+    "recall": {
+      "hotpotqa": {
+        "B": 0.8295454545454546,
+        "F": 0.7045454545454546,
+        "difference": -0.125
+      },
+      "musique": {
+        "B": 0.38657407407407407,
+        "F": 0.25462962962962965,
+        "difference": -0.13194444444444442
+      },
+      "scifact": {
+        "B": 0.7025862068965517,
+        "F": 0.6724137931034483,
+        "difference": -0.030172413793103425
+      }
+    },
+    "storage": {
+      "hotpotqa": {
+        "hierarchical_bytes": 855515,
+        "independent_bytes": 896656,
+        "reduction": 0.04588270195035782
+      },
+      "musique": {
+        "hierarchical_bytes": 1075566,
+        "independent_bytes": 1104242,
+        "reduction": 0.02596894521309645
+      },
+      "scifact": {
+        "hierarchical_bytes": 4327788,
+        "independent_bytes": 4457192,
+        "reduction": 0.029032628614607536
+      }
+    },
+    "targets": {
+      "latency_improvement": 0.2,
+      "recall_non_inferiority_margin": -0.02,
+      "storage_reduction": 0.3
+    }
+  },
+  "top_k": 10
+}

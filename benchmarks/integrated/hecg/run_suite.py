@@ -326,9 +326,9 @@ def _next_experiment(compression_results: Mapping[str, Any], retrieval_results: 
         return (
             "Cross-document reference encoding on near-duplicate clusters is the strongest storage next step: "
             f"the measured best store-only reduction was {best_store:.3f} (with the shared index, "
-            f"{best_with_index:.3f}) against independent Zstandard, below the 0.30 target; dictionary-size "
-            "sensitivity (64 KiB reached only 0.278 on SciFact) and multi-dictionary grouping both failed to "
-            "close the gap." + route_note
+            f"{best_with_index:.3f}) against independent Zstandard, below the 0.30 target; larger "
+            "dictionaries and multi-dictionary grouping both failed to close the gap in development sweeps."
+            + route_note
         )
     return (
         "Run a frozen confirmation on a held-out source family with the same code and budgets; the measured "
