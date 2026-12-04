@@ -72,9 +72,10 @@ jobs:
       - name: Paired full-system blocks
         shell: bash
         env:
-          SEED: ${{ 20261202 + matrix.runner }}
+          RUNNER_ID: ${{ matrix.runner }}
         run: |
           set -euo pipefail
+          SEED=$((20261202 + RUNNER_ID))
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/run.py \
             --corpus real_git --repeats 9 --seed "$SEED" \
             --out "evidence/run-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/run-r${{ matrix.runner }}.log"
@@ -84,9 +85,10 @@ jobs:
       - name: Compressed-store and feature-equivalent tracks
         shell: bash
         env:
-          SEED: ${{ 20261202 + matrix.runner }}
+          RUNNER_ID: ${{ matrix.runner }}
         run: |
           set -euo pipefail
+          SEED=$((20261202 + RUNNER_ID))
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/source_storage.py \
             --corpora real_git --out evidence/source-storage-r${{ matrix.runner }}.json \
             2>&1 | tee "evidence/source-storage-r${{ matrix.runner }}.log"
