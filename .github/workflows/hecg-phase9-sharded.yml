@@ -1,0 +1,94 @@
+name: CDG HECG sharded version-aware QA
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - '.github/workflows/hecg-phase9-sharded.yml'
+      - 'benchmarks/integrated/hecg_phase9_sharded.py'
+      - 'benchmarks/integrated/aggregate_hecg_phase9.py'
+      - 'research/hecg-phase9-sharded/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hecg-version-qa-sharded-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Version routing controls
+        run: python3 benchmarks/integrated/hecg_phase9_sharded.py --smoke
+      - name: Install pinned CPU dependencies
+        timeout-minutes: 5
+        run: |
+          python3 -m venv /tmp/hecg-reader
+          /tmp/hecg-reader/bin/pip install --only-binary=:all: torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/hecg-reader/bin/pip install --only-binary=:all: transformers==4.49.0 huggingface_hub==0.36.0 safetensors==0.5.3 pyarrow==19.0.1
+      - name: Run six paired questions and retain checkpoints
+        timeout-minutes: 20
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg9
+          /tmp/hecg-reader/bin/pip freeze > evidence/hecg9/dependencies.txt
+          lscpu > evidence/hecg9/cpu.txt
+          /tmp/hecg-reader/bin/python benchmarks/integrated/hecg_phase9_sharded.py --shard "$SHARD"
+      - name: Seal complete evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg9/commit.txt
+          cp research/hecg-phase9-sharded/protocol.md evidence/hecg9/PROTOCOL.md
+          (cd evidence/hecg9 && sha256sum commit.txt PROTOCOL.md results.json dependencies.txt cpu.txt checkpoint.json > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ success() }}
+        with:
+          name: hecg9-complete-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: evidence/hecg9/
+          retention-days: 14
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: ${{ failure() || cancelled() }}
+        with:
+          name: hecg9-incomplete-${{ matrix.shard }}-${{ github.run_attempt }}
+          path: evidence/hecg9/
+          retention-days: 7
+          if-no-files-found: warn
+  aggregate:
+    needs: experiment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: hecg9-complete-*-${{ github.run_attempt }}
+          path: shards
+          merge-multiple: false
+      - name: Verify and combine all four complete shards
+        run: |
+          set -euo pipefail
+          python3 benchmarks/integrated/aggregate_hecg_phase9.py shards "$(git rev-parse HEAD)"
+          (cd evidence/hecg9-aggregate && sha256sum results.json > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg9-aggregate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg9-aggregate/
+          retention-days: 14
+          if-no-files-found: error
