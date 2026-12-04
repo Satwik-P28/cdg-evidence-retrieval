@@ -56,6 +56,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [select, acquire]
+    if: ${{ !cancelled() && needs.select.result == 'success' && (needs.acquire.result == 'success' || needs.acquire.result == 'failure') }}
     strategy:
       fail-fast: false
       max-parallel: 1
