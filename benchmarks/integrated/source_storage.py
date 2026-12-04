@@ -16,7 +16,9 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
+import multiprocessing
 import random
 import statistics
 import sys
@@ -63,29 +65,40 @@ def _evidence_spans(engine: Engine, corpus) -> list[tuple[str, int, int]]:
     return spans
 
 
-def _measure_spans(engine: Engine, spans) -> dict:
+def _measure_spans(engine: Engine, spans, blocks: int = 1, seed: int = 0) -> dict:
+    rng = random.Random(seed)
     per_request = []
     totals = {"bytes_read": 0, "bytes_decompressed": 0, "frames_read": 0}
-    for digest, start, end in spans:
-        engine.reset_source_read_stats()
-        payload = engine.source_span(digest, start, end)
-        stats = engine.source_read_stats()
-        if not payload:
-            raise AssertionError("empty evidence span")
-        per_request.append(
-            {
-                "source_sha256": digest,
-                "start": start,
-                "end": end,
-                "length": len(payload),
-                "bytes_read": stats["last_bytes_read"],
-                "bytes_decompressed": stats["last_bytes_decompressed"],
-                "frames_read": stats["last_frames_read"],
-            }
-        )
-        totals["bytes_read"] += stats["last_bytes_read"]
-        totals["bytes_decompressed"] += stats["last_bytes_decompressed"]
-        totals["frames_read"] += stats["last_frames_read"]
+    block_totals = []
+    for _ in range(max(1, blocks)):
+        order = list(spans)
+        rng.shuffle(order)
+        block = {"bytes_read": 0, "bytes_decompressed": 0, "frames_read": 0}
+        for digest, start, end in order:
+            engine.reset_source_read_stats()
+            payload = engine.source_span(digest, start, end)
+            stats = engine.source_read_stats()
+            if not payload:
+                raise AssertionError("empty evidence span")
+            per_request.append(
+                {
+                    "source_sha256": digest,
+                    "start": start,
+                    "end": end,
+                    "length": len(payload),
+                    "bytes_read": stats["last_bytes_read"],
+                    "bytes_decompressed": stats["last_bytes_decompressed"],
+                    "frames_read": stats["last_frames_read"],
+                }
+            )
+            for key, value in (
+                ("bytes_read", stats["last_bytes_read"]),
+                ("bytes_decompressed", stats["last_bytes_decompressed"]),
+                ("frames_read", stats["last_frames_read"]),
+            ):
+                totals[key] += value
+                block[key] += value
+        block_totals.append(block)
     def summary(values):
         if not values:
             return {"count": 0}
@@ -101,6 +114,13 @@ def _measure_spans(engine: Engine, spans) -> dict:
         "bytes_read": summary([item["bytes_read"] for item in per_request]),
         "bytes_decompressed": summary([item["bytes_decompressed"] for item in per_request]),
         "frames_read": summary([item["frames_read"] for item in per_request]),
+        "blocks": block_totals,
+        "block_bytes_read_mean": statistics.fmean(
+            block["bytes_read"] for block in block_totals
+        ),
+        "block_bytes_read_p50": statistics.median(
+            block["bytes_read"] for block in block_totals
+        ),
         "bytes_per_evidence_byte": (
             totals["bytes_read"] / sum(item["length"] for item in per_request)
             if per_request
@@ -109,7 +129,14 @@ def _measure_spans(engine: Engine, spans) -> dict:
     }
 
 
-def measure(corpus_name: str, mode: str, frame_size: int = 4096, level: int = 3) -> dict:
+def measure(
+    corpus_name: str,
+    mode: str,
+    frame_size: int = 4096,
+    level: int = 3,
+    blocks: int = 1,
+    seed: int = 0,
+) -> dict:
     corpus = corpus_module.load(corpus_name)
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary) / "engine"
@@ -135,7 +162,7 @@ def measure(corpus_name: str, mode: str, frame_size: int = 4096, level: int = 3)
             full_reads += len(payload)
         spans = _evidence_spans(engine, corpus)
         by_digest = {revision.digest: revision.source for revision in corpus.revisions}
-        span_measure = _measure_spans(engine, spans)
+        span_measure = _measure_spans(engine, spans, blocks=blocks, seed=seed)
         for request in span_measure["requests"]:
             start, end = request["start"], request["end"]
             expected = by_digest[request["source_sha256"]][start:end]
@@ -164,9 +191,16 @@ def measure(corpus_name: str, mode: str, frame_size: int = 4096, level: int = 3)
         }
 
 
+def _measure_worker(args):
+    return measure(*args)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--corpora", default="real_git,bips")
+    parser.add_argument("--blocks", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--no-isolate", action="store_true")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
     configurations = [(RAW, 0), (WHOLE, 0)] + [(CDC, 4096)] + [
@@ -178,7 +212,15 @@ def main(argv=None) -> int:
         runs = []
         try:
             for mode, size in configurations:
-                run = measure(corpus_name, mode, size)
+                worker_args = (corpus_name, mode, size, 3, args.blocks, args.seed)
+                if args.no_isolate:
+                    run = _measure_worker(worker_args)
+                else:
+                    with concurrent.futures.ProcessPoolExecutor(
+                        max_workers=1,
+                        mp_context=multiprocessing.get_context("spawn"),
+                    ) as pool:
+                        run = pool.submit(_measure_worker, worker_args).result()
                 runs.append(run)
                 print(
                     f"{corpus_name:12s} {mode:6s} {size:6d} "
