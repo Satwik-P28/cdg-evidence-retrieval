@@ -1,0 +1,41 @@
+name: CDG HECG granularity budget frontier
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - 'benchmarks/integrated/hecg_phase4.py'
+      - 'research/hecg-phase4/**'
+      - '.github/workflows/hecg-phase4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hecg-granularity-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify dynamic programming against exhaustive choices
+        run: python3 benchmarks/integrated/hecg_phase4.py --smoke
+      - name: Run pinned budget frontier
+        run: python3 benchmarks/integrated/hecg_phase4.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg4/commit.txt
+          cp research/hecg-phase4/protocol.md evidence/hecg4/PROTOCOL.md
+          (cd evidence/hecg4 && sha256sum commit.txt PROTOCOL.md results.json > SHA256SUMS)
+          if [ -f scripts/strict_evidence_integrity.py ]; then
+            python3 scripts/strict_evidence_integrity.py evidence/hecg4 --commit "$(git rev-parse HEAD)" --protocol-sha256 "$(sha256sum research/hecg-phase4/protocol.md | cut -d' ' -f1)" --require results.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg4/
+          retention-days: 14
+          if-no-files-found: error
