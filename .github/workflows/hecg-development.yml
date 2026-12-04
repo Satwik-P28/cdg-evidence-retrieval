@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Smoke and corruption controls
         run: python3 benchmarks/integrated/hecg_phase1.py --smoke
       - name: Run pinned public data pilot
