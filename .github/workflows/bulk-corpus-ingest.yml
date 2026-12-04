@@ -1,7 +1,7 @@
 name: CDG resumable bulk corpus ingestion
 on:
   push:
-    branches: [research/bulk-corpus-50gb-20261204]
+    branches: [research/bulk-backfill-20261204]
     paths: ['.github/workflows/bulk-corpus-ingest.yml']
   schedule:
     - cron: '7,37 * * * *'
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
-    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/bulk-corpus-50gb-20261204')
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/bulk-backfill-20261204')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -60,7 +60,7 @@ jobs:
               if any(have) and not all(have):raise ValueError("partial shard, manual audit required")
               if all(have):
                   completed+=1;done_bytes+=e["bytes"];continue
-              if len(selected)<2 and budget+e["bytes"]<=2000000000:
+              if len(selected)<6 and budget+e["bytes"]<=4000000000:
                   selected.append({"index":i})
                   budget+=e["bytes"]
           Path("staged/catalog.json").write_text(json.dumps({"schema":"cdg-bulk-pinned-static-v1","files":entries},sort_keys=True,separators=(",",":"))+"\n")
@@ -82,7 +82,7 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
