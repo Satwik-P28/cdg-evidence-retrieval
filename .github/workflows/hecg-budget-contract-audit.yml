@@ -1,0 +1,30 @@
+name: CDG HECG budget contract audit
+on:
+  push:
+    branches: [fix/hecg-budget-contract-20261204]
+    paths: ['.github/workflows/hecg-budget-contract-audit.yml', 'cdg/hecg/policy.py', 'benchmarks/integrated/hecg/**', 'tests/test_hecg.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install experiment dependencies
+        run: |
+          python3 -m venv /tmp/hecg-audit
+          /tmp/hecg-audit/bin/pip install --only-binary=:all: zstandard==0.25.0 tiktoken==0.14.0
+      - name: Verify policy regressions and synthetic suite
+        run: |
+          set -euo pipefail
+          /tmp/hecg-audit/bin/python -m unittest tests.test_hecg
+          /tmp/hecg-audit/bin/python benchmarks/integrated/hecg/run_suite.py --smoke --output evidence/hecg-budget-contract
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-budget-contract-${{ github.run_id }}
+          path: evidence/hecg-budget-contract/
+          if-no-files-found: error
+          retention-days: 14
