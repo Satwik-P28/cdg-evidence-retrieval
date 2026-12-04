@@ -5,7 +5,8 @@ import hashlib
 import json
 from pathlib import Path
 
-FILES = ("rust-book-development-pilot.json", "go-docs-development-pilot.json")
+FILES = ("rust-book-development-pilot.json", "go-docs-development-pilot.json",
+         "cpython-docs-development-pilot.json")
 
 def validate(root: Path):
     manifest = {"schema": "cdg-validated-public-pilot-v1", "split": "development",
