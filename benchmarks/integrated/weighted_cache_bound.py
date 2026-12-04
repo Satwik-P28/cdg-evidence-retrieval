@@ -137,7 +137,7 @@ def run(c,root,group):
             "gate_permits_training":results["1048576"]["headroom_upper"]>=.15,"limits":["trace conditional on fixed higher-level caches and synthetic query workload","retained Python size estimate, excludes metadata/native/process overhead","warm OS page cache; miss cost replay not end-to-end latency","fractional upper bound cannot establish attainable improvement","same exposed source family"]}
     finally:e.close()
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--root",type=Path,required=True);p.add_argument("--group",type=int,choices=[0,3],required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--root",type=Path,required=True);p.add_argument("--group",type=int,choices=[0,1,2,3],required=True);p.add_argument("--out",type=Path,required=True);a=p.parse_args()
     with tempfile.TemporaryDirectory() as t:v=run(load(a.root,a.group),Path(t),a.group)
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(v,sort_keys=True,separators=(",",":"))+"\n")
     summary={k:x for k,x in v.items() if k not in ("trace","objects","calibration","results")}
