@@ -100,7 +100,9 @@ def main():
             if commit not in notices:
                 lic,ls=blob("LICENSE-MIT",commit);copy,csum=blob("COPYRIGHT",commit)
                 if ls!=LICENSE_SHA or csum!=COPYRIGHT_SHA:
-                    raise ValueError(f"license changed; review required: {path} at {commit}; MIT blob={ls}; COPYRIGHT blob={csum}")
+                    exclusions.append({"path":path,"commit":commit,"reason":"unapproved license notice",
+                                       "mit_blob":ls,"copyright_blob":csum})
+                    continue
                 notices[commit]=(lic.decode(),copy.decode())
             try:body,git=blob(path,commit)
             except Exception as e:
