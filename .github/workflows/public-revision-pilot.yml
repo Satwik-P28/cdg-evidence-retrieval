@@ -1,0 +1,33 @@
+name: Public revision pilot integrity
+on:
+  push:
+    branches: [research/data-intake-rust-book-20261203]
+    paths:
+      - 'research/data/*-development-pilot.json'
+      - 'scripts/validate_public_revision_pilots.py'
+      - '.github/workflows/public-revision-pilot.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate raw bytes and produce SHA256 manifest
+        run: |
+          set -euo pipefail
+          python3 scripts/validate_public_revision_pilots.py --out evidence/public-revision-manifest.json
+          cp research/data/rust-book-development-pilot.json research/data/go-docs-development-pilot.json evidence/
+          cp scripts/validate_public_revision_pilots.py evidence/
+          git rev-parse HEAD > evidence/commit.txt
+          (cd evidence && sha256sum *.json *.py commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-revision-pilot
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
