@@ -2,7 +2,7 @@ name: CDG private development ingestion
 on:
   push:
     branches: [research/hf-ingest-20261204]
-    paths: ['.github/workflows/hf-development-ingest.yml']
+    paths: ['.github/workflows/hf-development-ingest.yml', 'scripts/hf_ingest_development.py']
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:
