@@ -15,6 +15,9 @@
         "committed complete torn source rejected",
         "unreferenced complete torn source ignored and repaired",
         "committed and unreferenced torn compressed frames",
+        "swapped source mapping rejected on open",
+        "uncommitted orphan blob rejected by source API",
+        "unicode61 diacritic identity",
         "orphan source record remains unservable",
         "receipt omission, duplicate, reordering, tokenizer, vocabulary, scope and generation forgery"
       ],
@@ -25,9 +28,9 @@
       "frame_sizes": [512, 1024, 4096, 16384, 65536],
       "complete_store_measurements": true,
       "read_amplification_measured": true,
-      "best_real_git_fixed_4096_bytes": 317560,
-      "best_bips_cdc_4096_bytes": 564663,
-      "reduction_vs_raw": {"real_git": 0.457, "bips": 0.504},
+      "best_real_git_fixed_4096_bytes": 318542,
+      "best_bips_cdc_4096_bytes": 567472,
+      "reduction_vs_raw": {"real_git": 0.455, "bips": 0.502},
       "optional_dependency": "zstandard==0.25.0"
     },
     "P2_equivalent_baselines": {
@@ -47,23 +50,29 @@
       "compact_serves_spans": true,
       "compact_receipts": true,
       "compact_reopen": true,
-      "compact_storage_reduction": {"real_git": 0.517, "bips": 0.635},
-      "compact_latency_slowdown": {"real_git": 2.51, "bips": 4.40}
+      "compact_storage_reduction": {"real_git": 0.515, "bips": 0.632},
+      "compact_latency_slowdown": {"real_git": 2.46, "bips": 4.45}
     },
     "P4": {
       "pareto_analysis": true,
+      "deterministic_selector": true,
+      "selector_rule": "compact when tokens >= 32 and local-token fraction <= 0.10",
+      "adaptive_real_git_bytes": 177085,
+      "adaptive_real_git_count_slowdown": 1.99,
+      "adaptive_bips_bytes": 208981,
+      "adaptive_bips_count_slowdown": 4.40,
       "scalar_cost_model": false,
       "learned_selector": false
     }
   },
   "verification": {
-    "unit_tests": 154,
+    "unit_tests": 157,
     "unit_tests_status": "pass",
     "skipped_in_zstd_environment": 1,
     "randomized_comparisons": 100000,
     "randomized_mismatches": 0,
     "negative_controls_detected": true,
-    "randomized_seconds": 10.613
+    "randomized_seconds": 13.464
   },
   "artifacts": {
     "protocol": "protocol.json",

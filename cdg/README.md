@@ -27,7 +27,7 @@ python3 -m pip install zstandard==0.25.0
 
 ```bash
 python -m cdg build   --root DIR [--fixture FILE] \
-                      [--shared-index] [--compact-shared] \
+                      [--shared-index] [--compact-shared] [--compact-threshold F] \
                       [--source-mode raw|whole|fixed|cdc] [--source-frame-size N]
 python -m cdg query   --root DIR --phrase "cursor gap" --scope active|all-history|range \
                       [--generation N] [--start N --end N] [--strategy positional|shared] [--receipt]
@@ -52,8 +52,9 @@ pinned generation, counts, spans and source digests.
 
 Every frame carries a compressed-payload digest and a raw-byte digest.  `source_bytes()` verifies
 the whole-source digest; `source_span()` verifies only the frames it touches and does not claim
-whole-source authentication from a partial read.  Index records are checksummed, and committed
-missing frames are rejected on open.
+whole-source authentication from a partial read.  Index records are checksummed, the manifest
+persists a per-source mapping digest, a swapped mapping is rejected on open, and committed missing
+frames are rejected.  Source reads also require the digest to belong to a committed revision.
 
 ## Shared-reference modes
 
@@ -63,6 +64,9 @@ missing frames are rejected on open.
   and matches are computed from the reference frame, alignment, local postings and the verified
   revision source; source spans are reconstructed from the revision's own bytes (token equality
   does not imply byte equality).
+- `compact_threshold=F` (requires compact shared) keeps a full frame when a non-reference revision
+  has fewer than 32 tokens or a local-token fraction above `F`; otherwise it stores compact.  The
+  rule is deterministic, persisted in the manifest, and exact in either branch.
 - `strategy="shared"` is exact and verified against the positional strategy and the oracle.  The
   compact representation is slower than positional retrieval but much smaller.
 

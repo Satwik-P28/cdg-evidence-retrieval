@@ -257,6 +257,18 @@ class FrameSourceStore:
                 raise CorruptionError("compressed source frame lengths do not cover the source")
         self._sources = sources
 
+    @staticmethod
+    def _record_digest(record: dict) -> str:
+        encoded = json.dumps(
+            record, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode("utf-8")
+        return sha256_hex(encoded)
+
+    def mapping_digest(self, source: str) -> str | None:
+        """Digest of the canonical source-to-frame mapping, if present."""
+        record = self._sources.get(source)
+        return None if record is None else self._record_digest(record)
+
     def _validate_index_record(self, record) -> None:
         if not isinstance(record, dict) or set(record) != {"source", "mode", "length", "frames"}:
             raise CorruptionError("compressed source index: unexpected fields")

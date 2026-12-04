@@ -155,6 +155,41 @@ class CompactSharedTests(unittest.TestCase):
         compact.close()
         full.close()
 
+    def test_adaptive_threshold_selects_per_revision_and_stays_exact(self):
+        tokens = [f"token{index % 80}" for index in range(240)]
+        base = " ".join(tokens).encode("utf-8")
+        rewritten = list(tokens)
+        for index in range(0, len(rewritten), 2):
+            rewritten[index] = f"rewritten{index}"
+        rewritten_source = " ".join(rewritten).encode("utf-8")
+        appended = (" ".join(tokens) + " tail").encode("utf-8")
+        adaptive = Engine(
+            self.root / "adaptive",
+            write=True,
+            shared_index=True,
+            compact_shared=True,
+            compact_threshold=0.10,
+        )
+        for number, source in enumerate((base, rewritten_source, appended)):
+            adaptive.add_revision("doc", f"r{number}", source)
+        adaptive.commit_generation()
+        self.assertIsNotNone(adaptive._records[("doc", "r0")]["frame_sha256"])
+        self.assertIsNotNone(adaptive._records[("doc", "r1")]["frame_sha256"])
+        self.assertIsNone(adaptive._records[("doc", "r2")]["frame_sha256"])
+        for phrase in ("token7", "rewritten0", "tail", "missing"):
+            tokens_in_phrase = tokenizer.tokenize_phrase(phrase)
+            found = adaptive.find_matches(phrase, Scope.active())
+            expected = oracle.count_occurrences(
+                tokenizer.token_texts(appended), tokens_in_phrase
+            )
+            self.assertEqual(sum(len(item.byte_spans) for item in found), expected)
+        receipt = adaptive.count_phrase("tail", Scope.active(), receipt=True)
+        adaptive.close()
+        reopened = Engine(self.root / "adaptive", write=False)
+        self.assertEqual(reopened.count_phrase("tail", Scope.active()).total_count, 1)
+        self.assertTrue(reopened.verify_receipt(receipt.receipt_id)["verified"])
+        reopened.close()
+
     def test_tampered_shared_blob_is_rejected(self):
         engine = Engine(self.root / "tamper", write=True, shared_index=True, compact_shared=True)
         engine.add_revision("doc", "r1", b"alpha beta")

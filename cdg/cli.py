@@ -88,6 +88,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         write=True,
         shared_index=args.shared_index,
         compact_shared=args.compact_shared,
+        compact_threshold=args.compact_threshold,
         source_mode=args.source_mode,
         source_frame_size=args.source_frame_size,
     ) as engine:
@@ -100,6 +101,7 @@ def cmd_build(args: argparse.Namespace) -> int:
         "generation": generation,
         "shared_index": args.shared_index,
         "compact_shared": args.compact_shared,
+        "compact_threshold": args.compact_threshold,
         "source_mode": args.source_mode or "raw",
         "storage": stats.as_dict(),
     }
@@ -281,6 +283,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--compact-shared",
         action="store_true",
         help="persist only reference frames plus shared corrections (requires --shared-index)",
+    )
+    build.add_argument(
+        "--compact-threshold",
+        type=float,
+        default=None,
+        help="adaptive compact rule: compact only when local-token fraction <= threshold",
     )
     build.add_argument(
         "--source-mode",

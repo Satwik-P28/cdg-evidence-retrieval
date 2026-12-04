@@ -237,6 +237,11 @@ class SourceRecoveryTests(unittest.TestCase):
             handle.write(b"\x01" + hashlib.sha256(payload).digest() + bytes([len(payload)]) + payload)
         reader = Engine(self.root, write=False)
         self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 1)
+        digest = hashlib.sha256(payload).hexdigest()
+        with self.assertRaises(CorruptionError):
+            reader.source_bytes(digest)
+        with self.assertRaises(CorruptionError):
+            reader.source_span(digest, 0, len(payload))
         reader.close()
 
 

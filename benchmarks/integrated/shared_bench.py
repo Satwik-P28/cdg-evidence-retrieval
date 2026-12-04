@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Measure the repaired shared-reference representations.
 
-Three real persisted engines are compared: full positional, additive shared
-(full frames plus corrections), and compact shared (reference frame plus
-alignment/local postings, no non-reference frames).  All use CDC-4096 source
-storage so source cost is held constant.
+Four persisted engines are compared: full positional, additive shared (full
+frames plus corrections), compact shared (reference frame plus alignment/local
+postings, no non-reference frames), and an adaptive per-revision rule.  All use
+CDC-4096 source storage so source cost is held constant; timing is randomized
+within each paired block.
 """
 
 from __future__ import annotations
@@ -31,6 +32,10 @@ CONFIGS = (
     ("positional", {}),
     ("shared_additive", {"shared_index": True}),
     ("shared_compact", {"shared_index": True, "compact_shared": True}),
+    (
+        "shared_adaptive",
+        {"shared_index": True, "compact_shared": True, "compact_threshold": 0.10},
+    ),
 )
 
 
@@ -50,47 +55,69 @@ def _build(corpus, root: Path, kwargs):
     return engine, build_ms
 
 
-def _time(engine, corpus, blocks: int, seed: int) -> dict:
+def _time_arms(engines: dict, corpus, blocks: int, seed: int) -> dict:
+    """Time every representation in randomized order within each paired block."""
     rng = random.Random(seed)
     queries = list(corpus.queries)
-    for phrase in queries[:5]:
-        engine.count_phrase(phrase, Scope.active())
-    count_times = []
-    match_times = []
-    evidence_times = []
-    spans = []
-    for block in range(blocks):
-        shuffled = list(queries)
-        rng.shuffle(shuffled)
-        for phrase in shuffled:
-            start = time.perf_counter_ns()
+    count_times = {name: [] for name in engines}
+    match_times = {name: [] for name in engines}
+    evidence_times = {name: [] for name in engines}
+    evidence_spans = {name: [] for name in engines}
+    for engine in engines.values():
+        for phrase in queries[:5]:
             engine.count_phrase(phrase, Scope.active())
-            count_times.append((time.perf_counter_ns() - start) / 1e6)
-            start = time.perf_counter_ns()
-            found = engine.find_matches(phrase, Scope.active())
-            match_times.append((time.perf_counter_ns() - start) / 1e6)
-            if block == 0:
-                for match in found:
-                    for span in match.byte_spans:
-                        spans.append((match.source_sha256, *span))
-    for digest, start_byte, end_byte in spans:
-        engine.reset_source_read_stats()
-        start = time.perf_counter_ns()
-        engine.source_span(digest, start_byte, end_byte)
-        evidence_times.append((time.perf_counter_ns() - start) / 1e6)
-    return {
-        "count_ms": count_times,
-        "match_ms": match_times,
-        "evidence_ms": evidence_times,
-        "summary": {
-            "count_p50_ms": statistics.median(count_times),
-            "count_mean_ms": statistics.fmean(count_times),
-            "match_p50_ms": statistics.median(match_times),
-            "match_mean_ms": statistics.fmean(match_times),
-            "evidence_p50_ms": statistics.median(evidence_times) if evidence_times else None,
-            "evidence_mean_ms": statistics.fmean(evidence_times) if evidence_times else None,
-        },
-    }
+            engine.find_matches(phrase, Scope.active())
+    for block in range(blocks):
+        order = list(engines)
+        rng.shuffle(order)
+        for name in order:
+            engine = engines[name]
+            shuffled = list(queries)
+            rng.shuffle(shuffled)
+            for phrase in shuffled:
+                started = time.perf_counter_ns()
+                engine.count_phrase(phrase, Scope.active())
+                count_times[name].append((time.perf_counter_ns() - started) / 1e6)
+                started = time.perf_counter_ns()
+                found = engine.find_matches(phrase, Scope.active())
+                match_times[name].append((time.perf_counter_ns() - started) / 1e6)
+                if block == 0:
+                    for match in found:
+                        for span in match.byte_spans:
+                            evidence_spans[name].append(
+                                (match.source_sha256, *span)
+                            )
+    for name in rng.sample(list(engines), len(engines)):
+        engine = engines[name]
+        for digest, start_byte, end_byte in evidence_spans[name]:
+            engine.reset_source_read_stats()
+            started = time.perf_counter_ns()
+            engine.source_span(digest, start_byte, end_byte)
+            evidence_times[name].append((time.perf_counter_ns() - started) / 1e6)
+    result = {}
+    for name in engines:
+        result[name] = {
+            "count_ms": count_times[name],
+            "match_ms": match_times[name],
+            "evidence_ms": evidence_times[name],
+            "summary": {
+                "count_p50_ms": statistics.median(count_times[name]),
+                "count_mean_ms": statistics.fmean(count_times[name]),
+                "match_p50_ms": statistics.median(match_times[name]),
+                "match_mean_ms": statistics.fmean(match_times[name]),
+                "evidence_p50_ms": (
+                    statistics.median(evidence_times[name])
+                    if evidence_times[name]
+                    else None
+                ),
+                "evidence_mean_ms": (
+                    statistics.fmean(evidence_times[name])
+                    if evidence_times[name]
+                    else None
+                ),
+            },
+        }
+    return result
 
 
 def run(corpus_name: str, blocks: int, seed: int) -> dict:
@@ -120,19 +147,33 @@ def run(corpus_name: str, blocks: int, seed: int) -> dict:
                 if name != "positional":
                     for phrase2 in corpus.queries[:10]:
                         engine.count_phrase(phrase2, Scope.active(), strategy="shared")
-            timing = _time(engine, corpus, blocks, seed)
             stats = engine.storage_stats()
+            representations = {
+                "compact": sum(
+                    1
+                    for record in engine._records.values()
+                    if not record["deleted"] and record.get("frame_sha256") is None
+                ),
+                "full_frame": sum(
+                    1
+                    for record in engine._records.values()
+                    if not record["deleted"] and record.get("frame_sha256") is not None
+                ),
+            }
             result["configs"][name] = {
                 "build_ms": build_ms,
+                "representations": representations,
                 "reopen_ms": reopen_ms,
                 "storage": {
                     "durable_bytes": stats.durable_bytes,
                     "serialized_index_bytes": stats.serialized_index_bytes,
                     "components": dict(stats.components),
                 },
-                "timing": timing,
             }
             engines[name] = engine
+        timings = _time_arms(engines, corpus, blocks, seed)
+        for name in result["configs"]:
+            result["configs"][name]["timing"] = timings[name]
         for engine in engines.values():
             engine.close()
         positional = result["configs"]["positional"]

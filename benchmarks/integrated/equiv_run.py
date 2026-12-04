@@ -95,6 +95,14 @@ def validate(corpus, arms) -> dict:
             if revision.key in active
         }
         expected = {key: value for key, value in expected.items() if value}
+        expected_spans = {
+            revision.key: tuple(oracle.spans(tokenizer.tokenize(revision.source), tokens))
+            for revision in corpus.revisions
+            if revision.key in active
+        }
+        expected_spans = {
+            key: value for key, value in expected_spans.items() if value
+        }
         checked["queries"] += 1
         reference_matches = None
         for name, arm in arms.items():
@@ -116,6 +124,17 @@ def validate(corpus, arms) -> dict:
                 )
             for key, spans in matches.items():
                 revision = corpus.revision(key)
+                if tuple(sorted(spans)) != expected_spans.get(key, ()):
+                    failures.append(
+                        {
+                            "query": phrase,
+                            "arm": name,
+                            "kind": "exact span set",
+                            "key": list(key),
+                            "expected": expected_spans.get(key, ()),
+                            "got": tuple(sorted(spans)),
+                        }
+                    )
                 for start, end in spans:
                     if name == "cdg":
                         # One physical span check per request; other arms are

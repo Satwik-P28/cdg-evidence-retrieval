@@ -8,6 +8,7 @@ environment where it is installed.
 from __future__ import annotations
 
 import hashlib
+import json
 import random
 import unittest
 from pathlib import Path
@@ -16,7 +17,8 @@ from support import EngineCase
 
 import cdg.oracle as oracle
 from cdg import Engine, Scope
-from cdg.compressed_store import content_defined_chunks, _zstd
+from cdg.compressed_store import INDEX_MAGIC, INDEX_RECORD, content_defined_chunks, _zstd
+from cdg.postings import read_uvarint, uvarint_bytes
 from cdg.errors import CorruptionError, SchemaError
 
 ZSTD = _zstd is not None
@@ -151,6 +153,41 @@ class CompressedStoreTests(unittest.TestCase):
         with self.assertRaises(CorruptionError):
             engine.source_bytes(digest)
         engine.close()
+
+    def test_swapped_source_mapping_is_rejected_on_open(self):
+        engine, revisions = self.build(self.root / "swap", "fixed")
+        first = hashlib.sha256(revisions[0][2]).hexdigest()
+        second = hashlib.sha256(revisions[1][2]).hexdigest()
+        first_frames = engine._sources._sources[first]["frames"]
+        second_frames = engine._sources._sources[second]["frames"]
+        self.assertNotEqual(first_frames, second_frames)
+        engine.close()
+        index = self.root / "swap" / "source_index.bin"
+        data = index.read_bytes()
+        offset = len(INDEX_MAGIC)
+        records = []
+        while offset < len(data):
+            assert data[offset] == INDEX_RECORD
+            offset += 1
+            length, offset = read_uvarint(data, offset)
+            payload = data[offset : offset + length]
+            offset += length + 32
+            records.append(json.loads(payload))
+        for record in records:
+            if record["source"] == first:
+                record["frames"] = list(second_frames)
+        blob = bytearray(INDEX_MAGIC)
+        for record in records:
+            encoded = json.dumps(
+                record, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+            blob.append(INDEX_RECORD)
+            blob += uvarint_bytes(len(encoded))
+            blob += encoded
+            blob += hashlib.sha256(encoded).digest()
+        index.write_bytes(bytes(blob))
+        with self.assertRaises(CorruptionError):
+            Engine(self.root / "swap", write=False)
 
     def test_unreferenced_torn_frame_at_eof_is_ignored_then_repaired(self):
         engine, revisions = self.build(self.root / "torn-tail", "fixed")

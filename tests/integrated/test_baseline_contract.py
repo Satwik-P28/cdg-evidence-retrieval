@@ -57,6 +57,32 @@ class NativeFts5Contract(unittest.TestCase):
             finally:
                 connection.close()
 
+    def test_unicode61_keeps_diacritics_distinct(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            extension = self._extension(Path(temporary))
+            if extension is None:
+                self.skipTest("native FTS5 extension unavailable (sqlite3ext.h or gcc missing)")
+            connection = sqlite3.connect(":memory:")
+            try:
+                connection.enable_load_extension(True)
+                connection.load_extension(str(extension))
+                connection.execute(
+                    "CREATE VIRTUAL TABLE fts USING fts5(body, content='', "
+                    "tokenize=\"unicode61 remove_diacritics 0 tokenchars '_'\")"
+                )
+                connection.execute(
+                    "INSERT INTO fts(rowid, body) VALUES (1, ?)", ("é e élan e",)
+                )
+                def count(phrase):
+                    return connection.execute(
+                        "SELECT phrase_count(fts) FROM fts WHERE fts MATCH ?",
+                        ('"' + phrase + '"',),
+                    ).fetchone()[0]
+                self.assertEqual(count("é"), 1)
+                self.assertEqual(count("e"), 2)
+            finally:
+                connection.close()
+
     def test_native_source_counts_through_xinstcount(self):
         source = (ROOT / "benchmarks" / "integrated" / "phrasecount.c").read_text(encoding="utf-8")
         self.assertIn("xInstCount", source)

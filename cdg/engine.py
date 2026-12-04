@@ -192,6 +192,7 @@ class Engine:
         write: bool = True,
         shared_index: bool = False,
         compact_shared: bool = False,
+        compact_threshold: float | None = None,
         frame_block_size: int = 0,
         source_mode: str | None = None,
         source_frame_size: int = 4096,
@@ -203,6 +204,15 @@ class Engine:
             raise ValueError("frame_block_size must be a non-negative int")
         if compact_shared and not shared_index:
             raise ValueError("compact_shared requires shared_index=True")
+        if compact_threshold is not None:
+            if not compact_shared:
+                raise ValueError("compact_threshold requires compact_shared=True")
+            if (
+                not isinstance(compact_threshold, (int, float))
+                or isinstance(compact_threshold, bool)
+                or not 0.0 <= float(compact_threshold) <= 1.0
+            ):
+                raise ValueError("compact_threshold must be in [0, 1]")
         if source_mode is not None and source_mode not in ("raw",) + SOURCE_MODES:
             raise ValueError(f"source_mode must be raw or one of {SOURCE_MODES}")
         if not isinstance(source_frame_size, int) or isinstance(source_frame_size, bool):
@@ -213,6 +223,9 @@ class Engine:
         self.write = bool(write)
         self._requested_source_mode = source_mode
         self._requested_compact = bool(compact_shared)
+        self._compact_threshold = (
+            None if compact_threshold is None else float(compact_threshold)
+        )
         self._source_config: dict[str, Any] = {"kind": "raw"}
         self._source_frame_size = source_frame_size
         self._source_level = source_level
@@ -228,6 +241,7 @@ class Engine:
         self._manifest_shared = bool(shared_index)
         self._manifest_compact = bool(compact_shared)
         self._records: dict[tuple[str, str], dict[str, Any]] = {}
+        self._committed_sources: set[str] = set()
         self._documents: dict[str, dict[str, Any]] = {}
         self._generations: list[dict[str, Any]] = []
         self._current_generation = 0
@@ -324,6 +338,18 @@ class Engine:
         self._manifest_compact = bool(manifest.get("compact_shared", False))
         if self._manifest_compact and not self._manifest_shared:
             raise CorruptionError("compact_shared is set without shared_index")
+        threshold = manifest.get("compact_threshold")
+        if threshold is not None:
+            if (
+                not isinstance(threshold, (int, float))
+                or isinstance(threshold, bool)
+                or not 0.0 <= float(threshold) <= 1.0
+            ):
+                raise CorruptionError("compact_threshold is invalid")
+            if not self._manifest_compact:
+                raise CorruptionError("compact_threshold is set without compact_shared")
+            threshold = float(threshold)
+        self._compact_threshold = threshold
         if self._requested_compact and not self._manifest_compact:
             raise SchemaError("store was not built in compact shared mode")
         self._shared_mode = self._manifest_shared
@@ -472,13 +498,24 @@ class Engine:
         # Every committed revision must have its source payload present.  An
         # unreferenced trailing record may be an interrupted write, but a
         # committed reference is never silently dropped.
+        committed: set[str] = set()
         for record in self._records.values():
             if record["deleted"]:
                 continue
-            if record["source_sha256"] not in self._sources:
+            digest = record["source_sha256"]
+            if digest not in self._sources:
                 raise CorruptionError(
-                    f"committed source {record['source_sha256']} is missing from the store"
+                    f"committed source {digest} is missing from the store"
                 )
+            expected_map = record.get("source_map_sha256")
+            if expected_map is not None:
+                actual_map = getattr(self._sources, "mapping_digest", lambda _: None)(digest)
+                if actual_map != expected_map:
+                    raise CorruptionError(
+                        f"committed source {digest} has an unauthenticated frame mapping"
+                    )
+            committed.add(digest)
+        self._committed_sources = committed
 
     def _check_references(self) -> None:
         for document_id, document in self._documents.items():
@@ -533,6 +570,7 @@ class Engine:
             "tokenizer": tokenizer.fingerprint(),
             "shared_index": self._shared_mode,
             "compact_shared": self._manifest_compact,
+            "compact_threshold": self._compact_threshold,
             "frame_block_size": self._frame_block_size,
             "source_store": self._source_config,
             "limits": {
@@ -556,6 +594,7 @@ class Engine:
             "seq": record["seq"],
             "generation": record["generation"],
             "source_sha256": record["source_sha256"],
+            "source_map_sha256": record.get("source_map_sha256"),
             "frame_sha256": record["frame_sha256"],
             "shared_sha256": record["shared_sha256"],
             "n_tokens": record["n_tokens"],
@@ -667,25 +706,13 @@ class Engine:
             state = {"reference": None, "revision_ids": []}
             self._documents[document_id] = state
         reference = state["reference"]
-        # Compact shared revisions keep only alignment/local postings and the
-        # source; the reference revision always keeps a full positional frame.
-        compact_revision = self._manifest_compact and reference is not None
-        frame_sha = None
-        if not compact_revision:
-            positions: dict[int, list[int]] = {}
-            for position, token_id in enumerate(token_ids):
-                positions.setdefault(token_id, []).append(position)
-            spans = [(token.start, token.end) for token in tokens]
-            frame_blob = encode_frame(
-                positions, spans, len(tokens), block_size=self._frame_block_size
-            )
-            if len(frame_blob) > self._limits.max_frame_bytes:
-                raise ResourceLimitError("frame exceeds max_frame_bytes")
-            frame_sha = sha256_hex(frame_blob)
-            self._install_blob(_frame_path(self.root, frame_sha), frame_blob)
-        source_sha = self._sources.put(source)
-
+        # Shared revisions can be represented compactly or as a full frame.
+        # The deterministic adaptive rule charges the measured local-token
+        # fraction: revisions dominated by copied equal regions choose compact;
+        # heavily rewritten or very short revisions keep a full frame.  The
+        # reference revision always keeps a full positional frame.
         shared_sha = None
+        shared = None
         if self._shared_mode and reference is not None:
             reference_record = self._records.get((document_id, reference))
             if reference_record is None:
@@ -704,6 +731,28 @@ class Engine:
             shared = SharedIndex.build(reference_ids, token_ids)
             shared_blob = shared.encode()
             shared_sha = sha256_hex(shared_blob)
+        compact_revision = False
+        if self._manifest_compact and reference is not None and shared is not None:
+            if self._compact_threshold is None:
+                compact_revision = True
+            elif len(token_ids) >= 32:
+                local_fraction = len(shared.local_positions) / max(1, len(token_ids))
+                compact_revision = local_fraction <= self._compact_threshold
+        frame_sha = None
+        if not compact_revision:
+            positions: dict[int, list[int]] = {}
+            for position, token_id in enumerate(token_ids):
+                positions.setdefault(token_id, []).append(position)
+            spans = [(token.start, token.end) for token in tokens]
+            frame_blob = encode_frame(
+                positions, spans, len(tokens), block_size=self._frame_block_size
+            )
+            if len(frame_blob) > self._limits.max_frame_bytes:
+                raise ResourceLimitError("frame exceeds max_frame_bytes")
+            frame_sha = sha256_hex(frame_blob)
+            self._install_blob(_frame_path(self.root, frame_sha), frame_blob)
+        source_sha = self._sources.put(source)
+        if shared is not None:
             self._install_blob(_shared_path(self.root, shared_sha), shared_blob)
 
         record = {
@@ -712,6 +761,11 @@ class Engine:
             "seq": self._next_seq,
             "generation": len(self._generations),
             "source_sha256": source_sha,
+            "source_map_sha256": (
+                self._sources.mapping_digest(source_sha)
+                if hasattr(self._sources, "mapping_digest")
+                else None
+            ),
             "frame_sha256": frame_sha,
             "shared_sha256": shared_sha,
             "n_tokens": len(tokens),
@@ -750,6 +804,7 @@ class Engine:
             "seq": self._next_seq,
             "generation": len(self._generations),
             "source_sha256": None,
+            "source_map_sha256": None,
             "frame_sha256": None,
             "shared_sha256": None,
             "n_tokens": 0,
@@ -807,6 +862,11 @@ class Engine:
             for item in pending:
                 item["generation"] = previous_generation
             raise
+        self._committed_sources.update(
+            item["source_sha256"]
+            for item in pending
+            if not item["deleted"] and item.get("source_sha256") is not None
+        )
         return gid
 
     def _intern(self, tokens: Sequence[tokenizer.Token]) -> tuple[list[int], list[str]]:
@@ -1498,9 +1558,14 @@ class Engine:
 
     # ------------------------------------------------------------- source access
 
+    def _require_committed_source(self, source_sha256: str) -> None:
+        self._require_open()
+        if not isinstance(source_sha256, str) or source_sha256 not in self._committed_sources:
+            raise CorruptionError("source is not referenced by a committed revision")
+
     def source_bytes(self, source_sha256: str) -> bytes:
         """Return the exact source payload, verifying its whole-source digest."""
-        self._require_open()
+        self._require_committed_source(source_sha256)
         return self._sources.get(source_sha256)
 
     def source_span(self, source_sha256: str, start: int, end: int) -> bytes:
@@ -1510,7 +1575,7 @@ class Engine:
         it does not prove the whole-source digest.  Use :meth:`source_bytes`
         when whole-source authentication is required.
         """
-        self._require_open()
+        self._require_committed_source(source_sha256)
         if not isinstance(start, int) or not isinstance(end, int):
             raise TypeError("span bounds must be ints")
         return self._sources.get_span(source_sha256, start, end)

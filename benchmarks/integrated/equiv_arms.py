@@ -237,7 +237,7 @@ class FTS5EquivArm(EquivArm):
             connection.enable_load_extension(False)
             connection.execute("PRAGMA journal_mode=WAL")
             connection.execute(
-                "CREATE VIRTUAL TABLE fts USING fts5(body, content='', detail=full, tokenize=\"unicode61 tokenchars '_'\")"
+                "CREATE VIRTUAL TABLE fts USING fts5(body, content='', detail=full, tokenize=\"unicode61 remove_diacritics 0 tokenchars '_'\")"
             )
             connection.execute("CREATE TABLE revisions(doc TEXT, rev TEXT, digest TEXT, PRIMARY KEY(doc,rev))")
             connection.execute("CREATE TABLE active(doc TEXT, rev TEXT, PRIMARY KEY(doc,rev))")
@@ -275,10 +275,6 @@ class FTS5EquivArm(EquivArm):
             ]
             self.by_key_rows = dict(zip(self.row_keys, range(len(self.row_keys))))
         self.digests = {
-            (doc, rev): digest
-            for doc, rev, digest in self.connection.execute("SELECT doc, rev, digest FROM revisions")
-        }
-        self._digests_by_key = {
             (doc, rev): digest
             for doc, rev, digest in self.connection.execute("SELECT doc, rev, digest FROM revisions")
         }
@@ -330,7 +326,7 @@ class FTS5EquivArm(EquivArm):
         return self.archive.span(digest, start, end)
 
     def source_digest(self, key):
-        return self._digests_by_key[key]
+        return self.digests[key]
 
     def reset_read_stats(self):
         self.archive.store.reset_read_stats()
@@ -401,7 +397,6 @@ class GapEquivArm(EquivArm):
                 self.bodies[entry["document"]] = GapCursor(body, entry["lengths"])
                 self.version_keys[entry["document"]] = [tuple(key) for key in entry["keys"]]
             self.digests = {(doc, rev): digest for doc, rev, digest in manifest["digests"]}
-        self._manifest = None if build else self.root / "gap-manifest.json"
 
     def finish(self) -> None:
         documents = []
