@@ -172,6 +172,7 @@ def acceptance(
     addressing_results: Mapping[str, Any],
     navigation_results: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
+    retrieval_families = retrieval_results.get("families", {})
     storage_rows = []
     for family, data in compression_results.get("families", {}).items():
         baseline_arm = data["arms"].get("independent", {})
@@ -190,6 +191,7 @@ def acceptance(
                 )
                 if best_reduction is None or reduction > best_reduction:
                     best_arm, best_reduction, best_store_reduction = arm, reduction, store_reduction
+        full = retrieval_families.get(family, {}).get("full_hecg_storage", {})
         storage_rows.append(
             {
                 "family": family,
@@ -198,6 +200,10 @@ def acceptance(
                 "best_arm": best_arm,
                 "best_reduction": best_reduction,
                 "best_store_reduction": best_store_reduction,
+                "full_hecg_store_bytes": full.get("store_bytes"),
+                "full_hecg_address_bytes": full.get("address_model_bytes"),
+                "full_hecg_total_bytes": full.get("total_bytes"),
+                "full_hecg_reduction_with_index": full.get("reduction_vs_independent_with_index"),
                 "target": 0.30,
                 "target_met": bool(best_reduction is not None and best_reduction >= 0.30),
             }
@@ -224,14 +230,24 @@ def acceptance(
                 "target_met": bool(improvement is not None and improvement >= 0.20),
             }
         )
+        paired = adaptive.get("vs_B", {}).get("recall_difference", {})
+        complete_paired = adaptive.get("vs_B", {}).get("complete_difference", {})
         recall_rows.append(
             {
                 "family": family,
                 "baseline": baseline["recall_at_k"],
                 "candidate": adaptive["recall_at_k"],
                 "difference": adaptive["recall_at_k"] - baseline["recall_at_k"],
+                "paired_difference": paired,
+                "complete_paired_difference": complete_paired,
                 "margin": -0.02,
-                "noninferior": adaptive["recall_at_k"] >= baseline["recall_at_k"] - 0.02,
+                # A noninferiority claim requires the paired cluster interval
+                # to stay above the margin, not just the point estimate.
+                "noninferior": bool(
+                    adaptive["recall_at_k"] >= baseline["recall_at_k"] - 0.02
+                    and paired.get("low") is not None
+                    and paired["low"] >= -0.02
+                ),
             }
         )
     exact = 0
@@ -383,19 +399,37 @@ def render_markdown(results: Mapping[str, Any]) -> str:
             f"{(row['best_store_reduction'] or 0) * 100:.2f}% | {row['target_met']} |"
         )
     lines.append("")
+    lines.append("Full F storage (hierarchical store + semantic address model + shared BM25):")
+    lines.append("")
+    lines.append("| Family | F store | F address model | Shared index | F total | Reduction vs B+index |")
+    lines.append("|---|---:|---:|---:|---:|---:|")
+    for row in results["acceptance"]["storage"]:
+        f_total = row.get("full_hecg_total_bytes")
+        if f_total is None:
+            continue
+        lines.append(
+            f"| {row['family']} | {row['full_hecg_store_bytes']} | {row['full_hecg_address_bytes']} | "
+            f"{f_total - row['full_hecg_store_bytes'] - row['full_hecg_address_bytes']} | "
+            f"{f_total} | {(row['full_hecg_reduction_with_index'] or 0) * 100:.2f}% |"
+        )
+    lines.append("")
     lines.append("## Retrieval (Phases 5 and 8)")
     lines.append("")
-    lines.append("| Family | B recall@10 | E recall@10 | F recall@10 | B p50 ms | F p50 ms | F latency change | E route recall | F fallback |")
-    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    lines.append("| Family | B recall@10 | E recall@10 | F recall@10 | F paired 95% CI | B p50 ms | F p50 ms | F latency change | F fallback |")
+    lines.append("|---|---:|---:|---:|---|---:|---:|---:|---:|")
     for family, data in results["retrieval"]["families"].items():
         if "arms" not in data:
             continue
         b, e, f = data["arms"]["B_independent"], data["arms"]["E_learned_route"], data["arms"]["F_adaptive"]
         change = 1.0 - f["median_latency_ns"] / b["median_latency_ns"]
+        ci = f.get("vs_B", {}).get("recall_difference", {})
+        ci_text = (
+            f"[{ci['low']:+.3f}, {ci['high']:+.3f}]" if ci.get("low") is not None else "n/a"
+        )
         lines.append(
-            f"| {family} | {b['recall_at_k']:.3f} | {e['recall_at_k']:.3f} | {f['recall_at_k']:.3f} | "
+            f"| {family} | {b['recall_at_k']:.3f} | {e['recall_at_k']:.3f} | {f['recall_at_k']:.3f} | {ci_text} | "
             f"{b['median_latency_ns'] / 1e6:.2f} | {f['median_latency_ns'] / 1e6:.2f} | {change * 100:.1f}% | "
-            f"{e['mean_route_recall']:.3f} | {f['fallback_fraction']:.2f} |"
+            f"{f['fallback_fraction']:.2f} |"
         )
     lines.append("")
     lines.append("## Identifiers (Phase 3)")

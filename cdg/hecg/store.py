@@ -898,6 +898,45 @@ class HierarchicalStore:
             "delta_ops": len(record.delta_ops or ()),
         }
 
+    def acquisition_cost(
+        self,
+        doc_id: str,
+        acquired_chunks: set[str] | None = None,
+        acquired_dictionaries: set[str] | None = None,
+        *,
+        record_bytes: int = 64,
+    ) -> dict[str, Any]:
+        """Physical cost of acquiring one document from this store.
+
+        ``warm_bytes`` is what a warm query actually reads: unseen compressed
+        chunk payloads plus one record.  ``cold_bytes`` is the one-time
+        dictionary closure that must already be resident; it is reported but
+        not charged per query, because re-reading a shared dictionary for every
+        query would count the same bytes repeatedly.  This is the single
+        owner of dependency accounting for both the policy and the reader.
+        """
+        deps = self.dependencies(doc_id)
+        acquired_chunks = acquired_chunks or set()
+        acquired_dictionaries = acquired_dictionaries or set()
+        new_chunks = [digest for digest in deps["chunks"] if digest not in acquired_chunks]
+        new_dictionaries = [
+            digest for digest in deps["dictionaries"] if digest not in acquired_dictionaries
+        ]
+        chunk_bytes = sum(self.chunks[digest].payload_length for digest in new_chunks)
+        dictionary_bytes = sum(
+            self.dictionaries[digest].stored_length for digest in new_dictionaries
+        )
+        return {
+            "warm_bytes": chunk_bytes + record_bytes,
+            "cold_bytes": dictionary_bytes,
+            "chunk_bytes": chunk_bytes,
+            "dictionary_bytes": dictionary_bytes,
+            "chunks": tuple(new_chunks),
+            "dictionaries": tuple(new_dictionaries),
+            "decompression_depth": deps["decompression_depth"],
+            "record_bytes": record_bytes,
+        }
+
     def latest(self, key: str) -> str | None:
         history = self.by_key.get(key)
         return history[-1] if history else None

@@ -474,7 +474,8 @@ def bm25_index_bytes(documents: Mapping[str, bytes]) -> dict[str, int]:
         "doc_ids": index.doc_ids,
         "lengths": {doc_id: index.lengths[doc_id] for doc_id in index.doc_ids},
         "counts": {doc_id: {str(term): count for term, count in index.counts[doc_id].items()} for doc_id in index.doc_ids},
-        "idf": {term: round(value, 8) for term, value in sorted(index.idf.items())},
+        # IDF is derived from counts and N; storing it would charge the same
+        # recomputable table twice (AUD-6).
         "avg": index.avg,
     }
     raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
@@ -501,18 +502,13 @@ def bootstrap_cluster_median_ratio(
     *,
     iterations: int = 1000,
     seed: int = 20261204,
-    ratio: bool = True,
 ) -> dict[str, Any]:
-    """Cluster bootstrap of the paired median (baseline / candidate)."""
+    """Cluster bootstrap of the paired latency ratio (baseline / candidate)."""
     clusters: dict[str, list[float]] = {}
     for cluster, baseline, candidate in paired:
-        if ratio:
-            if candidate <= 0 or baseline <= 0:
-                continue
-            value = baseline / candidate
-        else:
-            value = candidate - baseline
-        clusters.setdefault(cluster, []).append(value)
+        if candidate <= 0 or baseline <= 0:
+            continue
+        clusters.setdefault(cluster, []).append(baseline / candidate)
     names = sorted(clusters)
     if not names:
         return {"median": None, "low": None, "high": None, "clusters": 0, "n": 0}
@@ -533,6 +529,77 @@ def bootstrap_cluster_median_ratio(
         "clusters": len(names),
         "n": sum(len(values) for values in clusters.values()),
         "iterations": iterations,
+    }
+
+
+def bootstrap_cluster_mean_difference(
+    paired: Sequence[tuple[str, float, float]],
+    *,
+    iterations: int = 1000,
+    seed: int = 20261204,
+) -> dict[str, Any]:
+    """Paired cluster bootstrap of the mean candidate-minus-baseline difference.
+
+    A median of per-query differences is zero whenever more than half the
+    queries are tied, which made the earlier recall interval degenerate.  The
+    mean is the quantity the recall point estimate reports, and clustering by
+    source keeps repeated evidence from the same document together.
+    """
+    clusters: dict[str, list[float]] = {}
+    for cluster, baseline, candidate in paired:
+        clusters.setdefault(cluster, []).append(candidate - baseline)
+    names = sorted(clusters)
+    if not names:
+        return {"mean": None, "low": None, "high": None, "clusters": 0, "n": 0}
+    observed = statistics.mean(value for values in clusters.values() for value in values)
+    rng = random.Random(seed)
+    samples = []
+    for _ in range(iterations):
+        drawn = []
+        for _ in range(len(names)):
+            drawn.extend(clusters[names[rng.randrange(len(names))]])
+        if drawn:
+            samples.append(statistics.mean(drawn))
+    samples.sort()
+    return {
+        "mean": observed,
+        "low": samples[int(0.025 * (len(samples) - 1))] if samples else None,
+        "high": samples[int(0.975 * (len(samples) - 1))] if samples else None,
+        "clusters": len(names),
+        "n": sum(len(values) for values in clusters.values()),
+        "iterations": iterations,
+    }
+
+
+def address_model_bytes(space: "AddressSpace", router: Any | None = None) -> dict[str, int]:
+    """Serialized bytes of the semantic address model used by D/E/F.
+
+    Document vectors are derived from the stored source and are not charged;
+    codebooks, root keys, the id-to-path table and learned router weights are
+    retained artifacts and must be paid for.  Zstandard-19 is used to match the
+    other storage measurements.
+    """
+    import json
+    import zstandard as zstd
+
+    payload: dict[str, Any] = {
+        "classes": space.classes,
+        "leaf_keys": [[round(value, 6) for value in key] for key in space.leaf_keys],
+        "root_paths": space.root_paths,
+        "root_keys": [[round(value, 6) for value in key] for key in space.root_keys],
+        "path_by_id": space.path_by_id,
+        "child_paths": {str(key): value for key, value in space.child_paths.items()},
+    }
+    if router is not None:
+        payload["router"] = {
+            "dim": router.dim,
+            "weights": [[round(value, 6) for value in row] for row in router.weights],
+            "bias": [round(value, 6) for value in router.bias],
+        }
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    return {
+        "raw_bytes": len(raw),
+        "zstd_bytes": len(zstd.ZstdCompressor(level=19).compress(raw)),
     }
 
 

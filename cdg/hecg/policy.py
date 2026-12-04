@@ -80,17 +80,6 @@ class Candidate:
         )
 
 
-def _cosine(a: Mapping[int, float], b: Mapping[int, float]) -> float:
-    if not a or not b:
-        return 0.0
-    if len(a) > len(b):
-        a, b = b, a
-    dot = sum(value * b.get(index, 0.0) for index, value in a.items())
-    na = math.sqrt(sum(value * value for value in a.values()))
-    nb = math.sqrt(sum(value * value for value in b.values()))
-    return dot / (na * nb) if na and nb else 0.0
-
-
 @dataclass
 class PolicyResult:
     selected: list[str]
@@ -107,26 +96,6 @@ class PolicyResult:
 
     def as_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
-
-
-def _marginal_utility(
-    candidate_index: int,
-    selected: Sequence[int],
-    relevance: Sequence[float],
-    similarities: Sequence[Sequence[float]],
-) -> float:
-    """Weighted facility-location gain of adding one candidate."""
-    gain = 0.0
-    row = similarities[candidate_index]
-    for item, weight in enumerate(relevance):
-        current = 0.0
-        for chosen in selected:
-            value = similarities[item][chosen]
-            if value > current:
-                current = value
-        improvement = max(0.0, row[item] - current)
-        gain += weight * improvement
-    return gain
 
 
 def _utility(
@@ -180,6 +149,7 @@ def greedy_select(
     cost_mode: str = "additive",
     use_best_singleton: bool = False,
     relevance_power: float = 1.0,
+    max_items: int | None = None,
 ) -> PolicyResult:
     """Deterministic density greedy for budgeted evidence acquisition."""
     if cost_mode not in ("additive", "shared"):
@@ -196,6 +166,8 @@ def greedy_select(
     # O(n * selected * n) into O(n * n) without changing the objective.
     best_similarity = [0.0] * len(candidates)
     while remaining:
+        if max_items is not None and len(selected) >= max_items:
+            break
         best = None
         for index in remaining:
             candidate = candidates[index]
@@ -284,9 +256,11 @@ def greedy_select(
     utility = _utility(selected, relevance, similarities)
     guarantee = (
         "(1-1/e)/2 for additive costs (monotone submodular facility location, "
-        "density greedy under a knapsack constraint)"
-        if cost_mode == "additive"
-        else "none claimed: costs are submodular under cache sharing; measured heuristic"
+        "density greedy with the best-singleton comparison under a knapsack constraint)"
+        if cost_mode == "additive" and use_best_singleton
+        else "none claimed: shared costs or a disabled best-singleton comparison"
+        if cost_mode == "shared"
+        else "none claimed: density greedy without the best-singleton comparison"
     )
     return PolicyResult(
         selected=[candidates[index].doc_id for index in selected],
@@ -316,6 +290,7 @@ class EvidencePolicy:
         temporal_half_life_ns: float | None = None,
         fallback_k: int = 20,
         relevance_power: float = 1.0,
+        max_items: int | None = None,
     ):
         self.byte_budget = byte_budget
         self.token_budget = token_budget
@@ -324,6 +299,7 @@ class EvidencePolicy:
         self.temporal_half_life_ns = temporal_half_life_ns
         self.fallback_k = fallback_k
         self.relevance_power = relevance_power
+        self.max_items = max_items
 
     def select(
         self,
@@ -359,6 +335,7 @@ class EvidencePolicy:
             token_budget=self.token_budget,
             cost_mode=self.cost_mode,
             relevance_power=self.relevance_power,
+            max_items=self.max_items,
         )
         result.fallback_used = fallback_used
         result.uncertainty_expansions = expansions

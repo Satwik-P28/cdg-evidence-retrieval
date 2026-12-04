@@ -197,7 +197,13 @@ class PolicyTests(unittest.TestCase):
         ratios = []
         for seed in range(20):
             candidates = self._candidates(seed)
-            greedy = greedy_select(candidates, byte_budget=2000, token_budget=400, cost_mode="additive")
+            greedy = greedy_select(
+                candidates,
+                byte_budget=2000,
+                token_budget=400,
+                cost_mode="additive",
+                use_best_singleton=True,
+            )
             optimum = brute_force_optimum(candidates, byte_budget=2000, token_budget=400)
             self.assertLessEqual(greedy.bytes_read, 2000)
             self.assertLessEqual(greedy.tokens_read, 400)
@@ -205,6 +211,33 @@ class PolicyTests(unittest.TestCase):
                 ratios.append(greedy.utility / optimum["utility"])
         self.assertTrue(ratios)
         self.assertGreaterEqual(min(ratios), 0.5 * (1.0 - 1.0 / math.e) - 1e-9)
+
+    def test_greedy_caps_selected_items(self):
+        candidates = self._candidates(6)
+        result = greedy_select(
+            candidates, byte_budget=10_000, token_budget=10_000, cost_mode="shared", max_items=3
+        )
+        self.assertLessEqual(len(result.selected), 3)
+
+    def test_store_acquisition_cost_includes_dictionary_closure(self):
+        store = HierarchicalStore.build(
+            [
+                (f"d{i}", (("alpha beta gamma delta epsilon " * 200) + str(i) * 100).encode(), "g", "v1")
+                for i in range(16)
+            ],
+            StoreConfig(
+                chunking="whole",
+                dict_mode="hierarchical",
+                group_size=8,
+                leaf_dict_bytes=2048,
+                parent_dict_bytes=2048,
+            ),
+        )
+        doc_id = next(iter(store.docs))
+        cost = store.acquisition_cost(doc_id)
+        self.assertGreater(cost["warm_bytes"], 0)
+        self.assertGreater(cost["cold_bytes"], 0)
+        self.assertTrue(set(store.dependencies(doc_id)["dictionaries"]) >= set(cost["dictionaries"]))
 
     def test_shared_cost_never_exceeds_independent_cost(self):
         candidates = self._candidates(4)

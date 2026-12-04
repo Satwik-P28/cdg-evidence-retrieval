@@ -47,6 +47,9 @@ from common import (
     percentile,
     recall_at_k,
     tokens_of,
+    address_model_bytes,
+    bm25_index_bytes,
+    bootstrap_cluster_mean_difference,
     bootstrap_cluster_median_ratio,
 )
 
@@ -125,7 +128,7 @@ def _candidate_for(
     return Candidate(
         doc_id=doc_id,
         relevance=max(0.0, min(1.0, relevance)),
-        bytes=template["bytes"],
+        bytes=template["warm_bytes"],
         tokens=template["tokens"],
         chunks=template["chunks"],
         chunk_sizes=template["chunk_sizes"],
@@ -161,8 +164,11 @@ def _read_arm(arm: BuiltArm, doc_ids: Sequence[str], store_dictionaries: Mapping
                     dictionary_bytes += arm.store.dictionaries[digest].stored_length
     for doc_id in doc_ids:
         arm.get(doc_id)
+    # Dictionaries are resident before a query starts.  Report their cold
+    # size separately instead of charging the same shared bytes on every
+    # query, which made F look 2-4x over its own warm byte budget.
     return {
-        "evidence_bytes": arm.bytes_read + dictionary_bytes,
+        "evidence_bytes": arm.bytes_read,
         "decompressed_bytes": arm.decompressed_bytes,
         "dictionary_bytes": dictionary_bytes,
     }
@@ -238,24 +244,19 @@ def run(
         candidate_templates: dict[str, dict[str, Any]] = {}
         for doc_id, source in documents.items():
             record = semantic_store.store.docs[doc_id]
+            cost = semantic_store.store.acquisition_cost(doc_id)
             chunk_sizes = [semantic_store.store.chunks[chunk].payload_length for chunk in record.chunks]
-            dictionaries = sorted(
-                {
-                    semantic_store.store.chunks[chunk].dictionary
-                    for chunk in record.chunks
-                    if semantic_store.store.chunks[chunk].dictionary
-                }
-            )
-            dictionary_sizes = [
-                semantic_store.store.dictionaries[digest].stored_length for digest in dictionaries
-            ]
             candidate_templates[doc_id] = {
-                "bytes": sum(chunk_sizes) + sum(dictionary_sizes) + 64,
+                # Warm query cost: unseen chunk payloads plus one record.
+                # Cold dictionary bytes are reported with the store, not
+                # charged again for every query.
+                "warm_bytes": cost["warm_bytes"],
+                "cold_bytes": cost["cold_bytes"],
                 "tokens": len(document_tokens[doc_id]),
                 "chunks": tuple(record.chunks),
                 "chunk_sizes": tuple(chunk_sizes),
-                "dictionaries": tuple(dictionaries),
-                "dictionary_sizes": tuple(dictionary_sizes),
+                "dictionaries": (),
+                "dictionary_sizes": (),
                 "group": record.group,
             }
         docs_by_root: dict[str, set[str]] = {root: set() for root in space.root_paths}
@@ -278,6 +279,7 @@ def run(
             uncertainty_threshold=0.35,
             fallback_k=20,
             relevance_power=2.0,
+            max_items=top_k,
         )
         dev_queries = [query for query in corpus.queries if query.split == "dev"]
         fit_queries = [query for query in corpus.queries if query.split == "fit"]
@@ -308,6 +310,8 @@ def run(
                 order = sorted(range(len(probabilities)), key=lambda index: (-probabilities[index], index))[:2]
                 root_top2_hits += 1 if target in order else 0
         flattened_idf = index.idf
+        address_stats = address_model_bytes(space, router)
+        index_stats = bm25_index_bytes(documents)
         # FTS5 conventional baseline.
         temporary = tempfile.TemporaryDirectory()
         fts_path = Path(temporary.name) / "fts.sqlite"
@@ -514,6 +518,8 @@ def run(
             "policy_budgets": {"bytes": policy.byte_budget, "tokens": policy.token_budget},
             "policy_relevance_power": policy.relevance_power,
             "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
+            "address_model": address_stats,
+            "retrieval_index": index_stats,
             "arms": {},
             "fts5": {
                 "median_latency_ns": statistics.median(row["latency_ns"] for row in fts_rows),
@@ -537,6 +543,7 @@ def run(
                 "recall_at_k": statistics.mean(row["recall_at_k"] for row in once),
                 "complete_evidence_recall": statistics.mean(1.0 if row["complete"] else 0.0 for row in once),
                 "median_evidence_bytes": statistics.median(row["evidence_bytes"] for row in once),
+                "median_cold_dictionary_bytes": statistics.median(row["dictionary_bytes"] for row in once),
                 "median_decompressed_bytes": statistics.median(row["decompressed_bytes"] for row in once),
                 "median_evidence_tokens": statistics.median(row["evidence_tokens"] for row in once),
                 "median_span_bytes": statistics.median(row["span_bytes"] for row in once),
@@ -554,6 +561,8 @@ def run(
                     "chunk_bytes": arms[arm_name].report.get("chunk_bytes"),
                     "dictionary_bytes": arms[arm_name].report.get("dictionary_bytes"),
                     "manifest_bytes": arms[arm_name].report.get("manifest_bytes"),
+                    "address_model_bytes": address_stats["zstd_bytes"] if arm_name in ("D_semantic_route", "E_learned_route", "F_adaptive") else 0,
+                    "total_with_address_bytes": (arms[arm_name].report.get("total_bytes") or 0) + (address_stats["zstd_bytes"] if arm_name in ("D_semantic_route", "E_learned_route", "F_adaptive") else 0),
                 },
             }
         # Paired comparisons against the strong compressed baseline B.
@@ -572,9 +581,15 @@ def run(
                 for qid in baseline
                 if qid in treatment
             ]
+            complete_pairs = [
+                (clusters[qid], 1.0 if baseline[qid]["complete"] else 0.0, 1.0 if treatment[qid]["complete"] else 0.0)
+                for qid in baseline
+                if qid in treatment
+            ]
             family_result["arms"][candidate]["vs_B"] = {
                 "latency_ratio": bootstrap_cluster_median_ratio(latency_pairs),
-                "recall_difference": bootstrap_cluster_median_ratio(recall_pairs, ratio=False),
+                "recall_difference": bootstrap_cluster_mean_difference(recall_pairs),
+                "complete_difference": bootstrap_cluster_mean_difference(complete_pairs),
             }
         # Oracle headroom: a route that returned every document.
         family_result["oracle"] = {
@@ -582,6 +597,19 @@ def run(
             "best_learned_route_recall": family_result["arms"]["E_learned_route"]["mean_route_recall"],
             "learned_headroom": 1.0 - family_result["arms"]["E_learned_route"]["mean_route_recall"],
             "flat_bm25_recall": family_result["arms"]["B_independent"]["recall_at_k"],
+        }
+        f_storage = arms["F_adaptive"].report.get("total_bytes") or 0
+        b_storage = arms["B_independent"].report.get("total_bytes") or 0
+        family_result["full_hecg_storage"] = {
+            "store_bytes": f_storage,
+            "address_model_bytes": address_stats["zstd_bytes"],
+            "retrieval_index_bytes": index_stats["zstd_bytes"],
+            "total_bytes": f_storage + address_stats["zstd_bytes"] + index_stats["zstd_bytes"],
+            "independent_store_bytes": b_storage,
+            "independent_with_index_bytes": b_storage + index_stats["zstd_bytes"],
+            "reduction_vs_independent_with_index": 1.0
+            - (f_storage + address_stats["zstd_bytes"] + index_stats["zstd_bytes"])
+            / max(1, b_storage + index_stats["zstd_bytes"]),
         }
         family_result["not_measured"] = {
             "answer_exact_match": "no reader model; not measured",
@@ -622,6 +650,8 @@ def run(
             "B": b["recall_at_k"],
             "F": f["recall_at_k"],
             "difference": f["recall_at_k"] - b["recall_at_k"],
+            "paired_bootstrap": f["vs_B"]["recall_difference"],
+            "complete_paired_bootstrap": f["vs_B"]["complete_difference"],
         }
     results["summary"] = {
         "storage": storage,
