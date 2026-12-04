@@ -1,0 +1,98 @@
+name: CDG private Hugging Face connection test
+on:
+  push:
+    branches: [research/hf-private-connection-20261204]
+    paths: ['.github/workflows/hf-private-connection.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-hf-private-connection
+  cancel-in-progress: false
+jobs:
+  smoke:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/research/hf-private-connection-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check private repo and upload a synthetic connectivity receipt
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import base64, hashlib, json, os, re
+          from pathlib import Path
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit
+          repo = "Satwik-P28/cdg-temporal-corpus"
+          host = "https://huggingface.co"
+          token = os.environ.get("HF_TOKEN", "")
+          receipt = {"repo": repo, "status": "FAILED", "source_commit": os.environ["GITHUB_SHA"]}
+          stage = "secret"
+          class SameOrigin(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  u = urlsplit(newurl)
+                  if u.scheme != "https" or u.netloc != "huggingface.co":
+                      raise ValueError("cross-origin redirect blocked")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+          opener = build_opener(SameOrigin())
+          def request(path, data=None, ctype="application/json"):
+              req = Request(host + path, data=data, headers={
+                  "Authorization": "Bearer " + token,
+                  "Content-Type": ctype, "User-Agent": "cdg-private-connection/1"})
+              with opener.open(req, timeout=35) as res:
+                  body = res.read(1048577)
+              if len(body) > 1048576:
+                  raise ValueError("response cap")
+              return body
+          try:
+              if not token.startswith("hf_"):
+                  raise ValueError("HF_TOKEN absent or invalid format")
+              stage = "identity"
+              identity = json.loads(request("/api/whoami-v2"))
+              if identity.get("name", "").casefold() != "satwik-p28":
+                  raise ValueError("token owner mismatch")
+              stage = "private_repository"
+              info = json.loads(request("/api/datasets/" + repo))
+              if info.get("private") is not True or info.get("id", "").casefold() != repo.casefold():
+                  raise ValueError("private destination verification failed")
+              stage = "upload"
+              payload = (json.dumps({"schema":"cdg-connectivity-v1","synthetic":True,
+                  "source_commit": os.environ["GITHUB_SHA"], "run_id": os.environ["GITHUB_RUN_ID"]},
+                  sort_keys=True) + "\n").encode()
+              name = "connectivity/" + os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"] + ".json"
+              lines = [{"key":"header","value":{"summary":"Verify CDG private data connection","description":"Synthetic receipt only"}},
+                  {"key":"file","value":{"path":name,"encoding":"base64","content":base64.b64encode(payload).decode()}}]
+              data = ("\n".join(json.dumps(x) for x in lines) + "\n").encode()
+              commit = json.loads(request("/api/datasets/" + repo + "/commit/main", data, "application/x-ndjson"))
+              oid = commit.get("commitOid", "")
+              if not re.fullmatch(r"[0-9a-f]{40}", oid):
+                  raise ValueError("missing commit identity")
+              stage = "readback"
+              actual = request("/datasets/" + repo + "/raw/" + oid + "/" + name)
+              if actual != payload:
+                  raise ValueError("readback mismatch")
+              receipt.update(status="PASSED", private=True, owner_verified=True, hf_commit=oid,
+                             path=name, bytes=len(payload), sha256=hashlib.sha256(payload).hexdigest(),
+                             exact_readback=True)
+          except Exception as e:
+              receipt.update(stage=stage, error_type=type(e).__name__)
+              if isinstance(e, HTTPError):
+                  receipt["http_status"] = e.code
+          finally:
+              Path("evidence/connection.json").write_text(json.dumps(receipt,sort_keys=True)+"\n")
+              print(json.dumps(receipt,sort_keys=True))
+          if receipt["status"] != "PASSED":
+              raise SystemExit(1)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hf-connection-receipt
+          path: evidence/connection.json
+          if-no-files-found: error
+          retention-days: 14
