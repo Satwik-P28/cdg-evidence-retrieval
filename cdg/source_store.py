@@ -41,6 +41,12 @@ class SourceStore:
         self.writable = bool(writable)
         self._index: dict[str, tuple[int, int]] = {}
         self._valid_end = len(MAGIC)
+        self.last_bytes_read = 0
+        self.last_bytes_decompressed = 0
+        self.last_frames_read = 0
+        self.total_bytes_read = 0
+        self.total_bytes_decompressed = 0
+        self.total_frames_read = 0
         if self.path.exists():
             self._load()
         else:
@@ -147,9 +153,23 @@ class SourceStore:
         with open(self.path, "rb") as handle:
             handle.seek(offset)
             payload = handle.read(length)
+        self.last_bytes_read += len(payload)
+        self.total_bytes_read += len(payload)
         if len(payload) != length or sha256_hex(payload) != digest:
             raise CorruptionError(f"source store: blob {digest} failed verification")
         return payload
+
+    def get_span(self, digest: str, start: int, end: int) -> bytes:
+        """Read a range from an uncompressed blob (full-blob verification)."""
+        data = self.get(digest)
+        if not (0 <= start <= end <= len(data)):
+            raise ValueError("source span is outside the source")
+        return data[start:end]
+
+    def reset_read_stats(self) -> None:
+        self.last_bytes_read = 0
+        self.last_bytes_decompressed = 0
+        self.last_frames_read = 0
 
     def verify_all(self) -> int:
         for digest in self._index:
@@ -167,6 +187,17 @@ class SourceStore:
     @property
     def payload_bytes(self) -> int:
         return sum(length for _, length in self._index.values())
+
+    def stats(self) -> dict[str, int | str]:
+        return {
+            "kind": "raw",
+            "pack_bytes": self.bytes,
+            "index_bytes": 0,
+            "source_count": len(self._index),
+            "frame_count": 0,
+            "payload_bytes": self.payload_bytes,
+            "compressed_payload_bytes": self.payload_bytes,
+        }
 
 
 def ensure_directory(path: Path) -> None:

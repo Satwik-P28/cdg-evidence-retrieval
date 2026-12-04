@@ -80,6 +80,26 @@ engine.commit_generation()
         self.assertTrue(writer._vocab_snapshot_path(new_digest).exists())
         writer.close()
 
+    def test_failed_manifest_publish_can_be_retried_without_a_generation_gap(self):
+        writer = Engine(self.root, write=True)
+        writer.add_revision("doc", "r2", b"beta")
+        original = writer._write_manifest
+
+        def fail():
+            raise StorageError("injected manifest failure")
+
+        writer._write_manifest = fail
+        with self.assertRaises(StorageError):
+            writer.commit_generation()
+        self.assertEqual(writer.current_generation, 1)
+        writer._write_manifest = original
+        self.assertEqual(writer.commit_generation(), 2)
+        self.assertEqual(writer.count_phrase("beta", Scope.active()).total_count, 1)
+        writer.close()
+        reader = Engine(self.root, write=False)
+        self.assertEqual(reader.current_generation, 2)
+        reader.close()
+
     def test_partial_manifest_temp_is_ignored(self):
         (self.root / "manifest.json.tmp").write_bytes(b'{"schema": 1, "trunc')
         reader = Engine(self.root, write=False)

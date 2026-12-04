@@ -21,7 +21,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -47,10 +47,13 @@ jobs:
         shell: bash
         run: |
           python -m pip install zstandard==0.25.0
-          if gcc -O2 -fPIC -shared benchmarks/integrated/phrasecount.c -o phrasecount.so 2> evidence/fts5-build.log; then
+          curl -fsSLo sqlite-amalgamation.zip https://www.sqlite.org/2024/sqlite-amalgamation-3450100.zip
+          echo "5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4  sqlite-amalgamation.zip" | sha256sum -c -
+          unzip -q sqlite-amalgamation.zip
+          if gcc -O2 -fPIC -shared -Isqlite-amalgamation-3450100 benchmarks/integrated/phrasecount.c -o phrasecount.so 2> evidence/fts5-build.log; then
             echo "CDG_FTS_EXTENSION=$PWD/phrasecount.so" >> "$GITHUB_ENV"
           else
-            echo "FTS5 baseline blocked: no sqlite3ext.h or gcc failure" > evidence/fts5-blocked.txt
+            echo "FTS5 baseline blocked: gcc failure" > evidence/fts5-blocked.txt
           fi
       - name: Unit and integration tests
         shell: bash
@@ -75,6 +78,18 @@ jobs:
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/kernel_bench.py \
             --corpus real_git --repeats 9 --seed "$SEED" \
             --out "evidence/kernel-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/kernel-r${{ matrix.runner }}.log"
+      - name: Compressed-store and feature-equivalent tracks
+        shell: bash
+        run: |
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/source_storage.py \
+            --corpora real_git --out evidence/source-storage-r${{ matrix.runner }}.json \
+            2>&1 | tee "evidence/source-storage-r${{ matrix.runner }}.log"
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/equiv_run.py \
+            --corpora real_git --blocks 9 --seed "$SEED" \
+            --out "evidence/equiv-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/equiv-r${{ matrix.runner }}.log"
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/shared_bench.py \
+            --corpora real_git --blocks 9 --seed "$SEED" \
+            --out "evidence/shared-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/shared-r${{ matrix.runner }}.log"
       - name: Analyse this runner
         shell: bash
         run: |

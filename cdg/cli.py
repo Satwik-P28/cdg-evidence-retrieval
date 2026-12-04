@@ -83,7 +83,14 @@ def _result_json(result) -> dict[str, Any]:
 def cmd_build(args: argparse.Namespace) -> int:
     root = Path(args.root)
     source = Path(args.fixture) if args.fixture else FIXTURE
-    with Engine(root, write=True, shared_index=args.shared_index) as engine:
+    with Engine(
+        root,
+        write=True,
+        shared_index=args.shared_index,
+        compact_shared=args.compact_shared,
+        source_mode=args.source_mode,
+        source_frame_size=args.source_frame_size,
+    ) as engine:
         imported = _ingest(engine, source)
         generation = engine.commit_generation()
         stats = engine.storage_stats()
@@ -92,6 +99,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         "imported": imported,
         "generation": generation,
         "shared_index": args.shared_index,
+        "compact_shared": args.compact_shared,
+        "source_mode": args.source_mode or "raw",
         "storage": stats.as_dict(),
     }
     print(json.dumps(payload, indent=2, sort_keys=True))
@@ -268,6 +277,18 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--root", required=True, help="engine directory")
     build.add_argument("--fixture", help="JSONL fixture (default: fixtures/demo.jsonl)")
     build.add_argument("--shared-index", action="store_true", help="also build shared-reference indexes")
+    build.add_argument(
+        "--compact-shared",
+        action="store_true",
+        help="persist only reference frames plus shared corrections (requires --shared-index)",
+    )
+    build.add_argument(
+        "--source-mode",
+        choices=("raw", "whole", "fixed", "cdc"),
+        default=None,
+        help="source storage: raw pack, whole-source zstd, fixed zstd frames, or CDC zstd frames",
+    )
+    build.add_argument("--source-frame-size", type=int, default=4096, help="fixed/CDC target frame bytes")
     build.set_defaults(func=cmd_build)
 
     query = sub.add_parser("query", help="exact phrase count over an explicit scope")

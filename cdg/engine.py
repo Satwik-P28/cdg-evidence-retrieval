@@ -51,7 +51,7 @@ import json
 import os
 import sys
 import time
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -96,6 +96,7 @@ from .receipts import (
     validate_structure,
 )
 from .source_store import SourceStore, sha256_hex
+from .compressed_store import MODES as SOURCE_MODES, FrameSourceStore
 from .temporal import SharedIndex
 
 ENGINE_FORMAT = "cdg-engine/1"
@@ -190,22 +191,42 @@ class Engine:
         *,
         write: bool = True,
         shared_index: bool = False,
+        compact_shared: bool = False,
         frame_block_size: int = 0,
+        source_mode: str | None = None,
+        source_frame_size: int = 4096,
+        source_level: int = 3,
         limits: Limits | None = None,
         clock=time.time_ns,
     ):
         if not isinstance(frame_block_size, int) or isinstance(frame_block_size, bool) or frame_block_size < 0:
             raise ValueError("frame_block_size must be a non-negative int")
+        if compact_shared and not shared_index:
+            raise ValueError("compact_shared requires shared_index=True")
+        if source_mode is not None and source_mode not in ("raw",) + SOURCE_MODES:
+            raise ValueError(f"source_mode must be raw or one of {SOURCE_MODES}")
+        if not isinstance(source_frame_size, int) or isinstance(source_frame_size, bool):
+            raise ValueError("source_frame_size must be an int")
+        if not isinstance(source_level, int) or isinstance(source_level, bool):
+            raise ValueError("source_level must be an int")
         self.root = Path(root)
         self.write = bool(write)
+        self._requested_source_mode = source_mode
+        self._requested_compact = bool(compact_shared)
+        self._source_config: dict[str, Any] = {"kind": "raw"}
+        self._source_frame_size = source_frame_size
+        self._source_level = source_level
         self._frame_block_size = frame_block_size
         self._clock = clock
         self._lock_handle = None
         self._closed = False
         self._frame_cache: dict[str, Frame] = {}
         self._shared_cache: dict[str, SharedIndex] = {}
+        self._shared_postings_cache: dict[str, dict[int, tuple[int, ...]]] = {}
+        self._local_span_cache: dict[str, tuple[tuple[int, int], ...]] = {}
         self._token_array_cache: dict[str, tuple[int, ...]] = {}
         self._manifest_shared = bool(shared_index)
+        self._manifest_compact = bool(compact_shared)
         self._records: dict[tuple[str, str], dict[str, Any]] = {}
         self._documents: dict[str, dict[str, Any]] = {}
         self._generations: list[dict[str, Any]] = []
@@ -222,7 +243,7 @@ class Engine:
         if manifest_path.exists():
             self._load()
             self._receipt_log = ReceiptLog(self.root / RECEIPTS)
-            self._sources = SourceStore(self.root / SOURCES, writable=self.write)
+            self._open_source_store(writable=self.write)
             self._check_source_references()
             if self.write:
                 self._acquire_writer_lock()
@@ -250,7 +271,18 @@ class Engine:
             ]
             self._current_generation = 0
             self._receipt_log = ReceiptLog(self.root / RECEIPTS)
-            self._sources = SourceStore(self.root / SOURCES, writable=True)
+            if source_mode is None:
+                source_mode = "raw"
+            if source_mode == "raw":
+                self._source_config = {"kind": "raw"}
+            else:
+                self._source_config = {
+                    "kind": "frames",
+                    "mode": source_mode,
+                    "frame_size": source_frame_size,
+                    "level": source_level,
+                }
+            self._open_source_store(writable=True)
             self._write_vocab()
             self._write_manifest()
 
@@ -273,6 +305,11 @@ class Engine:
             )
         # Index mode is a property of the store, fixed at creation.
         self._manifest_shared = bool(manifest.get("shared_index", False))
+        self._manifest_compact = bool(manifest.get("compact_shared", False))
+        if self._manifest_compact and not self._manifest_shared:
+            raise CorruptionError("compact_shared is set without shared_index")
+        if self._requested_compact and not self._manifest_compact:
+            raise SchemaError("store was not built in compact shared mode")
         self._shared_mode = self._manifest_shared
         block_size = manifest.get("frame_block_size", 0)
         if not isinstance(block_size, int) or isinstance(block_size, bool) or block_size < 0:
@@ -280,6 +317,10 @@ class Engine:
         # Frame checkpoints are a property of the store, fixed at creation.
         self._frame_block_size = block_size
         self._limits = Limits(**manifest["limits"])
+        source_config = manifest.get("source_store", {"kind": "raw"})
+        if not isinstance(source_config, dict) or source_config.get("kind") not in ("raw", "frames"):
+            raise CorruptionError("manifest source_store configuration is invalid")
+        self._source_config = dict(source_config)
         # Immutable, content-addressed vocabulary snapshots are authoritative;
         # the single vocab.bin file is only a legacy fallback for stores built
         # before snapshots existed.  A crash after writing a new snapshot but
@@ -330,10 +371,16 @@ class Engine:
                     if record["source_sha256"] is not None or record["frame_sha256"] is not None:
                         raise CorruptionError("tombstone carries source or frame bytes")
                 else:
-                    if not isinstance(record["source_sha256"], str) or not isinstance(
-                        record["frame_sha256"], str
-                    ):
-                        raise CorruptionError("live revision is missing digests")
+                    if not isinstance(record["source_sha256"], str):
+                        raise CorruptionError("live revision is missing its source digest")
+                    compact_record = record.get("frame_sha256") is None
+                    if compact_record:
+                        if not self._manifest_compact or not isinstance(
+                            record.get("shared_sha256"), str
+                        ):
+                            raise CorruptionError("live revision is missing digests")
+                    elif not isinstance(record["frame_sha256"], str):
+                        raise CorruptionError("live revision has an invalid frame digest")
                 for field in ("seq", "generation", "n_tokens"):
                     if not isinstance(record[field], int) or isinstance(record[field], bool):
                         raise CorruptionError(f"revision field {field} is not an int")
@@ -366,6 +413,38 @@ class Engine:
             if expected != record["active"]:
                 raise CorruptionError(f"generation {record['gid']} active map is inconsistent")
         self._check_references()
+
+    def _open_source_store(self, *, writable: bool) -> None:
+        config = self._source_config
+        kind = config.get("kind")
+        requested = self._requested_source_mode
+        if kind == "raw":
+            if requested not in (None, "raw"):
+                raise SchemaError(
+                    f"store uses uncompressed sources; requested source_mode={requested!r}"
+                )
+            self._sources = SourceStore(self.root / SOURCES, writable=writable)
+            return
+        mode = config.get("mode")
+        frame_size = config.get("frame_size")
+        level = config.get("level")
+        if mode not in SOURCE_MODES:
+            raise CorruptionError("manifest source_store mode is invalid")
+        if not isinstance(frame_size, int) or isinstance(frame_size, bool) or frame_size < 64:
+            raise CorruptionError("manifest source_store frame_size is invalid")
+        if not isinstance(level, int) or isinstance(level, bool) or not 1 <= level <= 19:
+            raise CorruptionError("manifest source_store level is invalid")
+        if requested not in (None, mode):
+            raise SchemaError(
+                f"store uses source_mode={mode!r}; requested source_mode={requested!r}"
+            )
+        self._sources = FrameSourceStore(
+            self.root,
+            mode=mode,
+            frame_size=frame_size,
+            level=level,
+            writable=writable,
+        )
 
     def _check_source_references(self) -> None:
         # Every committed revision must have its source payload present.  An
@@ -431,7 +510,9 @@ class Engine:
             "format": ENGINE_FORMAT,
             "tokenizer": tokenizer.fingerprint(),
             "shared_index": self._shared_mode,
+            "compact_shared": self._manifest_compact,
             "frame_block_size": self._frame_block_size,
+            "source_store": self._source_config,
             "limits": {
                 "max_source_bytes": self._limits.max_source_bytes,
                 "max_revisions": self._limits.max_revisions,
@@ -559,24 +640,29 @@ class Engine:
                 f"revision has {len(tokens)} tokens, limit is {self._limits.max_tokens_per_revision}"
             )
         token_ids, new_tokens = self._intern(tokens)
-        positions: dict[int, list[int]] = {}
-        for position, token_id in enumerate(token_ids):
-            positions.setdefault(token_id, []).append(position)
-        spans = [(token.start, token.end) for token in tokens]
-        frame_blob = encode_frame(
-            positions, spans, len(tokens), block_size=self._frame_block_size
-        )
-        if len(frame_blob) > self._limits.max_frame_bytes:
-            raise ResourceLimitError("frame exceeds max_frame_bytes")
-        frame_sha = sha256_hex(frame_blob)
-        self._install_blob(_frame_path(self.root, frame_sha), frame_blob)
-        source_sha = self._sources.put(source)
-
         state = self._documents.get(document_id)
         if state is None:
             state = {"reference": None, "revision_ids": []}
             self._documents[document_id] = state
         reference = state["reference"]
+        # Compact shared revisions keep only alignment/local postings and the
+        # source; the reference revision always keeps a full positional frame.
+        compact_revision = self._manifest_compact and reference is not None
+        frame_sha = None
+        if not compact_revision:
+            positions: dict[int, list[int]] = {}
+            for position, token_id in enumerate(token_ids):
+                positions.setdefault(token_id, []).append(position)
+            spans = [(token.start, token.end) for token in tokens]
+            frame_blob = encode_frame(
+                positions, spans, len(tokens), block_size=self._frame_block_size
+            )
+            if len(frame_blob) > self._limits.max_frame_bytes:
+                raise ResourceLimitError("frame exceeds max_frame_bytes")
+            frame_sha = sha256_hex(frame_blob)
+            self._install_blob(_frame_path(self.root, frame_sha), frame_blob)
+        source_sha = self._sources.put(source)
+
         shared_sha = None
         if self._shared_mode and reference is not None:
             reference_record = self._records.get((document_id, reference))
@@ -662,9 +748,11 @@ class Engine:
         if self._vocab_dirty:
             self._write_vocab()
         gid = len(self._generations)
+        previous_generation = self._current_generation
+        pending = self._pending
         active = dict(self._generations[self._current_generation]["active"])
         max_seq = self._generations[self._current_generation]["max_seq"]
-        for record in self._pending:
+        for record in pending:
             record["generation"] = gid
             active[record["document_id"]] = record["revision_id"]
             max_seq = max(max_seq, record["seq"])
@@ -684,7 +772,19 @@ class Engine:
         self._generations.append(record)
         self._current_generation = gid
         self._pending = []
-        self._write_manifest()
+        try:
+            self._write_manifest()
+        except Exception:
+            # Publication failed; keep the in-memory writer consistent with the
+            # last committed manifest so a later retry does not invent a gap in
+            # the generation sequence.  Content-addressed blobs are harmless
+            # orphans and remain reusable by the retry.
+            del self._generations[gid:]
+            self._current_generation = previous_generation
+            self._pending = pending
+            for item in pending:
+                item["generation"] = previous_generation
+            raise
         return gid
 
     def _intern(self, tokens: Sequence[tokenizer.Token]) -> tuple[list[int], list[str]]:
@@ -753,6 +853,8 @@ class Engine:
 
     def _frame(self, record: Mapping[str, Any]) -> Frame:
         digest = record["frame_sha256"]
+        if digest is None:
+            raise UnsupportedOperation("compact shared revision has no full positional frame")
         cached = self._frame_cache.get(digest)
         if cached is not None:
             return cached
@@ -766,6 +868,85 @@ class Engine:
             self._frame_cache.pop(next(iter(self._frame_cache)))
         self._frame_cache[digest] = frame
         return frame
+
+    def _local_token_spans(
+        self, record: Mapping[str, Any], shared: SharedIndex
+    ) -> tuple[tuple[int, int], ...]:
+        digest = record["source_sha256"]
+        cached = self._local_span_cache.get(digest)
+        if cached is not None:
+            return cached
+        source = self._sources.get(digest)
+        tokens = tokenizer.tokenize(source)
+        spans = tuple((token.start, token.end) for token in tokens)
+        if len(spans) != shared.rev_len:
+            raise CorruptionError("source tokenization disagrees with the shared revision length")
+        for position, token_id in zip(shared.local_positions, shared.local_token_ids):
+            if token_id >= len(self._vocab_list) or self._vocab_list[token_id] != tokens[position].text:
+                raise CorruptionError("local token identity disagrees with the vocabulary")
+        if len(self._local_span_cache) >= 32:
+            self._local_span_cache.pop(next(iter(self._local_span_cache)))
+        self._local_span_cache[digest] = spans
+        return spans
+
+    def _compact_match_starts(
+        self,
+        record: Mapping[str, Any],
+        token_ids: Sequence[int],
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]],
+    ) -> tuple[tuple[int, ...], SharedIndex, list[int]]:
+        document_id = record["document_id"]
+        state = self._documents[document_id]
+        shared = self._shared(record)
+        reference = self._records[(document_id, state["reference"])]
+        reference_ids = self._token_array(reference)
+        occurrences = self._reference_occurrences(document_id, token_ids, reference_cache)
+        digest = record["shared_sha256"]
+        local_postings = self._shared_postings_cache.get(digest)
+        if local_postings is None:
+            local_postings = shared.local_postings()
+            self._shared_postings_cache[digest] = local_postings
+        anchor_offset = 0
+        anchor_weight = None
+        anchor_occurrences: list[int] = []
+        for offset, token_id in enumerate(token_ids):
+            token_occurrences = self._reference_occurrences(
+                document_id, (token_id,), reference_cache
+            )
+            weight = len(token_occurrences) + len(local_postings.get(token_id, ()))
+            if anchor_weight is None or weight < anchor_weight:
+                anchor_weight = weight
+                anchor_offset = offset
+                anchor_occurrences = token_occurrences
+        starts = shared.match_starts(
+            token_ids,
+            occurrences,
+            reference_ids,
+            anchor_offset,
+            anchor_occurrences,
+            local_postings,
+        )
+        return starts, shared, reference_ids
+
+    def _compact_spans(
+        self,
+        record: Mapping[str, Any],
+        shared: SharedIndex,
+        starts: Sequence[int],
+        phrase_length: int,
+    ) -> tuple[tuple[int, int], ...]:
+        # Token equality does not imply source-byte equality: whitespace,
+        # punctuation or a prior insertion can shift every later byte even when
+        # a copied token region is identical.  Spans are therefore reconstructed
+        # from the revision's verified source bytes, never borrowed from the
+        # reference frame.
+        spans = self._local_token_spans(record, shared)
+        out = []
+        for start in starts:
+            if start < 0 or start + phrase_length > len(spans):
+                raise CorruptionError("compact match start is outside the revision")
+            out.append((spans[start][0], spans[start + phrase_length - 1][1]))
+        return tuple(out)
 
     def _shared(self, record: Mapping[str, Any]) -> SharedIndex:
         digest = record["shared_sha256"]
@@ -929,10 +1110,10 @@ class Engine:
         strategy: str,
         reference_cache: dict[tuple[str, tuple[int, ...]], list[int]],
     ) -> int:
-        if strategy == "positional":
-            return self._count_positional(record, token_ids)[0]
-        if strategy != "shared":
+        if strategy not in ("positional", "shared"):
             raise ValueError(f"unknown count strategy {strategy!r}")
+        if strategy == "positional" and record["frame_sha256"] is not None:
+            return self._count_positional(record, token_ids)[0]
         if not self._shared_mode:
             raise UnsupportedOperation("this store has no shared index")
         document_id = record["document_id"]
@@ -945,7 +1126,34 @@ class Engine:
         reference = self._records[(document_id, state["reference"])]
         reference_ids = self._token_array(reference)
         occurrences = self._reference_occurrences(document_id, token_ids, reference_cache)
-        return shared.count(token_ids, occurrences, reference_ids)
+        digest = record["shared_sha256"]
+        local_postings = self._shared_postings_cache.get(digest)
+        if local_postings is None:
+            local_postings = shared.local_postings()
+            self._shared_postings_cache[digest] = local_postings
+        # Rarest-anchor selection: copied token occurrences plus local postings
+        # bound the candidate volume for each phrase offset.  Ties keep the
+        # earliest offset, which is deterministic.
+        anchor_offset = 0
+        anchor_weight = None
+        anchor_occurrences: list[int] = []
+        for offset, token_id in enumerate(token_ids):
+            token_occurrences = self._reference_occurrences(
+                document_id, (token_id,), reference_cache
+            )
+            weight = len(token_occurrences) + len(local_postings.get(token_id, ()))
+            if anchor_weight is None or weight < anchor_weight:
+                anchor_weight = weight
+                anchor_offset = offset
+                anchor_occurrences = token_occurrences
+        return shared.count_anchor(
+            token_ids,
+            occurrences,
+            reference_ids,
+            anchor_offset,
+            anchor_occurrences,
+            local_postings,
+        )
 
     def count_phrase(
         self,
@@ -1011,10 +1219,18 @@ class Engine:
         tokens, token_ids = self._phrase(phrase)
         matches: list[Match] = []
         total_spans = 0
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]] = {}
         if all(token_id >= 0 for token_id in token_ids):
             for record in self._select(scope, generation):
-                frame = self._frame(record)
-                starts = self._occurrences_from_positions(frame, token_ids)
+                if record["frame_sha256"] is None:
+                    starts, shared, _reference_ids = self._compact_match_starts(
+                        record, token_ids, reference_cache
+                    )
+                    spans = self._compact_spans(record, shared, starts, len(tokens))
+                else:
+                    frame = self._frame(record)
+                    starts = tuple(self._occurrences_from_positions(frame, token_ids))
+                    spans = self._span_tuples(frame, starts, len(tokens))
                 if not starts:
                     continue
                 total_spans += len(starts)
@@ -1027,7 +1243,7 @@ class Engine:
                         document_id=record["document_id"],
                         revision_id=record["revision_id"],
                         count=len(starts),
-                        byte_spans=self._span_tuples(frame, starts, len(tokens)),
+                        byte_spans=spans,
                         source_sha256=record["source_sha256"],
                     )
                 )
@@ -1079,13 +1295,20 @@ class Engine:
         self._require_writable()
         by_key = {(record["document_id"], record["revision_id"]): record for record in selected}
         results = []
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]] = {}
         for entry in entries:
             record = by_key[(entry.document_id, entry.revision_id)]
-            frame = self._frame(record)
-            starts = self._occurrences_from_positions(frame, token_ids)
+            if record["frame_sha256"] is None:
+                starts, shared, _reference_ids = self._compact_match_starts(
+                    record, token_ids, reference_cache
+                )
+                spans = self._compact_spans(record, shared, starts, len(tokens))
+            else:
+                frame = self._frame(record)
+                starts = tuple(self._occurrences_from_positions(frame, token_ids))
+                spans = self._span_tuples(frame, starts, len(tokens))
             if len(starts) != entry.count:
                 raise CorruptionError("count disagrees with span enumeration")
-            spans = self._span_tuples(frame, starts, len(tokens))
             results.append(
                 {
                     "document_id": entry.document_id,
@@ -1171,9 +1394,13 @@ class Engine:
             scope = Scope(scope_info["kind"], generation=generation)
         token_ids = tuple(self._vocab_index.get(token, -1) for token in tokens)
         expected: dict[tuple[str, str], int] = {}
+        reference_cache: dict[tuple[str, tuple[int, ...]], list[int]] = {}
         if all(token_id >= 0 for token_id in token_ids):
             for record in self._select(scope, generation):
-                candidate_count = self._count_positional(record, token_ids)[0]
+                strategy = "shared" if record["frame_sha256"] is None else "positional"
+                candidate_count = self._count_revision(
+                    record, token_ids, strategy, reference_cache
+                )
                 if candidate_count:
                     expected[(record["document_id"], record["revision_id"])] = candidate_count
         seen: set[tuple[str, str]] = set()
@@ -1200,13 +1427,19 @@ class Engine:
                 raise ReceiptVerificationError(
                     f"count mismatch for {key}: receipt says {entry['count']}, scope says {expected[key]}"
                 )
-            frame = self._frame(record)
-            starts = self._occurrences_from_positions(frame, token_ids)
+            if record["frame_sha256"] is None:
+                starts, shared, _reference_ids = self._compact_match_starts(
+                    record, token_ids, reference_cache
+                )
+                spans = self._compact_spans(record, shared, starts, len(tokens))
+            else:
+                frame = self._frame(record)
+                starts = tuple(self._occurrences_from_positions(frame, token_ids))
+                spans = self._span_tuples(frame, starts, len(tokens))
             if len(starts) != entry["count"]:
                 raise ReceiptVerificationError(
                     f"count mismatch for {key}: receipt says {entry['count']}, index says {len(starts)}"
                 )
-            spans = self._span_tuples(frame, starts, len(tokens))
             if digest_spans(spans) != entry["byte_spans_sha256"]:
                 raise ReceiptVerificationError(f"span digest mismatch for {key}")
             self._sources.get(entry["source_sha256"])
@@ -1245,6 +1478,44 @@ class Engine:
             self.verify_receipt(receipt)
         return count
 
+    # ------------------------------------------------------------- source access
+
+    def source_bytes(self, source_sha256: str) -> bytes:
+        """Return the exact source payload, verifying its whole-source digest."""
+        self._require_open()
+        return self._sources.get(source_sha256)
+
+    def source_span(self, source_sha256: str, start: int, end: int) -> bytes:
+        """Reconstruct a byte span.
+
+        For compressed stores this verifies only the frames covering the span;
+        it does not prove the whole-source digest.  Use :meth:`source_bytes`
+        when whole-source authentication is required.
+        """
+        self._require_open()
+        if not isinstance(start, int) or not isinstance(end, int):
+            raise TypeError("span bounds must be ints")
+        return self._sources.get_span(source_sha256, start, end)
+
+    def source_read_stats(self) -> dict[str, int]:
+        self._require_open()
+        return {
+            "last_bytes_read": int(getattr(self._sources, "last_bytes_read", 0)),
+            "last_bytes_decompressed": int(
+                getattr(self._sources, "last_bytes_decompressed", 0)
+            ),
+            "last_frames_read": int(getattr(self._sources, "last_frames_read", 0)),
+            "total_bytes_read": int(getattr(self._sources, "total_bytes_read", 0)),
+            "total_bytes_decompressed": int(
+                getattr(self._sources, "total_bytes_decompressed", 0)
+            ),
+            "total_frames_read": int(getattr(self._sources, "total_frames_read", 0)),
+        }
+
+    def reset_source_read_stats(self) -> None:
+        self._require_open()
+        self._sources.reset_read_stats()
+
     # ------------------------------------------------------------- stats
 
     def _directory_bytes(self, path: Path) -> int:
@@ -1272,6 +1543,7 @@ class Engine:
             for digest in referenced_shared
             if _shared_path(self.root, digest).exists()
         )
+        source_stats = self._sources.stats()
         manifest_bytes = (self.root / MANIFEST).stat().st_size
         snapshot_bytes = self._directory_bytes(self.root / VOCAB_DIR)
         legacy_vocab = self.root / VOCAB
@@ -1288,6 +1560,11 @@ class Engine:
             "vocabulary": vocab_live_bytes,
             "vocab_snapshots": vocabulary_bytes,
             "sources_pack": self._sources.bytes,
+            "source_frames": int(source_stats.get("pack_bytes", 0)),
+            "source_index": int(source_stats.get("index_bytes", 0)),
+            "source_payload": int(source_stats.get("payload_bytes", 0)),
+            "source_compressed_payload": int(source_stats.get("compressed_payload_bytes", 0)),
+            "source_frame_count": int(source_stats.get("frame_count", 0)),
             "frames": frames_bytes,
             "shared": shared_bytes,
             "receipts_log": self._receipt_log.bytes,
@@ -1341,6 +1618,8 @@ class Engine:
         self._closed = True
         self._frame_cache.clear()
         self._shared_cache.clear()
+        self._shared_postings_cache.clear()
+        self._local_span_cache.clear()
         self._token_array_cache.clear()
         if self._lock_handle is not None:
             try:

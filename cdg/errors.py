@@ -58,3 +58,7 @@ class ResourceLimitError(CDGError):
 
 class StorageError(CDGError):
     """The store cannot be opened or written as requested (lock, IO, layout)."""
+
+
+class MissingDependency(CDGError):
+    """An explicitly optional dependency is required for the requested mode."""

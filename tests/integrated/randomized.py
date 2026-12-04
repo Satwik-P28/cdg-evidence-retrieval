@@ -225,7 +225,12 @@ def _history_json(history) -> list[dict[str, str]]:
 
 def _rebuild(history, strategy: str):
     directory = tempfile.TemporaryDirectory(prefix="cdg-witness-")
-    engine = Engine(Path(directory.name) / "engine", write=True, shared_index=strategy == "shared")
+    engine = Engine(
+        Path(directory.name) / "engine",
+        write=True,
+        shared_index=strategy in ("shared", "compact"),
+        compact_shared=strategy == "compact",
+    )
     for document_id, revision_id, source in history:
         engine.add_revision(document_id, revision_id, source)
     engine.commit_generation()
@@ -241,7 +246,9 @@ def _reproduce(history, phrase: str, scope_spec: dict, strategy: str):
             scope = Scope.all_history()
         else:
             scope = Scope.revision_range(scope_spec["start"], scope_spec["end"])
-        result = engine.count_phrase(phrase, scope, strategy=strategy)
+        result = engine.count_phrase(
+            phrase, scope, strategy="shared" if strategy in ("shared", "compact") else "positional"
+        )
         token_map = {}
         for document_id, revision_id, source in history:
             token_map[(document_id, revision_id)] = tuple(
@@ -306,7 +313,11 @@ def engine_comparisons(rng: random.Random, target: int, strategy: str, seed: int
                     break
                 phrase, phrase_tokens = choose_phrase(rng, token_map)
                 scope, selected, scope_spec = choose_scope(rng, history, token_map)
-                result = engine.count_phrase(phrase, scope, strategy=strategy)
+                result = engine.count_phrase(
+                    phrase,
+                    scope,
+                    strategy="shared" if strategy in ("shared", "compact") else "positional",
+                )
                 expected = expected_entries(selected, token_map, phrase_tokens)
                 actual = {
                     (entry.document_id, entry.revision_id): entry.count
@@ -334,7 +345,7 @@ def engine_comparisons(rng: random.Random, target: int, strategy: str, seed: int
                     witnesses.append(str(write_witness(payload, out_dir)))
                     mismatches.append(payload)
                     continue
-                if strategy == "positional":
+                if strategy in ("positional", "shared", "compact"):
                     sources = {
                         (document_id, revision_id): source
                         for document_id, revision_id, source in history
@@ -346,7 +357,7 @@ def engine_comparisons(rng: random.Random, target: int, strategy: str, seed: int
                         if match is None:
                             payload = {
                                 "family": "spans",
-                                "candidate": f"{CANDIDATE}:positional",
+                                "candidate": f"{CANDIDATE}:{strategy}",
                                 "seed": seed,
                                 "generation": result.generation,
                                 "phrase": phrase,
@@ -361,7 +372,7 @@ def engine_comparisons(rng: random.Random, target: int, strategy: str, seed: int
                         if match.count != count or match.byte_spans != spans:
                             payload = {
                                 "family": "spans",
-                                "candidate": f"{CANDIDATE}:positional",
+                                "candidate": f"{CANDIDATE}:{strategy}",
                                 "seed": seed,
                                 "generation": result.generation,
                                 "phrase": phrase,
@@ -453,19 +464,25 @@ def run(
     positional_checked, positional_mismatches, positional_witnesses = engine_comparisons(
         rng, engine_target // 2, "positional", seed, out_dir
     )
+    shared_target = engine_target // 3
+    compact_target = engine_target - positional_checked - shared_target
     shared_checked, shared_mismatches, shared_witnesses = engine_comparisons(
-        rng, engine_target - engine_target // 2, "shared", seed, out_dir
+        rng, shared_target, "shared", seed, out_dir
     )
-    total = kernel_checked + temporal_checked + positional_checked + shared_checked
+    compact_checked, compact_mismatches, compact_witnesses = engine_comparisons(
+        rng, compact_target, "compact", seed, out_dir
+    )
+    total = kernel_checked + temporal_checked + positional_checked + shared_checked + compact_checked
     mismatches = (
         kernel_mismatches
         + temporal_mismatches
         + positional_mismatches
         + shared_mismatches
+        + compact_mismatches
     )
     controls = negative_controls()
     report = {
-        "campaign": "CDG-FB-001",
+        "campaign": "CDG-FB-002",
         "candidate": CANDIDATE,
         "seed": seed,
         "requested_comparisons": comparisons,
@@ -474,10 +491,11 @@ def run(
             "temporal": temporal_checked,
             "engine_positional": positional_checked,
             "engine_shared": shared_checked,
+            "engine_compact": compact_checked,
         },
         "total_comparisons": total,
         "mismatches": mismatches,
-        "witnesses": positional_witnesses + shared_witnesses,
+        "witnesses": positional_witnesses + shared_witnesses + compact_witnesses,
         "negative_controls": controls,
         "negative_controls_all_detected": all(value["detected"] for value in controls.values()),
         "seconds": round(time.time() - started, 3),

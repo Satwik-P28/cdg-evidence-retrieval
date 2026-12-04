@@ -122,7 +122,11 @@ def validate_structure(receipt: Mapping[str, Any]) -> None:
         _require(isinstance(entry["count"], int) and not isinstance(entry["count"], bool) and entry["count"] >= 0, "bad count")
         _require(isinstance(entry["byte_spans_sha256"], str) and bool(_HEX.match(entry["byte_spans_sha256"])), "bad span digest")
         _require(isinstance(entry["source_sha256"], str) and bool(_HEX.match(entry["source_sha256"])), "bad source digest")
-        _require(isinstance(entry["frame_sha256"], str) and bool(_HEX.match(entry["frame_sha256"])), "bad frame digest")
+        _require(
+            entry["frame_sha256"] is None
+            or (isinstance(entry["frame_sha256"], str) and bool(_HEX.match(entry["frame_sha256"]))),
+            "bad frame digest",
+        )
         key = (entry["document_id"], entry["revision_id"])
         _require(key not in keys, "duplicate result revision")
         keys.add(key)

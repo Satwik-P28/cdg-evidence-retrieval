@@ -113,6 +113,33 @@ class GapCursor:
         if r.i != len(body):
             raise ValueError("trailing bytes")
 
+    def starts(self, phrase):
+        """Exact start positions per version (used for span reconstruction)."""
+        out = [[] for _ in self.lengths]
+        if not phrase:
+            return out
+        maps = [self.post.get(t, {}) for t in phrase]
+        if any(not m for m in maps):
+            return out
+        if len(maps) == 1:
+            for v, p in maps[0].items():
+                out[v] = list(p)
+            return out
+        for v in min(maps, key=len):
+            if any(v not in m for m in maps):
+                continue
+            lists = [m[v] for m in maps]
+            j = min(range(len(lists)), key=lambda k: len(lists[k]))
+            rest = [(k - j, p) for k, p in enumerate(lists) if k != j]
+            for x in lists[j]:
+                for d, p in rest:
+                    i = bisect_left(p, x + d)
+                    if i == len(p) or p[i] != x + d:
+                        break
+                else:
+                    out[v].append(x - j)
+        return out
+
     def counts(self, phrase):
         out = [0] * len(self.lengths)
         if not phrase:

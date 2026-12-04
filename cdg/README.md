@@ -1,54 +1,80 @@
 # cdg — exact temporal retrieval (experimental)
 
-Standard-library-only engine for exact phrase counts and source-byte spans over versioned
-documents. Active-set and all-history scopes are separate, generations are immutable, and every
-match can be turned into a hash-chained receipt that is verified against the stored source bytes.
+Standard-library engine for exact phrase counts and source-byte spans over versioned documents.
+Active-set and all-history scopes are separate, generations are immutable, and every match can be
+turned into a hash-chained receipt that is verified against the stored source bytes.
 
-This is research code, not a production database. See
-`research/campaigns/freebuff-cdg-001/results.md` for the measured limits: exact counts and spans,
-but slower than a native FTS5 or gap-cursor baseline on the tested corpus.
+This is research code, not a production database.  CDG-FB-002 adds query-capable compressed source
+storage, feature-equivalent FTS5/gap arms, and a persisted compact shared-reference mode.  See
+`research/campaigns/freebuff-cdg-002/results.md` for measured trade-offs; the engine still does not
+claim superiority where the paired measurements do not support it.
 
 ## Install / run
-
-From the repository root, without installing:
 
 ```bash
 PYTHONPATH=. python3 -m cdg --help
 PYTHONPATH=. python3 -m cdg demo --root /tmp/cdg-demo
 ```
 
-Or install the package into a virtual environment:
+Compressed source modes require the optional `zstandard` package.  Without it, opening a compressed
+store raises `MissingDependency`; raw mode has no optional dependency.
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install .
-.venv/bin/cdg --help
+python3 -m pip install zstandard==0.25.0
 ```
 
 ## Commands
 
 ```bash
-python -m cdg build   --root DIR [--fixture fixtures/demo.jsonl] [--shared-index]
-python -m cdg query   --root DIR --phrase "cursor gap" --scope active|all|range \
+python -m cdg build   --root DIR [--fixture FILE] \
+                      [--shared-index] [--compact-shared] \
+                      [--source-mode raw|whole|fixed|cdc] [--source-frame-size N]
+python -m cdg query   --root DIR --phrase "cursor gap" --scope active|all-history|range \
                       [--generation N] [--start N --end N] [--strategy positional|shared] [--receipt]
 python -m cdg matches --root DIR --phrase "..." --scope active
-python -m cdg verify  --root DIR [--receipt FILE | --chain]
+python -m cdg verify  --root DIR [--receipt ID | --all]
 python -m cdg stats   --root DIR
 python -m cdg demo    --root DIR
 ```
 
-`build` imports a JSONL fixture of `{"document_id", "revision_id", "source"}` records, where
-`source` is the document text as a JSON string, and commits one generation. `query` prints exact counts per matching revision; `matches` prints
-`(document, revision, token_start, byte_start, byte_end)` rows; `verify` checks a receipt's source
-digest and chain link.
+`build` imports JSONL `{"document_id", "revision_id", "source"}` records and commits one
+generation.  `matches` prints exact source-byte spans.  `verify` checks a receipt's chain link,
+pinned generation, counts, spans and source digests.
+
+## Storage modes
+
+- `raw`: the original append-only content-addressed source pack.
+- `whole`: one independently compressed Zstandard frame per source.  A span read decompresses the
+  whole source.
+- `fixed`: independently compressed fixed-size frames (`--source-frame-size`, default 4096).
+- `cdc`: gear-hash content-defined frames with a target size, so shifted revisions share unchanged
+  frames across revisions.  Cross-revision deduplication is by frame digest.
+
+Every frame carries a compressed-payload digest and a raw-byte digest.  `source_bytes()` verifies
+the whole-source digest; `source_span()` verifies only the frames it touches and does not claim
+whole-source authentication from a partial read.  Index records are checksummed, and committed
+missing frames are rejected on open.
+
+## Shared-reference modes
+
+- `shared_index=True` keeps every full positional frame **and** adds alignment/local-correction
+  indexes.  It is additive, not a compression mode.
+- `shared_index=True, compact_shared=True` removes full frames for non-reference revisions.  Counts
+  and matches are computed from the reference frame, alignment, local postings and the verified
+  revision source; source spans are reconstructed from the revision's own bytes (token equality
+  does not imply byte equality).
+- `strategy="shared"` is exact and verified against the positional strategy and the oracle.  The
+  compact representation is slower than positional retrieval but much smaller.
 
 ## Guarantees and limits
 
-- Exact overlapping phrase occurrences; tokenizer version `cdg-word-v1` (NFKC + casefold,
-  alphanumeric runs) with byte spans into the original UTF-8 source.
-- Single writer per engine directory (`fcntl.flock`); readers pin a generation and never observe a
-  partially written one.
-- `shared_index=True` stores shared-reference corrections **in addition to** full frames; it is not
-  a compression mode, and counts on that store can use `strategy="shared"`. `find_matches` reads
-  the persisted frames, so it returns the same byte spans in either mode.
-- No ranked retrieval, no BM25, no distributed operation.
+- Exact overlapping phrase occurrences with tokenizer `cdg-word-v1` (NFKC + casefold, alphanumeric
+  runs) and byte spans into the original UTF-8 source.
+- Single writer per engine directory (`fcntl.flock`); non-POSIX writable environments are refused
+  rather than allowed to race.  Readers pin a generation.
+- Vocabulary snapshots are immutable and content-addressed; a killed commit cannot make the last
+  committed generation reference a newer vocabulary.
+- Interrupted trailing source/index records are ignored by readers and truncated by the next writer;
+  committed missing sources are fatal corruption.
+- No ranked retrieval, no BM25, no distributed operation, no claim of power-loss durability beyond
+  the documented fsync/replace ordering.

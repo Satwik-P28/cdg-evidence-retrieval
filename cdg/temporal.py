@@ -52,7 +52,7 @@ import difflib
 import hashlib
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
+from typing import Iterable, Mapping, Sequence
 
 from .errors import CorruptionError, InvalidQuery, SchemaError
 from .kernels import EndpointRow, get_kernel
@@ -265,6 +265,143 @@ class SharedIndex:
         if index >= len(self.local_positions) or self.local_positions[index] != position:
             raise CorruptionError(f"position {position} is covered by neither part")
         return self.local_token_ids[index]
+
+    def local_postings(self) -> dict[int, tuple[int, ...]]:
+        """Token-id -> local positions, excluding every copied equal region."""
+        postings: dict[int, list[int]] = {}
+        for position, token_id in zip(self.local_positions, self.local_token_ids):
+            postings.setdefault(token_id, []).append(position)
+        return {token_id: tuple(values) for token_id, values in postings.items()}
+
+    def fully_copied(self, start: int, phrase_length: int) -> bool:
+        index = bisect_right(self.alignment._rev_starts, start) - 1
+        if index < 0:
+            return False
+        region = self.alignment.regions[index]
+        return start >= region.rev_start and start + phrase_length <= region.rev_end
+
+    def match_starts(
+        self,
+        phrase_token_ids: Sequence[int],
+        reference_occurrences: Sequence[int],
+        reference_token_ids: Sequence[int],
+        anchor_offset: int,
+        anchor_occurrences: Sequence[int],
+        local_postings: Mapping[int, Sequence[int]],
+    ) -> tuple[int, ...]:
+        """All exact revision start positions, copied and non-copied.
+
+        Unlike :meth:`count_anchor`, this includes starts fully inside copied
+        regions by translating each restricted reference occurrence.
+        """
+        m = len(phrase_token_ids)
+        if m == 0:
+            raise InvalidQuery("empty phrase has no defined occurrence count")
+        if m > self.rev_len or not (0 <= anchor_offset < m):
+            return ()
+        starts: set[int] = set()
+        for region in self.alignment.regions:
+            if region.length < m:
+                continue
+            low = bisect_left(reference_occurrences, region.ref_start)
+            high = bisect_right(reference_occurrences, region.ref_end - m)
+            for position in reference_occurrences[low:high]:
+                starts.add(region.rev_start + (position - region.ref_start))
+        last_valid = self.rev_len - m
+        anchor_token = phrase_token_ids[anchor_offset]
+        for position in local_postings.get(anchor_token, ()):
+            start = position - anchor_offset
+            if 0 <= start <= last_valid and not self.fully_copied(start, m):
+                starts.add(start)
+        for reference_position in anchor_occurrences:
+            index = bisect_right(self.alignment._ref_starts, reference_position) - 1
+            if index < 0:
+                continue
+            region = self.alignment.regions[index]
+            if reference_position >= region.ref_end:
+                continue
+            start = region.rev_start + (reference_position - region.ref_start) - anchor_offset
+            if 0 <= start <= last_valid and not self.fully_copied(start, m):
+                starts.add(start)
+        verified = []
+        for start in starts:
+            for offset in range(m):
+                if self.token_id_at(start + offset, reference_token_ids) != phrase_token_ids[offset]:
+                    break
+            else:
+                verified.append(start)
+        return tuple(sorted(verified))
+
+    def count_anchor(
+        self,
+        phrase_token_ids: Sequence[int],
+        reference_occurrences: Sequence[int],
+        reference_token_ids: Sequence[int],
+        anchor_offset: int,
+        anchor_occurrences: Sequence[int],
+        local_postings: Mapping[int, Sequence[int]],
+        kernel_name: str = "hybrid",
+    ) -> int:
+        """Exact count using one anchor token's postings for candidate starts.
+
+        Completeness: a matching start that is not fully inside one equal run
+        has a token at ``anchor_offset``.  That token occurrence is either a
+        stored local position or a copied reference occurrence, and both are
+        translated to a candidate start below.  Verification of the complete
+        window then decides membership.  Fully copied windows are counted by
+        the endpoint row and are deliberately excluded from the candidate set.
+        """
+        m = len(phrase_token_ids)
+        if m == 0:
+            raise InvalidQuery("empty phrase has no defined occurrence count")
+        if m > self.rev_len or not (0 <= anchor_offset < m):
+            return 0
+        row = self.alignment.endpoints_for(m)
+        copied = 0
+        if row.endpoints and reference_occurrences:
+            kernel = get_kernel(kernel_name)
+            prepared = kernel.prepare(row)
+            for region in self.alignment.regions:
+                if region.length < m:
+                    continue
+                low = bisect_left(reference_occurrences, region.ref_start)
+                high = bisect_right(reference_occurrences, region.ref_end - m)
+                if high > low:
+                    copied += kernel.count(
+                        prepared, _Window(reference_occurrences, low, high)
+                    )
+        last_valid = self.rev_len - m
+        candidates: set[int] = set()
+        anchor_token = phrase_token_ids[anchor_offset]
+        for position in local_postings.get(anchor_token, ()):
+            start = position - anchor_offset
+            if 0 <= start <= last_valid and not self.fully_copied(start, m):
+                candidates.add(start)
+        # Translate each copied anchor occurrence back to revision coordinates.
+        regions = self.alignment.regions
+        rev_starts = self.alignment._rev_starts
+        for reference_position in anchor_occurrences:
+            index = bisect_right(self.alignment._ref_starts, reference_position) - 1
+            if index < 0:
+                continue
+            region = regions[index]
+            if reference_position >= region.ref_end:
+                continue
+            revision_position = region.rev_start + (reference_position - region.ref_start)
+            start = revision_position - anchor_offset
+            if 0 <= start <= last_valid and not self.fully_copied(start, m):
+                candidates.add(start)
+        total = copied
+        tokens = tuple(phrase_token_ids)
+        for start in candidates:
+            if self.token_id_at(start, reference_token_ids) != tokens[0]:
+                continue
+            for offset in range(1, m):
+                if self.token_id_at(start + offset, reference_token_ids) != tokens[offset]:
+                    break
+            else:
+                total += 1
+        return total
 
     def count(
         self,
