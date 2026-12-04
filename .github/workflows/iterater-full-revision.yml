@@ -1,0 +1,47 @@
+name: CDG full IteraTeR revision pair development
+on:
+  push:
+    branches: [research/iterater-full-revision-20261204]
+    paths:
+      - 'experiments/iterater-full-revision/**'
+      - '.github/workflows/iterater-full-revision.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iterater-pair-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Acquire pinned public training split
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          curl --fail --location --proto '=https' --proto-redir '=https' --connect-timeout 25 --max-time 600 --retry 2 --max-filesize 150000000 --silent --show-error 'https://huggingface.co/datasets/wanyu/IteraTeR_full_doc/resolve/792d5310cc82446cccfd3cd8953893b831538976/train.json' -o /tmp/iterater-train.json
+          echo 'd2747e6c5c9cbdc0e577925c18c9763c18ec12fbf2ad2391260d916df4817b35  /tmp/iterater-train.json' | sha256sum -c -
+          stat -c%s /tmp/iterater-train.json > evidence/source-size.txt
+      - name: Measure all valid pairs with exact byte oracle
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: zstandard==0.25.0
+          /usr/bin/time -v -o evidence/resources.txt python experiments/iterater-full-revision/bench.py --source /tmp/iterater-train.json --out evidence
+          rm /tmp/iterater-train.json
+          (cd evidence && sha256sum * > /tmp/iterater-sums && mv /tmp/iterater-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: iterater-measured-pair-costs
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
