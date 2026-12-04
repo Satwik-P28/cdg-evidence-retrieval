@@ -72,10 +72,24 @@ def fit(rs,lam):
     for i in range(5):a[i][i]+=1.
     return solve(a,b)
 def pick(w,r):return int(sum(x*y for x,y in zip(w,features(r)))<0)
-def report(rs,lam,w):
+def bucket(r):
+    return (r["before_bytes"].bit_length(),r["after_bytes"].bit_length())
+def fit_table(rs,lam):
+    # Sum actual conditional costs by length bucket. Shrink sparse cells to
+    # the fixed globally best action, with no evaluation data used.
+    cells=defaultdict(lambda:[0.,0.,0])
+    total=[0.,0.]
+    for r in rs:
+        s,d=costs(r,lam);v=cells[bucket(r)]
+        v[0]+=s;v[1]+=d;v[2]+=1;total[0]+=s;total[1]+=d
+    default=int(total[1]<total[0])
+    table={k:int(v[1]<v[0]) for k,v in cells.items() if v[2]>=32}
+    return table,default
+def report(rs,lam,w,table,default):
     arms={"snapshot":lambda r:0,"delta":lambda r:1,"ridge":lambda r:pick(w,r)}
     # Cheap heuristic uses only input lengths, fixed before evaluation.
     arms["length_rule"]=lambda r:int(0.5*r["before_bytes"]<=r["after_bytes"]<=2*r["before_bytes"])
+    arms["table"]=lambda r:table.get((r["before_bytes"].bit_length(),r["after_bytes"].bit_length()),default)
     cs=[costs(r,lam) for r in rs];oracle=sum(min(c) for c in cs)
     out={}
     for name,fn in arms.items():
@@ -91,14 +105,17 @@ def main():
     rows=load(a.labels);(train,valid,test),groups=split(rows)
     result={"schema":"cdg-conditional-cost-selector-v1","labels_sha256":PIN,"rows":len(rows),"components":groups,
             "split_sizes":list(map(len,(train,valid,test))),"models":[],
-            "limitations":["development split of already exposed corpus, not sealed confirmation",
+            "limitations":["development split of already exposed corpus; lookup table added after ridge evaluation; no sealed confirmation",
             "conditional cost assumes predecessor available; no full archive or retrieval cost",
             "measured label timings and selector timing from different jobs; overhead sensitivity only",
             "byte lengths only; no compression trial features; no claim of learned superiority unless measured"]}
     for lam in LAMBDAS:
         t=perf_counter_ns();w=fit(train,lam);fit_ns=perf_counter_ns()-t
+        t=perf_counter_ns();table,default=fit_table(train,lam);table_fit_ns=perf_counter_ns()-t
         result["models"].append({"lambda_bytes_per_ns":lam,"coefficients":w,"fit_ns":fit_ns,
-                                 "validation":report(valid,lam,w),"evaluation":report(test,lam,w)})
+                                 "table_fit_ns":table_fit_ns,"table_default":default,
+                                 "table":[[a,b,k] for (a,b),k in sorted(table.items())],
+                                 "validation":report(valid,lam,w,table,default),"evaluation":report(test,lam,w,table,default)})
     a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
     print(json.dumps(result,sort_keys=True))
 if __name__=="__main__":main()
