@@ -1,0 +1,182 @@
+{
+  "actual": [
+    [
+      [
+        "doc0",
+        "r0"
+      ],
+      2
+    ],
+    [
+      [
+        "doc0",
+        "r1"
+      ],
+      2
+    ],
+    [
+      [
+        "doc0",
+        "r2"
+      ],
+      3
+    ],
+    [
+      [
+        "doc1",
+        "r0"
+      ],
+      1
+    ],
+    [
+      [
+        "doc1",
+        "r1"
+      ],
+      1
+    ],
+    [
+      [
+        "doc2",
+        "r0"
+      ],
+      2
+    ],
+    [
+      [
+        "doc2",
+        "r1"
+      ],
+      3
+    ],
+    [
+      [
+        "doc2",
+        "r2"
+      ],
+      2
+    ]
+  ],
+  "actual_total": 16,
+  "candidate": "cdg-engine/0.1.0:shared",
+  "expected": [
+    [
+      [
+        "doc0",
+        "r0"
+      ],
+      2
+    ],
+    [
+      [
+        "doc0",
+        "r1"
+      ],
+      3
+    ],
+    [
+      [
+        "doc0",
+        "r2"
+      ],
+      4
+    ],
+    [
+      [
+        "doc1",
+        "r0"
+      ],
+      1
+    ],
+    [
+      [
+        "doc1",
+        "r1"
+      ],
+      1
+    ],
+    [
+      [
+        "doc2",
+        "r0"
+      ],
+      2
+    ],
+    [
+      [
+        "doc2",
+        "r1"
+      ],
+      4
+    ],
+    [
+      [
+        "doc2",
+        "r2"
+      ],
+      3
+    ]
+  ],
+  "expected_total": 20,
+  "family": "engine",
+  "generation": 1,
+  "history": [
+    {
+      "document_id": "doc0",
+      "revision_id": "r0",
+      "source": "a b b b a a a b b a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r1",
+      "source": "a b b b a a a b b a a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r2",
+      "source": "a b b b a a a a b a a"
+    },
+    {
+      "document_id": "doc1",
+      "revision_id": "r0",
+      "source": "b a a b a"
+    },
+    {
+      "document_id": "doc1",
+      "revision_id": "r1",
+      "source": "b a a b a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r0",
+      "source": "a a b b b a a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r1",
+      "source": "a a b b b a a a a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r2",
+      "source": "a a b b b a a a"
+    }
+  ],
+  "minimized_history": [
+    {
+      "document_id": "doc0",
+      "revision_id": "r0",
+      "source": "a b b b a a a b b a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r1",
+      "source": "a b b b a a a b b a a"
+    }
+  ],
+  "phrase": "a a",
+  "scope": {
+    "kind": "all_history"
+  },
+  "seed": 7
+}

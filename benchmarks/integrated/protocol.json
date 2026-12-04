@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "campaign": "CDG-FB-001",
+  "status": "Preregistered before any comparative measurement; the file is updated with timestamped amendments for every post-measurement change, listed at the end.",
+  "frozen_at": "2026-12-03",
+  "scope": "Development-tier comparison of exact active-set phrase counting and complete durable storage. Not a claim of novelty or independent confirmation.",
+  "hypotheses": {
+    "H1": "On redundant versioned document histories, a shared-reference positional index stores fewer durable bytes than a full positional index while returning identical counts.",
+    "H2": "Prepared endpoint counting is faster than a per-endpoint binary-search scan on endpoint rows derived from real alignments once preparation cost is charged.",
+    "H3": "No single kernel dominates all cardinality regimes; deterministic dispatch can be near the per-instance minimum without running competing kernels.",
+    "H4_null": "The shared-reference structure does not reduce complete durable bytes on adversarial histories with no reusable structure."
+  },
+  "workloads": {
+    "real_git": "Histories of documentation files from this repository at pinned commits (development only, exposed).",
+    "bips": "Four Bitcoin Improvement Proposals from bitcoin/bips at a pinned commit, last 8 commits per file (external development family, not used for tuning).",
+    "synthetic_append": "Append-heavy synthetic histories.",
+    "synthetic_replace": "Replacement-heavy synthetic histories.",
+    "synthetic_adversarial": "Independent random revisions with no reusable structure."
+  },
+  "arms": {
+    "cdg_positional": "cdg.Engine, full positional frames, manifest, content-addressed sources",
+    "cdg_shared": "cdg.Engine with shared-reference corrections plus full frames for every revision (additive)",
+    "cdg_checkpoint": "cdg.Engine positional frames encoded with 32-position block checkpoints",
+    "cdg_shared_compact": "Representation-level shared index: one reference frame plus alignment/local-token corrections per revision; exact counts only, no spans",
+    "plain_positional": "SQLite full positional table with sources and a composite index",
+    "fts5_native": "Contentless SQLite FTS5 detail=full with xInstCount auxiliary function plus a sources table",
+    "r300_gap": "Pinned R300 positional gap cursor plus a digest manifest and raw source pack",
+    "git_pack": "One git repository per corpus, repacked, sources retrieved with git cat-file",
+    "zstd_archive": "One whole-document compressed file per revision plus a digest manifest",
+    "brute": "Raw source pack, tokenize and scan per query"
+  },
+  "query_generation": {
+    "lengths": [1, 2, 3, 4, 8],
+    "per_length_per_document": 3,
+    "absent_phrase": "absenttoken9347",
+    "seed": 20261203,
+    "selection": "Queries are partitioned odd/even by a fixed sort; odd is validation, even is confirmation. Arm selection uses validation only."
+  },
+  "primary_endpoint": "Paired median of per-block total query-latency ratios (strongest equivalent baseline / candidate), 9 paired blocks per runner, arms in randomized order within each block.",
+  "component_endpoint": "Kernel micro-benchmark: paired median ratio including prepare cost; at least 1.10x and at least 8/9 wins for the Gate B screen.",
+  "storage_endpoint": "Ratio of complete durable bytes (all components, including sources and manifests) on the same corpus and retention policy.",
+  "secondary_endpoints": [
+    "Initial construction seconds",
+    "Incremental update seconds for one appended revision",
+    "Peak resident set size of the build process",
+    "p50/p95/p99 per-query latency",
+    "Logical compressed bytes read (not physical device I/O)"
+  ],
+  "analysis": {
+    "paired_ratios": "baseline_ns / candidate_ns per block",
+    "interval": "95% percentile bootstrap of the median ratio, 10000 resamples, seed 20261203",
+    "wins": "number of blocks with ratio > 1",
+    "unfavorable": "every ratio <= 1 is reported, not dropped",
+    "multiplicity": "no correction is claimed for exploratory secondary endpoints"
+  },
+  "integrity_controls": [
+    "Every timed answer is compared with cdg.oracle before it is recorded; a mismatch invalidates the run.",
+    "Every timed answer is compared with the independent oracle per query; an incompatible baseline tokenization shows up as a mismatch and invalidates the run rather than being replaced.",
+    "The FTS5 arm refuses to run without the native xInstCount extension; highlight() is never used as an occurrence oracle.",
+    "No frozen holdout, submitted manuscript artifact or scheduled workflow is modified."
+  ],
+  "limits": {
+    "max_document_bytes": 65536,
+    "max_revisions_per_corpus": 40,
+    "default_repeats": 9,
+    "tiers": ["smoke", "development"]
+  },
+  "amendments": [
+    {
+      "seq": 1,
+      "date": "2026-12-03",
+      "change": "Added the cdg_shared_compact arm (exact counts, no span service) after the first pruned integrated measurement showed that the engine's shared mode is additive in storage. Classified exploratory. No endpoint, workload, analysis rule or acceptance threshold changed."
+    },
+    {
+      "seq": 2,
+      "date": "2026-12-03",
+      "change": "Bootstrap resamples raised from 2000 to 10000 to match the campaign protocol; both analysers now use the preregistered odd=validation / even=confirmation split (the initial code had even=validation). Intervals were recomputed from the stored raw observations; no selection rule, endpoint or gate changed."
+    },
+    {
+      "seq": 3,
+      "date": "2026-12-03",
+      "change": "Kernel prepare_and_count now charges Alignment.endpoints_for per real instance (the engine's per-query row construction), not just kernel.prepare on a prebuilt row. Kernel screens were re-executed; the count_only regime is unchanged."
+    },
+    {
+      "seq": 4,
+      "date": "2026-12-03",
+      "change": "The three primary runner screens ran under the system interpreter without zstandard (PEP 668); their archive arm is an LZMA fallback labeled substituted/blocked. A separate venv run with zstandard==0.25.0 measured genuine Zstandard."
+    },
+    {
+      "seq": 5,
+      "date": "2026-12-03",
+      "change": "Post-audit P3 addition: Engine accepts a persisted frame_block_size, and a cdg_checkpoint arm (32-position checkpoints) was added. It is a query-capable positional variant; screens were rerun for all arms. A storage-only storage_variants.py measurement reports checkpoint sizes for 0/16/32/64/128 and a compressed-source projection clearly labeled non-query-capable."
+    },
+    {
+      "seq": 6,
+      "date": "2026-12-03",
+      "change": "Added the external bips development family after the primary screens. Same arms, seeds and endpoints; the family was not used to choose arms, thresholds or queries. On it the strongest equivalent baseline is FTS5 and CDG is 1.15-1.17x faster but 15.3% larger, so the winner is corpus-dependent and the strict Gate C targets still fail."
+    }
+  ],
+  "known_limitations": [
+    "All runners execute on one 2-vCPU host; three sequential runner invocations are not independent machines.",
+    "The OS page cache cannot be flushed without privileges; query measurements are process-warm, not verified page-cache-cold.",
+    "Git, zstd and brute arms retokenize sources per query, so their latency includes reconstruction; that is a documented feature difference, not a like-for-like engine.",
+    "The real corpus is exposed development data from this repository, not a fresh confirmation cohort.",
+    "Storage for SQLite arms includes WAL and shared-memory sidecars after a truncating checkpoint; for other arms it includes their equivalent manifests."
+  ]
+}

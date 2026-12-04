@@ -1,0 +1,115 @@
+{
+  "campaign": "CDG-FB-003",
+  "cohort": "/workspace/chats/6f1f2d6c0382beb73a39b972/research/campaigns/freebuff-cdg-003/cohort.json",
+  "families": {
+    "bips": {
+      "build_ms": {
+        "cdg": 544.199147,
+        "fts5": 456.843573,
+        "gap": 2103.816252
+      },
+      "codec": "zstd_varint",
+      "corpus": {
+        "active": 4,
+        "queries": 60,
+        "revisions": 32,
+        "tokens": 110808
+      },
+      "family": "bips",
+      "fastest": "cdg",
+      "storage": {
+        "cdg": {
+          "components": {
+            "frames": 416728,
+            "lock": 0,
+            "manifest": 13613,
+            "orphan_frames": 0,
+            "orphan_shared": 0,
+            "receipts_log": 0,
+            "shared": 0,
+            "source_compressed_payload": 101157,
+            "source_frame_count": 50,
+            "source_frames": 104614,
+            "source_index": 16671,
+            "source_payload": 694425,
+            "sources_pack": 121285,
+            "vocab_snapshots": 15980,
+            "vocabulary": 15938
+          },
+          "durable_bytes": 567606,
+          "historical": true,
+          "receipts": true,
+          "serialized_index_bytes": 432666,
+          "serves_spans": true
+        },
+        "fts5": {
+          "components": {
+            "sources": 121321,
+            "spans_sqlite": 159769,
+            "sqlite": 307200
+          },
+          "durable_bytes": 588290,
+          "historical": false,
+          "receipts": false,
+          "serialized_index_bytes": 466969,
+          "serves_spans": true
+        },
+        "gap": {
+          "components": {
+            "gap_bodies": 244941,
+            "manifest": 5661,
+            "sources": 121321,
+            "spans_sqlite": 159769
+          },
+          "durable_bytes": 531692,
+          "historical": false,
+          "receipts": false,
+          "serialized_index_bytes": 404710,
+          "serves_spans": true
+        }
+      },
+      "timings": {
+        "cdg": {
+          "block_totals_ms": [
+            1.3138999999999996,
+            1.1571109999999993,
+            1.146009,
+            1.121592,
+            1.1216169999999999
+          ],
+          "mean_ms": 0.019534096666666667,
+          "p50_ms": 0.018312500000000002,
+          "speedup_vs_fastest": 1.0
+        },
+        "fts5": {
+          "block_totals_ms": [
+            1.5722129999999996,
+            2.506028000000001,
+            1.4238700000000002,
+            1.3464479999999999,
+            1.3501060000000003
+          ],
+          "mean_ms": 0.027328883333333335,
+          "p50_ms": 0.0208125,
+          "speedup_vs_fastest": 0.8798798798798799
+        },
+        "gap": {
+          "block_totals_ms": [
+            2.229735,
+            1.9591280000000006,
+            1.8410689999999994,
+            1.819953,
+            1.8163810000000002
+          ],
+          "mean_ms": 0.03222088666666667,
+          "p50_ms": 0.029060000000000002,
+          "speedup_vs_fastest": 0.6301617343427391
+        }
+      },
+      "validation": {
+        "checked": 180,
+        "failures": []
+      }
+    }
+  }
+}

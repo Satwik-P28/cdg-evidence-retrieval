@@ -1,0 +1,94 @@
+{
+  "campaign": "CDG-FB-003",
+  "cohort": "/workspace/chats/6f1f2d6c0382beb73a39b972/research/campaigns/freebuff-cdg-003/cohort.json",
+  "families": {
+    "bips": {
+      "build_ms": {
+        "cdg": 495.522769,
+        "fts5": 414.493388,
+        "gap": 583.019121
+      },
+      "codec": "bitpacked",
+      "corpus": {
+        "active": 4,
+        "queries": 60,
+        "revisions": 32,
+        "tokens": 110808
+      },
+      "family": "bips",
+      "fastest": "cdg",
+      "storage": {
+        "cdg": {
+          "components": {
+            "frames": 416728,
+            "lock": 0,
+            "manifest": 13613,
+            "orphan_frames": 0,
+            "orphan_shared": 0,
+            "receipts_log": 0,
+            "shared": 0,
+            "source_compressed_payload": 101157,
+            "source_frame_count": 50,
+            "source_frames": 104614,
+            "source_index": 16671,
+            "source_payload": 694425,
+            "sources_pack": 121285,
+            "vocab_snapshots": 15980,
+            "vocabulary": 15938
+          },
+          "durable_bytes": 567606,
+          "historical": true,
+          "receipts": true,
+          "serialized_index_bytes": 432666,
+          "serves_spans": true
+        },
+        "fts5": {
+          "components": {
+            "sources": 121321,
+            "spans_sqlite": 229399,
+            "sqlite": 307200
+          },
+          "durable_bytes": 657920,
+          "historical": false,
+          "receipts": false,
+          "serialized_index_bytes": 536599,
+          "serves_spans": true
+        },
+        "gap": {
+          "components": {
+            "gap_bodies": 244941,
+            "manifest": 5661,
+            "sources": 121321,
+            "spans_sqlite": 229399
+          },
+          "durable_bytes": 601322,
+          "historical": false,
+          "receipts": false,
+          "serialized_index_bytes": 474340,
+          "serves_spans": true
+        }
+      },
+      "timings": {
+        "cdg": {
+          "mean_ms": 0.020751644444444443,
+          "p50_ms": 0.0186625,
+          "speedup_vs_fastest": 1.0
+        },
+        "fts5": {
+          "mean_ms": 0.023691683333333335,
+          "p50_ms": 0.019415500000000002,
+          "speedup_vs_fastest": 0.9612165537843473
+        },
+        "gap": {
+          "mean_ms": 0.037058183333333335,
+          "p50_ms": 0.032716999999999996,
+          "speedup_vs_fastest": 0.5704221047162026
+        }
+      },
+      "validation": {
+        "checked": 180,
+        "failures": []
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "campaign": "CDG-FB-002",
+  "continuation_of": "CDG-FB-001",
+  "status": "development measurements complete; no independent confirmation cohort",
+  "base_commit": "77e42b584f76f74f306b8eee3ac4a237e8181463",
+  "branch": "freebuff/6f1f2d6c0382beb73a39b972",
+  "frozen_at": "2026-12-03",
+  "questions": [
+    "Can a query-capable compressed source format reduce complete CDG durable bytes by at least 30% without changing exact counts, matches, spans, receipts or historical queries?",
+    "Can native FTS5 and the R300 gap cursor be given the same source archive and persisted span mapping, so the comparison no longer confounds indexing with archive cost?",
+    "Can the compact shared-reference representation become a real persisted engine mode that serves spans, reopens and verifies receipts, and can its 35-50x latency penalty be reduced?",
+    "Does the resulting engine beat the strongest equivalent baseline on speed and storage, or only on a Pareto frontier?"
+  ],
+  "preserved_prior_results": {
+    "tests": 115,
+    "differential_comparisons": 100000,
+    "differential_mismatches": 0,
+    "real_git": {
+      "cdg_positional_bytes": 614167,
+      "r300_gap_bytes": 513706,
+      "fts5_bytes": 552960,
+      "compact_shared_bytes_projection": 438631,
+      "cdg_vs_gap_latency_ratio": 0.74
+    },
+    "bips": {
+      "cdg_vs_fts5_speedup": "1.15-1.17",
+      "cdg_storage_over_fts5": 0.153
+    },
+    "hosted_ci_executed": false
+  },
+  "correctness_requirements": [
+    "every previous regression test remains active unless its asserted semantics are deliberately superseded with a documented regression",
+    "at least 100,000 randomized differential comparisons across kernels, temporal structure and persisted positional/shared/compact engines",
+    "exact source reconstruction and exact evidence spans",
+    "receipt verification rejects omitted, duplicated, reordered-invalid, forged, stale and scope-mismatched evidence",
+    "process-interruption tests for vocabulary/manifest publication and source tails",
+    "no power-loss claim without filesystem-level evidence"
+  ],
+  "source_formats": {
+    "A_raw": "append-only content-addressed source pack (existing)",
+    "B_whole": "one independently compressed Zstandard frame per source",
+    "C_fixed": "fixed-size independently compressed Zstandard frames; grid 512, 1024, 4096, 16384, 65536 bytes",
+    "D_cdc": "content-defined gear-hash Zstandard frames with average 4096 bytes, min 1024, max 16384"
+  },
+  "integrity_layers": {
+    "frame_payload": "SHA-256 of compressed frame payload",
+    "frame_raw": "SHA-256 of decompressed frame bytes",
+    "source": "SHA-256 of complete source bytes",
+    "mapping": "per-record SHA-256 of checksummed source mapping",
+    "partial_span": "only touched frames are verified; no whole-source authentication is claimed"
+  },
+  "tracks": [
+    "count-only retrieval",
+    "match-position retrieval",
+    "exact source-byte span reconstruction",
+    "historical generation retrieval (CDG only; other arms report unsupported)",
+    "receipt verification (CDG only)"
+  ],
+  "baselines": {
+    "cdg": "positional CDG with CDC-4096 source storage",
+    "fts5": "native FTS5 xInstCount + xInst offsets over corpus-tokenized text, persisted span table, same CDC-4096 source storage",
+    "gap": "R300 gap cursor with persisted span table and the same CDC-4096 source storage"
+  },
+  "corpora": {
+    "real_git": "repository documentation history; exposed development data",
+    "bips": "Bitcoin Improvement Proposals at the prior pinned commit; exposed development data"
+  },
+  "timing_protocol": {
+    "blocks": 9,
+    "warmup_queries_per_arm": 5,
+    "paired_order": "arm order shuffled per block; query order shuffled per arm per block",
+    "statistic": "median of per-query wall times over all blocks",
+    "cache_state": "warm process/cache after explicit warm-up; not page-cache-cold",
+    "isolation": "arm construction runs in separate spawned processes; build peak RSS is per arm"
+  },
+  "targets": {
+    "compression": ">=30% complete durable-byte reduction versus uncompressed-source positional CDG",
+    "shared_slowdown": "substantially below the prior 35-50x",
+    "full_system_speed": ">=1.25x versus strongest equivalent baseline on a prospectively specified favorable workload",
+    "full_system_storage": ">=20% below that baseline, or a documented Pareto trade-off"
+  },
+  "amendments": [
+    {
+      "number": 1,
+      "when": "before the nine-block equivalent-arm runs",
+      "change": "The source-format grid was run first. CDC-4096 was selected as the single primary compressed format for all three arms because it is near-best on real_git and best on bips, avoiding per-family mode selection. Fixed-4096 remains reported as the real_git storage winner; no result is hidden."
+    },
+    {
+      "number": 2,
+      "when": "before the nine-block compact measurements",
+      "change": "A real compact shared engine mode was added after the P2 arms. Its first smoke test exposed a span bug: copied token regions were mapped to reference byte spans even when prior edits shifted bytes. The fix reconstructs all compact spans from the revision's verified source bytes; the failing case is retained as a regression."
+    },
+    {
+      "number": 3,
+      "when": "before the nine-block equivalent-arm runs",
+      "change": "FTS5 offsets are mapped through a persisted token-span table, and the gap arm uses the same table, so both arms are durable span-serving systems rather than count-only indexes with hidden mapping."
+    },
+    {
+      "number": 4,
+      "when": "after all measurements",
+      "change": "No independent confirmation cohort was prospectively frozen. real_git and bips were already exposed in CDG-FB-001. All results are development evidence, not independent replication; no superiority claim is made."
+    }
+  ],
+  "blocked_or_unmatched": [
+    "historical generations and receipts are CDG-only; FTS5 and gap cannot match them",
+    "compressed source store requires optional zstandard and explicitly rejects missing dependency",
+    "hosted CI was not observed executing",
+    "no page-cache-cold or power-loss measurement",
+    "deterministic per-revision adaptive rule (local-token fraction <= 0.10 and >= 32 tokens), not a learned or workload-weighted selector",
+    "no page-cache-cold, peak-RSS-per-arm or page-level temporary-storage measurement"
+  ]
+}

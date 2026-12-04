@@ -1,0 +1,225 @@
+{
+  "campaign": "CDG-FB-001",
+  "corpus": {
+    "active": 4,
+    "documents": 4,
+    "name": "real_git",
+    "provenance": {
+      "base_commit": "6d89ae649718777d26419c081896df26ff5dd244",
+      "files": {
+        "README.md": [
+          {
+            "bytes": 53041,
+            "commit": "752a8d4841180f55cb01b212c58ce47e6f005510",
+            "revision_id": "752a8d484118",
+            "sha256": "9b8b760737296b2aaccd387af02c8e78e045f251b2856bc118fb43095b4bcb22",
+            "tokens": 7790
+          },
+          {
+            "bytes": 54066,
+            "commit": "28068d9f9e967e286733b0eee071959b0fe9f3a0",
+            "revision_id": "28068d9f9e96",
+            "sha256": "a05ef7c3696410d0a134b073fcdade7bf8ad31c5003399bb7c43aa3a21b3f95a",
+            "tokens": 7940
+          },
+          {
+            "bytes": 55072,
+            "commit": "8beb9431b22237f83b1464f1e83944674fdbf27d",
+            "revision_id": "8beb9431b222",
+            "sha256": "3784fd510d624f92828744793ea1083086badf04251a7d9f01a8f952014bd1e7",
+            "tokens": 8091
+          },
+          {
+            "bytes": 56185,
+            "commit": "ebd050cf6d21c59a0cf94b0eaf4b8bd37b20d6cc",
+            "revision_id": "ebd050cf6d21",
+            "sha256": "e01e42138bd58c59962ed2126822f21c995c546e16c740f35f5f6239242ed421",
+            "tokens": 8266
+          },
+          {
+            "bytes": 57017,
+            "commit": "a0929024e2c4a65206abe92dc103feba46c55362",
+            "revision_id": "a0929024e2c4",
+            "sha256": "d196bd421dd5db41e2e5fc6166e3e84d0a60b2b5446e038a7436c39ca4307c27",
+            "tokens": 8390
+          },
+          {
+            "bytes": 58307,
+            "commit": "5d2b8b783375c20cf05f68f00fce343edcb99175",
+            "revision_id": "5d2b8b783375",
+            "sha256": "9746046efc366f5da7081055a3fa7007d201354a639b62ad42dd2206a7d6dbcb",
+            "tokens": 8579
+          }
+        ],
+        "docs/methodology.md": [
+          {
+            "bytes": 2230,
+            "commit": "c323f4386291d39bb4e5077af78c20195c8e07d0",
+            "revision_id": "c323f4386291",
+            "sha256": "84ed93bed7a33a0ed92556de8dc8c16d4779ee8d7facc773ca3c5d3ce7282eb3",
+            "tokens": 305
+          }
+        ],
+        "docs/research-decisions.md": [
+          {
+            "bytes": 2332,
+            "commit": "c323f4386291d39bb4e5077af78c20195c8e07d0",
+            "revision_id": "c323f4386291",
+            "sha256": "29e1f4495e9c2c22bc0862689acaacfde9665001b7f17848c3aeec17ef8ccccd",
+            "tokens": 308
+          },
+          {
+            "bytes": 9858,
+            "commit": "bed6735aac0c2fbfd8802046c3abec9bde900584",
+            "revision_id": "bed6735aac0c",
+            "sha256": "8fdf847447fdc8a82cce3438874d80ec54fcd8a930dc7fe004421066637e49b2",
+            "tokens": 1391
+          },
+          {
+            "bytes": 12796,
+            "commit": "92c2a5edcc45422c4c74ddc20a0083806fe3d2d3",
+            "revision_id": "92c2a5edcc45",
+            "sha256": "f77d256bf575691265f01029c2bfedcfbcead7f1dc0d196550b77bc9ece81a8e",
+            "tokens": 1832
+          }
+        ],
+        "research-governance/README.md": [
+          {
+            "bytes": 4464,
+            "commit": "e21660831148662a45a2bf2807abc4a0d25d07a7",
+            "revision_id": "e21660831148",
+            "sha256": "9d67b7b8efea36e55d7a23a41a3b821b3f8de203c097f8eea1f28d8ee83a93e7",
+            "tokens": 578
+          }
+        ]
+      },
+      "kind": "real_git",
+      "repository": "/workspace/chats/6f1f2d6c0382beb73a39b972"
+    },
+    "queries": 59,
+    "revisions": 11,
+    "source_bytes": 365368,
+    "tokens": 53470
+  },
+  "instances": 150,
+  "mean_endpoints": 31.24,
+  "mean_occurrences": 25.873333333333335,
+  "passes": 20,
+  "preparation_scope": "real instances rebuild EndpointRow via Alignment.endpoints_for per query; synthetic rows are prepared only",
+  "real_instances": 70,
+  "regimes": {
+    "count_only": {
+      "arm_median_ratio_vs_baseline": {
+        "endpoint_major": 0.9242380171320288,
+        "hybrid": 2.2735665164875423,
+        "hybrid_weighted": 2.049466730541338,
+        "occurrence_major": 0.9166550792073499,
+        "prepared_endpoint": 1.0,
+        "sweep": 0.8798469589825333
+      },
+      "arm_ns_per_call": {
+        "endpoint_major": 1171.076,
+        "hybrid": 478.75533333333334,
+        "hybrid_weighted": 529.7193333333333,
+        "occurrence_major": 1181.4546666666668,
+        "prepared_endpoint": 1083.7853333333333,
+        "sweep": 1228.432
+      },
+      "arm_wins_vs_baseline": {
+        "endpoint_major": 0,
+        "hybrid": 9,
+        "hybrid_weighted": 9,
+        "occurrence_major": 0,
+        "prepared_endpoint": 0,
+        "sweep": 0
+      },
+      "blocks": 9,
+      "bootstrap_95": [
+        2.239899486355896,
+        2.3139940387905633
+      ],
+      "confirmation_block_ratios": [
+        2.2735665164875423,
+        2.2545575295626357,
+        2.3382406089027645,
+        2.285039558689878,
+        2.239899486355896,
+        2.2478331605325814,
+        2.2979907621568705,
+        2.2271690725784494,
+        2.3139940387905633
+      ],
+      "paired_median_ratio": 2.2735665164875423,
+      "screen_pass": true,
+      "selected_baseline": "prepared_endpoint",
+      "selected_candidate": "hybrid",
+      "validation_ns_per_call": {
+        "endpoint_major": 2106.943333333333,
+        "hybrid": 727.1373333333333,
+        "hybrid_weighted": 789.7313333333333,
+        "occurrence_major": 1302.3513333333333,
+        "prepared_endpoint": 1993.018,
+        "sweep": 1779.0713333333333
+      },
+      "wins": 9
+    },
+    "prepare_and_count": {
+      "arm_median_ratio_vs_baseline": {
+        "endpoint_major": 0.9718371674865144,
+        "hybrid": 0.9949942124381904,
+        "hybrid_weighted": 0.9725191133505516,
+        "occurrence_major": 0.8056308474020824,
+        "prepared_endpoint": 1.0,
+        "sweep": 0.9591917415099867
+      },
+      "arm_ns_per_call": {
+        "endpoint_major": 3195.3713333333335,
+        "hybrid": 3117.0433333333335,
+        "hybrid_weighted": 3181.062,
+        "occurrence_major": 3839.112666666667,
+        "prepared_endpoint": 3099.4566666666665,
+        "sweep": 3235.666
+      },
+      "arm_wins_vs_baseline": {
+        "endpoint_major": 0,
+        "hybrid": 1,
+        "hybrid_weighted": 0,
+        "occurrence_major": 0,
+        "prepared_endpoint": 0,
+        "sweep": 0
+      },
+      "blocks": 9,
+      "bootstrap_95": [
+        0.9509096427134321,
+        0.9670669056866682
+      ],
+      "confirmation_block_ratios": [
+        0.9509096427134321,
+        0.959687503999399,
+        0.9498191668784606,
+        0.9565839400335929,
+        0.9591917415099867,
+        0.9670669056866682,
+        0.9713665847274884,
+        0.955404740547699,
+        0.9630860916705534
+      ],
+      "paired_median_ratio": 0.9591917415099867,
+      "screen_pass": false,
+      "selected_baseline": "prepared_endpoint",
+      "selected_candidate": "sweep",
+      "validation_ns_per_call": {
+        "endpoint_major": 4141.105333333333,
+        "hybrid": 3939.7053333333333,
+        "hybrid_weighted": 4001.711333333333,
+        "occurrence_major": 4529.36,
+        "prepared_endpoint": 4030.7353333333335,
+        "sweep": 3796.906
+      },
+      "wins": 0
+    }
+  },
+  "repeats": 9,
+  "seed": 20261205,
+  "synthetic_instances": 80
+}

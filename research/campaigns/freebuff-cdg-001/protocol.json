@@ -1,0 +1,104 @@
+{
+  "campaign": "CDG-FB-001",
+  "title": "Integrated exact temporal retrieval engine and accounted storage comparison",
+  "authored": "2026-12-03",
+  "base_commit": "505af23050a08c379850e0d423195b992dfabbde",
+  "branch": "freebuff/6f1f2d6c0382beb73a39b972",
+  "claim_level": "exploratory",
+  "preregistration": {
+    "file": "benchmarks/integrated/protocol.json",
+    "note": "The benchmark protocol was written and hashed before any integrated benchmark arm was executed. Amendment 1 below was recorded after the first pruned measurement and is classified exploratory."
+  },
+  "stages": [
+    {"id": "P0", "name": "query contract, independent oracle, randomized differential verification"},
+    {"id": "P1", "name": "integrated engine, persistence, generations, spans, receipts"},
+    {"id": "P2", "name": "typed exact kernels and prepared endpoint measurement"},
+    {"id": "P3", "name": "fully accounted storage and positional representations"},
+    {"id": "P4", "name": "real git-history corpus and synthetic histories"},
+    {"id": "P5", "name": "packaging, CLI, CI, evidence and handoff"}
+  ],
+  "semantics": {
+    "tokenizer": "cdg-word-v1: NFKC + casefold, alphanumeric runs, exact byte spans in the original UTF-8 source",
+    "phrase_occurrence": "start i with token[i:i+len(P)] == P; occurrences may overlap",
+    "scope_active": "latest committed revision per document in a pinned generation",
+    "scope_all_history": "every committed revision; never merged with active",
+    "scope_range": "half-open [start_revision, end_revision) over commit sequence numbers",
+    "reference_revision": "explicit revision id on each shared index; never inferred from ordering",
+    "unsupported_operations": "raised as UnsupportedOperation, never approximated"
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "A shared-reference representation with exact corrections reduces complete durable bytes by at least 20% versus full positional postings on high-redundancy histories, and versus native FTS5, while query latency stays within 1.5x of the full positional engine.",
+      "status": "rejected",
+      "reason": "Storage target met on the real corpus (28.6% below cdg_positional, 20.7% below FTS5) and on synthetic append/replace histories, but count latency is 35-50x slower than FTS5/gap cursor and the compact representation does not serve spans."
+    },
+    {
+      "id": "H2",
+      "statement": "Prepared endpoint-major counting improves the prepare-and-query component by at least 1.10x paired median over the strongest alternative kernel, with at least 8/9 wins.",
+      "status": "rejected",
+      "reason": "Paired medians were 0.985, 1.103 and 0.959 with 2, 9 and 0 wins out of 9 when row construction and preparation are charged; the screens disagree, so the reproduced screen fails. The count-only sub-regime passes (1.57x-2.27x, 9/9)."
+    },
+    {
+      "id": "H3",
+      "statement": "Deterministic cardinality dispatch is within 10% of per-query kernel selection.",
+      "status": "untested",
+      "reason": "The typed dispatch rule was exercised for correctness (35,000 differential kernel comparisons) but the benchmark did not compute a per-query oracle minimum, so no optimality claim is made."
+    },
+    {
+      "id": "H4",
+      "statement": "The shared representation degrades gracefully on adversarial histories with little reusable structure, staying within 10% of an equivalent positional representation.",
+      "status": "rejected",
+      "reason": "On the adversarial corpus the compact arm is 22,260 bytes versus 17,094 bytes for the R300 gap representation (+30.2%). It only looks smaller than cdg_positional because the latter stores spans, which the compact arm omits."
+    }
+  ],
+  "endpoints": {
+    "integrated": ["build seconds", "9 paired blocks x 59 queries", "p50/p95 query latency", "complete durable bytes", "component bytes", "reopen/update/reconstruction/verification (lifecycle.py)", "peak process RSS (high-water)"],
+    "kernel": ["paired block times for prepare+count", "paired block times for count-only, pre-prepared"],
+    "storage_policy": "complete durable bytes = every file the arm leaves behind after close, including sources, manifests and SQLite sidecars; raw git and zstd archives are counted with their manifests"
+  },
+  "gates": {
+    "A_correctness": "all engine/scope/span/receipt operations match the independent oracle; 100,000 differential comparisons, zero mismatches",
+    "B_component": ">= 1.10x paired median, >= 8/9 wins, all 3 runner screens",
+    "C_full_system": ">= 1.5x end-to-end speedup or >= 20% durable-storage reduction versus the strongest equivalent count-serving baseline on favorable workloads; archive arms are reported as reference only, not selected as the baseline",
+    "D_reproducibility": "commit, dependency versions, seeds, manifest digests, raw observations, analysis output and commands"
+  },
+  "analysis_rules": {
+    "selection": "the strongest baseline per runner is the arm with the lowest median block time among exact arms; candidates are cdg_positional, cdg_shared and cdg_shared_compact",
+    "ratio": "paired median ratio baseline_time / candidate_time across 9 blocks; > 1 means the candidate is faster",
+    "uncertainty": "10,000-resample bootstrap 95% interval over block ratios",
+    "runner_screens": "three separate processes on the same host with different arm-order seeds; not independent machines"
+  },
+  "amendments": [
+    {
+      "seq": 1,
+      "date": "2026-12-03",
+      "change": "Added the count-only cdg_shared_compact representation arm after the first pruned integrated run showed the engine's shared mode is additive in storage (it stores both frames and shared indexes). Classified exploratory; no endpoint, workload, gate or analysis rule changed."
+    },
+    {
+      "seq": 2,
+      "date": "2026-12-03",
+      "change": "After profiling, restricted shared-kernel evaluation to copied windows and added a first-token fast path. Correctness was re-verified with the full 100,000-comparison run before any reported timing."
+    },
+    {
+      "seq": 3,
+      "date": "2026-12-03",
+      "change": "Post-audit correctness fix: verify_receipt now derives the expected result map from the pinned generation and scope and requires an exact match (no omissions, duplicates or out-of-scope revisions); revision_range is capped by the pinned generation's max_seq. No benchmark endpoint, arm or gate changed; engine screens were rerun on the fixed engine and all 100,000 comparisons still pass."
+    },
+    {
+      "seq": 4,
+      "date": "2026-12-03",
+      "change": "The three primary runner screens executed under the system interpreter, which has no zstandard module (PEP 668), so the archive arm fell back to LZMA and is labeled a substituted/blocked Zstandard baseline. A fourth run under .venv-test (zstandard 0.25.0, seed 20261206) measured genuine Zstandard: 132,308 durable bytes, 22.8 us p50, 1,367.94 ms per 59-query block. Gate C is evaluated against the gap cursor, not the archive."
+    },
+    {
+      "seq": 5,
+      "date": "2026-12-03",
+      "change": "Post-audit P3 addition: Engine accepts a persisted frame_block_size, and a cdg_checkpoint arm (32-position checkpoints) was added and screened with all other arms. A storage-only storage_variants.py measurement reports checkpoint sizes for 0/16/32/64/128 and a compressed-source projection clearly labeled non-query-capable."
+    },
+    {
+      "seq": 6,
+      "date": "2026-12-03",
+      "change": "Added the external bips development family (bitcoin/bips at 78255e0, 4 documents, 32 revisions, 60 queries) after the primary results. Same arms, seeds and gates; it was not used to tune the engine. On it CDG is 1.15-1.17x faster than the strongest baseline (FTS5) but 15.3% larger, so the winner is corpus-dependent and Gate C still fails."
+    }
+  ]
+}

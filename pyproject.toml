@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cdg"
+version = "0.2.0"
+description = "Experimental exact temporal retrieval and versioned positional evidence store"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+compressed = ["zstandard==0.25.0"]
+
+[project.scripts]
+cdg = "cdg.cli:main"
+
+[tool.setuptools]
+packages = ["cdg"]

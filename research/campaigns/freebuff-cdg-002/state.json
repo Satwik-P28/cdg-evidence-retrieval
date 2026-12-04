@@ -1,0 +1,133 @@
+{
+  "campaign": "CDG-FB-002",
+  "status": "complete development campaign; confirmation cohort not available",
+  "base_commit": "77e42b584f76f74f306b8eee3ac4a237e8181463",
+  "branch": "freebuff/6f1f2d6c0382beb73a39b972",
+  "completed": {
+    "P0_persistence": {
+      "tests_added": [
+        "process killed after vocabulary snapshot and before manifest publication",
+        "second-process writer rejection",
+        "losing writer cannot mutate the winner source tail",
+        "partial manifest temp ignored",
+        "trailing source record ignored and repaired",
+        "committed truncated source rejected",
+        "committed complete torn source rejected",
+        "unreferenced complete torn source ignored and repaired",
+        "committed and unreferenced torn compressed frames",
+        "swapped source mapping rejected on open",
+        "uncommitted orphan blob rejected by source API",
+        "unicode61 diacritic identity",
+        "orphan source record remains unservable",
+        "receipt omission, duplicate, reordering, tokenizer, vocabulary, scope and generation forgery"
+      ],
+      "power_loss_claim": false
+    },
+    "P1_source_storage": {
+      "modes": [
+        "raw",
+        "whole",
+        "fixed",
+        "cdc"
+      ],
+      "frame_sizes": [
+        512,
+        1024,
+        4096,
+        16384,
+        65536
+      ],
+      "complete_store_measurements": true,
+      "read_amplification_measured": true,
+      "best_real_git_fixed_4096_bytes": 318542,
+      "best_bips_cdc_4096_bytes": 567472,
+      "reduction_vs_raw": {
+        "real_git": 0.455,
+        "bips": 0.502
+      },
+      "optional_dependency": "zstandard==0.25.0"
+    },
+    "P2_equivalent_baselines": {
+      "arms": [
+        "cdg",
+        "fts5",
+        "gap"
+      ],
+      "shared_source_storage": "cdc-4096",
+      "shared_span_mapping": true,
+      "native_fts5_xinst": true,
+      "validation_failures": 0,
+      "verified_spans": {
+        "real_git": 727,
+        "bips": 884
+      },
+      "match_checks_across_arms": {
+        "real_git": 2181,
+        "bips": 2652
+      }
+    },
+    "P3_shared": {
+      "anchor_candidate_generation": true,
+      "compact_persisted_engine_mode": true,
+      "compact_serves_counts": true,
+      "compact_serves_matches": true,
+      "compact_serves_spans": true,
+      "compact_receipts": true,
+      "compact_reopen": true,
+      "compact_storage_reduction": {
+        "real_git": 0.515,
+        "bips": 0.632
+      },
+      "compact_latency_slowdown": {
+        "real_git": 2.46,
+        "bips": 4.45
+      }
+    },
+    "P4": {
+      "pareto_analysis": true,
+      "deterministic_selector": true,
+      "selector_rule": "compact when tokens >= 32 and local-token fraction <= 0.10",
+      "adaptive_real_git_bytes": 177085,
+      "adaptive_real_git_count_slowdown": 1.99,
+      "adaptive_bips_bytes": 208981,
+      "adaptive_bips_count_slowdown": 4.4,
+      "scalar_cost_model": false,
+      "learned_selector": false
+    }
+  },
+  "verification": {
+    "unit_tests": 157,
+    "unit_tests_status": "pass",
+    "skipped_in_zstd_environment": 0,
+    "skipped_without_optional_builds": 16,
+    "randomized_comparisons": 100000,
+    "randomized_mismatches": 0,
+    "randomized_breakdown": {
+      "kernels": 35000,
+      "temporal": 45000,
+      "positional": 9000,
+      "shared": 6000,
+      "compact": 3000,
+      "compressed": 1000,
+      "adaptive": 1000
+    },
+    "negative_controls_detected": true,
+    "randomized_seconds": 12.409
+  },
+  "artifacts": {
+    "protocol": "protocol.json",
+    "results": "results.md",
+    "source_storage": "source-storage.json",
+    "equivalent_real": "equiv-real.json",
+    "equivalent_bips": "equiv-bips.json",
+    "shared": "shared.json",
+    "randomized": "randomized-100k.json",
+    "counterexamples": "counterexamples/"
+  },
+  "blocked": {
+    "independent_confirmation_cohort": "not frozen",
+    "hosted_ci": "workflow updated but not executed; no GitHub CLI/dispatch",
+    "power_loss": "not tested",
+    "page_cache_cold": "not tested"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "campaign": "CDG-FB-003",
+  "candidate": "cdg-engine/0.1.0",
+  "comparisons": {
+    "engine_adaptive": 1000,
+    "engine_compact": 3000,
+    "engine_compressed": 1000,
+    "engine_positional": 9000,
+    "engine_shared": 6000,
+    "kernels": 35000,
+    "temporal": 45000
+  },
+  "mismatches": [],
+  "negative_controls": {
+    "copied_only_no_boundary": {
+      "actual": 1,
+      "detected": true,
+      "expected": 2
+    },
+    "dropped_negative_coefficient": {
+      "actual": 4,
+      "detected": true,
+      "expected": 3
+    },
+    "non_overlapping_counter": {
+      "actual": 2,
+      "detected": true,
+      "expected": 4
+    }
+  },
+  "negative_controls_all_detected": true,
+  "oracle": "cdg.oracle (independent brute force, no candidate code paths)",
+  "python": "3.12.3",
+  "requested_comparisons": 100000,
+  "seconds": 12.446,
+  "seed": 20261203,
+  "total_comparisons": 100000,
+  "witnesses": []
+}

@@ -1,0 +1,131 @@
+name: CDG integrated exact-retrieval experiment
+
+on:
+  pull_request:
+    paths:
+      - 'cdg/**'
+      - 'fixtures/**'
+      - 'tests/integrated/**'
+      - 'benchmarks/integrated/**'
+      - 'pyproject.toml'
+      - '.github/workflows/cdg-integrated-experiment.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdg-integrated-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: 1
+            seed: 20261203
+          - runner: 2
+            seed: 20261204
+          - runner: 3
+            seed: 20261205
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Record environment and dependencies
+        shell: bash
+        run: |
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          python --version > evidence/python.txt
+          python -m pip freeze --all > evidence/dependencies.txt
+          lscpu > evidence/cpu.txt
+          uname -a > evidence/kernel.txt
+      - name: Install benchmark codec and build native FTS5 baseline
+        shell: bash
+        run: |
+          python -m pip install zstandard==0.25.0
+          curl -fsSLo sqlite-amalgamation.zip https://www.sqlite.org/2024/sqlite-amalgamation-3450100.zip
+          echo "5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4  sqlite-amalgamation.zip" | sha256sum -c -
+          unzip -q sqlite-amalgamation.zip
+          gcc -O2 -fPIC -shared -Isqlite-amalgamation-3450100 benchmarks/integrated/phrasecount.c -o phrasecount.so 2> evidence/fts5-build.log
+          test -s phrasecount.so
+          echo "CDG_FTS_EXTENSION=$PWD/phrasecount.so" >> "$GITHUB_ENV"
+          echo "CDG_REQUIRE_NATIVE=1" >> "$GITHUB_ENV"
+      - name: Unit and integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py' 2>&1 | tee evidence/unittest.log
+      - name: 100,000 randomized differential comparisons
+        shell: bash
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=.:tests/integrated python3 tests/integrated/randomized.py \
+            --comparisons 100000 --seed "$SEED" \
+            --out evidence/randomized-100k.json \
+            --witness-dir evidence/counterexamples 2>&1 | tee evidence/randomized.log
+          sha256sum evidence/randomized-100k.json > evidence/randomized.sha256
+      - name: Paired full-system blocks
+        shell: bash
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/run.py \
+            --corpus real_git --repeats 9 --seed "$SEED" \
+            --out "evidence/run-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/run-r${{ matrix.runner }}.log"
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/kernel_bench.py \
+            --corpus real_git --repeats 9 --seed "$SEED" \
+            --out "evidence/kernel-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/kernel-r${{ matrix.runner }}.log"
+      - name: Compressed-store and feature-equivalent tracks
+        shell: bash
+        env:
+          SEED: ${{ matrix.seed }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/source_storage.py \
+            --corpora real_git --blocks 9 --seed "$SEED" \
+            --out evidence/source-storage-r${{ matrix.runner }}.json \
+            2>&1 | tee "evidence/source-storage-r${{ matrix.runner }}.log"
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/equiv_run.py \
+            --corpora real_git --blocks 9 --seed "$SEED" \
+            --out "evidence/equiv-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/equiv-r${{ matrix.runner }}.log"
+          PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/shared_bench.py \
+            --corpora real_git --blocks 9 --seed "$SEED" \
+            --out "evidence/shared-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/shared-r${{ matrix.runner }}.log"
+      - name: Analyse this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 benchmarks/integrated/analyze.py \
+            --reports "evidence/run-real-r${{ matrix.runner }}.json" \
+            --out "evidence/analysis-real-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/analysis-r${{ matrix.runner }}.log"
+          python3 benchmarks/integrated/kernel_analyze.py \
+            --reports "evidence/kernel-real-r${{ matrix.runner }}.json" \
+            --out "evidence/analysis-kernel-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/analysis-kernel-r${{ matrix.runner }}.log"
+      - name: Checksums and native-baseline summary
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "$CDG_FTS_EXTENSION"
+          test "$CDG_REQUIRE_NATIVE" = 1
+          echo "FTS5 extension present and required; unit and benchmark steps passed" > evidence/fts5-status.txt
+          (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > /tmp/cdg-integrated-sums && mv /tmp/cdg-integrated-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cdg-integrated-runner-${{ matrix.runner }}
+          path: evidence/
+          if-no-files-found: error

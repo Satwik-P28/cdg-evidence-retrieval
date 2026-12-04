@@ -1,0 +1,116 @@
+{
+  "actual": [
+    [
+      [
+        "doc2",
+        "r2"
+      ],
+      2
+    ]
+  ],
+  "actual_total": 2,
+  "candidate": "cdg-engine/0.1.0:shared",
+  "expected": [
+    [
+      [
+        "doc2",
+        "r2"
+      ],
+      3
+    ]
+  ],
+  "expected_total": 3,
+  "family": "engine",
+  "generation": 1,
+  "history": [
+    {
+      "document_id": "doc0",
+      "revision_id": "r0",
+      "source": "a b b b a a a b b a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r1",
+      "source": "a b b b a a a b b a a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r2",
+      "source": "a b b b a a a a b a a"
+    },
+    {
+      "document_id": "doc1",
+      "revision_id": "r0",
+      "source": "b a a b a"
+    },
+    {
+      "document_id": "doc1",
+      "revision_id": "r1",
+      "source": "b a a b a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r0",
+      "source": "a a b b b a a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r1",
+      "source": "a a b b b a a a a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r2",
+      "source": "a a b b b a a a"
+    }
+  ],
+  "minimized_history": [
+    {
+      "document_id": "doc0",
+      "revision_id": "r0",
+      "source": "a b b b a a a b b a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r1",
+      "source": "a b b b a a a b b a a"
+    },
+    {
+      "document_id": "doc0",
+      "revision_id": "r2",
+      "source": "a b b b a a a a b a a"
+    },
+    {
+      "document_id": "doc1",
+      "revision_id": "r0",
+      "source": "b a a b a"
+    },
+    {
+      "document_id": "doc1",
+      "revision_id": "r1",
+      "source": "b a a b a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r0",
+      "source": "a a b b b a a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r1",
+      "source": "a a b b b a a a a"
+    },
+    {
+      "document_id": "doc2",
+      "revision_id": "r2",
+      "source": "a a b b b a a a"
+    }
+  ],
+  "phrase": "a a",
+  "scope": {
+    "end": 8,
+    "kind": "revision_range",
+    "start": 7
+  },
+  "seed": 7
+}
