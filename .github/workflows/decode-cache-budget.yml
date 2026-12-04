@@ -1,0 +1,54 @@
+name: CDG isolated decode cache ablation
+on:
+  push:
+    branches: [research/decode-cache-budget-20261204]
+    paths: ['benchmarks/integrated/decode_cache_budget.py','.github/workflows/decode-cache-budget.yml','cdg/engine.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: decode-cache-budget-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: [0,3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: natwar-modani/versions
+          ref: 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          path: external/versions
+          persist-credentials: false
+      - name: Verify source and compare isolated cache arms
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHONPATH: .
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          test "$(git -C external/versions rev-parse HEAD)" = 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          python -m pip install --only-binary=:all: zstandard==0.25.0
+          python -m unittest discover -s tests/integrated > evidence/unittest.log 2>&1
+          /usr/bin/time -v -o evidence/resources.txt python benchmarks/integrated/decode_cache_budget.py --root external/versions/version_documents --group "$GROUP" --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/cache-budget-sums && mv /tmp/cache-budget-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cache-budget-${{ matrix.group }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
