@@ -23,7 +23,8 @@ jobs:
           github-token: ${{ github.token }}
           path: staged
       - name: Install pinned Hugging Face client without credentials
-        run: python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
       - name: Validate exact measured payload and publish only to private ML repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
