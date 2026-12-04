@@ -16,7 +16,7 @@ import hecg_phase3 as s3
 import hecg_phase4 as s4
 
 MODEL="Qwen/Qwen2.5-0.5B-Instruct"
-REV="367ae90eaf97b8d64787d6ee9101a04460b55392"
+REV="c89bee90d9f811437d9735454613c35b4a3c4dc8"
 ARMS=("none","full","lexical768","dp_shared768","gold_oracle")
 
 def normalize(x):
@@ -43,14 +43,27 @@ def smoke():
 def run(records):
     import torch
     import transformers
-    from huggingface_hub import HfApi
+    from huggingface_hub import HfApi, snapshot_download
     if HfApi().model_info(MODEL,revision=REV).sha!=REV:
         raise ValueError("model revision mismatch")
     torch.set_num_threads(2)
     torch.manual_seed(20261204)
     load_start=time.perf_counter()
-    tokenizer=transformers.AutoTokenizer.from_pretrained(MODEL,revision=REV,trust_remote_code=False)
-    model=transformers.AutoModelForCausalLM.from_pretrained(MODEL,revision=REV,
+    snapshot=pathlib.Path(snapshot_download(MODEL,revision=REV,allow_patterns=[
+        "config.json","generation_config.json","tokenizer.json","tokenizer_config.json",
+        "vocab.json","merges.txt","model.safetensors"],token=False))
+    config=json.loads((snapshot/"config.json").read_text())
+    if config.get("model_type")!="qwen2" or config.get("architectures")!=["Qwen2ForCausalLM"]:
+        raise ValueError("pinned model configuration mismatch")
+    if not (snapshot/"model.safetensors").is_file():
+        raise ValueError("missing pinned weights")
+    model_hashes={}
+    for file in sorted(snapshot.iterdir()):
+        if file.is_file():
+            with file.open("rb") as stream:
+                model_hashes[file.name]=hashlib.file_digest(stream,"sha256").hexdigest()
+    tokenizer=transformers.AutoTokenizer.from_pretrained(str(snapshot),local_files_only=True,trust_remote_code=False)
+    model=transformers.AutoModelForCausalLM.from_pretrained(str(snapshot),local_files_only=True,
         trust_remote_code=False,use_safetensors=True,torch_dtype=torch.float32)
     model.eval()
     load_seconds=time.perf_counter()-load_start
@@ -131,7 +144,7 @@ def run(records):
             **{k:sum(r[k] for r in rr) for k in ("input_tokens","output_tokens","reconstruction_seconds","generation_seconds","shared_payload_bytes")},
             "selection_seconds":None if arm=="gold_oracle" else sum(r["selection_seconds"] for r in rr)}
     return dict(scope="exposed 24-query development diagnostic; no training or inference-cost generalization",
-        model=MODEL,revision=REV,torch=torch.__version__,transformers=transformers.__version__,
+        model=MODEL,revision=REV,model_file_sha256=model_hashes,torch=torch.__version__,transformers=transformers.__version__,
         machine=platform.machine(),processor=platform.processor(),threads=torch.get_num_threads(),
         load_seconds=load_seconds,warmup_seconds=warm[3],build_seconds=build_seconds,
         peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
