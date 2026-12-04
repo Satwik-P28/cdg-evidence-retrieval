@@ -1,0 +1,39 @@
+{
+  "status": "RESERVED_UNVERIFIED",
+  "family": "PostgreSQL documentation",
+  "upstream": "https://github.com/postgres/postgres",
+  "license_expected": "PostgreSQL License; verify COPYRIGHT at resolved commits before processing",
+  "selection": {
+    "refs": [
+      "REL_16_0",
+      "REL_16_1",
+      "REL_16_2",
+      "REL_16_3",
+      "REL_16_4",
+      "REL_16_5"
+    ],
+    "paths": [
+      "doc/src/sgml/backup.sgml",
+      "doc/src/sgml/monitoring.sgml",
+      "doc/src/sgml/perform.sgml",
+      "doc/src/sgml/maintenance.sgml"
+    ],
+    "ordering": "release tags in listed order; require ancestor relationship or exclude sequence; release snapshots not consecutive edits",
+    "max_files": 24,
+    "max_file_bytes": 2000000,
+    "max_total_bytes": 48000000
+  },
+  "gate": {
+    "resolve": "resolve each tag to immutable commit; record commit and blob identity and SHA256 of exact bytes; verify ancestry, license and file existence",
+    "leakage": "before evaluation compare normalized exact SHA256 and token 5-shingle Jaccard >=0.8 against all exposed development source revisions; exclude whole path history on match; report excluded and missing counts; if development inventory incomplete fail closed",
+    "holdout": "no retrieval or compression outcome inspection until separate frozen protocol and independent eligibility review",
+    "redistribution": "no raw mirror or private upload"
+  },
+  "observed": {
+    "commits": null,
+    "source_bytes": null,
+    "sha256": null,
+    "exclusions": null
+  },
+  "blocker": "Public API and raw COPYRIGHT URL inaccessible in web tool; source not yet acquired or verified."
+}
