@@ -9,6 +9,9 @@ import argparse, hashlib, json, os, re, stat
 from pathlib import Path, PurePosixPath
 
 MAX_FILES=4096
+MAX_DIRECTORIES=4096
+MAX_DEPTH=32
+MAX_ENTRIES=8193
 MAX_TOTAL=512*1024*1024
 MAX_MANIFEST=2*1024*1024
 SHA=re.compile(r"[0-9a-f]{64}")
@@ -41,10 +44,22 @@ def hash_file(p,remaining):
         require(n==s.st_size and (first.st_size,first.st_mtime_ns,first.st_ctime_ns)==(end.st_size,end.st_mtime_ns,end.st_ctime_ns),"file changed")
         return h.hexdigest(),n
     finally:os.close(fd)
+def bounded_read(p,limit):
+    s=regular(p);require(s.st_size<=limit,"read cap")
+    fd=os.open(p,os.O_RDONLY|os.O_NOFOLLOW)
+    try:
+        first=os.fstat(fd)
+        require((first.st_dev,first.st_ino,first.st_size)==(s.st_dev,s.st_ino,s.st_size),"file replaced")
+        with os.fdopen(fd,"rb",closefd=False) as f:
+            raw=f.read(limit+1)
+        end=os.fstat(fd)
+        require(len(raw)<=limit and len(raw)==s.st_size and (first.st_size,first.st_mtime_ns,first.st_ctime_ns)==(end.st_size,end.st_mtime_ns,end.st_ctime_ns),"bounded file changed")
+        return raw
+    finally:os.close(fd)
 def verify(root:Path,expected_commit:str|None=None,expected_protocol:str|None=None,required=()):
     root=Path(root);require(stat.S_ISDIR(root.lstat().st_mode),"root not a real directory")
     m=root/"SHA256SUMS";s=regular(m);require(0<s.st_size<=MAX_MANIFEST,"manifest size")
-    raw=m.read_bytes();require(len(raw)==s.st_size,"manifest changed")
+    raw=bounded_read(m,MAX_MANIFEST);require(len(raw)==s.st_size,"manifest changed")
     entries={}
     for line in raw.decode("ascii").splitlines():
         match=LINE.fullmatch(line);require(match is not None,"invalid manifest line")
@@ -53,14 +68,27 @@ def verify(root:Path,expected_commit:str|None=None,expected_protocol:str|None=No
         require(len(entries)<=MAX_FILES,"file count cap")
     require(bool(entries),"empty manifest")
     actual=set()
-    for base,dirs,files in os.walk(root,followlinks=False):
-        for name in dirs:
-            require(stat.S_ISDIR((Path(base)/name).lstat().st_mode),"symlink or non-directory")
-        for name in files:
-            p=Path(base)/name;regular(p)
-            rel=p.relative_to(root).as_posix()
-            if rel=="SHA256SUMS":continue
-            actual.add(relative_path(rel));require(len(actual)<=MAX_FILES,"file count cap")
+    pending=[(root,0)]
+    directories=1
+    visited=0
+    while pending:
+        base,depth=pending.pop()
+        # scandir streams entries and propagates enumeration errors.
+        with os.scandir(base) as scan:
+            for entry in scan:
+                visited+=1;require(visited<=MAX_ENTRIES,"directory entry cap")
+                p=Path(entry.path)
+                mode=p.lstat().st_mode
+                if stat.S_ISDIR(mode):
+                    directories+=1
+                    require(directories<=MAX_DIRECTORIES,"directory count cap")
+                    require(depth<MAX_DEPTH,"directory depth cap")
+                    pending.append((p,depth+1))
+                else:
+                    regular(p)
+                    rel=p.relative_to(root).as_posix()
+                    if rel=="SHA256SUMS":continue
+                    actual.add(relative_path(rel));require(len(actual)<=MAX_FILES,"file count cap")
     require(actual==set(entries),"manifest coverage mismatch")
     require(set(required)<=actual,"required file missing")
     total=0
@@ -68,7 +96,7 @@ def verify(root:Path,expected_commit:str|None=None,expected_protocol:str|None=No
         got,n=hash_file(root/name,MAX_TOTAL-total);require(got==h,"digest mismatch: "+name);total+=n
     if expected_commit is not None:
         require(re.fullmatch("[0-9a-f]{40}",expected_commit) is not None,"invalid commit pin")
-        require("commit.txt" in entries and (root/"commit.txt").read_bytes()==(expected_commit+"\n").encode(),"commit mismatch")
+        require("commit.txt" in entries and bounded_read(root/"commit.txt",41)==(expected_commit+"\n").encode(),"commit mismatch")
     if expected_protocol is not None:
         require(SHA.fullmatch(expected_protocol) is not None,"invalid protocol pin")
         require(entries.get("PROTOCOL.md")==expected_protocol,"protocol mismatch")
