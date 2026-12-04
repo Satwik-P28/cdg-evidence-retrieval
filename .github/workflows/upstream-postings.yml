@@ -1,0 +1,53 @@
+name: CDG published research postings kernels
+on:
+  push:
+    branches: [research/upstream-postings-kernels-20261204]
+    paths: ['experiments/upstream-postings/**','.github/workflows/upstream-postings.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-postings-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0, 1]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: natwar-modani/versions
+          ref: 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          path: external/versions
+          persist-credentials: false
+      - name: Compile attributed upstream scalar and galloping kernels
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          g++ -O3 -std=c++17 -Wall -Wextra -Werror -shared -fPIC experiments/upstream-postings/{adapter.cpp,third_party/intersection.cpp} -o /tmp/cdg-postings.so
+          sha256sum experiments/upstream-postings/{adapter.cpp,bench.py,third_party/intersection.cpp,third_party/LICENSE} > evidence/source.sha256
+      - name: Compare real postings and randomized oracle
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          test "$(git -C external/versions rev-parse HEAD)" = 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          python3 -m pip install --only-binary=:all: zstandard==0.25.0
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/upstream-postings/bench.py --root external/versions/version_documents --lib /tmp/cdg-postings.so --group "$GROUP" --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/cdg-post-sums && mv /tmp/cdg-post-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: upstream-postings-${{ matrix.group }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
