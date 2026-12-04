@@ -1,0 +1,113 @@
+name: CDG causal cache reuse training
+on:
+  push:
+    branches: [research/cache-reuse-training-20261204]
+    paths: ['benchmarks/integrated/cache_reuse_training.py','.github/workflows/cache-reuse-training.yml','experiments/cache-reuse-training/PROTOCOL.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cache-reuse-training
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [1,2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: natwar-modani/versions
+          ref: 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          path: external/versions
+          persist-credentials: false
+      - name: Execute frozen cache headroom protocol
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHONPATH: .
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          test "$(git -C external/versions rev-parse HEAD)" = 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 zstandard==0.25.0
+          cp experiments/weighted-cache-bound/PROTOCOL.md evidence/PROTOCOL.md
+          /usr/bin/time -v -o evidence/resources.txt python benchmarks/integrated/weighted_cache_bound.py --root external/versions/version_documents --group "$GROUP" --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/cache-bound-sums && mv /tmp/cache-bound-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: trace-${{ matrix.group }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
+  train:
+    needs: compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: natwar-modani/versions
+          ref: 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          path: external/versions
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: weighted-cache-bound-0
+          run-id: 47304329237
+          github-token: ${{ github.token }}
+          path: inputs/trace-0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: weighted-cache-bound-3
+          run-id: 47304329237
+          github-token: ${{ github.token }}
+          path: inputs/trace-3
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: trace-*
+          path: inputs
+      - name: Fit validation-selected causal reuse policy and test on new traces
+        env:
+          PYTHONPATH: .
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          for g in 0 1 2 3; do (cd inputs/trace-$g && sha256sum -c SHA256SUMS); done
+          for g in 0 3; do test "$(cat inputs/trace-$g/commit.txt)" = 28563d430c98603a19f223db8c89f2381e80fa73; done
+          for g in 1 2; do test "$(cat inputs/trace-$g/commit.txt)" = "$(git rev-parse HEAD)"; done
+          test "$(git -C external/versions rev-parse HEAD)" = 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0 zstandard==0.25.0
+          git rev-parse HEAD > evidence/commit.txt
+          cp experiments/cache-reuse-training/PROTOCOL.md evidence/PROTOCOL.md
+          /usr/bin/time -v -o evidence/resources.txt python benchmarks/integrated/cache_reuse_training.py --root external/versions/version_documents --inputs inputs --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/reuse-sums && mv /tmp/reuse-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cache-reuse-training
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
