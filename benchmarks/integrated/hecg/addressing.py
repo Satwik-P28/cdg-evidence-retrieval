@@ -185,9 +185,13 @@ def run(
                 document.evidence_id: frozen.encode_vector(vector_by_id[document.evidence_id])
                 for document in fit_part
             }
+            # Refit on the old corpus *plus* the held-out tail.  Using the
+            # same capped prefix as the frozen fit made every doc look stable
+            # whenever the corpus exceeded fit_limit, which hid the churn the
+            # endpoint is meant to measure.
             refit = HierarchicalSemanticIds(level1=min(12, len(ordered)), level2=8, dim=dim).fit(
-                [document.evidence_id for document in ordered[:fit_limit]],
-                [document.source for document in ordered[:fit_limit]],
+                [document.evidence_id for document in ordered],
+                [document.source for document in ordered],
             )
             refit_paths = {
                 document.evidence_id: refit.encode_vector(vector_by_id[document.evidence_id])

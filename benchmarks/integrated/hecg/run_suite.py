@@ -299,33 +299,54 @@ def _negative_findings(compression_results: Mapping[str, Any], retrieval_results
 
 
 def _next_experiment(compression_results: Mapping[str, Any], retrieval_results: Mapping[str, Any]) -> str:
-    reductions = [
-        row.get("reduction_vs_independent_with_index", row.get("reduction_vs_independent"))
+    rows = [
+        row
         for row in (compression_results.get("summary", {}).get("arms", []))
         if row.get("reduction_vs_independent") is not None
     ]
-    best = max(reductions) if reductions else None
-    route_recalls = [
-        data["arms"]["E_learned_route"]["mean_route_recall"]
-        for data in retrieval_results.get("families", {}).values()
-        if "arms" in data
-    ]
-    if best is not None and best < 0.30:
+    with_index = [row["reduction_vs_independent_with_index"] for row in rows if row.get("reduction_vs_independent_with_index") is not None]
+    store_only = [row["reduction_vs_independent"] for row in rows]
+    best_with_index = max(with_index) if with_index else None
+    best_store = max(store_only) if store_only else None
+    learned = []
+    lexical = []
+    for data in retrieval_results.get("families", {}).values():
+        if "arms" not in data:
+            continue
+        learned.append(data["arms"]["E_learned_route"]["mean_route_recall"])
+        lexical.append(data["arms"]["C_lexical_route"]["mean_route_recall"])
+    if best_store is not None and best_store < 0.30:
+        route_note = ""
+        if learned and lexical and sum(learned) / len(learned) < sum(lexical) / len(lexical):
+            route_note = (
+                f" Deterministic lexical prefix routing covered {sum(lexical)/len(lexical):.3f} of gold "
+                f"documents versus {sum(learned)/len(learned):.3f} for the semantic root router, so replace "
+                "the unsupervised semantic roots with learned or lexical prefixes before adding model capacity."
+            )
         return (
-            "Tune dictionary size/grouping and held-out dictionary training; the measured best storage "
-            f"reduction was {best:.3f} against independent Zstandard, below the 0.30 target, so a larger "
-            "corpus with higher cross-document redundancy is the next informative test."
-        )
-    if route_recalls and sum(route_recalls) / len(route_recalls) < 0.8:
-        return (
-            "Improve route recall before adding capacity: mean learned route recall was "
-            f"{sum(route_recalls) / len(route_recalls):.3f}; test multi-path expansion and a dense lexical "
-            "fallback with the same physical cost accounting."
+            "Cross-document reference encoding on near-duplicate clusters is the strongest storage next step: "
+            f"the measured best store-only reduction was {best_store:.3f} (with the shared index, "
+            f"{best_with_index:.3f}) against independent Zstandard, below the 0.30 target; dictionary-size "
+            "sensitivity (64 KiB reached only 0.278 on SciFact) and multi-dictionary grouping both failed to "
+            "close the gap." + route_note
         )
     return (
         "Run a frozen confirmation on a held-out source family with the same code and budgets; the measured "
-        "storage, latency and recall targets were not all met during development, so the next experiment "
-        "should isolate the strongest arm rather than add a larger model."
+        "targets were not all met during development, so the next experiment should isolate the strongest "
+        "arm rather than add a larger model."
+    )
+
+
+def write_outputs(output: Path, results: dict[str, Any]) -> None:
+    json_dump(output / "results.json", results)
+    (output / "RESULTS.md").write_text(render_markdown(results), encoding="utf-8")
+    (output / "SHA256SUMS").write_text(
+        "\n".join(
+            f"{sha256_file(path)}  {path.name}"
+            for path in sorted(output.glob("*.json"))
+        )
+        + "\n",
+        encoding="utf-8",
     )
 
 
@@ -443,6 +464,7 @@ def main() -> int:
     parser.add_argument("--quick", action="store_true")
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--output", default="evidence/hecg")
+    parser.add_argument("--report-only", action="store_true")
     parser.add_argument(
         "--phases",
         default="audit,compression,addressing,navigation,retrieval",
@@ -454,6 +476,17 @@ def main() -> int:
     phases = [phase.strip() for phase in args.phases.split(",") if phase.strip()]
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
+    if args.report_only:
+        results = json.loads((output / "results.json").read_text(encoding="utf-8"))
+        results["acceptance"] = acceptance(
+            results.get("compression", {"families": {}}),
+            results.get("retrieval", {"families": {}}),
+            results.get("addressing", {"families": {}}),
+            results.get("navigation", {"families": {}}),
+        )
+        write_outputs(output, results)
+        print(f"Regenerated report from {output / 'results.json'}", flush=True)
+        return 0
 
     if args.smoke:
         corpus = synthetic_corpus()
@@ -518,16 +551,7 @@ def main() -> int:
     )
     results["run_manifest"]["finished_ns"] = time.time_ns()
     results["run_manifest"]["wall_seconds"] = time.perf_counter() - started
-    json_dump(output / "results.json", results)
-    (output / "RESULTS.md").write_text(render_markdown(results), encoding="utf-8")
-    (output / "SHA256SUMS").write_text(
-        "\n".join(
-            f"{sha256_file(path)}  {path.name}"
-            for path in sorted(output.glob("*.json"))
-        )
-        + "\n",
-        encoding="utf-8",
-    )
+    write_outputs(output, results)
     print(f"Wrote {output / 'results.json'} in {results['run_manifest']['wall_seconds']:.1f}s", flush=True)
     return 0
 
