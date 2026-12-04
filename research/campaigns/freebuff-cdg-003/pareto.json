@@ -1,0 +1,82 @@
+{
+  "campaign": "CDG-FB-003",
+  "frontier": [
+    {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 1.904710144927536,
+      "policy": "lagrangian_2",
+      "storage_reduction_vs_positional": 0.3116513286602858
+    },
+    {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.047567287784679,
+      "policy": "analytic",
+      "storage_reduction_vs_positional": 0.31449814452525293
+    },
+    {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.4337474120082816,
+      "policy": "fixed",
+      "storage_reduction_vs_positional": 0.3145016536973515
+    }
+  ],
+  "objective": "minimize active-scope count p50 ratio, maximize durable-byte reduction",
+  "points": {
+    "all_compact": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.536982401656315,
+      "storage_reduction_vs_positional": 0.31450077640432683
+    },
+    "analytic": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.047567287784679,
+      "storage_reduction_vs_positional": 0.31449814452525293
+    },
+    "fixed": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.4337474120082816,
+      "storage_reduction_vs_positional": 0.3145016536973515
+    },
+    "gbdt": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.2593167701863353,
+      "storage_reduction_vs_positional": 0.3116565924184337
+    },
+    "lagrangian_0.25": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.567883022774327,
+      "storage_reduction_vs_positional": 0.3116504513672612
+    },
+    "lagrangian_0.5": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.0247412008281573,
+      "storage_reduction_vs_positional": 0.3116513286602858
+    },
+    "lagrangian_1": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 2.2811076604554863,
+      "storage_reduction_vs_positional": 0.3116513286602858
+    },
+    "lagrangian_2": {
+      "compact_revisions": 28,
+      "latency_ratio_vs_positional": 1.904710144927536,
+      "storage_reduction_vs_positional": 0.3116513286602858
+    },
+    "lagrangian_4": {
+      "compact_revisions": 0,
+      "latency_ratio_vs_positional": 1.9863612836438924,
+      "storage_reduction_vs_positional": -0.007424530867555124
+    },
+    "positional": {
+      "compact_revisions": 0,
+      "latency_ratio_vs_positional": 1.0,
+      "storage_reduction_vs_positional": 0.0
+    },
+    "ridge": {
+      "compact_revisions": 26,
+      "latency_ratio_vs_positional": 2.6861801242236023,
+      "storage_reduction_vs_positional": 0.3038627211875038
+    }
+  },
+  "source": "research/campaigns/freebuff-cdg-003/adaptive-select.json"
+}

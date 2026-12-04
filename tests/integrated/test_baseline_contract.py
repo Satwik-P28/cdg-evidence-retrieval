@@ -41,7 +41,8 @@ class NativeFts5Contract(unittest.TestCase):
         except ImportError:  # pragma: no cover - benchmark module present in repo
             raise AssertionError("benchmark runner is required for the native baseline") from None
         extension = benchmark_runner.extension_path(work)
-        if extension is None and os.environ.get("CDG_ALLOW_MISSING_NATIVE") != "1":
+        required = os.environ.get("CDG_REQUIRE_NATIVE") == "1"
+        if extension is None and (required or os.environ.get("CDG_ALLOW_MISSING_NATIVE") != "1"):
             raise AssertionError(
                 "native FTS5 baseline is required: set CDG_FTS_EXTENSION or "
                 "SQLITE3EXT_INCLUDE, or set CDG_ALLOW_MISSING_NATIVE=1 for a "

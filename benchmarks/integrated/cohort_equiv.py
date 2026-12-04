@@ -4,7 +4,7 @@
 This is the cohort-bound counterpart of ``equiv_run.py``.  It builds CDG,
 native FTS5 and the R300 gap cursor over exactly the same pinned revisions and
 source store, validates counts and byte spans against the independent oracle,
-then measures paired blocks in randomized arm order.
+then measures each arm in its own subprocess with a randomized query order per block.
 """
 
 from __future__ import annotations
@@ -74,20 +74,26 @@ def worker(spec: dict) -> dict:
                 checked += 1
             rng = random.Random(seed)
             timings = []
+            block_totals = []
             for _ in range(blocks):
                 order = list(corpus.queries)
                 rng.shuffle(order)
+                block_total = 0.0
                 for phrase in order:
                     tokens = tokenizer.tokenize_phrase(phrase)
                     started = time.perf_counter_ns()
                     arm.count(phrase, tokens)
-                    timings.append((time.perf_counter_ns() - started) / 1e6)
+                    elapsed = (time.perf_counter_ns() - started) / 1e6
+                    timings.append(elapsed)
+                    block_total += elapsed
+                block_totals.append(block_total)
             storage = arm.storage()
             return {
                 "arm": arm_name,
                 "build_ms": build_ms,
                 "validation": {"checked": checked, "failures": failures},
                 "timings": timings,
+                "block_totals_ms": block_totals,
                 "storage": storage,
             }
         finally:
@@ -131,6 +137,7 @@ def run(family: str, cohort: Path, blocks: int, seed: int, codec: str) -> dict:
         timings[arm] = {
             "p50_ms": medians[arm],
             "mean_ms": statistics.fmean(results[arm]["timings"]),
+            "block_totals_ms": results[arm]["block_totals_ms"],
             "speedup_vs_fastest": medians[fastest] / medians[arm],
         }
     return {

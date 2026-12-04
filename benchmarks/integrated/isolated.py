@@ -244,8 +244,8 @@ def worker(spec: Mapping[str, Any]) -> dict[str, Any]:
         # Incremental update is measured after query timing so it cannot alter
         # the measured query workload.
         stats = engine.storage_stats()
-        started = time.perf_counter_ns()
         engine.close()
+        started = time.perf_counter_ns()
         writer = Engine(root, write=True, **{
             key: value for key, value in kwargs.items() if key in (
                 "shared_index", "compact_shared", "compact_threshold", "representation_policy",
