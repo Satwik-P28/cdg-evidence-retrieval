@@ -1,0 +1,47 @@
+name: CDG HECG framed acquisition replay
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - '.github/workflows/hecg-phase4-framed.yml'
+      - 'benchmarks/integrated/hecg_phase4_framed.py'
+      - 'research/hecg-phase4-framed/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hecg-phase4-framed-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: aa7e941b049200d31674bccb5e291ba4bace4f7f
+          path: audited
+          persist-credentials: false
+      - name: Verify exact-source accounting and execute replay
+        env:
+          HECG_CORRECTED_SOURCE: ${{ github.workspace }}/audited/benchmarks/integrated
+        run: |
+          set -euo pipefail
+          test "$(git -C audited rev-parse HEAD)" = aa7e941b049200d31674bccb5e291ba4bace4f7f
+          python3 benchmarks/integrated/hecg_phase4_framed.py
+      - name: Bind evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg4-framed/commit.txt
+          git -C audited rev-parse HEAD > evidence/hecg4-framed/source-commit.txt
+          cp research/hecg-phase4-framed/protocol.md evidence/hecg4-framed/PROTOCOL.md
+          (cd evidence/hecg4-framed && sha256sum results.json commit.txt source-commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg4-framed-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg4-framed/
+          retention-days: 14
+          if-no-files-found: error
