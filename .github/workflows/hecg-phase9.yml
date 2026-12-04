@@ -1,0 +1,53 @@
+name: CDG HECG external version-aware QA
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - 'benchmarks/integrated/hecg_phase9.py'
+      - 'research/hecg-phase9/**'
+      - '.github/workflows/hecg-phase9.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hecg-version-qa-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Version routing controls
+        run: python3 benchmarks/integrated/hecg_phase9.py --smoke
+      - name: Install pinned CPU dependencies
+        run: |
+          python3 -m venv /tmp/hecg-reader
+          /tmp/hecg-reader/bin/pip install --only-binary=:all: torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/hecg-reader/bin/pip install --only-binary=:all: transformers==4.49.0 huggingface_hub==0.36.0 safetensors==0.5.3 pyarrow==19.0.1
+      - name: Run external QA diagnostic
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg9
+          /tmp/hecg-reader/bin/pip freeze > evidence/hecg9/dependencies.txt
+          lscpu > evidence/hecg9/cpu.txt
+          /tmp/hecg-reader/bin/python benchmarks/integrated/hecg_phase9.py
+      - name: Seal derived evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg9/commit.txt
+          cp research/hecg-phase9/protocol.md evidence/hecg9/PROTOCOL.md
+          (cd evidence/hecg9 && sha256sum commit.txt PROTOCOL.md results.json dependencies.txt cpu.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase9-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg9/
+          retention-days: 14
+          if-no-files-found: error
