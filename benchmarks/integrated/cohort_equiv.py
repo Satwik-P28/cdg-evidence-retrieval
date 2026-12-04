@@ -75,7 +75,9 @@ def worker(spec: dict) -> dict:
             rng = random.Random(seed)
             timings = []
             for _ in range(blocks):
-                for phrase in corpus.queries:
+                order = list(corpus.queries)
+                rng.shuffle(order)
+                for phrase in order:
                     tokens = tokenizer.tokenize_phrase(phrase)
                     started = time.perf_counter_ns()
                     arm.count(phrase, tokens)

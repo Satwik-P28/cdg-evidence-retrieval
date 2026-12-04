@@ -192,6 +192,52 @@ class CompressedStoreTests(unittest.TestCase):
         self.assertEqual(reader.count_phrase("alpha beta", Scope.active()).total_count, 100)
         reader.close()
 
+    def test_migrated_mapping_rejects_a_later_swap(self):
+        engine, revisions = self.build(self.root / "legacy-swap", "fixed")
+        engine.close()
+        manifest_path = self.root / "legacy-swap" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        for document in manifest["documents"].values():
+            for record in document["revisions"]:
+                record.pop("source_map_sha256", None)
+        manifest_path.write_text(json.dumps(manifest, sort_keys=True) + "\n")
+        writer = Engine(self.root / "legacy-swap", write=True)
+        self.assertEqual(writer.migrate_legacy_source_mappings()["migrated"], 3)
+        writer.close()
+        # Swap two committed frame mappings while preserving the index checksum.
+        engine = Engine(self.root / "legacy-swap", write=False)
+        first = hashlib.sha256(revisions[0][2]).hexdigest()
+        second = hashlib.sha256(revisions[1][2]).hexdigest()
+        first_frames = engine._sources._sources[first]["frames"]
+        second_frames = engine._sources._sources[second]["frames"]
+        engine.close()
+        index = self.root / "legacy-swap" / "source_index.bin"
+        data = index.read_bytes()
+        offset = len(INDEX_MAGIC)
+        records = []
+        while offset < len(data):
+            assert data[offset] == INDEX_RECORD
+            offset += 1
+            length, offset = read_uvarint(data, offset)
+            payload = data[offset : offset + length]
+            offset += length + 32
+            records.append(json.loads(payload))
+        for record in records:
+            if record["source"] == first:
+                record["frames"] = list(second_frames)
+        blob = bytearray(INDEX_MAGIC)
+        for record in records:
+            encoded = json.dumps(
+                record, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            ).encode("utf-8")
+            blob.append(INDEX_RECORD)
+            blob += uvarint_bytes(len(encoded))
+            blob += encoded
+            blob += hashlib.sha256(encoded).digest()
+        index.write_bytes(bytes(blob))
+        with self.assertRaises(CorruptionError):
+            Engine(self.root / "legacy-swap", write=False)
+
     def test_tampered_compressed_frame_is_rejected(self):
         engine, _ = self.build(self.root / "tamper", "fixed")
         digest = engine.revision("doc", "r3").source_sha256

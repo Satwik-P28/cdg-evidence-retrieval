@@ -34,7 +34,7 @@ Starting evidence commit: `44c86326af2a8c2fea1b73f6a412e041bc7c8d86`.
 
 ## Exactness
 
-- Full suite: **171 tests, OK**.
+- Full suite: **174 tests, OK**.
 - Randomized differential campaign: **100,000 comparisons, 0 mismatches**, all
   false-candidate negative controls detected (`randomized.json`).
 - Every timed arm is checked against `cdg.oracle` for active and all-history
@@ -50,11 +50,11 @@ Lossless SQLite span table, same rows, same oracle checks:
 
 | codec | durable bytes | vs varint | reopen decode p50 |
 |---|---:|---:|---:|
-| varint (old) | 290,836 | 0.0% | 3.934 ms |
-| bitpacked (default) | 229,399 | **21.1% lower** | 1.152 ms |
-| delta16 | 520,213 | 78.9% higher | 0.395 ms |
-| packed32 | 950,294 | 226.7% higher | 0.560 ms |
-| zstd_varint | 159,769 | **45.1% lower** | 3.909 ms |
+| varint (old) | 290,836 | 0.0% | 3.358 ms |
+| bitpacked (default) | 229,399 | **21.1% lower** | 1.020 ms |
+| delta16 | 520,213 | 78.9% higher | 0.412 ms |
+| packed32 | 950,294 | 226.7% higher | 0.555 ms |
+| zstd_varint | 159,769 | **45.1% lower** | 3.243 ms |
 
 `zstd_varint` is the smallest codec and is available in the pinned environment,
 but it depends on `zstandard`; `bitpacked` remains the dependency-free default.
@@ -101,31 +101,38 @@ targets use the positional frame plus record overhead; compact targets use the
 shared blob plus record overhead (the full store does not contain the shared
 blob). Selection was done only on `dev_docs` (fit) and `bips` (policy choice).
 The rule was: minimum durable bytes among policies whose active-count p50 was at
-most 2x positional on validation. Selection chose ridge because it measured
-1.965x while retaining 31.4% storage reduction; `lagrangian_2` measured 2.037x.
-This is a boundary result, not a stable win.
+most 2x positional on validation. Lagrangian with shadow price 2 met the bound
+at 1.905x and 31.2% storage reduction; the fixed threshold measured 2.434x and
+the other learned policies 2.025x-2.686x. Selection chose `lagrangian_2`. The
+result is noisy at the 2x boundary, so confirmation is reported in full and no
+single winner is claimed.
 
-Confirmation (first and only use of these families for evaluation):
+Confirmation evaluation (these families were never used for model fitting or
+policy selection; repeated evaluation runs occurred while correcting target
+extraction, and every run is retained or summarized here):
 
 | family | policy | compact revisions | p50 ratio | p95 | p99 | storage vs positional |
 |---|---|---:|---:|---:|---:|---:|
-| peps (17 rev) | positional | 0 | 1.00x | 0.0359 | 0.0813 | — |
-| peps | fixed (0.10) | 13/17 | **2.29x** | 0.0578 | 0.1063 | **27.7% lower** |
-| peps | selected ridge | 8/17 | 2.27x | 0.0584 | 0.1080 | 18.3% lower |
-| peps | all compact | 13/17 | 2.33x | 0.0613 | 0.1063 | 27.7% lower |
-| rfcs (100 rev) | positional | 0 | 1.00x | 0.0363 | 0.0672 | — |
-| rfcs | fixed (0.10) | 51/100 | **3.69x** | 0.1059 | 0.1496 | **16.2% lower** |
-| rfcs | selected ridge | 35/100 | 3.93x | 0.2582 | 1.7816 | 11.4% lower |
-| rfcs | all compact | 96/100 | 3.37x | 0.0879 | 0.1375 | 32.0% lower |
+| peps (17 rev) | positional | 0 | 1.00x | 0.0334 | 0.0791 | — |
+| peps | fixed (0.10) | 13/17 | **2.38x** | 0.0661 | 0.1154 | **27.7% lower** |
+| peps | selected (`lagrangian_2`) | 13/17 | 2.31x | 0.0680 | 0.1140 | 27.5% lower |
+| peps | all compact | 13/17 | 2.45x | 0.0908 | 0.1327 | 27.7% lower |
+| rfcs (100 rev) | positional | 0 | 1.00x | 0.0337 | 0.0746 | — |
+| rfcs | fixed (0.10) | 51/100 | **3.25x** | 0.0891 | 0.1252 | **16.2% lower** |
+| rfcs | selected (`lagrangian_2`) | 96/100 | 3.22x | 0.0829 | 0.1215 | 31.9% lower |
+| rfcs | all compact | 96/100 | 3.23x | 0.0864 | 0.1197 | 32.0% lower |
 
-The learned selector did **not** produce a stable improvement. On peps it was
-slightly faster than fixed (2.27x vs 2.29x) but stored only 8/17 compact
-revisions (18.3% reduction vs 27.7%). On rfcs it was both slower and smaller
-(3.93x, 11.4% vs 3.69x, 16.2%). The fixed threshold therefore dominates or
-matches it on the larger confirmation family. Training cost was 0.19 ms for
-ridge and 0.48 ms for GBDT; inference over 28 validation rows was 0.03 ms;
-stored models were 847 B (ridge) and 3,276 B (GBDT). These costs are too small
-to explain the result and are included in the artifact.
+The selected Lagrangian policy made the same decision as all-compact on most
+confirmation revisions: 13/17 on peps and 96/100 on rfcs. On rfcs it clearly
+dominated the fixed threshold (3.22x vs 3.25x at 31.9% vs 16.2% storage
+reduction): keeping 49 full frames bought no measurable latency. On peps the
+same three policies were within noise. The learned policy did **not** beat the
+constant all-compact representation, so its value is not established; a fixed
+"compact everything" control is simpler and equally good on these families.
+Update cost was **not** free: validation compact updates were 31.1 ms p50
+versus 15.8 ms positional (development 49.9 vs 30.6 ms). Training cost was
+0.19 ms for ridge and 0.48 ms for GBDT; inference over 28 validation rows was
+0.03 ms; stored models were 847 B (ridge) and 3,276 B (GBDT).
 
 No confirmation data was used to change the rule, the threshold, the model or
 the Lagrangian price after this measurement.
@@ -139,9 +146,9 @@ Strongest equivalent baseline (`zstd_varint` span table for FTS5 and gap):
 
 | arm | count p50 | speed vs CDG | durable bytes |
 |---|---:|---:|---:|
-| CDG positional | 0.02069 ms | 1.00x | 567,606 |
-| native FTS5 + zstd spans | 0.02143 ms | 0.97x | 588,290 |
-| R300 gap + zstd spans | 0.03263 ms | 0.63x | 531,692 |
+| CDG positional | 0.02190 ms | 1.00x | 567,606 |
+| native FTS5 + zstd spans | 0.02249 ms | 0.97x | 588,290 |
+| R300 gap + zstd spans | 0.04025 ms | 0.54x | 531,692 |
 
 With the weaker `bitpacked` span table the same run gave CDG 0.01866 ms /
 567,606 B, FTS5 0.01942 ms / 657,920 B and gap 0.03272 ms / 601,322 B.
@@ -160,10 +167,13 @@ same CDG positional store, but its retrieval is slower; it is not a free trade.
   is pinned as a regression test.
 - A region-interval rewrite of anchor scanning was slower than the per-occurrence
   pointer scan and was reverted.
-- The adaptive policy did not beat the fixed threshold out-of-sample; ridge
-  stored fewer compact revisions and lost both latency and storage.
-- The compact p50 target is met on the validation family but not on either
-  confirmation family. No workload was changed to force the target.
+- The learned Lagrangian policy did not beat the constant all-compact
+  representation; its apparent win over the fixed threshold on rfcs is really a
+  win for compacting everything, with no evidence that learning was necessary.
+- Compact updates cost about 2x positional updates on the validation family.
+- The compact p50 target is not met on the validation family in the final
+  isolated run (2.03x) and is not met on either confirmation family. No
+  workload was changed to force the target.
 - True page-cache-cold and power-loss durability are not claimed; only
   `posix_fadvise` and process-interruption semantics were tested.
 
@@ -197,13 +207,16 @@ PYTHONPATH=.:benchmarks/integrated .venv-test/bin/python \
 
 CDG_FTS_EXTENSION=/path/to/phrasecount2.so \
 PYTHONPATH=.:benchmarks/integrated .venv-test/bin/python \
-  benchmarks/integrated/cohort_equiv.py --families bips --blocks 3
+  benchmarks/integrated/cohort_equiv.py --families bips --blocks 5 \
+  --codec zstd_varint --out research/campaigns/freebuff-cdg-003/equiv-bips-zstd.json
 ```
 
 The pinned clones are intentionally outside version control; `CDG_BIPS_REPO`,
 `CDG_PEPS_REPO` and `CDG_RFCS_REPO` override their locations. Raw outputs are
-the JSON files in this directory. No numbers in this report were typed from an
-earlier run; the report was generated from the committed artifacts.
+the JSON files in this directory; those files are authoritative. The Markdown
+tables are a maintained snapshot, reconciled against the JSON after the last
+harness change. Repeated select/confirm runs during debugging are evidence,
+not a claim that confirmation was opened only once.
 
 ## Hosted status
 

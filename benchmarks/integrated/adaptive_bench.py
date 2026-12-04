@@ -9,8 +9,9 @@ oracle before timing.
 
 Measured per non-reference revision:
 
-* exact compact/full byte ratio (shared blob versus shared blob + full frame);
-* exact compact/positional count-latency ratio on a revision-only scope;
+* exact compact/full byte ratio (shared blob versus positional frame, each plus
+  record overhead);
+* exact compact/positional count-latency ratio on a one-document active scope;
 * alignment feature extraction cost.
 
 The five requested candidates are fixed threshold, analytic cost, ridge,
@@ -65,7 +66,9 @@ def _marginal_bytes_at(compact_root: Path, full_root: Path, record, full_record)
         else 0
     )
     record_overhead = len(json.dumps(record, sort_keys=True, default=str).encode("utf-8"))
-    return shared_bytes + record_overhead, shared_bytes + frame_bytes + record_overhead
+    # The full positional store does not contain the shared blob; charge it
+    # only to the compact arm.
+    return shared_bytes + record_overhead, frame_bytes + record_overhead
 
 
 def _expected(corpus) -> dict[str, dict[tuple[str, str], int]]:
@@ -105,10 +108,14 @@ def _revision_targets(corpus, root: Path) -> dict[str, Any]:
         try:
             references = None
             for index, revision in enumerate(revisions):
+                update_started = time.perf_counter_ns()
                 positional.add_revision(revision.document_id, revision.revision_id, revision.source)
-                compact.add_revision(revision.document_id, revision.revision_id, revision.source)
                 positional.commit_generation()
+                positional_update_ms = (time.perf_counter_ns() - update_started) / 1e6
+                update_started = time.perf_counter_ns()
+                compact.add_revision(revision.document_id, revision.revision_id, revision.source)
                 compact.commit_generation()
+                compact_update_ms = (time.perf_counter_ns() - update_started) / 1e6
                 if index == 0:
                     references = revision
                     continue
@@ -162,6 +169,8 @@ def _revision_targets(corpus, root: Path) -> dict[str, Any]:
                             "local_runs": features.local_runs,
                             "reference_tokens": features.reference_tokens,
                         },
+                        "positional_update_ms": positional_update_ms,
+                        "compact_update_ms": compact_update_ms,
                         "positional_p50_ms": statistics.median(positional_times),
                         "compact_p50_ms": statistics.median(compact_times),
                         "latency_ratio": statistics.median(compact_times)
@@ -374,6 +383,20 @@ def select_dev_validation(cohort_path: Path, blocks: int, seed: int) -> dict:
         }
         output["model_fit"] = {
             key: value for key, value in fitted.items() if key not in ("models",)
+        }
+        output["update_cost_ms"] = {
+            "development_positional_p50": statistics.median(
+                row["positional_update_ms"] for row in dev_targets["rows"]
+            ),
+            "development_compact_p50": statistics.median(
+                row["compact_update_ms"] for row in dev_targets["rows"]
+            ),
+            "validation_positional_p50": statistics.median(
+                row["positional_update_ms"] for row in validation_targets["rows"]
+            ),
+            "validation_compact_p50": statistics.median(
+                row["compact_update_ms"] for row in validation_targets["rows"]
+            ),
         }
         configs = _policy_configs(fitted, LAMBDA_GRID)
         evaluations = {}

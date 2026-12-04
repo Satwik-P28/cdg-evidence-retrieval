@@ -69,6 +69,31 @@ engine.commit_generation()
         self.assertEqual(writer.count_phrase("beta", Scope.active()).total_count, 1)
         writer.close()
 
+    def test_crash_before_manifest_does_not_publish_a_shared_blob(self):
+        engine = Engine(self.root / "shared-crash", write=True, shared_index=True, compact_shared=True)
+        engine.add_revision("doc", "r1", b"alpha beta")
+        engine.commit_generation()
+        engine.close()
+        script = """
+import os, sys
+from cdg import Engine
+engine = Engine(sys.argv[1], write=True, shared_index=True, compact_shared=True)
+engine.add_revision("doc", "r2", b"alpha gamma")
+engine._write_manifest = lambda: os._exit(97)
+engine.commit_generation()
+"""
+        completed = run_child(script, str(self.root / "shared-crash"))
+        self.assertEqual(completed.returncode, 97, completed.stderr)
+        reader = Engine(self.root / "shared-crash", write=False)
+        self.assertEqual(reader.count_phrase("gamma", Scope.active()).total_count, 0)
+        self.assertEqual(reader.count_phrase("beta", Scope.active()).total_count, 1)
+        reader.close()
+        writer = Engine(self.root / "shared-crash", write=True, shared_index=True, compact_shared=True)
+        writer.add_revision("doc", "r2", b"alpha gamma")
+        self.assertEqual(writer.commit_generation(), 2)
+        self.assertEqual(writer.count_phrase("gamma", Scope.active()).total_count, 1)
+        writer.close()
+
     def test_new_vocabulary_snapshot_does_not_replace_the_old_one(self):
         writer = Engine(self.root, write=True)
         old_digest = writer._generations[1]["vocab_sha256"]

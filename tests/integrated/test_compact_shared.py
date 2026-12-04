@@ -144,6 +144,23 @@ class CompactSharedTests(unittest.TestCase):
                     self.assertEqual(tokenizer.token_texts(payload), (phrase,))
         engine.close()
 
+    def test_unicode_normalization_variants_have_exact_spans(self):
+        precomposed = "Café naïve résumé".encode("utf-8")
+        decomposed = "Cafe\u0301 nai\u0308ve re\u0301sume\u0301".encode("utf-8")
+        self.assertNotEqual(precomposed, decomposed)
+        engine = Engine(self.root / "normalization", write=True, shared_index=True, compact_shared=True)
+        engine.add_revision("doc", "nfc", precomposed)
+        engine.add_revision("doc", "nfd", decomposed)
+        engine.commit_generation()
+        matches = engine.find_matches("café", Scope.all_history())
+        self.assertEqual(len(matches), 2)
+        for match in matches:
+            source = engine.source_bytes(match.source_sha256)
+            self.assertTrue(match.byte_spans)
+            for start, end in match.byte_spans:
+                self.assertEqual(tokenizer.token_texts(source[start:end]), ("café",))
+        engine.close()
+
     def test_reopen_incremental_and_receipts(self):
         source = b"one two three two one"
         engine = Engine(self.root / "reopen", write=True, shared_index=True, compact_shared=True)
