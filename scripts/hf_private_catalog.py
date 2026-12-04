@@ -41,6 +41,9 @@ def publish(api,download,operation):
     dest,entries,body=inventory(api)
     if api.file_exists(TARGET,NAME,repo_type="dataset",revision=dest.sha) and download(dest.sha)==body:
         return entries,False
+    # Recheck immediately before write; the Hub has no atomic visibility condition.
+    # Owner must keep repository private throughout publication.
+    require(private(api,TARGET).sha==dest.sha,"target revision changed")
     result=api.create_commit(repo_id=TARGET,repo_type="dataset",revision="main",parent_commit=dest.sha,
         operations=[operation(path_in_repo=NAME,path_or_fileobj=body)],
         commit_message="Update aggregate CDG dataset inventory")
@@ -54,13 +57,15 @@ def smoke():
     from types import SimpleNamespace as NS
     class Fake:
         def __init__(self):
-            self.public=None;self.payload=None;self.writes=0;self.corrupt=False
+            self.public=None;self.payload=None;self.writes=0;self.corrupt=False;self.flip=False
         def whoami(self):return {"name":OWNER}
         def dataset_info(self,r):return NS(id=r,private=r!=self.public,sha="a"*40 if not self.writes or r!=TARGET else "b"*40)
         def list_repo_tree(self,r,**kw):
             require(kw["revision"]=="a"*40,"unversioned listing")
             return [NS(path="README.md",size=99),NS(path="folder"),NS(path="folder/a",size=7),NS(path="b",size=13)]
-        def file_exists(self,*a,**kw):return self.payload is not None
+        def file_exists(self,*a,**kw):
+            if self.flip:self.public=TARGET
+            return self.payload is not None
         def create_commit(self,**kw):
             require(kw["parent_commit"]=="a"*40,"parent mismatch")
             self.payload=kw["operations"][0]["path_or_fileobj"];self.writes+=1
@@ -76,6 +81,11 @@ def smoke():
         except ValueError:pass
         else:raise AssertionError("public repo accepted")
         require(a.writes==0,"unsafe write")
+    a=Fake();a.flip=True
+    try:publish(a,a.download,lambda **kw:kw)
+    except ValueError:pass
+    else:raise AssertionError("visibility change accepted")
+    require(a.writes==0,"unsafe write after visibility change")
     a=Fake();a.corrupt=True
     try:publish(a,a.download,lambda **kw:kw)
     except ValueError:pass
