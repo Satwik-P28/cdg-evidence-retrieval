@@ -1161,6 +1161,7 @@ class Engine:
             anchor_offset,
             anchor_occurrences,
             local_postings,
+            revision_token_ids=self._compact_token_cache.get(self._compact_cache_key(record)),
         )
         return starts, shared, reference_ids
 
