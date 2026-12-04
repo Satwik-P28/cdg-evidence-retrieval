@@ -1,0 +1,101 @@
+name: CDG publish verified WikiSplit measurements
+on:
+  push:
+    branches: [research/wikisplit-million-costs-20261204]
+    paths: ['.github/workflows/wikisplit-publish-labels.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-hf-development-ingestion
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/research/wikisplit-million-costs-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: wikisplit-measured-costs
+          run-id: 47280004952
+          github-token: ${{ github.token }}
+          path: staged
+      - name: Install pinned Hugging Face client without credentials
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+      - name: Validate every measured row and publish private data only
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import gzip,hashlib,json,os,re,struct
+          from pathlib import Path
+          from huggingface_hub import HfApi,CommitOperationAdd,hf_hub_download
+          p=Path("staged")
+          def sha(path):
+              h=hashlib.sha256()
+              with path.open("rb") as f:
+                  for b in iter(lambda:f.read(1048576),b""):h.update(b)
+              return h.hexdigest()
+          def checked(name,cap):
+              f=p/name
+              if f.is_symlink() or not f.is_file() or f.stat().st_size>cap:raise ValueError("file bounds")
+              return f
+          commit=checked("commit.txt",100).read_text().strip()
+          if commit!="f39c2a039810b2d013d3af9552b6e2ec4f469852":raise ValueError("execution commit")
+          labels=checked("pair-costs.bin.gz",20000000)
+          digest="bd56f62863b93917c1fd0da07a88b3fab079487694265b6684827d7bdb6649dd"
+          if labels.stat().st_size!=16429442 or sha(labels)!=digest:raise ValueError("pinned label digest")
+          s=json.loads(checked("summary.json",100000).read_text())
+          fields=["source_row","before_bytes","after_bytes","snapshot_bytes","delta_bytes","snapshot_build_ns","delta_build_ns","snapshot_decode_ns","delta_decode_ns"]
+          if s["schema"]!="cdg-wikisplit-conditional-cost-v1" or s["source_commit"]!="80f5bddf42d1a68201b7b107ee4b8d86d82e9fde" or s["source_git_blob"]!="96a849da444a62400d0e6063eb31acaf5316a5b1" or s["source_sha256"]!="42234243209fbb8f11405372284d634728faf47eafd5799cefb932c06c7b3a54":raise ValueError("source identity")
+          if s["rows_seen"]!=989944 or s["valid_pairs"]!=989944 or s["duplicates"]!=0 or s["empty"]!=0 or s["mismatches"]!=0 or s["oracle_checks"]!=5939664:raise ValueError("accounting")
+          if s["labels"]["fields"]!=fields or s["labels"]["gzip_sha256"]!=digest or s["labels"]["record_bytes"]!=36:raise ValueError("label schema")
+          row=struct.Struct("<9I");totals=[0]*8;wins=0
+          with gzip.open(labels,"rb") as f:
+              for i in range(989944):
+                  b=f.read(row.size)
+                  if len(b)!=row.size:raise ValueError("short row")
+                  ix,*values=row.unpack(b)
+                  if ix!=i or not all(0<v<=100000 for v in values[:4]) or not all(v>0 for v in values[4:]):raise ValueError("row values")
+                  wins+=values[3]<values[2]
+                  for k,v in enumerate(values):totals[k]+=v
+              if f.read(1):raise ValueError("extra data")
+          if dict(zip(fields[1:],totals))!=s["totals"] or wins!=s["delta_smaller_pairs"]:raise ValueError("aggregate mismatch")
+          token=os.environ["HF_TOKEN"]
+          if not token.startswith("hf_"):raise ValueError("secret")
+          api=HfApi(endpoint="https://huggingface.co",token=token)
+          if api.whoami().get("name","").casefold()!="satwik-p28":raise ValueError("owner")
+          repo="Satwik-P28/cdg-ml-training";info=api.dataset_info(repo)
+          if info.private is not True or info.id.casefold()!=repo.casefold():raise ValueError("privacy")
+          root="wikisplit/"+digest
+          path=root+"/pair-costs.bin.gz";manifest_path=root+"/manifest.json"
+          manifest=(json.dumps({"schema":"cdg-wikisplit-conditional-cost-v1","source":s,"source_run":47280004952,"artifact_id":15815351079,"code_commit":commit,"source_license":"CC BY-SA 4.0; numeric measurements only, no source text included"},sort_keys=True,separators=(",",":"))+"\n").encode()
+          def readback(ref):
+              x=Path(hf_hub_download(repo_id=repo,repo_type="dataset",filename=path,revision=ref,token=token,force_download=True))
+              y=Path(hf_hub_download(repo_id=repo,repo_type="dataset",filename=manifest_path,revision=ref,token=token,force_download=True))
+              if x.stat().st_size!=labels.stat().st_size or sha(x)!=digest or y.stat().st_size!=len(manifest) or y.read_bytes()!=manifest:raise ValueError("exact readback")
+          if api.file_exists(repo_id=repo,repo_type="dataset",filename=path,revision=info.sha):
+              ref=info.sha;new=False
+          else:
+              result=api.create_commit(repo_id=repo,repo_type="dataset",revision="main",parent_commit=info.sha,
+                  commit_message="Verified full WikiSplit measured conditional compression costs",
+                  operations=[CommitOperationAdd(path_in_repo=path,path_or_fileobj=str(labels)),CommitOperationAdd(path_in_repo=manifest_path,path_or_fileobj=manifest)])
+              ref=result.oid;new=True
+          if not re.fullmatch("[0-9a-f]{40}",ref):raise ValueError("commit identity")
+          readback(ref)
+          receipt={"status":"PASSED","repo":repo,"revision":ref,"path":path,"bytes":labels.stat().st_size,"sha256":digest,"rows":989944,"new":new,"exact_readback":True}
+          Path("evidence/receipt.json").write_text(json.dumps(receipt,sort_keys=True)+"\n")
+          print(json.dumps(receipt,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: wikisplit-private-upload-receipt
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
