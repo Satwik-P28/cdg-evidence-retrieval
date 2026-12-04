@@ -124,7 +124,10 @@ def main():
     smoke()
     if args.smoke:return
     with tempfile.TemporaryDirectory() as tmp:
-        paths,lock=acquire(tmp,args.revision)
+        expected=json.loads((pathlib.Path(__file__).resolve().parents[2]/"research/hecg-phase8/dataset_lock.json").read_text())
+        require(args.revision is None or args.revision==expected["revision"],"replay revision must match committed lock")
+        paths,lock=acquire(tmp,expected["revision"])
+        require(lock==expected,"dataset lock mismatch")
         out=pathlib.Path("evidence/hecg8");out.mkdir(parents=True,exist_ok=True)
         (out/"dataset_lock.json").write_bytes(p.encoded(lock)+b"\n")
         print("DATASET_LOCK",json.dumps(lock,sort_keys=True),flush=True)
