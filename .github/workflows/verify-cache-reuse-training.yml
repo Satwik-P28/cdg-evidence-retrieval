@@ -1,0 +1,66 @@
+name: CDG independent causal cache training audit
+on:
+  push:
+    branches: [research/cache-reuse-training-20261204]
+    paths: ['.github/workflows/verify-cache-reuse-training.yml','benchmarks/integrated/verify_cache_reuse_training.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: cache-reuse-training
+          run-id: 47308243541
+          github-token: ${{ github.token }}
+          path: original
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: trace-*
+          run-id: 47308243541
+          github-token: ${{ github.token }}
+          path: inputs
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: weighted-cache-bound-0
+          run-id: 47304329237
+          github-token: ${{ github.token }}
+          path: inputs/trace-0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: weighted-cache-bound-3
+          run-id: 47304329237
+          github-token: ${{ github.token }}
+          path: inputs/trace-3
+      - name: Refit and check immutable evidence
+        env:
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          test "$(cat original/commit.txt)" = be50ef4832ffd431acd4193942034960df93c830
+          (cd original && sha256sum -c SHA256SUMS)
+          cmp original/PROTOCOL.md experiments/cache-reuse-training/PROTOCOL.md
+          for g in 0 1 2 3; do (cd inputs/trace-$g && sha256sum -c SHA256SUMS); done
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 scikit-learn==1.6.1 joblib==1.5.1 threadpoolctl==3.6.0
+          python benchmarks/integrated/verify_cache_reuse_training.py --report original/results.json --inputs inputs --out evidence/verification.json
+          git rev-parse HEAD > evidence/commit.txt
+          (cd evidence && sha256sum *.json *.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cache-reuse-training-verification
+          path: evidence/
+          retention-days: 30
+          if-no-files-found: error
