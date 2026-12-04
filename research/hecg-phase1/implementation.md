@@ -81,6 +81,25 @@ raw data is committed. `tiktoken` downloads its BPE on first use; if it is
 unavailable the identifier report explicitly says `utf8-proxy` instead of
 calling characters tokens.
 
+## Post-audit corrections (2026-12-04)
+
+The first audit found that F's policy charged only leaf dictionaries while the
+reader also walked parent dictionaries, that the paired recall interval used a
+median and collapsed to zero on tied queries, and that the semantic address
+model and router were not charged. The final code now:
+
+- exposes `HierarchicalStore.acquisition_cost`, the single owner of dependency
+  accounting, with warm query bytes (unseen chunks + record) and cold resident
+  dictionary bytes reported separately;
+- caps every policy selection at `top_k` and adds contract tests for the cap and
+  the dictionary closure;
+- replaces the median recall interval with a paired source-cluster bootstrap of
+  the mean;
+- charges the semantic codebook, id-to-path table and logistic router to D/E/F
+  storage, and stops serializing the recomputable IDF table;
+- reports full F storage separately from the best storage arm instead of
+  presenting `global_semantic` as the full system.
+
 ## Known limitations
 
 - No reader model: no answer quality, hallucination or end-to-end generation
@@ -94,4 +113,7 @@ calling characters tokens.
   coarse root-prefix routing, and the fallback is explicitly charged.
 - RAPTOR, DSI, NCI, ColBERTv2, PLAID, PISA and BEAR are discussed as prior art
   but not executed; no comparative claim about them is made.
-- Latency is in-process warm-cache, not cold-device I/O.
+- Latency is in-process warm-cache, not cold-device I/O, and excludes the
+  one-time dictionary load; cold dictionary bytes are reported separately.
+- Full F storage is larger than the B+index baseline once the address model is
+  charged; the best storage arm is not the full adaptive system.

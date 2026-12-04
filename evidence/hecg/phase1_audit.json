@@ -292,28 +292,28 @@
       "evidence": {
         "stage_times": [
           {
-            "build_seconds": 0.3127997069996127,
+            "build_seconds": 0.3090444360004767,
             "documents": 1274,
-            "materialize_seconds": 0.010962504999952216,
+            "materialize_seconds": 0.011417914000048768,
             "queries": 128,
             "repetition": 0,
-            "run_seconds": 6.309258876999593
+            "run_seconds": 6.073563791000197
           },
           {
-            "build_seconds": 0.24296989800041047,
+            "build_seconds": 0.23709066599985817,
             "documents": 1274,
-            "materialize_seconds": 0.01045438499932061,
+            "materialize_seconds": 0.010837025000000722,
             "queries": 128,
             "repetition": 1,
-            "run_seconds": 6.552408556000046
+            "run_seconds": 6.119544270000915
           },
           {
-            "build_seconds": 0.2587071640000431,
+            "build_seconds": 0.24518197900033556,
             "documents": 1274,
-            "materialize_seconds": 0.010758624999652966,
+            "materialize_seconds": 0.010923974999968777,
             "queries": 128,
             "repetition": 2,
-            "run_seconds": 6.99693952600046
+            "run_seconds": 6.275711313999636
           }
         ]
       },
@@ -330,7 +330,7 @@
     "In-memory warm timing; no cold device I/O.",
     "No training and no learned semantic key in the pilot."
   ],
-  "load_seconds": 0.2192045190004137,
+  "load_seconds": 0.21920998899986444,
   "remediation": [
     {
       "finding": "AUD-1",
@@ -380,7 +380,7 @@
       "complete5": 61,
       "fallbacks": 0,
       "median_candidates": 1274.0,
-      "median_ns": 5145077.0
+      "median_ns": 4597487.0
     },
     "dictionary_route4": {
       "bytes": 1624067,
@@ -388,7 +388,7 @@
       "complete5": 49,
       "fallbacks": 0,
       "median_candidates": 64.0,
-      "median_ns": 538650.0
+      "median_ns": 475090.0
     },
     "dictionary_route8": {
       "bytes": 1624067,
@@ -396,7 +396,7 @@
       "complete5": 58,
       "fallbacks": 0,
       "median_candidates": 128.0,
-      "median_ns": 699355.5
+      "median_ns": 677280.0
     },
     "raw_flat": {
       "bytes": 1350495,
@@ -404,7 +404,7 @@
       "complete5": 61,
       "fallbacks": 0,
       "median_candidates": 1274.0,
-      "median_ns": 5032042.0
+      "median_ns": 4564817.0
     },
     "zlib_flat": {
       "bytes": 1051697,
@@ -412,7 +412,7 @@
       "complete5": 61,
       "fallbacks": 0,
       "median_candidates": 1274.0,
-      "median_ns": 5116002.0
+      "median_ns": 4625002.0
     }
   },
   "reproduction_checks": {
@@ -431,28 +431,28 @@
   "scope": "development-only reproduction of the original 193-line pilot on pinned HotpotQA",
   "stage_times": [
     {
-      "build_seconds": 0.3127997069996127,
+      "build_seconds": 0.3090444360004767,
       "documents": 1274,
-      "materialize_seconds": 0.010962504999952216,
+      "materialize_seconds": 0.011417914000048768,
       "queries": 128,
       "repetition": 0,
-      "run_seconds": 6.309258876999593
+      "run_seconds": 6.073563791000197
     },
     {
-      "build_seconds": 0.24296989800041047,
+      "build_seconds": 0.23709066599985817,
       "documents": 1274,
-      "materialize_seconds": 0.01045438499932061,
+      "materialize_seconds": 0.010837025000000722,
       "queries": 128,
       "repetition": 1,
-      "run_seconds": 6.552408556000046
+      "run_seconds": 6.119544270000915
     },
     {
-      "build_seconds": 0.2587071640000431,
+      "build_seconds": 0.24518197900033556,
       "documents": 1274,
-      "materialize_seconds": 0.010758624999652966,
+      "materialize_seconds": 0.010923974999968777,
       "queries": 128,
       "repetition": 2,
-      "run_seconds": 6.99693952600046
+      "run_seconds": 6.275711313999636
     }
   ]
 }

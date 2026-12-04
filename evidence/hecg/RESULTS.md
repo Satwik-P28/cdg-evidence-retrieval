@@ -1,6 +1,6 @@
 # HECG development results
 
-Development-only run at `ef456e5e3cbc`. No novelty, answer-quality or held-out confirmation claim. Reader model: none.
+Development-only run at `2b986b7412c7`. No novelty, answer-quality or held-out confirmation claim. Reader model: none.
 
 ## Provenance
 
@@ -16,17 +16,25 @@ Development-only run at `ef456e5e3cbc`. No novelty, answer-quality or held-out c
 
 | Family | Independent B + shared BM25 index | Best HECG arm + index | Reduction incl. index | Store-only reduction | Target 30% |
 |---|---:|---|---:|---:|---|
-| hotpotqa | 1347795 | global_semantic | 13.93% | 20.95% | False |
-| musique | 1647991 | global_semantic | 13.53% | 20.19% | False |
-| scifact | 6104309 | global_semantic | 19.18% | 26.27% | False |
+| hotpotqa | 1271845 | global_semantic | 14.77% | 20.95% | False |
+| musique | 1562974 | global_semantic | 14.26% | 20.19% | False |
+| scifact | 5961348 | global_semantic | 19.64% | 26.27% | False |
+
+Full F storage (hierarchical store + semantic address model + shared BM25):
+
+| Family | F store | F address model | Shared index | F total | Reduction vs B+index |
+|---|---:|---:|---:|---:|---:|
+| hotpotqa | 855515 | 91109 | 375189 | 1321813 | -3.93% |
+| musique | 1075566 | 115250 | 458732 | 1649548 | -5.54% |
+| scifact | 4327788 | 200949 | 1504156 | 6032893 | -1.20% |
 
 ## Retrieval (Phases 5 and 8)
 
-| Family | B recall@10 | E recall@10 | F recall@10 | B p50 ms | F p50 ms | F latency change | E route recall | F fallback |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| hotpotqa | 0.830 | 0.136 | 0.705 | 7.28 | 10.22 | -40.4% | 0.148 | 0.77 |
-| musique | 0.387 | 0.106 | 0.255 | 8.35 | 11.35 | -36.0% | 0.169 | 0.75 |
-| scifact | 0.703 | 0.193 | 0.672 | 18.56 | 23.37 | -25.9% | 0.244 | 0.88 |
+| Family | B recall@10 | E recall@10 | F recall@10 | F paired 95% CI | B p50 ms | F p50 ms | F latency change | F fallback |
+|---|---:|---:|---:|---|---:|---:|---:|---:|
+| hotpotqa | 0.830 | 0.136 | 0.693 | [-0.250, -0.045] | 5.45 | 7.65 | -40.3% | 0.77 |
+| musique | 0.387 | 0.106 | 0.296 | [-0.157, -0.032] | 8.62 | 11.66 | -35.2% | 0.75 |
+| scifact | 0.703 | 0.193 | 0.649 | [-0.120, -0.006] | 17.28 | 21.39 | -23.8% | 0.88 |
 
 ## Identifiers (Phase 3)
 
@@ -40,21 +48,21 @@ Development-only run at `ef456e5e3cbc`. No novelty, answer-quality or held-out c
 
 | Family | Model | Top-1 path | Gold leaf R@3 | Train s | Inference us | Tokens | FLOPs |
 |---|---|---:|---:|---:|---:|---:|---:|
-| hotpotqa | contrastive | 0.000 | 0.068 | 15.323 | 695.4 | 38115 | 2.7e+06 |
-| hotpotqa | gbdt | 0.000 | 0.045 | 15.586 | 233.8 | 25410 | 2.59e+08 |
-| hotpotqa | hierarchical | 0.023 | 0.045 | 11.746 | 55.1 | 101640 | 1.94e+08 |
-| hotpotqa | logistic | 0.000 | 0.000 | 99.244 | 257.6 | 152460 | 2.59e+08 |
-| hotpotqa | mlp | 0.000 | 0.000 | 71.638 | 270.3 | 127050 | 2.16e+08 |
-| musique | contrastive | 0.083 | 0.222 | 11.602 | 377.0 | 34050 | 2.14e+06 |
-| musique | gbdt | 0.028 | 0.222 | 11.186 | 149.5 | 22700 | 1.99e+08 |
-| musique | hierarchical | 0.028 | 0.167 | 8.784 | 54.5 | 90800 | 1.54e+08 |
-| musique | logistic | 0.083 | 0.194 | 73.062 | 238.7 | 136200 | 1.99e+08 |
-| musique | mlp | 0.028 | 0.250 | 46.545 | 291.5 | 113500 | 1.68e+08 |
-| scifact | contrastive | 0.086 | 0.121 | 16.462 | 394.7 | 35340 | 3.04e+06 |
-| scifact | gbdt | 0.103 | 0.121 | 14.599 | 155.4 | 23560 | 2.92e+08 |
-| scifact | hierarchical | 0.034 | 0.103 | 11.671 | 54.3 | 94240 | 2.19e+08 |
-| scifact | logistic | 0.069 | 0.121 | 100.089 | 277.8 | 141360 | 2.92e+08 |
-| scifact | mlp | 0.052 | 0.138 | 67.130 | 277.9 | 117800 | 2.43e+08 |
+| hotpotqa | logistic | 0.000 | 0.000 | 87.296 | 293.5 | 152460 | 2.59e+08 |
+| hotpotqa | mlp | 0.000 | 0.000 | 62.991 | 283.6 | 127050 | 2.16e+08 |
+| hotpotqa | gbdt | 0.000 | 0.045 | 14.563 | 175.9 | 25410 | 2.59e+08 |
+| hotpotqa | hierarchical | 0.023 | 0.045 | 10.059 | 65.0 | 101640 | 1.94e+08 |
+| hotpotqa | contrastive | 0.000 | 0.068 | 14.348 | 377.2 | 38115 | 2.7e+06 |
+| musique | logistic | 0.083 | 0.194 | 66.189 | 238.1 | 136200 | 1.99e+08 |
+| musique | mlp | 0.028 | 0.250 | 44.388 | 255.9 | 113500 | 1.68e+08 |
+| musique | gbdt | 0.028 | 0.222 | 10.750 | 141.7 | 22700 | 1.99e+08 |
+| musique | hierarchical | 0.028 | 0.167 | 8.036 | 51.4 | 90800 | 1.54e+08 |
+| musique | contrastive | 0.083 | 0.222 | 11.077 | 373.1 | 34050 | 2.14e+06 |
+| scifact | logistic | 0.069 | 0.121 | 101.060 | 272.5 | 141360 | 2.92e+08 |
+| scifact | mlp | 0.052 | 0.138 | 76.748 | 296.3 | 117800 | 2.43e+08 |
+| scifact | gbdt | 0.103 | 0.121 | 15.965 | 153.1 | 23560 | 2.92e+08 |
+| scifact | hierarchical | 0.034 | 0.103 | 12.130 | 51.0 | 94240 | 2.19e+08 |
+| scifact | contrastive | 0.086 | 0.121 | 15.287 | 377.5 | 35340 | 3.04e+06 |
 
 ## Acceptance
 
@@ -74,7 +82,7 @@ Negative findings:
 - hotpotqa/D_semantic_route: route recall 0.318 leaves little oracle headroom
 - hotpotqa/E_learned_route: recall 0.136 < B 0.830
 - hotpotqa/E_learned_route: route recall 0.148 leaves little oracle headroom
-- hotpotqa/F_adaptive: recall 0.705 < B 0.830
+- hotpotqa/F_adaptive: recall 0.693 < B 0.830
 - hotpotqa/F_adaptive: route recall 0.148 leaves little oracle headroom
 - musique/C_lexical_route: recall 0.306 < B 0.387
 - musique/C_lexical_route: route recall 0.356 leaves little oracle headroom
@@ -82,7 +90,7 @@ Negative findings:
 - musique/D_semantic_route: route recall 0.167 leaves little oracle headroom
 - musique/E_learned_route: recall 0.106 < B 0.387
 - musique/E_learned_route: route recall 0.169 leaves little oracle headroom
-- musique/F_adaptive: recall 0.255 < B 0.387
+- musique/F_adaptive: recall 0.296 < B 0.387
 - musique/F_adaptive: route recall 0.169 leaves little oracle headroom
 - scifact/C_lexical_route: recall 0.476 < B 0.703
 - scifact/C_lexical_route: route recall 0.476 leaves little oracle headroom
@@ -90,10 +98,10 @@ Negative findings:
 - scifact/D_semantic_route: route recall 0.280 leaves little oracle headroom
 - scifact/E_learned_route: recall 0.193 < B 0.703
 - scifact/E_learned_route: route recall 0.244 leaves little oracle headroom
-- scifact/F_adaptive: recall 0.672 < B 0.703
+- scifact/F_adaptive: recall 0.649 < B 0.703
 - scifact/F_adaptive: route recall 0.244 leaves little oracle headroom
 
-Strongest next experiment: Cross-document reference encoding on near-duplicate clusters is the strongest storage next step: the measured best store-only reduction was 0.263 (with the shared index, 0.192) against independent Zstandard, below the 0.30 target; larger dictionaries and multi-dictionary grouping both failed to close the gap in development sweeps. Deterministic lexical prefix routing covered 0.482 of gold documents versus 0.187 for the semantic root router, so replace the unsupervised semantic roots with learned or lexical prefixes before adding model capacity.
+Strongest next experiment: Cross-document reference encoding on near-duplicate clusters is the strongest storage next step: the measured best store-only reduction was 0.263 (with the shared index, 0.196) against independent Zstandard, below the 0.30 target; larger dictionaries and multi-dictionary grouping both failed to close the gap in development sweeps. Deterministic lexical prefix routing covered 0.482 of gold documents versus 0.187 for the semantic root router, so replace the unsupervised semantic roots with learned or lexical prefixes before adding model capacity.
 
 ## Audit findings (Phase 1)
 
