@@ -93,7 +93,8 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/source_storage.py \
-            --corpora real_git --out evidence/source-storage-r${{ matrix.runner }}.json \
+            --corpora real_git --blocks 9 --seed "$SEED" \
+            --out evidence/source-storage-r${{ matrix.runner }}.json \
             2>&1 | tee "evidence/source-storage-r${{ matrix.runner }}.log"
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/equiv_run.py \
             --corpora real_git --blocks 9 --seed "$SEED" \
