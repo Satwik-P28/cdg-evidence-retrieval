@@ -1,0 +1,221 @@
+name: CDG resumable bulk corpus ingestion
+on:
+  push:
+    branches: [research/bulk-corpus-50gb-20261204]
+    paths: ['.github/workflows/bulk-corpus-ingest.yml']
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-bulk-corpus-v1
+  cancel-in-progress: false
+jobs:
+  select:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/bulk-corpus-50gb-20261204')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+      count: ${{ steps.pick.outputs.count }}
+    steps:
+      - name: Install pinned client before credential use
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+      - name: Select missing immutable shards within the byte budget
+        id: pick
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p staged
+          python3 - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          from huggingface_hub import HfApi
+          SOURCE="wikimedia/structured-wikipedia"
+          PIN="417c267bb457fa645c22eb3b5c77764963194c70"
+          DEST="Satwik-P28/cdg-ml-training"
+          api=HfApi(endpoint="https://huggingface.co")
+          source=api.dataset_info(SOURCE,revision=PIN,files_metadata=True,token=False)
+          if source.sha!=PIN or source.private or source.gated or source.card_data.license!="cc-by-sa-4.0":raise ValueError("source identity")
+          entries=[]
+          for f in sorted(source.siblings,key=lambda f:f.rfilename):
+              if not re.fullmatch(r"(enwiki|frwiki)/data/(enwiki|frwiki)_namespace_0_[0-9]+[.]parquet",f.rfilename):continue
+              if not f.lfs or f.size!=f.lfs.size or not re.fullmatch("[0-9a-f]{64}",f.lfs.sha256) or not 0<f.size<=1000000000:raise ValueError("source file metadata")
+              entries.append({"repo":SOURCE,"revision":PIN,"path":f.rfilename,"bytes":f.size,"sha256":f.lfs.sha256,"license":"cc-by-sa-4.0","processing_approved":True})
+          if len(entries)!=112 or sum(e["bytes"] for e in entries)!=47698719465 or len({e["sha256"] for e in entries})!=112:raise ValueError("pinned catalog")
+          token=os.environ["HF_TOKEN"]
+          if not token.startswith("hf_") or api.whoami(token=token)["name"].casefold()!="satwik-p28":raise ValueError("identity")
+          info=api.dataset_info(DEST,token=token)
+          if not info.private or info.id.casefold()!=DEST.casefold():raise ValueError("private destination")
+          paths=set(api.list_repo_files(DEST,repo_type="dataset",revision=info.sha,token=token))
+          completed=0;done_bytes=0;selected=[];budget=0
+          for i,e in enumerate(entries):
+              root="bulk/structured-v1/"+e["sha256"]+"/"
+              have=[root+x in paths for x in ("costs.bin.gz","summary.json")]
+              if any(have) and not all(have):raise ValueError("partial shard, manual audit required")
+              if all(have):
+                  completed+=1;done_bytes+=e["bytes"];continue
+              if len(selected)<2 and budget+e["bytes"]<=2000000000:
+                  selected.append({"index":i,"reuse":i in (0,1)})
+                  budget+=e["bytes"]
+          Path("staged/catalog.json").write_text(json.dumps({"schema":"cdg-bulk-pinned-static-v1","files":entries},sort_keys=True,separators=(",",":"))+"\n")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("matrix="+json.dumps({"include":selected},separators=(",",":"))+"\n")
+              f.write("count="+str(len(selected))+"\n")
+          print(json.dumps({"completed_shards":completed,"represented_source_bytes":done_bytes,"selected":selected,"selected_source_bytes":budget,"target_shards":112,"target_source_bytes":47698719465},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bulk-pinned-selection
+          path: staged/catalog.json
+          if-no-files-found: error
+          retention-days: 3
+  measure:
+    needs: select
+    if: needs.select.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: matrix.reuse
+        with:
+          name: bulk-measured-${{ matrix.index }}
+          run-id: 47282464159
+          github-token: ${{ github.token }}
+          path: evidence
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: '!matrix.reuse'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: '!matrix.reuse'
+        with:
+          name: bulk-pinned-selection
+          path: staged
+      - name: Measure new shard without Hugging Face credentials
+        if: '!matrix.reuse'
+        env:
+          SHARD: ${{ matrix.index }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==20.0.0 zstandard==0.25.0
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          python3 experiments/bulk-corpus/measure.py --catalog staged/catalog.json --index "$SHARD" --out evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bulk-stage-${{ matrix.index }}
+          path: |
+            evidence/costs.bin.gz
+            evidence/summary.json
+            evidence/commit.txt
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: [select, measure]
+    if: ${{ !cancelled() && needs.select.result == 'success' && needs.select.outputs.count != '0' && (needs.measure.result == 'success' || needs.measure.result == 'failure') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: bulk-stage-${{ matrix.index }}
+          path: staged
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: bulk-pinned-selection
+          path: selection
+      - name: Install pinned client before credential use
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+      - name: Validate numeric labels and commit private immutable shard
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          SHARD: ${{ matrix.index }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import gzip,hashlib,json,os,re,struct
+          from pathlib import Path
+          from huggingface_hub import HfApi,CommitOperationAdd,hf_hub_download
+          dest="Satwik-P28/cdg-ml-training"
+          def read(p,cap):
+              p=Path(p)
+              if not p.is_file() or p.is_symlink() or p.stat().st_size>cap:raise ValueError("file bounds")
+              return p.read_bytes()
+          def hash_file(p):
+              h=hashlib.sha256()
+              with Path(p).open("rb") as f:
+                  for b in iter(lambda:f.read(1048576),b""):h.update(b)
+              return h.hexdigest()
+          def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":")).encode()+b"\n"
+          entries=json.loads(read("selection/catalog.json",1000000))["files"]
+          index=int(os.environ["SHARD"]);e=entries[index]
+          if e["repo"]!="wikimedia/structured-wikipedia" or e["revision"]!="417c267bb457fa645c22eb3b5c77764963194c70" or e["license"]!="cc-by-sa-4.0" or not re.fullmatch("[0-9a-f]{64}",e["sha256"]):raise ValueError("source gate")
+          p=Path("staged/costs.bin.gz")
+          if not p.is_file() or p.is_symlink() or not 0<p.stat().st_size<=30000000:raise ValueError("label cap")
+          m=json.loads(read("staged/summary.json",100000));commit=read("staged/commit.txt",100).decode().strip()
+          if not re.fullmatch("[0-9a-f]{40}",commit):raise ValueError("execution commit")
+          if m["source"]!=e or m["schema"]!="cdg-structured-static-cost-v1" or m["mismatches"]!=0:raise ValueError("receipt")
+          if index in (0,1):
+              expected=["2f12de8df5eb7144d2ffd6e47b41d94bbcb3bf501e6e08abf4e369683eab47a3","0836845864265c977275129354dbc36d26ed9b6a2db6c82fcb2d147d2a6ac2f0"][index]
+              if commit!="76bfa13017a08a5d93f1b141a1682b013efcf2e6" or hash_file(p)!=expected:raise ValueError("pilot digest")
+          elif commit!=os.environ["GITHUB_SHA"]:raise ValueError("new execution commit")
+          fields=["row","raw_bytes","zstd3_bytes","zstd9_bytes","zstd3_ns","zstd9_ns","decode3_ns"]
+          digest=hash_file(p)
+          if m["labels"]!={"bytes":p.stat().st_size,"fields":fields,"record_format":"<7Q","sha256":digest}:raise ValueError("label digest/schema")
+          row=struct.Struct("<7Q");n=0;last=-1;sums=[0]*6
+          with gzip.open(p,"rb") as f:
+              while True:
+                  b=f.read(row.size)
+                  if not b:break
+                  if len(b)!=row.size:raise ValueError("truncated record")
+                  i,*v=row.unpack(b)
+                  if i<=last or i>=m["rows_seen"] or not 0<v[0]<=25000000 or not all(0<x<=60000000000 for x in v[1:]):raise ValueError("record bounds")
+                  last=i;n+=1
+                  if n>1000000:raise ValueError("record cap")
+                  sums=[a+b for a,b in zip(sums,v)]
+          if n!=m["valid_rows"] or m["rows_seen"]!=n+m["skipped"] or m["oracle_checks"]!=2*n or dict(zip(fields[1:],sums))!=m["totals"]:raise ValueError("aggregate accounting")
+          # Sanitize the persisted receipt; no arbitrary strings or source text.
+          receipt={"schema":m["schema"],"source":e,"execution_commit":commit,"rows_seen":m["rows_seen"],"valid_rows":n,"skipped":m["skipped"],"oracle_checks":2*n,"mismatches":0,"totals":dict(zip(fields[1:],sums)),"labels":m["labels"],"attribution":"Wikimedia contributors; pinned upstream CC BY-SA 4.0 source; numeric measurements only"}
+          token=os.environ["HF_TOKEN"];api=HfApi(endpoint="https://huggingface.co",token=token)
+          if not token.startswith("hf_") or api.whoami()["name"].casefold()!="satwik-p28":raise ValueError("identity")
+          info=api.dataset_info(dest)
+          if not info.private or info.id.casefold()!=dest.casefold():raise ValueError("private destination")
+          root="bulk/structured-v1/"+e["sha256"]+"/";path=root+"costs.bin.gz";mp=root+"summary.json"
+          def remote(ref,name):
+              return Path(hf_hub_download(repo_id=dest,repo_type="dataset",revision=ref,filename=name,token=token,force_download=True))
+          if api.file_exists(dest,repo_type="dataset",revision=info.sha,filename=path):
+              if hash_file(remote(info.sha,path))!=digest or remote(info.sha,mp).read_bytes()!=canon(receipt):raise ValueError("existing shard differs")
+              ref=info.sha;new=False
+          else:
+              ref=api.create_commit(repo_id=dest,repo_type="dataset",revision="main",parent_commit=info.sha,
+                  commit_message="CDG verified static measurements "+e["sha256"][:12],
+                  operations=[CommitOperationAdd(path_in_repo=path,path_or_fileobj=str(p)),CommitOperationAdd(path_in_repo=mp,path_or_fileobj=canon(receipt))]).oid
+              new=True
+          if not re.fullmatch("[0-9a-f]{40}",ref) or hash_file(remote(ref,path))!=digest or remote(ref,mp).read_bytes()!=canon(receipt):raise ValueError("exact readback")
+          result={"status":"PASSED","repo":dest,"revision":ref,"source_bytes":e["bytes"],"projected_bytes":sums[0],"path":path,"sha256":digest,"bytes":p.stat().st_size,"rows":n,"oracle_checks":2*n,"new":new,"exact_readback":True}
+          Path("evidence/receipt.json").write_bytes(canon(result));print(json.dumps(result,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bulk-publish-${{ matrix.index }}
+          path: evidence/receipt.json
+          if-no-files-found: error
+          retention-days: 14
