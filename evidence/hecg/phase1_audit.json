@@ -1,0 +1,458 @@
+{
+  "breakdown": {
+    "common_index_bytes": 520565,
+    "compressed_frames_bytes": 27444,
+    "dictionary_count": 80,
+    "dictionary_lengths": [
+      8512,
+      7073,
+      11787,
+      8286,
+      8928,
+      8544,
+      9392,
+      10021,
+      8659,
+      10434,
+      11436,
+      9688,
+      10476,
+      9483,
+      9365,
+      9234,
+      9075,
+      8635,
+      9436,
+      9315,
+      7368,
+      6244,
+      6859,
+      10261,
+      8257,
+      8906,
+      8680,
+      6903,
+      10250,
+      11495,
+      9854,
+      9310,
+      9052,
+      10739,
+      8143,
+      7414,
+      7680,
+      9007,
+      8128,
+      9433,
+      8142,
+      8476,
+      8559,
+      8471,
+      8566,
+      11742,
+      9856,
+      7458,
+      8557,
+      8059,
+      9254,
+      9399,
+      11305,
+      12500,
+      9823,
+      8922,
+      7815,
+      9622,
+      9470,
+      11493,
+      9066,
+      8818,
+      8627,
+      11107,
+      9340,
+      9285,
+      7478,
+      7012,
+      10535,
+      11331,
+      7903,
+      8716,
+      10315,
+      7388,
+      9716,
+      8925,
+      9037,
+      9501,
+      10578,
+      6290
+    ],
+    "dictionary_payload_bytes": 730219,
+    "dictionary_store_bytes": 1018135,
+    "document_metadata_json_bytes": 207833,
+    "document_order_bytes": 85367,
+    "documents": 1274,
+    "flat_frames_bytes": 445765,
+    "group_index_bytes": 249616,
+    "groups": 80,
+    "idf_json_bytes": 444760,
+    "members_with_truncated_dictionary": 0,
+    "queries": 128,
+    "raw_store_bytes": 744563,
+    "reported_sizes": {
+      "dictionary_flat": 1624067,
+      "dictionary_route4": 1624067,
+      "dictionary_route8": 1624067,
+      "raw_flat": 1350495,
+      "zlib_flat": 1051697
+    },
+    "term_counts_json_bytes": 927966
+  },
+  "dataset_sha256": "e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8",
+  "findings": [
+    {
+      "evidence": "pilot.rank reads state['counts'], state['idf'], state['meta']; no deserialize call exists.",
+      "finding": "Pilot timings operate on in-memory index objects; serialized index decode is never timed.",
+      "id": "AUD-1",
+      "severity": "measurement",
+      "status": "confirmed"
+    },
+    {
+      "evidence": {
+        "common_index_bytes": 520565,
+        "compressed_frames_bytes": 27444,
+        "dictionary_count": 80,
+        "dictionary_lengths": [
+          8512,
+          7073,
+          11787,
+          8286,
+          8928,
+          8544,
+          9392,
+          10021,
+          8659,
+          10434,
+          11436,
+          9688,
+          10476,
+          9483,
+          9365,
+          9234,
+          9075,
+          8635,
+          9436,
+          9315,
+          7368,
+          6244,
+          6859,
+          10261,
+          8257,
+          8906,
+          8680,
+          6903,
+          10250,
+          11495,
+          9854,
+          9310,
+          9052,
+          10739,
+          8143,
+          7414,
+          7680,
+          9007,
+          8128,
+          9433,
+          8142,
+          8476,
+          8559,
+          8471,
+          8566,
+          11742,
+          9856,
+          7458,
+          8557,
+          8059,
+          9254,
+          9399,
+          11305,
+          12500,
+          9823,
+          8922,
+          7815,
+          9622,
+          9470,
+          11493,
+          9066,
+          8818,
+          8627,
+          11107,
+          9340,
+          9285,
+          7478,
+          7012,
+          10535,
+          11331,
+          7903,
+          8716,
+          10315,
+          7388,
+          9716,
+          8925,
+          9037,
+          9501,
+          10578,
+          6290
+        ],
+        "dictionary_payload_bytes": 730219,
+        "dictionary_store_bytes": 1018135,
+        "document_metadata_json_bytes": 207833,
+        "document_order_bytes": 85367,
+        "documents": 1274,
+        "flat_frames_bytes": 445765,
+        "group_index_bytes": 249616,
+        "groups": 80,
+        "idf_json_bytes": 444760,
+        "members_with_truncated_dictionary": 0,
+        "queries": 128,
+        "raw_store_bytes": 744563,
+        "reported_sizes": {
+          "dictionary_flat": 1624067,
+          "dictionary_route4": 1624067,
+          "dictionary_route8": 1624067,
+          "raw_flat": 1350495,
+          "zlib_flat": 1051697
+        },
+        "term_counts_json_bytes": 927966
+      },
+      "finding": "Metadata/index bytes dominate the tiny sampled pool and are not decomposed by the pilot.",
+      "id": "AUD-2",
+      "severity": "measurement",
+      "status": "confirmed"
+    },
+    {
+      "evidence": {
+        "fallbacks_observed": 0,
+        "limit": 128
+      },
+      "finding": "The fallback branch is vacuous for every observed configuration: four groups already exceed k=10 candidates.",
+      "id": "AUD-3",
+      "severity": "design",
+      "status": "confirmed"
+    },
+    {
+      "evidence": {
+        "bytes": 1624067,
+        "equal": true
+      },
+      "finding": "Route arms have exactly the same storage as the flat dictionary arm because the routing index is shared and charged once.",
+      "id": "AUD-4",
+      "severity": "design",
+      "status": "confirmed"
+    },
+    {
+      "evidence": "dictionary built from docs[i][1][:2048] of the same group members; zlib zdict.",
+      "finding": "Dictionary training uses the same documents that are compressed; no held-out document measures generalisation of the shared dictionary.",
+      "id": "AUD-5",
+      "severity": "measurement",
+      "status": "confirmed"
+    },
+    {
+      "evidence": {
+        "idf_json_bytes": 444760,
+        "term_counts_json_bytes": 927966
+      },
+      "finding": "Shared index stores per-document term counts and a derived IDF table separately; the IDF table is recomputable from counts and N, so the pilot pays redundant index bytes.",
+      "id": "AUD-6",
+      "severity": "correctness",
+      "status": "confirmed"
+    },
+    {
+      "evidence": "pilot.run summary: once = [r for r in subset if r['rep']==0].",
+      "finding": "Complete-recall counts use only repetition 0 while latency uses all repetitions; the two endpoints have different sample sizes.",
+      "id": "AUD-7",
+      "severity": "measurement",
+      "status": "confirmed"
+    },
+    {
+      "evidence": "compress()/restore() import zlib only.",
+      "finding": "The codec is zlib, not Zstandard, so it does not test the pinned shared-dictionary mechanism used by CDG compressed storage.",
+      "id": "AUD-8",
+      "severity": "portability",
+      "status": "confirmed"
+    },
+    {
+      "evidence": {
+        "groups_over_limit": 0
+      },
+      "finding": "Dictionary construction truncates concatenated member prefixes to the last 32768 bytes; on this corpus no group reaches the limit, so bias is not triggered here.",
+      "id": "AUD-9",
+      "severity": "robustness",
+      "status": "not_triggered"
+    },
+    {
+      "evidence": {
+        "stage_times": [
+          {
+            "build_seconds": 0.36421236699970905,
+            "documents": 1274,
+            "materialize_seconds": 0.011326994999762974,
+            "queries": 128,
+            "repetition": 0,
+            "run_seconds": 7.809998635999364
+          },
+          {
+            "build_seconds": 0.24766018999980588,
+            "documents": 1274,
+            "materialize_seconds": 0.010538654998526908,
+            "queries": 128,
+            "repetition": 1,
+            "run_seconds": 6.1665308690007805
+          },
+          {
+            "build_seconds": 0.26198137600113114,
+            "documents": 1274,
+            "materialize_seconds": 0.010473344998899847,
+            "queries": 128,
+            "repetition": 2,
+            "run_seconds": 6.146741761000158
+          }
+        ]
+      },
+      "finding": "The pilot reports serialized bytes but not peak memory, index-build time, update amplification or random-access span precision.",
+      "id": "AUD-10",
+      "severity": "measurement",
+      "status": "confirmed"
+    }
+  ],
+  "limit_questions": 128,
+  "limitations": [
+    "Closed sampled pool of 128 question contexts, not open Wikipedia.",
+    "Document-level complete recall only; no supporting-sentence or answer metric.",
+    "In-memory warm timing; no cold device I/O.",
+    "No training and no learned semantic key in the pilot."
+  ],
+  "load_seconds": 0.2625658969991491,
+  "remediation": [
+    {
+      "finding": "AUD-1",
+      "new_suite": "phase5 latency times BM25/routing/selection plus reconstruction; phase2 records serialized build/load bytes"
+    },
+    {
+      "finding": "AUD-2",
+      "new_suite": "phase2 decomposes manifest, dictionaries and chunk payloads"
+    },
+    {
+      "finding": "AUD-3",
+      "new_suite": "phase5 F fallback_fraction is measured, not assumed"
+    },
+    {
+      "finding": "AUD-4",
+      "new_suite": "D/E/F share the semantic store and pay its address model once; C uses a separate lexical-routing store whose recomputed index is explicitly uncharged"
+    },
+    {
+      "finding": "AUD-5",
+      "new_suite": "dictionaries remain transductive over the same corpus; no held-out compression generalisation is claimed"
+    },
+    {
+      "finding": "AUD-6",
+      "new_suite": "one shared BM25 index is serialized and charged to every arm; the store does not persist a duplicate IDF table"
+    },
+    {
+      "finding": "AUD-7",
+      "new_suite": "phase5 reports n_queries and n_latency_samples for every arm"
+    },
+    {
+      "finding": "AUD-8",
+      "new_suite": "phase2 uses Zstandard 19 and shared Zstandard dictionaries"
+    },
+    {
+      "finding": "AUD-9",
+      "new_suite": "phase2 chunks are not truncated; full chunk bytes train dictionaries"
+    },
+    {
+      "finding": "AUD-10",
+      "new_suite": "phase2 reports build seconds, peak memory and update amplification; span checks are counted"
+    }
+  ],
+  "reported": {
+    "dictionary_flat": {
+      "bytes": 1624067,
+      "complete10": 99,
+      "complete5": 61,
+      "fallbacks": 0,
+      "median_candidates": 1274.0,
+      "median_ns": 4577967.0
+    },
+    "dictionary_route4": {
+      "bytes": 1624067,
+      "complete10": 56,
+      "complete5": 49,
+      "fallbacks": 0,
+      "median_candidates": 64.0,
+      "median_ns": 465155.0
+    },
+    "dictionary_route8": {
+      "bytes": 1624067,
+      "complete10": 85,
+      "complete5": 58,
+      "fallbacks": 0,
+      "median_candidates": 128.0,
+      "median_ns": 663640.0
+    },
+    "raw_flat": {
+      "bytes": 1350495,
+      "complete10": 99,
+      "complete5": 61,
+      "fallbacks": 0,
+      "median_candidates": 1274.0,
+      "median_ns": 4586597.0
+    },
+    "zlib_flat": {
+      "bytes": 1051697,
+      "complete10": 99,
+      "complete5": 61,
+      "fallbacks": 0,
+      "median_candidates": 1274.0,
+      "median_ns": 4632542.0
+    }
+  },
+  "reproduction_checks": {
+    "fallbacks_total": 0,
+    "flat_arm_bytes_equal": true,
+    "pilot_smoke_passed": true,
+    "pilot_verifies_every_stored_document_before_timing": "asserted in pilot.run; not independently instrumented in this audit"
+  },
+  "sample_sizes": {
+    "arms_compared": 5,
+    "complete_recall_queries": 128,
+    "latency_measurements_per_arm": 384,
+    "questions": 128,
+    "repetitions": 3
+  },
+  "scope": "development-only reproduction of the original 193-line pilot on pinned HotpotQA",
+  "stage_times": [
+    {
+      "build_seconds": 0.36421236699970905,
+      "documents": 1274,
+      "materialize_seconds": 0.011326994999762974,
+      "queries": 128,
+      "repetition": 0,
+      "run_seconds": 7.809998635999364
+    },
+    {
+      "build_seconds": 0.24766018999980588,
+      "documents": 1274,
+      "materialize_seconds": 0.010538654998526908,
+      "queries": 128,
+      "repetition": 1,
+      "run_seconds": 6.1665308690007805
+    },
+    {
+      "build_seconds": 0.26198137600113114,
+      "documents": 1274,
+      "materialize_seconds": 0.010473344998899847,
+      "queries": 128,
+      "repetition": 2,
+      "run_seconds": 6.146741761000158
+    }
+  ]
+}

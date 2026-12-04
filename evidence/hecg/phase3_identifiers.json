@@ -1,0 +1,974 @@
+{
+  "families": {
+    "hotpotqa": {
+      "codebook": {
+        "fit_documents": 900,
+        "neighbourhood": {
+          "chance": 0.08541461935461625,
+          "lift": 0.18958538064538377,
+          "purity": 0.275,
+          "sample": 200
+        },
+        "silhouette": 0.09044725352560254,
+        "unique_paths": 96
+      },
+      "dimensions": 48,
+      "documents": 1986,
+      "quantisation": {
+        "pq_code_tokens": {
+          "bytes_mean": 4,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 2,
+          "tokens_p50": 2,
+          "tokens_p95": 2,
+          "unique": 1530
+        },
+        "pq_mse": 0.7336411642645252,
+        "rvq_code_tokens": {
+          "bytes_mean": 2,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 1,
+          "tokens_p50": 1,
+          "tokens_p95": 1,
+          "unique": 64
+        },
+        "rvq_mse": 0.8134234132502114
+      },
+      "stability": {
+        "frozen_documents": 1788,
+        "holdout_assigned_to_existing_prefix": 1.0,
+        "holdout_documents": 198,
+        "unchanged_after_refit_fraction": 0.006152125279642058,
+        "unique_prefixes_after": 96,
+        "unique_prefixes_before": 96
+      },
+      "systems": {
+        "evidence_sha256": {
+          "bytes_mean": 64,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 36.656596173212485,
+          "tokens_p50": 37,
+          "tokens_p95": 41,
+          "unique": 1986
+        },
+        "hierarchical": {
+          "bytes_mean": 5,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 198,
+              "dominant_fraction": 0.18181818181818182,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 127,
+              "dominant_fraction": 0.25984251968503935,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 163,
+              "dominant_fraction": 0.1901840490797546,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 151,
+              "dominant_fraction": 0.271523178807947,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 150,
+              "dominant_fraction": 0.24666666666666667,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 163,
+              "dominant_fraction": 0.17177914110429449,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 174,
+              "dominant_fraction": 0.2413793103448276,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 116,
+              "dominant_fraction": 0.3017241379310345,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 181,
+              "dominant_fraction": 0.19337016574585636,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 209,
+              "dominant_fraction": 0.23923444976076555,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 165,
+              "dominant_fraction": 0.296969696969697,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 189,
+              "dominant_fraction": 0.18518518518518517,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 3.178247734138973,
+          "tokens_p50": 3,
+          "tokens_p95": 4,
+          "unique": 96
+        },
+        "learned_pq": {
+          "bytes_mean": 10,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 198,
+              "dominant_fraction": 0.18181818181818182,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 127,
+              "dominant_fraction": 0.25984251968503935,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 163,
+              "dominant_fraction": 0.1901840490797546,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 151,
+              "dominant_fraction": 0.271523178807947,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 150,
+              "dominant_fraction": 0.24666666666666667,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 163,
+              "dominant_fraction": 0.17177914110429449,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 174,
+              "dominant_fraction": 0.2413793103448276,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 116,
+              "dominant_fraction": 0.3017241379310345,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 181,
+              "dominant_fraction": 0.19337016574585636,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 209,
+              "dominant_fraction": 0.23923444976076555,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 165,
+              "dominant_fraction": 0.296969696969697,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 189,
+              "dominant_fraction": 0.18518518518518517,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 6.1782477341389725,
+          "tokens_p50": 6,
+          "tokens_p95": 7,
+          "unique": 1956
+        },
+        "learned_rvq": {
+          "bytes_mean": 8,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 198,
+              "dominant_fraction": 0.18181818181818182,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 127,
+              "dominant_fraction": 0.25984251968503935,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 163,
+              "dominant_fraction": 0.1901840490797546,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 151,
+              "dominant_fraction": 0.271523178807947,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 150,
+              "dominant_fraction": 0.24666666666666667,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 163,
+              "dominant_fraction": 0.17177914110429449,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 174,
+              "dominant_fraction": 0.2413793103448276,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 116,
+              "dominant_fraction": 0.3017241379310345,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 181,
+              "dominant_fraction": 0.19337016574585636,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 209,
+              "dominant_fraction": 0.23923444976076555,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 165,
+              "dominant_fraction": 0.296969696969697,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 189,
+              "dominant_fraction": 0.18518518518518517,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 5.1782477341389725,
+          "tokens_p50": 5,
+          "tokens_p95": 6,
+          "unique": 1164
+        },
+        "lexical": {
+          "bytes_mean": 20.51510574018127,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 9.394763343403827,
+          "tokens_p50": 9,
+          "tokens_p95": 12,
+          "unique": 1986
+        },
+        "random": {
+          "bytes_mean": 32,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 18.483887210473313,
+          "tokens_p50": 18,
+          "tokens_p95": 22,
+          "unique": 1986
+        }
+      }
+    },
+    "musique": {
+      "codebook": {
+        "fit_documents": 900,
+        "neighbourhood": {
+          "chance": 0.08494543650793651,
+          "lift": 0.22005456349206348,
+          "purity": 0.305,
+          "sample": 200
+        },
+        "silhouette": 0.08554207492067271,
+        "unique_paths": 96
+      },
+      "dimensions": 48,
+      "documents": 2688,
+      "quantisation": {
+        "pq_code_tokens": {
+          "bytes_mean": 4,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 2,
+          "tokens_p50": 2,
+          "tokens_p95": 2,
+          "unique": 1895
+        },
+        "pq_mse": 0.7348506676864553,
+        "rvq_code_tokens": {
+          "bytes_mean": 2,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 1,
+          "tokens_p50": 1,
+          "tokens_p95": 1,
+          "unique": 64
+        },
+        "rvq_mse": 0.8201712897420091
+      },
+      "stability": {
+        "frozen_documents": 2420,
+        "holdout_assigned_to_existing_prefix": 1.0,
+        "holdout_documents": 268,
+        "unchanged_after_refit_fraction": 0.010330578512396695,
+        "unique_prefixes_after": 96,
+        "unique_prefixes_before": 96
+      },
+      "systems": {
+        "evidence_sha256": {
+          "bytes_mean": 64,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 36.57700892857143,
+          "tokens_p50": 37,
+          "tokens_p95": 41,
+          "unique": 2688
+        },
+        "hierarchical": {
+          "bytes_mean": 5,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 216,
+              "dominant_fraction": 0.18981481481481483,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 219,
+              "dominant_fraction": 0.1872146118721461,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 222,
+              "dominant_fraction": 0.24774774774774774,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 274,
+              "dominant_fraction": 0.24817518248175183,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 273,
+              "dominant_fraction": 0.19413919413919414,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 204,
+              "dominant_fraction": 0.4068627450980392,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 228,
+              "dominant_fraction": 0.19298245614035087,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 178,
+              "dominant_fraction": 0.24157303370786518,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 239,
+              "dominant_fraction": 0.2217573221757322,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 258,
+              "dominant_fraction": 0.1821705426356589,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 199,
+              "dominant_fraction": 0.271356783919598,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 178,
+              "dominant_fraction": 0.24719101123595505,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 3.1402529761904763,
+          "tokens_p50": 3,
+          "tokens_p95": 4,
+          "unique": 96
+        },
+        "learned_pq": {
+          "bytes_mean": 10,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 216,
+              "dominant_fraction": 0.18981481481481483,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 219,
+              "dominant_fraction": 0.1872146118721461,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 222,
+              "dominant_fraction": 0.24774774774774774,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 274,
+              "dominant_fraction": 0.24817518248175183,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 273,
+              "dominant_fraction": 0.19413919413919414,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 204,
+              "dominant_fraction": 0.4068627450980392,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 228,
+              "dominant_fraction": 0.19298245614035087,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 178,
+              "dominant_fraction": 0.24157303370786518,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 239,
+              "dominant_fraction": 0.2217573221757322,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 258,
+              "dominant_fraction": 0.1821705426356589,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 199,
+              "dominant_fraction": 0.271356783919598,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 178,
+              "dominant_fraction": 0.24719101123595505,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 6.140252976190476,
+          "tokens_p50": 6,
+          "tokens_p95": 7,
+          "unique": 2603
+        },
+        "learned_rvq": {
+          "bytes_mean": 8,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 216,
+              "dominant_fraction": 0.18981481481481483,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 219,
+              "dominant_fraction": 0.1872146118721461,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 222,
+              "dominant_fraction": 0.24774774774774774,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 274,
+              "dominant_fraction": 0.24817518248175183,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 273,
+              "dominant_fraction": 0.19413919413919414,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 204,
+              "dominant_fraction": 0.4068627450980392,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 228,
+              "dominant_fraction": 0.19298245614035087,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 178,
+              "dominant_fraction": 0.24157303370786518,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 239,
+              "dominant_fraction": 0.2217573221757322,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 258,
+              "dominant_fraction": 0.1821705426356589,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 199,
+              "dominant_fraction": 0.271356783919598,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 178,
+              "dominant_fraction": 0.24719101123595505,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 5.140252976190476,
+          "tokens_p50": 5,
+          "tokens_p95": 6,
+          "unique": 1380
+        },
+        "lexical": {
+          "bytes_mean": 20.349330357142858,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 9.227678571428571,
+          "tokens_p50": 9,
+          "tokens_p95": 12,
+          "unique": 2375
+        },
+        "random": {
+          "bytes_mean": 32,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 18.5234375,
+          "tokens_p50": 18,
+          "tokens_p95": 22,
+          "unique": 2688
+        }
+      }
+    },
+    "scifact": {
+      "codebook": {
+        "fit_documents": 900,
+        "neighbourhood": {
+          "chance": 0.0846629043606361,
+          "lift": 0.15533709563936388,
+          "purity": 0.24,
+          "sample": 200
+        },
+        "silhouette": 0.0693240062571971,
+        "unique_paths": 96
+      },
+      "dimensions": 48,
+      "documents": 5183,
+      "quantisation": {
+        "pq_code_tokens": {
+          "bytes_mean": 4,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 2,
+          "tokens_p50": 2,
+          "tokens_p95": 2,
+          "unique": 2909
+        },
+        "pq_mse": 0.7364192988420637,
+        "rvq_code_tokens": {
+          "bytes_mean": 2,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 1,
+          "tokens_p50": 1,
+          "tokens_p95": 1,
+          "unique": 64
+        },
+        "rvq_mse": 0.8120184501779582
+      },
+      "stability": {
+        "frozen_documents": 4665,
+        "holdout_assigned_to_existing_prefix": 1.0,
+        "holdout_documents": 518,
+        "unchanged_after_refit_fraction": 0.007502679528403001,
+        "unique_prefixes_after": 96,
+        "unique_prefixes_before": 96
+      },
+      "systems": {
+        "evidence_sha256": {
+          "bytes_mean": 64,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 36.630908740111906,
+          "tokens_p50": 37,
+          "tokens_p95": 41,
+          "unique": 5183
+        },
+        "hierarchical": {
+          "bytes_mean": 5,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 445,
+              "dominant_fraction": 0.28314606741573034,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 425,
+              "dominant_fraction": 0.20470588235294118,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 385,
+              "dominant_fraction": 0.2545454545454545,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 417,
+              "dominant_fraction": 0.2517985611510791,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 415,
+              "dominant_fraction": 0.21927710843373494,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 429,
+              "dominant_fraction": 0.24708624708624707,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 404,
+              "dominant_fraction": 0.37623762376237624,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 598,
+              "dominant_fraction": 0.18729096989966554,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 371,
+              "dominant_fraction": 0.2722371967654987,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 411,
+              "dominant_fraction": 0.18248175182481752,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 435,
+              "dominant_fraction": 0.27586206896551724,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 448,
+              "dominant_fraction": 0.21651785714285715,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 3.1703646536754775,
+          "tokens_p50": 3,
+          "tokens_p95": 4,
+          "unique": 96
+        },
+        "learned_pq": {
+          "bytes_mean": 10,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 445,
+              "dominant_fraction": 0.28314606741573034,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 425,
+              "dominant_fraction": 0.20470588235294118,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 385,
+              "dominant_fraction": 0.2545454545454545,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 417,
+              "dominant_fraction": 0.2517985611510791,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 415,
+              "dominant_fraction": 0.21927710843373494,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 429,
+              "dominant_fraction": 0.24708624708624707,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 404,
+              "dominant_fraction": 0.37623762376237624,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 598,
+              "dominant_fraction": 0.18729096989966554,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 371,
+              "dominant_fraction": 0.2722371967654987,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 411,
+              "dominant_fraction": 0.18248175182481752,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 435,
+              "dominant_fraction": 0.27586206896551724,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 448,
+              "dominant_fraction": 0.21651785714285715,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 6.1703646536754775,
+          "tokens_p50": 6,
+          "tokens_p95": 7,
+          "unique": 5026
+        },
+        "learned_rvq": {
+          "bytes_mean": 8,
+          "prefix_stats": [
+            {
+              "distinct_leaves": 8,
+              "documents": 445,
+              "dominant_fraction": 0.28314606741573034,
+              "prefix": "00"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 425,
+              "dominant_fraction": 0.20470588235294118,
+              "prefix": "01"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 385,
+              "dominant_fraction": 0.2545454545454545,
+              "prefix": "02"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 417,
+              "dominant_fraction": 0.2517985611510791,
+              "prefix": "03"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 415,
+              "dominant_fraction": 0.21927710843373494,
+              "prefix": "04"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 429,
+              "dominant_fraction": 0.24708624708624707,
+              "prefix": "05"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 404,
+              "dominant_fraction": 0.37623762376237624,
+              "prefix": "06"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 598,
+              "dominant_fraction": 0.18729096989966554,
+              "prefix": "07"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 371,
+              "dominant_fraction": 0.2722371967654987,
+              "prefix": "08"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 411,
+              "dominant_fraction": 0.18248175182481752,
+              "prefix": "09"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 435,
+              "dominant_fraction": 0.27586206896551724,
+              "prefix": "0a"
+            },
+            {
+              "distinct_leaves": 8,
+              "documents": 448,
+              "dominant_fraction": 0.21651785714285715,
+              "prefix": "0b"
+            }
+          ],
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 5.1703646536754775,
+          "tokens_p50": 5,
+          "tokens_p95": 6,
+          "unique": 2125
+        },
+        "lexical": {
+          "bytes_mean": 23.35327030677214,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 9.362531352498554,
+          "tokens_p50": 9,
+          "tokens_p95": 13,
+          "unique": 5181
+        },
+        "random": {
+          "bytes_mean": 32,
+          "tokenizer": "tiktoken/cl100k_base",
+          "tokens_mean": 18.477522670268183,
+          "tokens_p50": 18,
+          "tokens_p95": 22,
+          "unique": 5183
+        }
+      }
+    }
+  },
+  "scope": "development-tier identifier measurement; transductive document clustering, no query labels",
+  "summary": {
+    "refit_churn": {
+      "hotpotqa": 0.006152125279642058,
+      "musique": 0.010330578512396695,
+      "scifact": 0.007502679528403001
+    },
+    "semantic_path_tokens_vs_hex": {
+      "hotpotqa": {
+        "evidence_tokens": 36.656596173212485,
+        "hierarchical_tokens": 3.178247734138973,
+        "reduction": 0.9132967032967033
+      },
+      "musique": {
+        "evidence_tokens": 36.57700892857143,
+        "hierarchical_tokens": 3.1402529761904763,
+        "reduction": 0.9141468078397869
+      },
+      "scifact": {
+        "evidence_tokens": 36.630908740111906,
+        "hierarchical_tokens": 3.1703646536754775,
+        "reduction": 0.913451105563105
+      }
+    }
+  }
+}

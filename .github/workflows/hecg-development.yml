@@ -2,12 +2,16 @@ name: CDG hierarchical compressed RAG development
 on:
   pull_request:
     paths:
+      - 'cdg/hecg/**'
+      - 'benchmarks/integrated/hecg/**'
       - 'benchmarks/integrated/hecg_phase1.py'
+      - 'tests/test_hecg.py'
       - 'research/hecg-phase1/**'
       - '.github/workflows/hecg-development.yml'
   workflow_dispatch:
   schedule:
-    - cron: '37 */6 * * *'
+    # Bounded daily development run.  The campaign forbids unbounded cron.
+    - cron: '23 4 * * *'
 permissions:
   contents: read
 concurrency:
@@ -16,25 +20,54 @@ concurrency:
 jobs:
   pilot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Smoke and corruption controls
-        run: python3 benchmarks/integrated/hecg_phase1.py --smoke
-      - name: Run pinned public data pilot
-        run: python3 benchmarks/integrated/hecg_phase1.py
-      - name: Bind experiment artifacts to exact code and protocol
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned compression and tokenizer dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check zstandard==0.25.0 tiktoken==0.14.0
+      - name: Cache pinned public datasets
+        uses: actions/cache@v4
+        with:
+          path: /tmp/hecg-cache
+          key: hecg-data-v1-${{ runner.os }}-e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8-15fa63794d18a94ce12411aca6e2327e65b6e83b0b1490efab3f1962e48abf3b-536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165
+          restore-keys: |
+            hecg-data-v1-${{ runner.os }}-
+      - name: Unit contract tests
+        run: python -m unittest tests.test_hecg -v
+      - name: Original pilot smoke and corruption controls
+        run: python benchmarks/integrated/hecg_phase1.py --smoke
+      - name: Reproduce pinned pilot and preserve its artifacts
+        run: python benchmarks/integrated/hecg_phase1.py --output evidence/hecg-pilot/results.json
+      - name: HECG development suite (bounded corpus)
+        run: python benchmarks/integrated/hecg/run_suite.py --quick --output evidence/hecg
+      - name: Bind artifacts to exact code, protocol and digests
         run: |
           set -euo pipefail
           git rev-parse HEAD > evidence/hecg/commit.txt
           sha256sum research/hecg-phase1/protocol.md | cut -d' ' -f1 > evidence/hecg/protocol.sha256
-          cd evidence/hecg
-          sha256sum commit.txt protocol.sha256 results.json > SHA256SUMS
+          (cd evidence/hecg && sha256sum RESULTS.md results.json phase1_audit.json phase2_compression.json \
+            phase3_identifiers.json phase4_navigator.json phase5_retrieval.json \
+            commit.txt protocol.sha256 > SHA256SUMS)
+          python benchmarks/integrated/hecg/verify_receipts.py --results evidence/hecg/results.json
+      - name: Publish development summary
+        if: always()
+        run: |
+          if [ -f evidence/hecg/RESULTS.md ]; then
+            cat evidence/hecg/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: hecg-development-${{ github.run_id }}-${{ github.run_attempt }}
-          path: evidence/hecg/
-          if-no-files-found: error
+          path: |
+            evidence/hecg/
+            evidence/hecg-pilot/
+          if-no-files-found: warn
           retention-days: 14
