@@ -1,0 +1,141 @@
+{
+  "schema": "cdg-real-revision-dispatch-v1",
+  "cutoff": "2026-12-03T00:00:00Z",
+  "selection": "8 latest path-affecting commits for each fixed path, reversed API order; development only",
+  "families": [
+    {
+      "repo": "pandas-dev/pandas",
+      "path": "doc/source/user_guide/indexing.rst",
+      "commits": [
+        {
+          "sha": "5ab5db261feb9917f2161b21c2136dee5062c848",
+          "committed_at": "2026-05-15T16:23:00Z"
+        },
+        {
+          "sha": "47a404d27444d4ee03b85bfa86b014c920f07698",
+          "committed_at": "2026-05-16T17:03:54Z"
+        },
+        {
+          "sha": "e613083fc20eb590095d08c03cce7604c7830634",
+          "committed_at": "2026-09-10T15:32:51Z"
+        },
+        {
+          "sha": "519567a7abf08dd3dbc6aa4a62eae777ed715806",
+          "committed_at": "2026-09-23T14:47:12Z"
+        },
+        {
+          "sha": "4c9d2c152d2af4eaf6fc54da09b6ab832b27ae37",
+          "committed_at": "2026-10-11T12:23:13Z"
+        },
+        {
+          "sha": "a21d45f5f6dd62314420935c9e6b6c1f929cb8e1",
+          "committed_at": "2026-10-13T20:20:14Z"
+        },
+        {
+          "sha": "584503285425dc300ba7d163c5e0773247ea2e80",
+          "committed_at": "2026-11-29T20:15:53Z"
+        },
+        {
+          "sha": "7ee1b3a086a97a4adbf9cbc62c630b90346cae92",
+          "committed_at": "2026-12-01T19:02:32Z"
+        }
+      ],
+      "split": "development",
+      "raw_retention": false
+    },
+    {
+      "repo": "numpy/numpy",
+      "path": "doc/source/user/basics.indexing.rst",
+      "commits": [
+        {
+          "sha": "3b99af4b075af9fb44a869d3b4726f368fe77524",
+          "committed_at": "2023-08-06T17:59:16Z"
+        },
+        {
+          "sha": "e35f67549047c787bd37b5f189f90aafd8682f74",
+          "committed_at": "2023-09-11T00:34:05Z"
+        },
+        {
+          "sha": "a7f7138b9b1926eef7bb693627757acffb362d48",
+          "committed_at": "2023-11-02T15:33:01Z"
+        },
+        {
+          "sha": "9768cc393938c3425d50ee760fa9c860d55d6cb1",
+          "committed_at": "2023-11-06T17:34:21Z"
+        },
+        {
+          "sha": "0d483222acc96fb4c2d7ca05d1eea9d82e74cc00",
+          "committed_at": "2023-11-24T21:57:47Z"
+        },
+        {
+          "sha": "785d863b557a62b7dd0182d5620e7b7244093c93",
+          "committed_at": "2024-05-05T12:41:07Z"
+        },
+        {
+          "sha": "cd20e7c08150de8e8bb2da85bb2c69b52a6dea48",
+          "committed_at": "2026-01-08T09:21:48Z"
+        },
+        {
+          "sha": "8c214e16a0f0dc7b67bc454a0f1a318d364e1b71",
+          "committed_at": "2026-06-08T19:08:35Z"
+        }
+      ],
+      "split": "development",
+      "raw_retention": false
+    },
+    {
+      "repo": "postgres/postgres",
+      "path": "doc/src/sgml/queries.sgml",
+      "commits": [
+        {
+          "sha": "980a855c5c2e21e964a739694e24004f72e03fdf",
+          "committed_at": "2025-11-08T14:49:43Z"
+        },
+        {
+          "sha": "2f094e7ac691abc9d2fe0f4dcf0feac4a6ce1d9c",
+          "committed_at": "2026-03-16T09:14:18Z"
+        },
+        {
+          "sha": "8ebbf79a83e4fe87285243dde03b969b81f3439a",
+          "committed_at": "2026-06-15T17:07:57Z"
+        },
+        {
+          "sha": "2ce74583652fb4cd29299a220ff31043adf5c96e",
+          "committed_at": "2026-07-07T06:47:07Z"
+        },
+        {
+          "sha": "a32733d8f10f0e35f7e4ee772ddbef552296577f",
+          "committed_at": "2026-07-17T20:14:06Z"
+        },
+        {
+          "sha": "a20d3e35f2c00938c5329cbf570160184f4f0a69",
+          "committed_at": "2026-09-01T03:54:31Z"
+        },
+        {
+          "sha": "0976940213d9b324994aa9270f8a158f6ab41f89",
+          "committed_at": "2026-09-02T00:03:27Z"
+        },
+        {
+          "sha": "b1f106c80cbeb18d3a0219994d98a51a6eca8ede",
+          "committed_at": "2026-09-07T19:00:55Z"
+        }
+      ],
+      "split": "development",
+      "raw_retention": false
+    }
+  ],
+  "protocol": {
+    "tokenization": "Unicode word or non-whitespace punctuation; first 12000 tokens",
+    "queries_per_pair": 48,
+    "blocks": 7,
+    "seed": 20261204,
+    "dispatch": "seek iff len(anchor_postings) >= 16 * max(1, len(regions)); frozen prior to acquisition",
+    "controls": [
+      "full positional anchor verification",
+      "compact scan",
+      "compact seek",
+      "compact dispatch"
+    ],
+    "primary": "full in-memory phrase locate latency, exact starts; not durable CDG engine or held-out confirmation"
+  }
+}
