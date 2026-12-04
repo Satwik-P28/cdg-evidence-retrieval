@@ -1,0 +1,45 @@
+name: CDG measured compression policy development
+on:
+  push:
+    branches: [research/iterater-cost-selection-20261204]
+    paths:
+      - 'experiments/iterater-cost-selection/**'
+      - '.github/workflows/iterater-cost-selection.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: iterater-cost-selection-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: iterater-measured-pair-costs
+          run-id: 47278377857
+          github-token: ${{ github.token }}
+          path: staged
+      - name: Train grouped development models and evaluate fixed policies
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          test "$(cat staged/commit.txt)" = 1355b19a22c0f7fdbdc4e76ea98babe6e70c6ba2
+          echo '5289c2d8c26c63b756812400e6817402678f7be9fabe54d832d5cb3533c3ff56  staged/pair-costs.jsonl' | sha256sum -c -
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/iterater-cost-selection/train.py --labels staged/pair-costs.jsonl --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/cdg-policy-sums && mv /tmp/cdg-policy-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: measured-cost-selection
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
