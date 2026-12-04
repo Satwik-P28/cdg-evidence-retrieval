@@ -1,0 +1,102 @@
+name: CDG persist verified development model parameters
+on:
+  push:
+    branches: [research/verified-training-20261204]
+    paths: ['.github/workflows/publish-verified-models.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-model-publisher
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/research/verified-training-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: verified-policy-*
+          run-id: 47292654688
+          github-token: ${{ github.token }}
+          path: staged
+      - name: Install pinned official client before credential use
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==1.27.0
+      - name: Validate exact model artifacts and publish experimental JSON weights
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,math,os,re
+          from pathlib import Path
+          from huggingface_hub import HfApi,CommitOperationAdd,hf_hub_download
+          repo="Satwik-P28/cdg-models"
+          pin="c4aa7cf310b21434e9693729a86ac4e663d09132"
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":")).encode()+b"\n"
+          def read(p,cap):
+              p=Path(p)
+              if not p.is_file() or p.is_symlink() or not 0<p.stat().st_size<=cap:raise ValueError("artifact file")
+              return p.read_bytes()
+          models={};receipts=[]
+          for task,counts in (("static",[881814,196734,186416]),("wiki",[596728,196608,196608])):
+              p=Path("staged/verified-policy-"+task)
+              if read(p/"commit.txt",100).decode().strip()!=pin:raise ValueError("execution commit")
+              hashes={}
+              for line in read(p/"SHA256SUMS",2000).decode().splitlines():
+                  h,n=line.split()
+                  if n not in {"model.json","commit.txt","cpu.txt","resources.txt"} or not re.fullmatch("[0-9a-f]{64}",h) or n in hashes:raise ValueError("manifest")
+                  if sha(read(p/n,2000000))!=h:raise ValueError("hash")
+                  hashes[n]=h
+              if set(hashes)!={"model.json","commit.txt","cpu.txt","resources.txt"}:raise ValueError("manifest coverage")
+              b=read(p/"model.json",2000000);m=json.loads(b)
+              if m["task"]!=task or m["split_rows"]!=counts or [x["lambda_bytes_per_ns"] for x in m["models"]]!=[0,.001,.01,.1,1]:raise ValueError("model schema")
+              for v in m["models"]:
+                  if len(v["table"])!=(32 if task=="static" else 1024) or not all(type(x)is int and x in (0,1) for x in v["table"]):raise ValueError("table")
+                  tr=v["tree"]
+                  n=len(tr["feature"])
+                  if not 0<n<=63 or any(len(tr[k])!=n for k in ("threshold","children_left","children_right","value")):raise ValueError("tree")
+                  if v["evaluation"]["rows"]!=counts[2] or v["validation"]["rows"]!=counts[1]:raise ValueError("evaluation")
+              models[task]=b;receipts.append({"task":task,"sha256":sha(b),"bytes":len(b),"split_rows":counts})
+          token=os.environ["HF_TOKEN"];api=HfApi(endpoint="https://huggingface.co",token=token)
+          if not token.startswith("hf_") or api.whoami()["name"].casefold()!="satwik-p28":raise ValueError("identity")
+          api.create_repo(repo,repo_type="model",private=True,exist_ok=True)
+          i=api.model_info(repo)
+          if not i.private or i.id.casefold()!=repo.casefold():raise ValueError("privacy")
+          root="development/"+pin
+          files={root+"/"+task+".json":b for task,b in models.items()}
+          files[root+"/manifest.json"]=canon({"source_run":47292654688,"code_commit":pin,"models":receipts,
+                 "status":"EXPERIMENTAL_NOT_PROMOTED","license":"MIT original model parameters and measured reports, source attribution retained",
+                 "limits":["separate tasks","exposed development data","not deployed","no independent confirmation"]})
+          paths=set(api.list_repo_files(repo,repo_type="model",revision=i.sha))
+          if "README.md" not in paths:
+              files["README.md"]=("---\nlicense: mit\n---\n# CDG experimental cost policies\n"
+                  "Small weighted decision trees and length-bin lookup models trained on verified numeric measurements. "
+                  "Not a language model. Development-only, not promoted; compare against best fixed controls. "
+                  "Model files include source provenance and evaluation metrics. No raw third-party text.\n").encode()
+          pending=[]
+          for p,b in files.items():
+              if p in paths:
+                  q=Path(hf_hub_download(repo_id=repo,repo_type="model",filename=p,revision=i.sha,token=token))
+                  if q.read_bytes()!=b:raise ValueError("existing file differs")
+              else:pending.append(CommitOperationAdd(path_in_repo=p,path_or_fileobj=b))
+          ref=api.create_commit(repo,repo_type="model",revision="main",parent_commit=i.sha,
+              commit_message="Retain verified experimental cost policies and evaluation",operations=pending).oid if pending else i.sha
+          for p,b in files.items():
+              q=Path(hf_hub_download(repo_id=repo,repo_type="model",filename=p,revision=ref,token=token,force_download=True))
+              if q.read_bytes()!=b:raise ValueError("readback")
+          result={"status":"PASSED","repo":repo,"revision":ref,"models":receipts,"exact_readback":True,"promoted":False}
+          Path("evidence/receipt.json").write_bytes(canon(result));print(json.dumps(result,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: private-model-receipt
+          path: evidence/receipt.json
+          if-no-files-found: error
+          retention-days: 14
