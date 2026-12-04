@@ -141,6 +141,57 @@ class CompressedStoreTests(unittest.TestCase):
         self.assertLess(stats.components["source_frames"], len(first) + len(second))
         engine.close()
 
+    def test_legacy_mapping_migrates_atomically_and_is_idempotent(self):
+        engine, _revisions = self.build(self.root / "legacy", "fixed")
+        engine.close()
+        manifest_path = self.root / "legacy" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        for document in manifest["documents"].values():
+            for record in document["revisions"]:
+                record.pop("source_map_sha256", None)
+        manifest_path.write_text(json.dumps(manifest, sort_keys=True) + "\n")
+        # Legacy stores remain readable: the mapping is checksummed on disk.
+        reader = Engine(self.root / "legacy", write=False)
+        self.assertEqual(reader.count_phrase("alpha beta", Scope.active()).total_count, 100)
+        reader.close()
+        writer = Engine(self.root / "legacy", write=True)
+        report = writer.migrate_legacy_source_mappings()
+        self.assertEqual(report["migrated"], 3)
+        self.assertEqual(writer.migrate_legacy_source_mappings()["migrated"], 0)
+        writer.close()
+        migrated = json.loads(manifest_path.read_text())
+        self.assertTrue(
+            all(
+                "source_map_sha256" in record
+                for document in migrated["documents"].values()
+                for record in document["revisions"]
+            )
+        )
+        reader = Engine(self.root / "legacy", write=False)
+        self.assertEqual(reader.count_phrase("alpha beta", Scope.active()).total_count, 100)
+        reader.close()
+
+    def test_interrupted_legacy_migration_leaves_previous_manifest(self):
+        engine, _revisions = self.build(self.root / "legacy-torn", "fixed")
+        engine.close()
+        manifest_path = self.root / "legacy-torn" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text())
+        for document in manifest["documents"].values():
+            for record in document["revisions"]:
+                record.pop("source_map_sha256", None)
+        manifest_path.write_text(json.dumps(manifest, sort_keys=True) + "\n")
+        original = manifest_path.read_bytes()
+        writer = Engine(self.root / "legacy-torn", write=True)
+        from unittest import mock
+        with mock.patch.object(writer, "_write_manifest", side_effect=OSError("simulated interruption")):
+            with self.assertRaises(OSError):
+                writer.migrate_legacy_source_mappings()
+        writer.close()
+        self.assertEqual(manifest_path.read_bytes(), original)
+        reader = Engine(self.root / "legacy-torn", write=False)
+        self.assertEqual(reader.count_phrase("alpha beta", Scope.active()).total_count, 100)
+        reader.close()
+
     def test_tampered_compressed_frame_is_rejected(self):
         engine, _ = self.build(self.root / "tamper", "fixed")
         digest = engine.revision("doc", "r3").source_sha256

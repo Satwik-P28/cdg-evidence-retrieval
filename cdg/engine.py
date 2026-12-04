@@ -51,6 +51,7 @@ import json
 import os
 import sys
 import time
+from collections import Counter
 from bisect import bisect_left, bisect_right
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -97,7 +98,9 @@ from .receipts import (
 )
 from .source_store import SourceStore, sha256_hex
 from .compressed_store import MODES as SOURCE_MODES, FrameSourceStore
+from .kernels import get_kernel
 from .temporal import SharedIndex
+from . import adaptive
 
 ENGINE_FORMAT = "cdg-engine/1"
 MANIFEST = "manifest.json"
@@ -193,6 +196,15 @@ class Engine:
         shared_index: bool = False,
         compact_shared: bool = False,
         compact_threshold: float | None = None,
+        representation_policy: str = "fixed",
+        representation_model: Mapping[str, Any] | None = None,
+        representation_shadow_price: float = 0.0,
+        query_cache: bool = False,
+        query_cache_entries: int = 512,
+        query_cache_bytes: int = 8 * 1024 * 1024,
+        reference_cache: bool = True,
+        reference_cache_entries: int = 4096,
+        reference_cache_bytes: int = 16 * 1024 * 1024,
         frame_block_size: int = 0,
         source_mode: str | None = None,
         source_frame_size: int = 4096,
@@ -204,6 +216,12 @@ class Engine:
             raise ValueError("frame_block_size must be a non-negative int")
         if compact_shared and not shared_index:
             raise ValueError("compact_shared requires shared_index=True")
+        if representation_policy not in adaptive.POLICIES:
+            raise ValueError(f"unknown representation_policy {representation_policy!r}")
+        if representation_policy != "fixed" and not compact_shared:
+            raise ValueError("a non-fixed representation policy requires compact_shared=True")
+        if representation_policy in ("ridge", "gbdt", "lagrangian") and representation_model is None:
+            raise ValueError(f"representation policy {representation_policy} requires a fitted model")
         if compact_threshold is not None:
             if not compact_shared:
                 raise ValueError("compact_threshold requires compact_shared=True")
@@ -238,6 +256,37 @@ class Engine:
         self._shared_postings_cache: dict[str, dict[int, tuple[int, ...]]] = {}
         self._local_span_cache: dict[str, tuple[tuple[int, int], ...]] = {}
         self._token_array_cache: dict[str, tuple[int, ...]] = {}
+        self._compact_token_cache: dict[str, tuple[int, ...]] = {}
+        self._compact_frequency_cache: dict[str, dict[int, int]] = {}
+        self._endpoint_prepared_cache: dict[tuple[str, int], Any] = {}
+        self._reference_frequency_cache: dict[str, dict[int, int]] = {}
+        self._query_cache: dict[tuple, tuple[CountResult, int]] = {}
+        self._query_cache_bytes = 0
+        if query_cache_entries < 0 or query_cache_bytes < 0:
+            raise ValueError("query cache bounds must be non-negative")
+        self._query_cache_entries = int(query_cache_entries)
+        self._query_cache_limit_bytes = int(query_cache_bytes)
+        self._query_cache_enabled = bool(query_cache)
+        if representation_shadow_price < 0:
+            raise ValueError("representation_shadow_price must be non-negative")
+        self._query_cache_hits = 0
+        self._query_cache_misses = 0
+        self._query_cache_evictions = 0
+        self._reference_occurrence_cache: dict[tuple[str, tuple[int, ...]], tuple[list[int], int]] = {}
+        self._reference_occurrence_bytes = 0
+        self._reference_cache_enabled = bool(reference_cache)
+        self._reference_cache_entries = int(reference_cache_entries)
+        self._reference_cache_limit_bytes = int(reference_cache_bytes)
+        self._reference_cache_hits = 0
+        self._reference_cache_misses = 0
+        self._reference_cache_evictions = 0
+        if reference_cache_entries < 0 or reference_cache_bytes < 0:
+            raise ValueError("reference cache bounds must be non-negative")
+        self._representation_policy = representation_policy
+        self._representation_model = dict(representation_model or {})
+        self._representation_shadow_price = float(representation_shadow_price)
+        if representation_model is not None and representation_model.get("features") != list(adaptive.FEATURE_NAMES):
+            raise ValueError("representation model uses an incompatible feature set")
         self._manifest_shared = bool(shared_index)
         self._manifest_compact = bool(compact_shared)
         self._records: dict[tuple[str, str], dict[str, Any]] = {}
@@ -350,6 +399,20 @@ class Engine:
                 raise CorruptionError("compact_threshold is set without compact_shared")
             threshold = float(threshold)
         self._compact_threshold = threshold
+        policy = manifest.get("representation_policy", "fixed")
+        if policy not in adaptive.POLICIES:
+            raise CorruptionError("manifest representation_policy is invalid")
+        if policy != "fixed" and not self._manifest_compact:
+            raise CorruptionError("non-fixed representation policy without compact_shared")
+        model = manifest.get("representation_model")
+        if model is not None and not isinstance(model, dict):
+            raise CorruptionError("manifest representation_model is invalid")
+        shadow = manifest.get("representation_shadow_price", 0.0)
+        if not isinstance(shadow, (int, float)) or isinstance(shadow, bool) or shadow < 0:
+            raise CorruptionError("manifest representation_shadow_price is invalid")
+        self._representation_policy = policy
+        self._representation_model = dict(model or {})
+        self._representation_shadow_price = float(shadow)
         if self._requested_compact and not self._manifest_compact:
             raise SchemaError("store was not built in compact shared mode")
         self._shared_mode = self._manifest_shared
@@ -517,6 +580,49 @@ class Engine:
             committed.add(digest)
         self._committed_sources = committed
 
+    def _bind_legacy_source_mappings(self) -> int:
+        """Bind pre-digest compressed records to their canonical frame maps.
+
+        Older CDG-002 stores recorded a source digest but not the digest of the
+        source-to-frame mapping.  The mapping itself was still checksummed on
+        disk, so the digest can be derived safely.  This never changes retrieval
+        semantics and never invents a mapping: a missing attachment is a
+        corruption error.
+        """
+        binder = getattr(self._sources, "mapping_digest", None)
+        if binder is None:
+            return 0
+        migrated = 0
+        for record in self._records.values():
+            if record["deleted"] or record.get("source_map_sha256") is not None:
+                continue
+            digest = record["source_sha256"]
+            actual = binder(digest)
+            if actual is None:
+                raise CorruptionError(
+                    f"committed source {digest} has no frame mapping to bind"
+                )
+            record["source_map_sha256"] = actual
+            migrated += 1
+        return migrated
+
+    def migrate_legacy_source_mappings(self) -> dict[str, int]:
+        """Atomically publish manifest-bound digests for legacy compressed records.
+
+        The caller must have opened the store writable.  Pending uncommitted
+        revisions are refused so migration cannot publish them as a side effect.
+        Re-running the migration is a no-op.  If the manifest replacement is
+        interrupted, the previous manifest remains authoritative and the old
+        records are still readable.
+        """
+        self._require_writable()
+        if self._pending:
+            raise StorageError("commit pending revisions before migrating source mappings")
+        migrated = self._bind_legacy_source_mappings()
+        if migrated:
+            self._write_manifest()
+        return {"migrated": migrated, "binding": "source_map_sha256"}
+
     def _check_references(self) -> None:
         for document_id, document in self._documents.items():
             reference = document["reference"]
@@ -571,6 +677,9 @@ class Engine:
             "shared_index": self._shared_mode,
             "compact_shared": self._manifest_compact,
             "compact_threshold": self._compact_threshold,
+            "representation_policy": self._representation_policy,
+            "representation_model": self._representation_model or None,
+            "representation_shadow_price": self._representation_shadow_price,
             "frame_block_size": self._frame_block_size,
             "source_store": self._source_config,
             "limits": {
@@ -733,11 +842,16 @@ class Engine:
             shared_sha = sha256_hex(shared_blob)
         compact_revision = False
         if self._manifest_compact and reference is not None and shared is not None:
-            if self._compact_threshold is None:
-                compact_revision = True
-            elif len(token_ids) >= 32:
-                local_fraction = len(shared.local_positions) / max(1, len(token_ids))
-                compact_revision = local_fraction <= self._compact_threshold
+            features = adaptive.features_from_shared(
+                shared, len(self._token_array(reference_record))
+            )
+            compact_revision = adaptive.choose_compact(
+                features,
+                policy=self._representation_policy,
+                threshold=self._compact_threshold,
+                model=self._representation_model or None,
+                shadow_price=self._representation_shadow_price,
+            )
         frame_sha = None
         if not compact_revision:
             positions: dict[int, list[int]] = {}
@@ -850,6 +964,9 @@ class Engine:
         self._current_generation = gid
         self._pending = []
         try:
+            # New stores bind mappings at add time; this also upgrades any
+            # legacy records when the next generation is published.
+            self._bind_legacy_source_mappings()
             self._write_manifest()
         except Exception:
             # Publication failed; keep the in-memory writer consistent with the
@@ -867,6 +984,7 @@ class Engine:
             for item in pending
             if not item["deleted"] and item.get("source_sha256") is not None
         )
+        self.clear_cache()
         return gid
 
     def _intern(self, tokens: Sequence[tokenizer.Token]) -> tuple[list[int], list[str]]:
@@ -971,6 +1089,21 @@ class Engine:
         self._local_span_cache[digest] = spans
         return spans
 
+    def _reference_frequencies(self, document_id: str) -> dict[int, int]:
+        """Token-id counts in the reference frame, used only to pick an anchor."""
+        cached = self._reference_frequency_cache.get(document_id)
+        if cached is not None:
+            return cached
+        state = self._documents.get(document_id)
+        if state is None or state["reference"] is None:
+            return {}
+        frame = self._frame(self._records[(document_id, state["reference"])])
+        frequencies = {token_id: len(positions) for token_id, positions in frame.positions.items()}
+        if len(self._reference_frequency_cache) >= 32:
+            self._reference_frequency_cache.pop(next(iter(self._reference_frequency_cache)))
+        self._reference_frequency_cache[document_id] = frequencies
+        return frequencies
+
     def _anchor_context(
         self,
         record: Mapping[str, Any],
@@ -978,24 +1111,32 @@ class Engine:
         token_ids: Sequence[int],
         reference_cache: dict[tuple[str, tuple[int, ...]], list[int]],
     ) -> tuple[int, list[int], Mapping[int, tuple[int, ...]]]:
-        """Rarest-anchor selection shared by count and match enumeration."""
+        """Rarest-anchor selection shared by count and match enumeration.
+
+        The anchor is chosen from posting *cardinalities*, not by materialising
+        every phrase token's occurrence list.  Only the winning token is read,
+        which removes one full reference-posting scan per additional non-anchor
+        query token.
+        """
         digest = record["shared_sha256"]
         local_postings = self._shared_postings_cache.get(digest)
         if local_postings is None:
             local_postings = shared.local_postings()
+            if len(self._shared_postings_cache) >= 32:
+                self._shared_postings_cache.pop(next(iter(self._shared_postings_cache)))
             self._shared_postings_cache[digest] = local_postings
+        frequencies = self._reference_frequencies(record["document_id"])
         anchor_offset = 0
         anchor_weight = None
-        anchor_occurrences: list[int] = []
         for offset, token_id in enumerate(token_ids):
-            token_occurrences = self._reference_occurrences(
-                record["document_id"], (token_id,), reference_cache
-            )
-            weight = len(token_occurrences) + len(local_postings.get(token_id, ()))
+            weight = frequencies.get(token_id, 0) + len(local_postings.get(token_id, ()))
             if anchor_weight is None or weight < anchor_weight:
                 anchor_weight = weight
                 anchor_offset = offset
-                anchor_occurrences = token_occurrences
+        anchor_token = token_ids[anchor_offset]
+        anchor_occurrences = self._reference_occurrences(
+            record["document_id"], (anchor_token,), reference_cache
+        )
         return anchor_offset, anchor_occurrences, local_postings
 
     def _compact_match_starts(
@@ -1077,10 +1218,42 @@ class Engine:
         if covered != frame.n_tokens:
             raise CorruptionError("frame does not cover every position")
         value = tuple(array)
-        if len(self._token_array_cache) >= 4:
+        if len(self._token_array_cache) >= 64:
             self._token_array_cache.pop(next(iter(self._token_array_cache)))
         self._token_array_cache[digest] = value
         return value
+
+    def _compact_token_array(
+        self, record: Mapping[str, Any], shared: SharedIndex, reference_ids: Sequence[int]
+    ) -> tuple[int, ...]:
+        """Materialise one revision's token ids for fast exact verification."""
+        digest = record["shared_sha256"]
+        cached = self._compact_token_cache.get(digest)
+        if cached is not None:
+            return cached
+        array = [0] * shared.rev_len
+        for region in shared.alignment.regions:
+            array[region.rev_start : region.rev_end] = reference_ids[
+                region.ref_start : region.ref_end
+            ]
+        for position, token_id in zip(shared.local_positions, shared.local_token_ids):
+            array[position] = token_id
+        value = tuple(array)
+        if len(self._compact_token_cache) >= 64:
+            oldest = next(iter(self._compact_token_cache))
+            self._compact_token_cache.pop(oldest)
+            self._compact_frequency_cache.pop(oldest, None)
+        self._compact_token_cache[digest] = value
+        self._compact_frequency_cache[digest] = dict(Counter(value))
+        return value
+
+    def _compact_frequency(self, record, shared, reference_ids, token_id: int) -> int | None:
+        digest = record["shared_sha256"]
+        frequencies = self._compact_frequency_cache.get(digest)
+        if frequencies is None:
+            self._compact_token_array(record, shared, reference_ids)
+            frequencies = self._compact_frequency_cache[digest]
+        return frequencies.get(token_id, 0)
 
     def _resolve_generation(self, generation: int | None) -> int:
         if generation is None:
@@ -1185,6 +1358,14 @@ class Engine:
         key = (document_id, tuple(token_ids))
         if key in cache:
             return cache[key]
+        if self._reference_cache_enabled:
+            cached = self._reference_occurrence_cache.get(key)
+            if cached is not None:
+                self._reference_cache_hits += 1
+                self._reference_occurrence_cache[key] = self._reference_occurrence_cache.pop(key)
+                cache[key] = cached[0]
+                return cached[0]
+            self._reference_cache_misses += 1
         state = self._documents.get(document_id)
         if state is None or state["reference"] is None:
             cache[key] = []
@@ -1196,6 +1377,23 @@ class Engine:
         frame = self._frame(reference)
         starts = self._occurrences_from_positions(frame, token_ids)
         cache[key] = starts
+        if self._reference_cache_enabled and starts:
+            estimate = 96 + 8 * len(starts) + 8 * len(token_ids)
+            if estimate <= self._reference_cache_limit_bytes:
+                while (
+                    self._reference_occurrence_cache
+                    and (
+                        len(self._reference_occurrence_cache) >= self._reference_cache_entries
+                        or self._reference_occurrence_bytes + estimate
+                        > self._reference_cache_limit_bytes
+                    )
+                ):
+                    oldest = next(iter(self._reference_occurrence_cache))
+                    _, (_, old_estimate) = self._reference_occurrence_cache.pop(oldest)
+                    self._reference_occurrence_bytes -= old_estimate
+                    self._reference_cache_evictions += 1
+                self._reference_occurrence_cache[key] = (starts, estimate)
+                self._reference_occurrence_bytes += estimate
         return starts
 
     def _count_revision(
@@ -1220,10 +1418,17 @@ class Engine:
         shared = self._shared(record)
         reference = self._records[(document_id, state["reference"])]
         reference_ids = self._token_array(reference)
+        if len(token_ids) == 1:
+            frequency = self._compact_frequency(
+                record, shared, reference_ids, token_ids[0]
+            )
+            if frequency is not None:
+                return frequency
         occurrences = self._reference_occurrences(document_id, token_ids, reference_cache)
         anchor_offset, anchor_occurrences, local_postings = self._anchor_context(
             record, shared, token_ids, reference_cache
         )
+        prepared = self._prepared_endpoints(record["shared_sha256"], shared, len(token_ids))
         return shared.count_anchor(
             token_ids,
             occurrences,
@@ -1231,7 +1436,22 @@ class Engine:
             anchor_offset,
             anchor_occurrences,
             local_postings,
+            prepared=prepared,
+            revision_token_ids=self._compact_token_array(record, shared, reference_ids),
         )
+
+    def _prepared_endpoints(self, shared_digest: str, shared: SharedIndex, phrase_length: int):
+        """Reuse endpoint rows across queries of the same phrase length."""
+        key = (shared_digest, phrase_length)
+        cached = self._endpoint_prepared_cache.get(key)
+        if cached is not None:
+            return cached
+        row = shared.alignment.endpoints_for(phrase_length)
+        prepared = get_kernel("hybrid").prepare(row)
+        if len(self._endpoint_prepared_cache) >= 512:
+            self._endpoint_prepared_cache.pop(next(iter(self._endpoint_prepared_cache)))
+        self._endpoint_prepared_cache[key] = prepared
+        return prepared
 
     def count_phrase(
         self,
@@ -1252,6 +1472,23 @@ class Engine:
             raise TypeError("scope must be a cdg.model.Scope")
         generation = self._resolve_generation(scope.generation)
         tokens, token_ids = self._phrase(phrase)
+        cache_key = None
+        if self._query_cache_enabled and not receipt:
+            cache_key = (
+                generation,
+                scope.kind,
+                scope.start_seq,
+                scope.end_seq,
+                strategy,
+                tokens,
+            )
+            cached = self._query_cache.get(cache_key)
+            if cached is not None:
+                self._query_cache_hits += 1
+                # Refresh insertion order (bounded LRU, not an unbounded map).
+                self._query_cache[cache_key] = self._query_cache.pop(cache_key)
+                return cached[0]
+            self._query_cache_misses += 1
         selected = self._select(scope, generation)
         entries: list[CountEntry] = []
         reference_cache: dict[tuple[str, tuple[int, ...]], list[int]] = {}
@@ -1279,7 +1516,7 @@ class Engine:
                 entries=entries,
                 selected=selected,
             )
-        return CountResult(
+        result = CountResult(
             phrase=phrase,
             scope=scope.resolved(generation),
             generation=generation,
@@ -1287,6 +1524,58 @@ class Engine:
             entries=tuple(entries),
             receipt_id=receipt_id,
         )
+        if cache_key is not None:
+            self._cache_count(cache_key, result)
+        return result
+
+    def _cache_count(self, key: tuple, result: CountResult) -> None:
+        estimate = 192 + len(result.phrase)
+        estimate += sum(
+            64 + len(entry.document_id) + len(entry.revision_id) for entry in result.entries
+        )
+        if self._query_cache_entries <= 0 or estimate > self._query_cache_limit_bytes:
+            return
+        while (
+            self._query_cache
+            and (
+                len(self._query_cache) >= self._query_cache_entries
+                or self._query_cache_bytes + estimate > self._query_cache_limit_bytes
+            )
+        ):
+            oldest = next(iter(self._query_cache))
+            _, (_, old_estimate) = self._query_cache.pop(oldest)
+            self._query_cache_bytes -= old_estimate
+            self._query_cache_evictions += 1
+        self._query_cache[key] = (result, estimate)
+        self._query_cache_bytes += estimate
+
+    def reference_cache_stats(self) -> dict[str, int]:
+        return {
+            "enabled": int(self._reference_cache_enabled),
+            "entries": len(self._reference_occurrence_cache),
+            "bytes": self._reference_occurrence_bytes,
+            "max_entries": self._reference_cache_entries,
+            "max_bytes": self._reference_cache_limit_bytes,
+            "hits": self._reference_cache_hits,
+            "misses": self._reference_cache_misses,
+            "evictions": self._reference_cache_evictions,
+        }
+
+    def cache_stats(self) -> dict[str, int]:
+        return {
+            "enabled": int(self._query_cache_enabled),
+            "entries": len(self._query_cache),
+            "bytes": self._query_cache_bytes,
+            "max_entries": self._query_cache_entries,
+            "max_bytes": self._query_cache_limit_bytes,
+            "hits": self._query_cache_hits,
+            "misses": self._query_cache_misses,
+            "evictions": self._query_cache_evictions,
+        }
+
+    def clear_cache(self) -> None:
+        self._query_cache.clear()
+        self._query_cache_bytes = 0
 
     def find_matches(self, phrase: str, scope: Scope) -> tuple[Match, ...]:
         """Exact matches with source-byte spans (positional index only)."""
@@ -1691,6 +1980,12 @@ class Engine:
                 total += sys.getsizeof(values)
         for array in self._token_array_cache.values():
             total += sys.getsizeof(array)
+        for array in self._compact_token_cache.values():
+            total += sys.getsizeof(array)
+        for frequencies in self._compact_frequency_cache.values():
+            total += sys.getsizeof(frequencies)
+        for starts, estimate in self._reference_occurrence_cache.values():
+            total += estimate
         return total
 
     # ------------------------------------------------------------- lifecycle
@@ -1704,6 +1999,13 @@ class Engine:
         self._shared_postings_cache.clear()
         self._local_span_cache.clear()
         self._token_array_cache.clear()
+        self._compact_token_cache.clear()
+        self._compact_frequency_cache.clear()
+        self._endpoint_prepared_cache.clear()
+        self._reference_frequency_cache.clear()
+        self._reference_occurrence_cache.clear()
+        self._reference_occurrence_bytes = 0
+        self.clear_cache()
         if self._lock_handle is not None:
             try:
                 self._lock_handle.close()

@@ -166,6 +166,14 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_migrate(args: argparse.Namespace) -> int:
+    _require_existing_root(args.root)
+    with Engine(args.root, write=True) as engine:
+        payload = engine.migrate_legacy_source_mappings()
+    print(json.dumps(payload, indent=2, sort_keys=True))
+    return 0
+
+
 def cmd_stats(args: argparse.Namespace) -> int:
     _require_existing_root(args.root)
     with Engine(args.root, write=False) as engine:
@@ -326,6 +334,12 @@ def build_parser() -> argparse.ArgumentParser:
     verify.add_argument("--receipt", default=None)
     verify.add_argument("--all", action="store_true")
     verify.set_defaults(func=cmd_verify)
+
+    migrate = sub.add_parser(
+        "migrate", help="bind legacy compressed source mappings into the manifest"
+    )
+    migrate.add_argument("--root", required=True)
+    migrate.set_defaults(func=cmd_migrate)
 
     stats = sub.add_parser("stats", help="durable and resident storage accounting")
     stats.add_argument("--root", required=True)

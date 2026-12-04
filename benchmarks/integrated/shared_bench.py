@@ -36,6 +36,28 @@ CONFIGS = (
         "shared_adaptive",
         {"shared_index": True, "compact_shared": True, "compact_threshold": 0.10},
     ),
+    (
+        "shared_compact_cold",
+        {
+            "shared_index": True,
+            "compact_shared": True,
+            "reference_cache": False,
+            "query_cache": False,
+        },
+    ),
+    (
+        "shared_compact_cached",
+        {"shared_index": True, "compact_shared": True, "query_cache": True},
+    ),
+    (
+        "shared_adaptive_cached",
+        {
+            "shared_index": True,
+            "compact_shared": True,
+            "compact_threshold": 0.10,
+            "query_cache": True,
+        },
+    ),
 )
 
 
@@ -131,7 +153,12 @@ def run(corpus_name: str, blocks: int, seed: int) -> dict:
             engine, build_ms = _build(corpus, root / name, kwargs)
             reopened = time.perf_counter_ns()
             engine.close()
-            engine = Engine(root / name, write=False)
+            engine = Engine(
+                root / name,
+                write=False,
+                query_cache=kwargs.get("query_cache", False),
+                reference_cache=kwargs.get("reference_cache", True),
+            )
             reopen_ms = (time.perf_counter_ns() - reopened) / 1e6
             # Correctness before timing.
             for phrase in corpus.queries:
@@ -164,6 +191,8 @@ def run(corpus_name: str, blocks: int, seed: int) -> dict:
                 "build_ms": build_ms,
                 "representations": representations,
                 "reopen_ms": reopen_ms,
+                "reference_cache": engine.reference_cache_stats(),
+                "query_cache": engine.cache_stats(),
                 "storage": {
                     "durable_bytes": stats.durable_bytes,
                     "serialized_index_bytes": stats.serialized_index_bytes,

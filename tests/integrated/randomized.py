@@ -23,7 +23,7 @@ derives an expected answer from the implementation under test.
 Run the extended campaign::
 
     python tests/integrated/randomized.py --comparisons 100000 \
-        --seed 20261203 --out research/campaigns/freebuff-cdg-001/randomized.json
+        --seed 20261203 --out research/campaigns/freebuff-cdg-003/randomized.json
 """
 
 from __future__ import annotations
@@ -526,7 +526,7 @@ def run(
     )
     controls = negative_controls()
     report = {
-        "campaign": "CDG-FB-002",
+        "campaign": "CDG-FB-003",
         "candidate": CANDIDATE,
         "seed": seed,
         "requested_comparisons": comparisons,

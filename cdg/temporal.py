@@ -55,7 +55,7 @@ from dataclasses import dataclass, field
 from typing import Iterable, Mapping, Sequence
 
 from .errors import CorruptionError, InvalidQuery, SchemaError
-from .kernels import EndpointRow, get_kernel
+from .kernels import EndpointRow, Prepared, get_kernel
 from .postings import FORMAT_VERSION, put_uvarint, read_uvarint
 
 SHARED_MAGIC = b"CDGSH1\n"
@@ -341,6 +341,9 @@ class SharedIndex:
         anchor_occurrences: Sequence[int],
         local_postings: Mapping[int, Sequence[int]],
         kernel_name: str = "hybrid",
+        *,
+        prepared: Prepared | None = None,
+        revision_token_ids: Sequence[int] | None = None,
     ) -> int:
         """Exact count using one anchor token's postings for candidate starts.
 
@@ -356,43 +359,84 @@ class SharedIndex:
             raise InvalidQuery("empty phrase has no defined occurrence count")
         if m > self.rev_len or not (0 <= anchor_offset < m):
             return 0
-        row = self.alignment.endpoints_for(m)
-        copied = 0
-        if row.endpoints and reference_occurrences:
-            kernel = get_kernel(kernel_name)
-            prepared = kernel.prepare(row)
+        if m == 1:
+            # Every revision position is either copied or local, so a single
+            # token count is the sum of reference occurrences inside the
+            # copied regions plus the local posting.  No candidate set or
+            # window verification is needed; in particular this avoids a
+            # per-occurrence ``fully_copied`` check for frequent tokens.
+            token = phrase_token_ids[0]
+            total = len(local_postings.get(token, ()))
+            left = bisect_left
+            right = bisect_right
             for region in self.alignment.regions:
-                if region.length < m:
-                    continue
-                low = bisect_left(reference_occurrences, region.ref_start)
-                high = bisect_right(reference_occurrences, region.ref_end - m)
-                if high > low:
-                    copied += kernel.count(
-                        prepared, _Window(reference_occurrences, low, high)
-                    )
+                total += right(reference_occurrences, region.ref_end - 1) - left(
+                    reference_occurrences, region.ref_start
+                )
+            return total
+        # A fully copied window contributes exactly one count for each
+        # reference occurrence in [ref_start, ref_end - m].  Counting that
+        # interval directly is equivalent to the prepared endpoint kernel on
+        # this single-region row and avoids constructing a slice/window per
+        # region.  The general kernel remains the reference oracle for tests.
+        copied = 0
+        left = bisect_left
+        right = bisect_right
+        for region in self.alignment.regions:
+            if region.length < m:
+                continue
+            copied += right(reference_occurrences, region.ref_end - m) - left(
+                reference_occurrences, region.ref_start
+            )
         last_valid = self.rev_len - m
-        candidates: set[int] = set()
+        candidates: list[int] = []
         anchor_token = phrase_token_ids[anchor_offset]
+        # A local anchor position is by construction outside every equal run,
+        # so a window anchored there cannot be fully copied.  Copied anchor
+        # occurrences still need the fully-copied check because their window
+        # may cross into a local gap.
         for position in local_postings.get(anchor_token, ()):
             start = position - anchor_offset
-            if 0 <= start <= last_valid and not self.fully_copied(start, m):
-                candidates.add(start)
-        # Translate each copied anchor occurrence back to revision coordinates.
+            if 0 <= start <= last_valid:
+                candidates.append(start)
         regions = self.alignment.regions
-        rev_starts = self.alignment._rev_starts
+        region_index = 0
+        region_count = len(regions)
         for reference_position in anchor_occurrences:
-            index = bisect_right(self.alignment._ref_starts, reference_position) - 1
-            if index < 0:
+            while region_index < region_count and regions[region_index].ref_end <= reference_position:
+                region_index += 1
+            if region_index >= region_count:
+                break
+            region = regions[region_index]
+            if reference_position < region.ref_start:
                 continue
-            region = regions[index]
-            if reference_position >= region.ref_end:
-                continue
-            revision_position = region.rev_start + (reference_position - region.ref_start)
-            start = revision_position - anchor_offset
-            if 0 <= start <= last_valid and not self.fully_copied(start, m):
-                candidates.add(start)
+            start = region.rev_start + (reference_position - region.ref_start) - anchor_offset
+            if (
+                0 <= start <= last_valid
+                and not (
+                    start >= region.rev_start
+                    and start + m <= region.rev_end
+                )
+            ):
+                candidates.append(start)
         total = copied
         tokens = tuple(phrase_token_ids)
+        if revision_token_ids is not None:
+            # The caller materialised the revision's token ids once.  This is
+            # the same exact candidate set; only the token lookup is cheaper
+            # than two binary searches per candidate offset.
+            if len(revision_token_ids) != self.rev_len:
+                raise CorruptionError("materialised revision length disagrees with shared index")
+            array = revision_token_ids
+            for start in candidates:
+                if array[start] != tokens[0]:
+                    continue
+                for offset in range(1, m):
+                    if array[start + offset] != tokens[offset]:
+                        break
+                else:
+                    total += 1
+            return total
         for start in candidates:
             if self.token_id_at(start, reference_token_ids) != tokens[0]:
                 continue

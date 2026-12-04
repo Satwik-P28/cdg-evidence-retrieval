@@ -102,6 +102,34 @@ class CompactSharedTests(unittest.TestCase):
         compact.close()
         positional.close()
 
+    def test_minimized_boundary_candidate_counterexample_stays_exact(self):
+        # Retained witness from the rejected endpoint-only boundary shortcut:
+        # phrase "a a a" was undercounted after a deletion-heavy edit.
+        history = (
+            ("doc0", "r0", "a b b b a a a b b a"),
+            ("doc0", "r2", "a b b b a a a a b a a"),
+            ("doc2", "r0", "a a b b b a a"),
+            ("doc2", "r1", "a a b b b a a a a"),
+            ("doc2", "r2", "a a b b b a a a"),
+        )
+        compact = Engine(self.root / "witness", write=True, shared_index=True, compact_shared=True)
+        positional = Engine(self.root / "witness-full", write=True)
+        for document_id, revision_id, text in history:
+            compact.add_revision(document_id, revision_id, text.encode("utf-8"))
+            positional.add_revision(document_id, revision_id, text.encode("utf-8"))
+        compact.commit_generation()
+        positional.commit_generation()
+        for scope in (Scope.active(), Scope.all_history()):
+            got = compact.count_phrase("a a a", scope, strategy="shared")
+            expected = positional.count_phrase("a a a", scope)
+            self.assertEqual(got.total_count, expected.total_count)
+            self.assertEqual(
+                {(entry.document_id, entry.revision_id): entry.count for entry in got.entries},
+                {(entry.document_id, entry.revision_id): entry.count for entry in expected.entries},
+            )
+        compact.close()
+        positional.close()
+
     def test_unicode_offsets_are_exact(self):
         source = "Préface αβγ Straße İstanbul".encode("utf-8")
         engine = Engine(self.root / "unicode", write=True, shared_index=True, compact_shared=True)

@@ -21,7 +21,7 @@ from typing import Sequence
 
 from cdg import Engine, Scope, tokenizer
 from cdg.compressed_store import FrameSourceStore
-from cdg.postings import read_uvarint, uvarint_bytes
+from cdg import span_codec
 from gap_cursor import GapCursor, encode_body
 
 SOURCE_CONFIG = "source-config.json"
@@ -67,37 +67,37 @@ class SourceArchive:
 class SpanTable:
     """Persisted token-index to source-byte mapping for non-CDG arms."""
 
-    def __init__(self, path: Path, *, build: bool):
+    def __init__(self, path: Path, *, build: bool, codec: str = span_codec.DEFAULT):
         self.path = Path(path)
         self.build = build
+        config_path = self.path.with_name(self.path.name + ".codec.json")
+        if config_path.exists():
+            import json as _json
+
+            codec = _json.loads(config_path.read_text(encoding="utf-8"))["codec"]
+        elif build:
+            import json as _json
+
+            config_path.write_text(_json.dumps({"codec": codec}) + "\n", encoding="utf-8")
+        else:
+            # A table built before codec configuration existed used the
+            # original varint format; never reinterpret its bytes as bitpacked.
+            codec = "varint"
+        if codec not in span_codec.CODECS:
+            raise ValueError(f"unknown span codec {codec!r}")
+        self.codec = codec
+        self.config_path = config_path
         self.connection = sqlite3.connect(self.path) if self.path.exists() or build else None
         if build:
             self.connection.execute("PRAGMA journal_mode=WAL")
             self.connection.execute("CREATE TABLE spans(doc TEXT, rev TEXT, blob BLOB, PRIMARY KEY(doc,rev))")
         self._cache: dict[tuple[str, str], list[tuple[int, int]]] = {}
 
-    @staticmethod
-    def _encode(spans: Sequence[tuple[int, int]]) -> bytes:
-        out = bytearray()
-        previous = 0
-        for start, end in spans:
-            out += uvarint_bytes(start - previous)
-            out += uvarint_bytes(end - start)
-            previous = start
-        return bytes(out)
+    def _encode(self, spans: Sequence[tuple[int, int]]) -> bytes:
+        return span_codec.encode(spans, self.codec)
 
-    @staticmethod
-    def _decode(blob: bytes) -> list[tuple[int, int]]:
-        spans = []
-        offset = 0
-        previous = 0
-        while offset < len(blob):
-            delta, offset = read_uvarint(blob, offset)
-            length, offset = read_uvarint(blob, offset)
-            start = previous + delta
-            spans.append((start, start + length))
-            previous = start
-        return spans
+    def _decode(self, blob: bytes) -> list[tuple[int, int]]:
+        return span_codec.decode(blob, self.codec)
 
     def add(self, key: tuple[str, str], source: bytes) -> None:
         spans = [(token.start, token.end) for token in tokenizer.tokenize(source)]
@@ -122,7 +122,7 @@ class SpanTable:
         return self._cache[key]
 
     def bytes(self) -> int:
-        return _sqlite_bytes(self.path)
+        return _sqlite_bytes(self.path) + self.config_path.stat().st_size
 
     def close(self) -> None:
         if self.connection is not None:
@@ -223,11 +223,11 @@ class CDGEquivArm(EquivArm):
 class FTS5EquivArm(EquivArm):
     name = "fts5_spans_compressed"
 
-    def __init__(self, corpus, root: Path, *, build: bool):
+    def __init__(self, corpus, root: Path, *, build: bool, span_codec_name: str = span_codec.DEFAULT):
         super().__init__(corpus, root, build=build)
         self.database = self.root / "fts.sqlite"
         self.archive = SourceArchive(self.root / "sources", build=build)
-        self.spans = SpanTable(self.root / "spans.sqlite", build=build)
+        self.spans = SpanTable(self.root / "spans.sqlite", build=build, codec=span_codec_name)
         if build:
             if self.database.exists():
                 self.database.unlink()
@@ -368,11 +368,11 @@ class FTS5EquivArm(EquivArm):
 class GapEquivArm(EquivArm):
     name = "r300_gap_compressed"
 
-    def __init__(self, corpus, root: Path, *, build: bool):
+    def __init__(self, corpus, root: Path, *, build: bool, span_codec_name: str = span_codec.DEFAULT):
         super().__init__(corpus, root, build=build)
         self.database = self.root / "spans.sqlite"
         self.archive = SourceArchive(self.root / "sources", build=build)
-        self.spans = SpanTable(self.database, build=build)
+        self.spans = SpanTable(self.database, build=build, codec=span_codec_name)
         if build:
             self.bodies = {}
             self.version_keys = {}
@@ -494,8 +494,11 @@ ARM_CLASSES = {
 }
 
 
-def open_arm(name: str, corpus, root: Path, *, build: bool):
-    arm = ARM_CLASSES[name](corpus, root, build=build)
+def open_arm(name: str, corpus, root: Path, *, build: bool, span_codec_name: str = span_codec.DEFAULT):
+    if name == "cdg":
+        arm = ARM_CLASSES[name](corpus, root, build=build)
+    else:
+        arm = ARM_CLASSES[name](corpus, root, build=build, span_codec_name=span_codec_name)
     if isinstance(arm, GapEquivArm) and build:
         arm.finish()
     return arm

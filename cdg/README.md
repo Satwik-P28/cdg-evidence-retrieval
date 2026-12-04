@@ -4,10 +4,12 @@ Standard-library engine for exact phrase counts and source-byte spans over versi
 Active-set and all-history scopes are separate, generations are immutable, and every match can be
 turned into a hash-chained receipt that is verified against the stored source bytes.
 
-This is research code, not a production database.  CDG-FB-002 adds query-capable compressed source
-storage, feature-equivalent FTS5/gap arms, and a persisted compact shared-reference mode.  See
-`research/campaigns/freebuff-cdg-002/results.md` for measured trade-offs; the engine still does not
-claim superiority where the paired measurements do not support it.
+This is research code, not a production database.  CDG-FB-003 adds a frozen
+repository-split cohort, isolated per-arm measurement, lossless packed span
+codecs, adaptive representation policies, and safe migration of legacy
+compressed mappings.  See `research/campaigns/freebuff-cdg-003/results.md` for
+the measured trade-offs; the engine does not claim superiority where the paired
+measurements, including independent confirmation, do not support it.
 
 ## Install / run
 
@@ -34,6 +36,7 @@ python -m cdg query   --root DIR --phrase "cursor gap" --scope active|all-histor
 python -m cdg matches --root DIR --phrase "..." --scope active
 python -m cdg verify  --root DIR [--receipt ID | --all]
 python -m cdg stats   --root DIR
+python -m cdg migrate --root DIR
 python -m cdg demo    --root DIR
 ```
 
@@ -67,6 +70,13 @@ frames are rejected.  Source reads also require the digest to belong to a commit
 - `compact_threshold=F` (requires compact shared) keeps a full frame when a non-reference revision
   has fewer than 32 tokens or a local-token fraction above `F`; otherwise it stores compact.  The
   rule is deterministic, persisted in the manifest, and exact in either branch.
+- `representation_policy` may be `analytic`, `ridge`, `gbdt` or `lagrangian` with a persisted
+  `representation_model` and optional `representation_shadow_price`.  Models only choose a
+  representation; they never alter exact retrieval.  Selection must be fitted on development data
+  and chosen on validation, never confirmation.
+- `query_cache=True` enables a bounded LRU count cache; `reference_cache` (default on) bounds
+  reference-occurrence reuse.  `cache_stats()` and `reference_cache_stats()` report entries, bytes,
+  hits, misses and evictions.
 - `strategy="shared"` is exact and verified against the positional strategy and the oracle.  The
   compact representation is slower than positional retrieval but much smaller.
 
@@ -80,5 +90,8 @@ frames are rejected.  Source reads also require the digest to belong to a commit
   committed generation reference a newer vocabulary.
 - Interrupted trailing source/index records are ignored by readers and truncated by the next writer;
   committed missing sources are fatal corruption.
+- Existing compressed stores that predate `source_map_sha256` remain readable; `cdg migrate`
+  binds every committed mapping atomically, is idempotent, and refuses to publish pending
+  revisions as a side effect.  A failed replacement leaves the old manifest authoritative.
 - No ranked retrieval, no BM25, no distributed operation, no claim of power-loss durability beyond
   the documented fsync/replace ordering.

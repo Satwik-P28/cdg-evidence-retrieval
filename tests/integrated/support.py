@@ -20,7 +20,7 @@ import cdg.oracle as oracle
 from cdg import Engine
 
 ROOT = Path(__file__).resolve().parents[2]
-CAMPAIGN = ROOT / "research" / "campaigns" / "freebuff-cdg-001" / "counterexamples"
+CAMPAIGN = ROOT / "research" / "campaigns" / "freebuff-cdg-003" / "counterexamples"
 
 
 class EngineCase:
