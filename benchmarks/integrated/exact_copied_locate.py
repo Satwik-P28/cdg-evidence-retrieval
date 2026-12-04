@@ -72,7 +72,7 @@ def expected(c,q,active):
         if found:rows.append((r.document_id,r.revision_id,r.digest,len(found),found))
     return sum(x[3] for x in rows),tuple(sorted(rows))
 def run(c):
-    baseline="12e9c7583e85644355e7dcb14838e7083fee7dc9"
+    baseline="15a604f3fb2c0a20ead447cc7d65a9b295ab99cf"
     legacy=types.ModuleType("cdg._legacy_temporal")
     sys.modules[legacy.__name__]=legacy
     # Exact repository-owned baseline from the repaired parent, never external data.
@@ -87,9 +87,11 @@ def run(c):
         engines={"positional":pos,"legacy":compact,"candidate":compact}
         scope_queries=[(q,Scope.active(),True) for q in c.queries]+[(q,Scope.all_history(),False) for q in c.queries]
         oracle=[expected(c,q,active) for q,_,active in scope_queries]
+        def baseline_locate(self, *args, revision_token_ids=None):
+            return legacy.SharedIndex.match_starts(self, *args)
         def select(arm):
             SharedIndex.count_anchor=legacy.SharedIndex.count_anchor if arm=="legacy" else original_count
-            SharedIndex.match_starts=legacy.SharedIndex.match_starts if arm=="legacy" else original_locate
+            SharedIndex.match_starts=baseline_locate if arm=="legacy" else original_locate
             return engines[arm]
         try:
             for arm in engines:
@@ -115,7 +117,7 @@ def run(c):
             return {"corpus":describe(c),"oracle_checks":3*len(oracle),"mismatches":0,"blocks":blocks,
                 "durable_bytes":storage,"build_ns":{"positional":pbuild,"compact":cbuild},
                 "reopen_ns":{"positional":preopen,"compact":creopen},
-                "baseline_commit":baseline,"limits":["exposed development pilots","same compact engine for legacy/candidate, caches warm",
+                "baseline_commit":baseline,"limits":["exposed development pilots","same compact engine for legacy/candidate, caches warm; baseline ignores available token array",
                           "no FTS5 comparison or independent confirmation"]}
         finally:
             SharedIndex.count_anchor=original_count;SharedIndex.match_starts=original_locate;pos.close();compact.close()
