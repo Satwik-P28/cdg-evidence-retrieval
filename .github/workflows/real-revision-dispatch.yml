@@ -1,0 +1,52 @@
+name: CDG real revision adaptive dispatch
+on:
+  push:
+    branches: [research/real-revision-dispatch-20261203]
+    paths:
+      - 'experiments/real-revision-dispatch/**'
+      - '.github/workflows/real-revision-dispatch.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-real-revisions-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - index: 0
+            name: pandas
+          - index: 1
+            name: numpy
+          - index: 2
+            name: postgres
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Acquire pinned revisions and compare exact phrase algorithms
+        env:
+          FAMILY: ${{ matrix.index }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          python3 --version > evidence/python.txt
+          lscpu > evidence/cpu.txt
+          sha256sum experiments/real-revision-dispatch/protocol.json experiments/real-revision-dispatch/run.py experiments/literature-boundary-postings/boundary_postings.py > evidence/protocol.sha256
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/real-revision-dispatch/run.py --family "$FAMILY" --out evidence/results.json
+          python3 -m json.tool evidence/results.json
+          (cd evidence && sha256sum * > /tmp/evidence-sha && mv /tmp/evidence-sha SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: real-revision-${{ matrix.name }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
