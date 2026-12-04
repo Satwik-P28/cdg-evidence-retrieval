@@ -1,0 +1,48 @@
+name: CDG HECG versioned evidence access
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - 'benchmarks/integrated/hecg_phase7.py'
+      - 'research/hecg-phase7/**'
+      - '.github/workflows/hecg-phase7.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hecg-versioned-access-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Boundary controls
+        run: python3 benchmarks/integrated/hecg_phase7.py --smoke
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: staged-development-0
+          run-id: 47363960387
+          github-token: ${{ github.token }}
+          path: source
+      - name: Evaluate exact versioned access costs
+        run: python3 benchmarks/integrated/hecg_phase7.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg7/commit.txt
+          cp research/hecg-phase7/protocol.md evidence/hecg7/PROTOCOL.md
+          (cd evidence/hecg7 && sha256sum commit.txt PROTOCOL.md results.json > SHA256SUMS)
+          if [ -f scripts/strict_evidence_integrity.py ]; then
+            python3 scripts/strict_evidence_integrity.py evidence/hecg7 --commit "$(git rev-parse HEAD)" --protocol-sha256 "$(sha256sum research/hecg-phase7/protocol.md | cut -d' ' -f1)" --require results.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase7-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg7/
+          retention-days: 14
+          if-no-files-found: error
