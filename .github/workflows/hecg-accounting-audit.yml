@@ -1,0 +1,33 @@
+name: CDG HECG corrected accounting audit
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-accounting-audit.yml', 'benchmarks/integrated/verify_hecg_phase3_accounting.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: aa7e941b049200d31674bccb5e291ba4bace4f7f
+          path: audited
+          persist-credentials: false
+      - name: Separate reference accounting checks
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/accounting
+          cd audited
+          test "$(git rev-parse HEAD)" = aa7e941b049200d31674bccb5e291ba4bace4f7f
+          python3 ../benchmarks/integrated/verify_hecg_phase3_accounting.py | tee ../evidence/accounting/result.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-accounting-audit-${{ github.run_id }}
+          path: evidence/accounting/
+          retention-days: 14
+          if-no-files-found: error
