@@ -67,10 +67,12 @@ jobs:
           PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py' 2>&1 | tee evidence/unittest.log
       - name: 100,000 randomized differential comparisons
         shell: bash
+        env:
+          SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
           PYTHONPATH=.:tests/integrated python3 tests/integrated/randomized.py \
-            --comparisons 100000 --seed 20261203 \
+            --comparisons 100000 --seed "$SEED" \
             --out evidence/randomized-100k.json \
             --witness-dir evidence/counterexamples 2>&1 | tee evidence/randomized.log
           sha256sum evidence/randomized-100k.json > evidence/randomized.sha256
@@ -113,15 +115,17 @@ jobs:
             --reports "evidence/kernel-real-r${{ matrix.runner }}.json" \
             --out "evidence/analysis-kernel-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/analysis-kernel-r${{ matrix.runner }}.log"
       - name: Checksums and native-baseline summary
-        if: always()
+        if: success()
         shell: bash
         run: |
-          set -uo pipefail
-          echo "FTS5 baseline built and required" > evidence/fts5-status.txt
-          sha256sum evidence/*.json > evidence/SHA256SUMS 2>/dev/null || true
+          set -euo pipefail
+          test -s "$CDG_FTS_EXTENSION"
+          test "$CDG_REQUIRE_NATIVE" = 1
+          echo "FTS5 extension present and required; unit and benchmark steps passed" > evidence/fts5-status.txt
+          (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > /tmp/cdg-integrated-sums && mv /tmp/cdg-integrated-sums SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: cdg-integrated-runner-${{ matrix.runner }}
           path: evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
