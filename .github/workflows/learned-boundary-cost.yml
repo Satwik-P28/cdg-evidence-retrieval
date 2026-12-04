@@ -1,0 +1,74 @@
+name: CDG learned exact boundary cost
+on:
+  push:
+    branches: [research/learned-boundary-cost-20261204]
+    paths:
+      - 'experiments/learned-boundary-cost/**'
+      - '.github/workflows/learned-boundary-cost.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: learned-boundary-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fit on exposed development families only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          python3 experiments/learned-boundary-cost/learn.py --train --out evidence/model.json
+          (cd evidence && sha256sum model.json commit.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: frozen-model
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
+  evaluate:
+    needs: train
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        family: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: frozen-model
+          path: frozen
+      - name: Acquire new families and compare exact arms
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FAMILY: ${{ matrix.family }}
+        run: |
+          set -euo pipefail
+          (cd frozen && sha256sum -c SHA256SUMS)
+          test "$(cat frozen/commit.txt)" = "$(git rev-parse HEAD)"
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/learned-boundary-cost/learn.py --model frozen/model.json --family "$FAMILY" --out evidence/results.json
+          python3 -m json.tool evidence/results.json
+          (cd evidence && sha256sum * > /tmp/learned-sums && mv /tmp/learned-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: learned-eval-${{ matrix.family }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
