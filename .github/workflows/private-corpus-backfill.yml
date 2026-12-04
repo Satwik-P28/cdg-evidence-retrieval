@@ -1,0 +1,109 @@
+name: CDG private source corpus backfill
+on:
+  push:
+    branches: [research/bulk-backfill-20261204]
+    paths: ['.github/workflows/private-corpus-backfill.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-private-corpus-backfill
+  cancel-in-progress: false
+jobs:
+  mirror:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/bulk-backfill-20261204')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Install pinned client without credentials
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+      - name: Retain original licensed article shards and attribution
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from huggingface_hub import HfApi,CommitOperationAdd,hf_hub_download
+          from huggingface_hub.errors import RepositoryNotFoundError
+          SOURCE="wikimedia/structured-wikipedia"
+          PIN="417c267bb457fa645c22eb3b5c77764963194c70"
+          DEST="Satwik-P28/cdg-compression-corpus"
+          token=os.environ["HF_TOKEN"]
+          api=HfApi(endpoint="https://huggingface.co")
+          def sha(p):
+              h=hashlib.sha256()
+              with Path(p).open("rb") as f:
+                  for b in iter(lambda:f.read(1048576),b""):h.update(b)
+              return h.hexdigest()
+          def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":")).encode()+b"\n"
+          if not token.startswith("hf_") or api.whoami(token=token)["name"].casefold()!="satwik-p28":raise ValueError("identity")
+          source=api.dataset_info(SOURCE,revision=PIN,files_metadata=True,token=False)
+          if source.private or source.gated or source.sha!=PIN or source.card_data.license!="cc-by-sa-4.0":raise ValueError("source")
+          entries=[]
+          for f in sorted(source.siblings,key=lambda f:f.rfilename):
+              if not re.fullmatch(r"(enwiki|frwiki)/data/(enwiki|frwiki)_namespace_0_[0-9]+[.]parquet",f.rfilename):continue
+              if not f.lfs or f.lfs.size!=f.size or not re.fullmatch("[0-9a-f]{64}",f.lfs.sha256) or not 0<f.size<=1000000000:raise ValueError("source metadata")
+              entries.append({"path":f.rfilename,"bytes":f.size,"sha256":f.lfs.sha256})
+          if len(entries)!=112 or sum(e["bytes"] for e in entries)!=47698719465:raise ValueError("catalog")
+          card=Path(hf_hub_download(repo_id=SOURCE,repo_type="dataset",revision=PIN,filename="README.md",token=False)).read_bytes()
+          if not 0<len(card)<=200000:raise ValueError("source card")
+          api.create_repo(repo_id=DEST,repo_type="dataset",private=True,exist_ok=True,token=token)
+          def info():
+              i=api.dataset_info(DEST,files_metadata=True,token=token)
+              if not i.private or i.id.casefold()!=DEST.casefold():raise ValueError("privacy")
+              return i
+          i=info()
+          catalog={e["path"]:e for e in entries}
+          existing={f.rfilename:f for f in i.siblings}
+          # A dedicated mirror, not a mixed data repository. Never overwrite unknown files.
+          allowed={"README.md","UPSTREAM_README.md","source-catalog.json",".gitattributes"}
+          for name,f in existing.items():
+              if name in allowed:continue
+              if name not in catalog or f.size!=catalog[name]["bytes"] or not f.lfs or f.lfs.sha256!=catalog[name]["sha256"]:raise ValueError("unexpected existing corpus file")
+          present=sum(catalog[k]["bytes"] for k in existing if k in catalog)
+          if present>50000000000:raise ValueError("private corpus cap")
+          if "source-catalog.json" not in existing:
+              if set(existing)-{".gitattributes"}:raise ValueError("unexpected initialized repository")
+              readme=("---\nlicense: cc-by-sa-4.0\n---\n# CDG private research mirror\n\nUnmodified article Parquet shards from Wikimedia Enterprise, Wikipedia contributors. "
+                      "Source: https://huggingface.co/datasets/"+SOURCE+"/tree/"+PIN+
+                      "\n\nAll original article attribution fields are retained. See UPSTREAM_README.md and the linked original source for reuse and attribution requirements. "
+                      "Text is CC BY-SA 4.0 as declared upstream; linked media are not downloaded. This is static article data, not revision history.\n").encode()
+              api.create_commit(repo_id=DEST,repo_type="dataset",revision="main",parent_commit=i.sha,token=token,
+                  commit_message="Preserve upstream license, attribution and immutable source catalog",
+                  operations=[CommitOperationAdd(path_in_repo="README.md",path_or_fileobj=readme),
+                              CommitOperationAdd(path_in_repo="UPSTREAM_README.md",path_or_fileobj=card),
+                              CommitOperationAdd(path_in_repo="source-catalog.json",path_or_fileobj=canon({"repo":SOURCE,"revision":PIN,"license":"cc-by-sa-4.0","files":entries}))])
+          added=[];budget=0
+          for e in entries:
+              if e["path"] in existing:continue
+              if len(added)>=4 or budget+e["bytes"]>2000000000:break
+              if present+budget+e["bytes"]>50000000000:break
+              p=Path(hf_hub_download(repo_id=SOURCE,repo_type="dataset",revision=PIN,filename=e["path"],token=False))
+              if p.stat().st_size!=e["bytes"] or sha(p)!=e["sha256"]:raise ValueError("source integrity")
+              i=info()
+              ref=api.create_commit(repo_id=DEST,repo_type="dataset",revision="main",parent_commit=i.sha,token=token,
+                  commit_message="Retain exact public article shard "+e["sha256"][:12],
+                  operations=[CommitOperationAdd(path_in_repo=e["path"],path_or_fileobj=str(p))]).oid
+              verify=api.dataset_info(DEST,revision=ref,files_metadata=True,token=token)
+              f=next(f for f in verify.siblings if f.rfilename==e["path"])
+              if not verify.private or f.size!=e["bytes"] or not f.lfs or f.lfs.sha256!=e["sha256"]:raise ValueError("remote metadata")
+              q=Path(hf_hub_download(repo_id=DEST,repo_type="dataset",revision=ref,filename=e["path"],token=token,force_download=True))
+              if q.stat().st_size!=e["bytes"] or sha(q)!=e["sha256"]:raise ValueError("readback")
+              budget+=e["bytes"];added.append({**e,"private_revision":ref,"exact_readback":True})
+              result={"source":SOURCE,"source_revision":PIN,"destination":DEST,"new_bytes":budget,"previous_bytes":present,"total_bytes":present+budget,"new_shards":added}
+              Path("evidence/receipt.json").write_bytes(canon(result));print(json.dumps(result,sort_keys=True))
+          if not added:
+              Path("evidence/receipt.json").write_bytes(canon({"source":SOURCE,"destination":DEST,"new_bytes":0,"total_bytes":present,"new_shards":[]}))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: private-corpus-backfill-receipt
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
