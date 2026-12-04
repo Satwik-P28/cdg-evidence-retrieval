@@ -99,7 +99,8 @@ def main():
             if not re.fullmatch("[0-9a-f]{40}",commit):raise ValueError("commit")
             if commit not in notices:
                 lic,ls=blob("LICENSE-MIT",commit);copy,csum=blob("COPYRIGHT",commit)
-                if ls!=LICENSE_SHA or csum!=COPYRIGHT_SHA:raise ValueError("license changed; review required")
+                if ls!=LICENSE_SHA or csum!=COPYRIGHT_SHA:
+                    raise ValueError(f"license changed; review required: {path} at {commit}; MIT blob={ls}; COPYRIGHT blob={csum}")
                 notices[commit]=(lic.decode(),copy.decode())
             try:body,git=blob(path,commit)
             except Exception as e:
