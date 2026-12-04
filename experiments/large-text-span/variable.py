@@ -15,11 +15,12 @@ ROW=struct.Struct("<QII")
 HEADER=struct.Struct("<8sQQ")
 TARGET=16384
 MAGIC=b"CDGVAR1\0"
-ARMS=("fixed","gear","normalized")
+ARMS=("fixed","fixed32","fixed64","gear","normalized")
 def lengths(raw,arm,gear):
     n=raw.stat().st_size
-    if arm=="fixed":
-        return [min(TARGET,n-i) for i in range(0,n,TARGET)]
+    if arm in ("fixed","fixed32","fixed64"):
+        width={"fixed":TARGET,"fixed32":32768,"fixed64":65536}[arm]
+        return [min(width,n-i) for i in range(0,n,width)]
     p=subprocess.run([str(gear),str(raw),str(TARGET),arm],check=True,capture_output=True,timeout=180)
     ls=[int(x) for x in p.stdout.splitlines()]
     if sum(ls)!=n or any(x<=0 or x>TARGET*4 for x in ls) or any(x<TARGET//4 for x in ls[:-1]):
@@ -102,7 +103,7 @@ def run(raw,receipt,work,gear):
     for rd in readers.values():rd.close()
     return {"source":receipt,"target_bytes":TARGET,"arms":reports,"blocks_ns":blocks,
         "checks":len(q)*len(ARMS)*len(blocks),"mismatches":0,"full_reconstruction_verified":True,
-        "limits":["static byte stream, not temporal retrieval","same Zstd level 3 and index format",
+        "limits":["static byte stream, not temporal retrieval","same Zstd level 3 and index format; fixed 16/32/64KiB size grid",
                   "Gear normalization inspired by FastCDC, not exact reproduction","warm paired span blocks"]}
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--family",type=int,choices=[1,2]);p.add_argument("--fixture",action="store_true")
