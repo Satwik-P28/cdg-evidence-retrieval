@@ -1,0 +1,55 @@
+name: CDG weighted decode cache headroom
+on:
+  push:
+    branches: [research/weighted-cache-bound-20261204]
+    paths: ['benchmarks/integrated/weighted_cache_bound.py','.github/workflows/weighted-cache-bound.yml','experiments/weighted-cache-bound/PROTOCOL.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: weighted-cache-bound
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: natwar-modani/versions
+          ref: 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          path: external/versions
+          persist-credentials: false
+      - name: Execute frozen cache headroom protocol
+        env:
+          GROUP: ${{ matrix.group }}
+          PYTHONPATH: .
+          OMP_NUM_THREADS: '1'
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          lscpu > evidence/cpu.txt
+          test "$(git -C external/versions rev-parse HEAD)" = 06b32f753c4ac6fd154ffa8b5a9af2cd11b777c0
+          python -m pip install --only-binary=:all: numpy==2.2.6 scipy==1.15.3 zstandard==0.25.0
+          cp experiments/weighted-cache-bound/PROTOCOL.md evidence/PROTOCOL.md
+          /usr/bin/time -v -o evidence/resources.txt python benchmarks/integrated/weighted_cache_bound.py --root external/versions/version_documents --group "$GROUP" --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/cache-bound-sums && mv /tmp/cache-bound-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: weighted-cache-bound-${{ matrix.group }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
