@@ -1,0 +1,36 @@
+{
+  "schema": "cdg-static-span-development-v1",
+  "datasets": [
+    {
+      "id": "enwik9",
+      "url": "https://mattmahoney.net/dc/enwik9.zip",
+      "format": "zip",
+      "member": "enwik9",
+      "compressed_bytes": 322592222,
+      "compressed_cap": 330000000,
+      "raw_bytes": 1000000000,
+      "md5": "e206c3450ac99950df65bf70ef61a12d",
+      "source": "https://mattmahoney.net/dc/textdata.html"
+    },
+    {
+      "id": "einstein-de",
+      "url": "https://pizzachili.dcc.uchile.cl/repcorpus/real/einstein.de.txt.gz",
+      "format": "gzip",
+      "compressed_bytes": 28796564,
+      "compressed_cap": 30000000,
+      "raw_bytes": 92758441,
+      "source": "https://pizzachili.dcc.uchile.cl/repcorpus/real/"
+    },
+    {
+      "id": "world-leaders",
+      "url": "https://pizzachili.dcc.uchile.cl/repcorpus/real/world_leaders.gz",
+      "format": "gzip",
+      "compressed_bytes": 8287665,
+      "compressed_cap": 9000000,
+      "raw_bytes": 46968181,
+      "source": "https://pizzachili.dcc.uchile.cl/repcorpus/real/"
+    }
+  ],
+  "split": "development",
+  "policy": "No raw redistribution. Exact static source byte-span benchmark, not revision-aware retrieval; official upstream MD5 for enwik9, size plus observed SHA256 for other datasets. No model tuning or independent confirmation claim."
+}
