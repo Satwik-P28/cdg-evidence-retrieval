@@ -1,5 +1,14 @@
 name: CDG private Hugging Face catalog
 on:
+  push:
+    branches: [main, research/hecg-phase1-20261204, research/hecg-granularity-20261204]
+    paths:
+      - '.github/workflows/hf-private-catalog.yml'
+      - 'scripts/hf_private_catalog.py'
+  pull_request:
+    paths:
+      - '.github/workflows/hf-private-catalog.yml'
+      - 'scripts/hf_private_catalog.py'
   schedule:
     - cron: '19 * * * *'
   workflow_dispatch:
@@ -9,63 +18,30 @@ concurrency:
   group: cdg-private-hf-catalog
   cancel-in-progress: false
 jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate catalog script without credentials
+        run: python3 scripts/hf_private_catalog.py --smoke
   inventory:
-    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/main'
+    needs: validate
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
       - name: Install pinned client before credentials
-        run: python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Verify private repos and publish aggregate inventory only
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_HUB_DISABLE_TELEMETRY: '1'
-        run: |
-          python3 - <<'PY'
-          import itertools,json,os
-          from pathlib import Path
-          from huggingface_hub import HfApi, CommitOperationAdd, hf_hub_download
-          token=os.environ["HF_TOKEN"]
-          if not token: raise ValueError("missing HF_TOKEN")
-          api=HfApi(endpoint="https://huggingface.co",token=token)
-          if api.whoami()["name"].casefold()!="satwik-p28":
-              raise ValueError("unexpected token identity")
-          target="Satwik-P28/CDG"
-          def private(repo):
-              info=api.dataset_info(repo)
-              if not info.private or info.id.casefold()!=repo.casefold():
-                  raise ValueError("private repository identity")
-              return info
-          dest=private(target)
-          entries=[]
-          for repo in ("Satwik-P28/cdg-ml-training","Satwik-P28/cdg-temporal-corpus"):
-              info=private(repo)
-              count=total=0
-              for n,f in enumerate(api.list_repo_tree(repo,repo_type="dataset",revision=info.sha,recursive=True),1):
-                  if n>100000: raise ValueError("inventory entry limit")
-                  size=getattr(f,"size",None)
-                  if size is None: continue
-                  if not isinstance(size,int) or size<0: raise ValueError("file size")
-                  if f.path in (".gitattributes","README.md"): continue
-                  count+=1
-                  total+=size
-              entries.append({"repo":repo,"revision":info.sha,"files_excluding_root_readme_and_attributes":count,
-                              "logical_file_bytes":total})
-          body=(json.dumps({"schema":"cdg-private-catalog-v1","datasets":entries,
-                 "scope":"Logical current revision file sizes, not processed source bytes, unique backend storage or training row count."},
-                 sort_keys=True,indent=2)+"\n").encode()
-          name="catalog/inventory.json"
-          def download(ref):
-              path=hf_hub_download(repo_id=target,repo_type="dataset",revision=ref,filename=name,token=token,force_download=True)
-              return Path(path).read_bytes()
-          if api.file_exists(target,name,repo_type="dataset",revision=dest.sha) and download(dest.sha)==body:
-              print("Catalog unchanged")
-          else:
-              result=api.create_commit(repo_id=target,repo_type="dataset",revision="main",parent_commit=dest.sha,
-                  operations=[CommitOperationAdd(path_in_repo=name,path_or_fileobj=body)],
-                  commit_message="Update aggregate CDG dataset inventory")
-              if download(result.oid)!=body: raise ValueError("catalog readback mismatch")
-              print("Private aggregate catalog published and verified")
-          for row in entries:
-              print(row["repo"],row["files_excluding_root_readme_and_attributes"],row["logical_file_bytes"])
-          PY
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: python3 scripts/hf_private_catalog.py
