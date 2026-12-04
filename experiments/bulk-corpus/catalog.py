@@ -21,13 +21,13 @@ def run():
         if not card or card.license!=license:raise ValueError("source license changed "+repo)
         entries=[]
         for f in info.siblings:
-            if not f.rfilename.endswith(".parquet"):continue
+            if not f.rfilename.endswith((".parquet",) if approved else (".arrow",".parquet")):continue
             lfs=f.lfs
-            if not lfs or not re.fullmatch("[0-9a-f]{64}",lfs.sha256) or f.size!=lfs.size or not 0<f.size<=2_000_000_000:
+            if not lfs or not re.fullmatch("[0-9a-f]{64}",lfs.sha256) or f.size!=lfs.size or not 0<f.size<=(1_000_000_000 if approved else 5_000_000_000):
                 raise ValueError("unsupported shard metadata "+repo)
             e={"repo":repo,"revision":info.sha,"path":f.rfilename,"bytes":f.size,"sha256":lfs.sha256,"license":license,"processing_approved":approved}
             entries.append(e)
-        if not entries:raise ValueError("no parquet files "+repo)
+        if not entries:raise ValueError("no supported data files "+repo)
         entries.sort(key=lambda e:e["path"])
         sources.append({"repo":repo,"revision":info.sha,"license":license,"role":role,"files":len(entries),"bytes":sum(e["bytes"] for e in entries),"processing_approved":approved})
         files.extend(entries)
