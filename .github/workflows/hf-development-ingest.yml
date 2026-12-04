@@ -12,7 +12,28 @@ concurrency:
   group: cdg-hf-development-ingestion
   cancel-in-progress: false
 jobs:
+  select:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/hf-ingest-20261204')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      groups: ${{ steps.groups.outputs.groups }}
+    steps:
+      - id: groups
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            printf 'groups=[%s]\n' "$((GITHUB_RUN_NUMBER % 5))" >> "$GITHUB_OUTPUT"
+          else
+            echo 'groups=[0,1,2,3,4]' >> "$GITHUB_OUTPUT"
+          fi
   acquire:
+    needs: select
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        group: ${{ fromJSON(needs.select.outputs.groups) }}
     if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/hf-ingest-20261204')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -23,24 +44,29 @@ jobs:
       - name: Acquire licensed histories and exact measured labels
         env:
           GH_TOKEN: ${{ github.token }}
+          GROUP: ${{ matrix.group }}
         run: |
           set -euo pipefail
-          export GROUP="$((GITHUB_RUN_NUMBER % 5))"
           python3 scripts/hf_ingest_development.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: staged-development
+          name: staged-development-${{ matrix.group }}
           path: staged/
           retention-days: 3
           if-no-files-found: error
   publish:
-    needs: acquire
+    needs: [select, acquire]
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        group: ${{ fromJSON(needs.select.outputs.groups) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: staged-development
+          name: staged-development-${{ matrix.group }}
           path: staged
       - name: Verify and publish only allowlisted private data
         env:
@@ -160,7 +186,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: hf-publish-receipt
+          name: hf-publish-receipt-${{ matrix.group }}
           path: evidence/
           retention-days: 14
           if-no-files-found: error
