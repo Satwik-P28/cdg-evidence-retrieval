@@ -1,0 +1,86 @@
+{
+  "schema": "cdg-parallel-acquisition-v1",
+  "split": "development-only; existing benchmark families exposed; no confirmation designation",
+  "datasets": [
+    {
+      "id": "coreutils",
+      "url": "https://pizzachili.dcc.uchile.cl/repcorpus/real/coreutils.gz",
+      "format": "gzip",
+      "max_download": 100000000,
+      "max_expanded": 220000000,
+      "expected_bytes": 205281778,
+      "purpose": "repetitive byte compression only; no revision boundaries",
+      "source": "https://pizzachili.dcc.uchile.cl/real-stats.html",
+      "license": "GNU source provenance; no redistribution pending license audit"
+    },
+    {
+      "id": "kernel",
+      "url": "https://pizzachili.dcc.uchile.cl/repcorpus/real/kernel.gz",
+      "format": "gzip",
+      "max_download": 150000000,
+      "max_expanded": 280000000,
+      "expected_bytes": 257961616,
+      "purpose": "repetitive byte compression only; no revision boundaries",
+      "source": "https://pizzachili.dcc.uchile.cl/real-stats.html",
+      "license": "Linux source provenance; no redistribution pending license audit"
+    },
+    {
+      "id": "einstein-en",
+      "url": "https://pizzachili.dcc.uchile.cl/repcorpus/real/einstein.en.txt.gz",
+      "format": "gzip",
+      "max_download": 220000000,
+      "max_expanded": 500000000,
+      "expected_bytes": 467626544,
+      "purpose": "repetitive byte compression only; no revision boundaries",
+      "source": "https://pizzachili.dcc.uchile.cl/real-stats.html",
+      "license": "Wikipedia provenance; no redistribution pending license audit"
+    },
+    {
+      "id": "qasper-train-dev",
+      "url": "https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-train-dev-v0.3.tgz",
+      "format": "tar-gzip",
+      "max_download": 12000000,
+      "max_expanded": 100000000,
+      "expected_download_bytes": 10835856,
+      "expected_download_sha256": "a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a",
+      "purpose": "development evidence retrieval; no test archive",
+      "source": "https://huggingface.co/datasets/allenai/qasper/blob/main/dataset_infos.json",
+      "license": "CC BY 4.0 dataset metadata; no raw redistribution in this workflow"
+    },
+    {
+      "id": "scifact",
+      "url": "https://scifact.s3-us-west-2.amazonaws.com/release/latest/data.tar.gz",
+      "format": "tar-gzip",
+      "max_download": 12000000,
+      "max_expanded": 100000000,
+      "purpose": "acquisition only; mixed split archive, no content inspection or training on evaluation data",
+      "source": "https://github.com/allenai/scifact",
+      "license": "component terms require separate review; no raw redistribution"
+    },
+    {
+      "id": "sosd-wiki",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/JGVF9A/SVN8PI",
+      "format": "zstd",
+      "max_download": 1700000000,
+      "max_expanded": 1600000008,
+      "expected_bytes": 1600000008,
+      "expected_expanded_md5": "4f1402b1c476d67f77d2da4955432f7d",
+      "purpose": "sorted integer search development, not text retrieval",
+      "source": "https://github.com/learnedsystems/SOSD/blob/master/scripts/download.sh",
+      "license": "SOSD GPL-3.0 data distribution per benchmark; no raw redistribution"
+    },
+    {
+      "id": "sosd-books",
+      "url": "https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/JGVF9A/5YTV8K",
+      "format": "zstd",
+      "max_download": 900000000,
+      "max_expanded": 800000008,
+      "expected_bytes": 800000008,
+      "expected_expanded_md5": "9f3e578671e5c0348cdddc9c68946770",
+      "purpose": "sorted integer search development, not text retrieval",
+      "source": "https://github.com/learnedsystems/SOSD/blob/master/scripts/download.sh",
+      "license": "SOSD GPL-3.0 data distribution per benchmark; no raw redistribution"
+    }
+  ],
+  "policy": "Bounded public upstream acquisition, no credentials or raw redistribution. Record observed SHA256, never call it independently verified unless a trusted upstream digest agrees. No scheduled bulk redownload."
+}
