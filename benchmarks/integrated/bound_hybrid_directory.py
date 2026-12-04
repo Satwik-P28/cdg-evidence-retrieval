@@ -15,11 +15,14 @@ from exact_copied_locate import build,expected
 
 HEADER=struct.Struct("<8s32sQ32s")
 MAGIC=b"CDGHD1\0\0"
+DENSE_MAGIC=b"CDGDD1\0\0"
 CAP=64*1024*1024
 def sha(b):return hashlib.sha256(b).digest()
 def binding(e):
     if e.write:raise ValueError("read-only engine required")
-    return sha((e.root/"manifest.json").read_bytes())
+    raw=(e.root/"manifest.json").read_bytes()
+    if len(raw)>CAP or json.loads(raw)!=e._manifest():raise ValueError("reader snapshot differs from disk manifest")
+    return sha(raw)
 def encode(d):
     n=len(d.docs);width=(n+7)//8
     out=bytearray(struct.pack("<II",n,len(d.postings)))
@@ -69,16 +72,19 @@ def decode(b):
         posts[t]=v;last=t
     if pos!=len(b):raise ValueError("trailing")
     return Directory(docs,posts)
-def pack(d,e):
-    b=encode(d)
-    return HEADER.pack(MAGIC,binding(e),len(b),sha(b))+zstd.ZstdCompressor(level=3,write_checksum=True).compress(b)
+def pack(d,e,*,dense=False):
+    b=d.serialized() if dense else encode(d)
+    if not 0<len(b)<=CAP:raise ValueError("body cap")
+    return HEADER.pack(DENSE_MAGIC if dense else MAGIC,binding(e),len(b),sha(b))+zstd.ZstdCompressor(level=3,write_checksum=True).compress(b)
 def unpack(data,e):
     if not HEADER.size<len(data)<=CAP+HEADER.size:raise ValueError("container cap")
     magic,manifest,n,digest=HEADER.unpack_from(data)
-    if magic!=MAGIC or manifest!=binding(e) or not 0<n<=CAP:raise ValueError("stale or invalid directory")
-    payload=zstd.ZstdDecompressor().decompress(data[HEADER.size:],max_output_size=n,allow_extra_data=False)
+    if magic not in (MAGIC,DENSE_MAGIC) or manifest!=binding(e) or not 0<n<=CAP:raise ValueError("stale or invalid directory")
+    compressed=data[HEADER.size:]
+    if zstd.frame_content_size(compressed)!=n:raise ValueError("declared frame size")
+    payload=zstd.ZstdDecompressor().decompress(compressed,max_output_size=n,allow_extra_data=False)
     if len(payload)!=n or sha(payload)!=digest:raise ValueError("body digest")
-    d=decode(payload)
+    d=Directory.deserialize(payload) if magic==DENSE_MAGIC else decode(payload)
     if tuple(sorted({r["document_id"] for r in e._select(Scope.all_history(),e.current_generation)}))!=d.docs:raise ValueError("document domain")
     return d
 def query(e,d,q,scope,mode):
@@ -117,9 +123,17 @@ def controls(root):
             bad=bytearray(blob);bad[pos]^=1;must_reject(bytes(bad),e);checks+=1
         for bad in (blob[:-1],blob[:HEADER.size],blob+b"x"):
             must_reject(bad,e);checks+=1
-    with Engine(root,write=True) as e:
-        e.add_revision("c","r0",b"new alpha")
-        e.commit_generation()
+    with Engine(root,write=False,query_cache=False) as old:
+        d_old=Directory.build(old);dense_blob=pack(d_old,old,dense=True)
+        if unpack(dense_blob,old).postings!=d_old.postings:raise AssertionError("dense roundtrip")
+        checks+=1
+        with Engine(root,write=True) as e:
+            e.add_revision("c","r0",b"new alpha")
+            e.commit_generation()
+        must_reject(dense_blob,old);checks+=1
+        try:pack(d_old,old,dense=True)
+        except ValueError:checks+=1
+        else:raise AssertionError("old reader rebound to new manifest")
     with Engine(root,write=False,query_cache=False) as e:
         must_reject(blob,e);checks+=1
         d=unpack(pack(Directory.build(e),e),e)
@@ -132,6 +146,9 @@ def run(c,root):
     try:
         t=perf_counter_ns();d=Directory.build(e);dir_build_ns=perf_counter_ns()-t
         dense=d.serialized();hybrid=encode(d)
+        dense_blob=pack(d,e,dense=True)
+        dense_other=unpack(dense_blob,e)
+        if dense_other.docs!=d.docs or dense_other.postings!=d.postings:raise AssertionError("dense bound exactness")
         t=perf_counter_ns();blob=pack(d,e);pack_ns=perf_counter_ns()-t
         p=root/"directory.bin";p.write_bytes(blob)
         t=perf_counter_ns();other=unpack(p.read_bytes(),e);unpack_ns=perf_counter_ns()-t
@@ -152,7 +169,7 @@ def run(c,root):
                     checks+=1
         return {"schema":"cdg-bound-hybrid-directory-v1","source":c.provenance,
             "histories":len(c.active),"revisions":len(c.revisions),"base_durable_bytes":e.storage_stats().durable_bytes,
-            "dense_bytes":len(dense),"dense_zstd_bytes":len(zstd.ZstdCompressor(level=3,write_checksum=True).compress(dense))+HEADER.size,
+            "dense_bytes":len(dense),"dense_zstd_bytes":len(dense_blob),
             "hybrid_uncompressed_bytes":len(hybrid),"bound_hybrid_bytes":len(blob),
             "directory_build_ns":dir_build_ns,"pack_ns":pack_ns,"unpack_ns":unpack_ns,
             "shallow_memory_estimate":other.memory_estimate(),"checks":checks,"mismatches":0,
