@@ -14,12 +14,16 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from fractions import Fraction
 from pathlib import Path
 import unittest
 
 MAX_UNITS = 256
 MAX_TESTS = 64
+MAX_PROTOCOL_BYTES = 1024*1024
+MAX_RESULTS_BYTES = 16*1024*1024
+RATIONAL = re.compile(r"[0-9]{1,16}(?:/[0-9]{1,16}|\.[0-9]{1,15})?", re.ASCII)
 
 def require(ok, message):
     if not ok:
@@ -47,14 +51,22 @@ def identifier(s):
     return type(s) is str and 0 < len(s) <= 128
 
 def rational(s):
-    require(type(s) is str and 0 < len(s) <= 32, "use bounded rational strings")
+    require(type(s) is str and len(s) <= 33 and RATIONAL.fullmatch(s) is not None,
+            "use bounded unsigned ASCII integer, fraction or decimal")
+    require("/" not in s or int(s.split("/")[1]) != 0, "zero denominator")
     return Fraction(s)
+
+def read_bounded(path, limit):
+    with path.open("rb") as stream:
+        raw = stream.read(limit + 1)
+    require(len(raw) <= limit, "input exceeds bounded size")
+    return raw
 
 def ratio_string(x):
     return str(x)
 
 def assess(protocol_raw, expected_sha256, results_raw):
-    require(len(protocol_raw) <= 1024*1024 and len(results_raw) <= 16*1024*1024,
+    require(len(protocol_raw) <= MAX_PROTOCOL_BYTES and len(results_raw) <= MAX_RESULTS_BYTES,
             "input exceeds bounded size")
     require(hashlib.sha256(protocol_raw).hexdigest() == expected_sha256,
             "protocol digest mismatch")
@@ -160,6 +172,22 @@ class Controls(unittest.TestCase):
                 mass = sum(Fraction(math.comb(n,k),2**n) for k in range(n+1)
                            if exact_tail(n,k) <= cutoff)
                 self.assertLessEqual(mass,cutoff)
+    def test_bounded_rational(self):
+        for value, expected in (("0.05", Fraction(1,20)), ("11/10", Fraction(11,10)),
+                                ("1", Fraction(1)), ("9999999999999999", Fraction(9999999999999999))):
+            self.assertEqual(rational(value), expected)
+        for value in ("1e100000", "1e-100000", "1/0", "1/00", "１", "1_0", " 1",
+                      "+1", "-1", "1.", ".1", "1\n", "9"*17, "1/"+"9"*17, "1."+"9"*16):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                rational(value)
+    def test_bounded_read(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"input"
+            path.write_bytes(b"1234")
+            self.assertEqual(read_bounded(path, 4), b"1234")
+            with self.assertRaises(ValueError):
+                read_bounded(path, 3)
     def test_scope(self):
         p,r = self.fixture()
         self.assertFalse(self.run_fixture(p,r)["promotion_authorized"])
@@ -176,8 +204,8 @@ def main():
             unittest.defaultTestLoader.loadTestsFromTestCase(Controls)).wasSuccessful() else 1
     if not all((args.protocol, args.expected_sha256, args.results)):
         parser.error("need protocol, externally pinned expected SHA-256, and results")
-    print(json.dumps(assess(args.protocol.read_bytes(), args.expected_sha256,
-                            args.results.read_bytes()), indent=2, sort_keys=True))
+    print(json.dumps(assess(read_bounded(args.protocol, MAX_PROTOCOL_BYTES), args.expected_sha256,
+                            read_bounded(args.results, MAX_RESULTS_BYTES)), indent=2, sort_keys=True))
     return 0
 
 if __name__ == "__main__":
