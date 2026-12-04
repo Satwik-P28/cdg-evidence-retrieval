@@ -70,17 +70,24 @@ class Store:
             for j,s in enumerate(ss):
                 self.frames[i,j] = zlib.compress(s, 6)
 
+    @staticmethod
+    def receipt_digest(gen,i,j,h):
+        return p.sha(p.pack([b"hecg-receipt-v2",bytes.fromhex(gen),bytes.fromhex(i),
+                             struct.pack(">Q",j),bytes.fromhex(h)]))
+
     def receipt(self, key):
         i,j = key
-        return self.generation, i, j, self.meta[i][3][j][0]
+        h=self.meta[i][3][j][0]
+        return self.generation,i,j,h,self.receipt_digest(self.generation,i,j,h)
 
     def read(self, receipt, shared):
-        gen,i,j,digest = receipt
+        gen,i,j,digest,tag = receipt
         require(gen == self.generation, "generation mismatch")
         require(i in self.meta and type(j) is int and 0<=j<len(self.meta[i][3]), "unknown sentence")
         title, doc_digest, n, spans = self.meta[i]
         h,size = spans[j]
         require(digest==h, "sentence digest mismatch")
+        require(tag==self.receipt_digest(gen,i,j,h),"ordinal receipt mismatch")
         if shared:
             ss = unpack(p.restore(self.blocks[i], b"", doc_digest, n))
             require(identity(title, ss)==i and len(ss)==len(spans), "document identity")
@@ -90,9 +97,21 @@ class Store:
         return p.restore(self.frames[i,j], b"", h, size)
 
     def cost(self, keys, shared):
-        # Count exactly once per distinct compressed frame plus length prefix.
-        return (sum(8+len(self.blocks[i]) for i in {i for i,j in keys})
-                if shared else sum(8+len(self.frames[k]) for k in set(keys)))
+        # Framed logical transfer: generation and selected receipt per request,
+        # plus each distinct frame with its ID, raw size and digest exactly once.
+        keys=set(keys)
+        if not keys:return 0
+        receipts=p.pack([p.encoded(self.receipt(k)) for k in sorted(keys)])
+        if shared:
+            frames=[p.pack([bytes.fromhex(i),p.encoded(self.meta[i][2]),
+                            bytes.fromhex(self.meta[i][1]),self.blocks[i]])
+                    for i in sorted({i for i,j in keys})]
+        else:
+            frames=[p.pack([bytes.fromhex(i),struct.pack(">Q",j),
+                            p.encoded(self.meta[i][3][j][1]),
+                            bytes.fromhex(self.meta[i][3][j][0]),self.frames[i,j]])
+                    for i,j in sorted(keys)]
+        return len(p.pack([bytes.fromhex(self.generation),receipts,p.pack(frames)]))
 
     def bytes(self, shared):
         common = p.pack([self.generation.encode(), p.encoded(self.meta)])
@@ -156,7 +175,7 @@ def evaluate(records, limit):
                 generation=store.generation,roundtrip_checks=checks,oracle_feasible=oracle_feasible,
                 oracle_subsets=oracle_subsets,independent_store_bytes=store.bytes(False),
                 shared_store_bytes=store.bytes(True),summary=summary,rows=rows,
-                scope="exposed development; physical payload bytes only; no LLM or trained model")
+                scope="exposed development; framed logical acquisition incl IDs and receipts; no disk, LLM or trained model")
 
 def smoke():
     cases=[((b"ab",b"c"),(b"a",b"bc")),((b"a",b"",b"b"),(b"a",b"b")),
@@ -168,7 +187,7 @@ def smoke():
     i=identity("T",ss)
     st=Store({i:("T",ss)})
     rec=st.receipt((i,0))
-    for bad in [("0"*64,*rec[1:]),(rec[0],rec[1],-1,rec[3]),(*rec[:3],"0"*64)]:
+    for bad in [("0"*64,*rec[1:]),(rec[0],rec[1],-1,*rec[3:]),(*rec[:3],"0"*64,rec[4])]:
         for shared in (False,True):
             try:
                 st.read(bad,shared)
@@ -176,6 +195,16 @@ def smoke():
                 pass
             else:
                 raise AssertionError("bad receipt accepted")
+    repeated=(b"same",b"same")
+    rid=identity("Repeat",repeated)
+    rs=Store({rid:("Repeat",repeated)})
+    receipt=rs.receipt((rid,0))
+    for shared in (False,True):
+        require(rs.read(receipt,shared)==b"same" and rs.read(rs.receipt((rid,1)),shared)==b"same","genuine repeated receipt")
+        try:rs.read((receipt[0],receipt[1],1,*receipt[3:]),shared)
+        except ValueError:pass
+        else:raise AssertionError("altered ordinal accepted")
+        require(rs.cost([(rid,0),(rid,0)],shared)==rs.cost([(rid,0)],shared),"duplicate fetch cost")
     try:
         unpack(p.pack(ss)+b"x")
     except ValueError:

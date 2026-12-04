@@ -85,12 +85,14 @@ def build(docs):
     group_meta = pack([encoded(groups), zlib.compress(encoded([sorted(t) for t in group_terms]))])
     raw_store = pack([docs[i][1] for i in ids])
     flat_store = pack([flat[i] for i in ids])
-    dict_store = pack([pack(dictionaries), pack([frames[i] for i in ids]), group_meta])
+    dict_store = pack([pack(dictionaries), pack([frames[i] for i in ids]), pack([encoded(groups)])])
+    routed_store = pack([pack(dictionaries), pack([frames[i] for i in ids]), group_meta])
     order_bytes = len(pack([encoded(ids)]))
     sizes = {"raw_flat": len(raw_store)+len(common)+order_bytes,
              "zlib_flat": len(flat_store)+len(common)+order_bytes,
              "dictionary_flat": len(dict_store)+len(common)+order_bytes}
-    sizes.update(dictionary_route4=sizes["dictionary_flat"], dictionary_route8=sizes["dictionary_flat"])
+    sizes.update(dictionary_route4=len(routed_store)+len(common)+order_bytes,
+                 dictionary_route8=len(routed_store)+len(common)+order_bytes)
     # Readback of every stored document before timing, including both compressed formats.
     for i in ids:
         expected = meta[i][1]
