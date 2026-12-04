@@ -1,0 +1,24 @@
+name: CDG HECG catalog startup diagnostic
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-catalog-diagnostic.yml']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 136f42eb06e5373640fd2dd1c7a3e3a8acddc9ce
+          persist-credentials: false
+      - name: Exact catalog script offline smoke
+        run: python3 scripts/hf_private_catalog.py --smoke
+      - name: Install pinned actionlint
+        run: |
+          set -euo pipefail
+          GOBIN="$RUNNER_TEMP/bin" go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+      - name: Check workflow syntax
+        run: '"$RUNNER_TEMP/bin/actionlint" -color -shellcheck="" -pyflakes="" .github/workflows/hf-private-catalog.yml'
