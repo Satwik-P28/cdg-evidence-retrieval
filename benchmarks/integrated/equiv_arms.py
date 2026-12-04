@@ -282,9 +282,12 @@ class FTS5EquivArm(EquivArm):
     @staticmethod
     def extension_path() -> Path:
         extension = __import__("os").environ.get("CDG_FTS_EXTENSION")
-        if extension:
-            return Path(extension)
-        return Path("/tmp/sqlitehdr/phrasecount2.so")
+        if not extension or not Path(extension).exists():
+            raise RuntimeError(
+                "CDG_FTS_EXTENSION is required for the native FTS5 baseline; "
+                "the arm is never replaced by highlight() or a stale local build"
+            )
+        return Path(extension)
 
     def count(self, phrase, tokens):
         expression = '"' + " ".join(tokens) + '"'

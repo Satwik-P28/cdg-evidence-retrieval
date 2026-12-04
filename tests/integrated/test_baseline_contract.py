@@ -2,12 +2,15 @@
 
 The native FTS5 arm is built from the vendored ``phrasecount.c`` and counted
 through ``xInstCount``.  ``highlight()`` would merge overlapping ranges and is
-never used.  These tests are skipped, not replaced, when the native build is
-unavailable.
+never used.  These tests fail when the native build is unavailable.  An
+explicit development escape hatch (``CDG_ALLOW_MISSING_NATIVE=1``) is the only
+way to skip them, so CI and campaign runs cannot silently lose a required
+baseline.
 """
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import sys
 import tempfile
@@ -32,18 +35,25 @@ class GapCursorContract(unittest.TestCase):
 
 
 class NativeFts5Contract(unittest.TestCase):
-    def _extension(self, work: Path) -> Path | None:
+    def _extension(self, work: Path) -> Path:
         try:
             import run as benchmark_runner
         except ImportError:  # pragma: no cover - benchmark module present in repo
-            return None
-        return benchmark_runner.extension_path(work)
+            raise AssertionError("benchmark runner is required for the native baseline") from None
+        extension = benchmark_runner.extension_path(work)
+        if extension is None and os.environ.get("CDG_ALLOW_MISSING_NATIVE") != "1":
+            raise AssertionError(
+                "native FTS5 baseline is required: set CDG_FTS_EXTENSION or "
+                "SQLITE3EXT_INCLUDE, or set CDG_ALLOW_MISSING_NATIVE=1 for a "
+                "development-only skip"
+            )
+        return extension
 
     def test_native_extension_counts_four_overlapping_instances(self):
         with tempfile.TemporaryDirectory() as temporary:
             extension = self._extension(Path(temporary))
             if extension is None:
-                self.skipTest("native FTS5 extension unavailable (sqlite3ext.h or gcc missing)")
+                self.skipTest("native FTS5 extension explicitly allowed to be absent")
             connection = sqlite3.connect(":memory:")
             try:
                 connection.enable_load_extension(True)
@@ -61,7 +71,7 @@ class NativeFts5Contract(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             extension = self._extension(Path(temporary))
             if extension is None:
-                self.skipTest("native FTS5 extension unavailable (sqlite3ext.h or gcc missing)")
+                self.skipTest("native FTS5 extension explicitly allowed to be absent")
             connection = sqlite3.connect(":memory:")
             try:
                 connection.enable_load_extension(True)

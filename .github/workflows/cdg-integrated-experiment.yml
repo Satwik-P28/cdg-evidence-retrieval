@@ -25,7 +25,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [1, 2, 3]
+        include:
+          - runner: 1
+            seed: 20261203
+          - runner: 2
+            seed: 20261204
+          - runner: 3
+            seed: 20261205
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -50,11 +56,10 @@ jobs:
           curl -fsSLo sqlite-amalgamation.zip https://www.sqlite.org/2024/sqlite-amalgamation-3450100.zip
           echo "5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4  sqlite-amalgamation.zip" | sha256sum -c -
           unzip -q sqlite-amalgamation.zip
-          if gcc -O2 -fPIC -shared -Isqlite-amalgamation-3450100 benchmarks/integrated/phrasecount.c -o phrasecount.so 2> evidence/fts5-build.log; then
-            echo "CDG_FTS_EXTENSION=$PWD/phrasecount.so" >> "$GITHUB_ENV"
-          else
-            echo "FTS5 baseline blocked: gcc failure" > evidence/fts5-blocked.txt
-          fi
+          gcc -O2 -fPIC -shared -Isqlite-amalgamation-3450100 benchmarks/integrated/phrasecount.c -o phrasecount.so 2> evidence/fts5-build.log
+          test -s phrasecount.so
+          echo "CDG_FTS_EXTENSION=$PWD/phrasecount.so" >> "$GITHUB_ENV"
+          echo "CDG_REQUIRE_NATIVE=1" >> "$GITHUB_ENV"
       - name: Unit and integration tests
         shell: bash
         run: |
@@ -72,7 +77,7 @@ jobs:
       - name: Paired full-system blocks
         shell: bash
         env:
-          SEED: ${{ 20261202 + matrix.runner }}
+          SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/run.py \
@@ -84,7 +89,7 @@ jobs:
       - name: Compressed-store and feature-equivalent tracks
         shell: bash
         env:
-          SEED: ${{ 20261202 + matrix.runner }}
+          SEED: ${{ matrix.seed }}
         run: |
           set -euo pipefail
           PYTHONPATH=.:benchmarks/integrated python3 benchmarks/integrated/source_storage.py \
@@ -106,12 +111,12 @@ jobs:
           python3 benchmarks/integrated/kernel_analyze.py \
             --reports "evidence/kernel-real-r${{ matrix.runner }}.json" \
             --out "evidence/analysis-kernel-r${{ matrix.runner }}.json" 2>&1 | tee "evidence/analysis-kernel-r${{ matrix.runner }}.log"
-      - name: Checksums and blocked-baseline summary
+      - name: Checksums and native-baseline summary
         if: always()
         shell: bash
         run: |
           set -uo pipefail
-          test -f evidence/fts5-blocked.txt || echo "FTS5 baseline built" > evidence/fts5-status.txt
+          echo "FTS5 baseline built and required" > evidence/fts5-status.txt
           sha256sum evidence/*.json > evidence/SHA256SUMS 2>/dev/null || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
