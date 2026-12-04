@@ -10,7 +10,7 @@ ARMS=("none","flat","version")
 def require(ok,msg):
     if not ok:raise ValueError(msg)
 def versions(text):
-    return set(re.findall(r"(?<![\w.])v?(\d+\.\d+(?:\.\d+)*(?:[a-z]+\d*)?)(?![\w.])",text.lower()))
+    return set(re.findall(r"(?<![\w.])v?(\d+\.\d+(?:\.\d+)*(?:[a-z]+\d*)?)(?!\w|\.\d)",text.lower()))
 def rerank(q,ids,docs):
     wanted=versions(q)
     if not wanted:return list(ids)
