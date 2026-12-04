@@ -2,7 +2,7 @@ name: CDG causal cache reuse training
 on:
   push:
     branches: [research/cache-reuse-training-20261204]
-    paths: ['benchmarks/integrated/cache_reuse_training.py','.github/workflows/cache-reuse-training.yml','experiments/cache-reuse-training/PROTOCOL.md']
+    paths: ['benchmarks/integrated/weighted_cache_bound.py','benchmarks/integrated/cache_reuse_training.py','.github/workflows/cache-reuse-training.yml','experiments/cache-reuse-training/PROTOCOL.md']
   workflow_dispatch:
 permissions:
   contents: read
