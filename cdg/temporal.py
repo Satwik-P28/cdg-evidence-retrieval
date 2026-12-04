@@ -280,6 +280,58 @@ class SharedIndex:
         region = self.alignment.regions[index]
         return start >= region.rev_start and start + phrase_length <= region.rev_end
 
+    def _copied_boundary_starts(
+        self, anchor_occurrences: Sequence[int], anchor_offset: int, m: int,
+        *, method: str = "adaptive",
+    ) -> Iterable[int]:
+        """Exact copied-anchor starts crossing at least one equal-region boundary.
+
+        Given reference region [a,b) mapped to revision v, valid anchors p
+        satisfy a <= p < b and 0 <= v+p-a-k <= rev_len-m.  Remove the
+        interior interval [a+k,b-m+k+1), leaving at most two disjoint
+        intervals.  Short regions may have no interior; clip and merge.
+        Both arms require sorted anchor postings and monotone disjoint runs.
+        """
+        regions = self.alignment.regions
+        k = anchor_offset
+        last = self.rev_len - m
+        if last < 0 or not regions or not anchor_occurrences:
+            return
+        if method == "adaptive":
+            method = "seek" if len(anchor_occurrences) >= 16 * len(regions) else "scan"
+        if method == "seek":
+            for region in regions:
+                a,b,v = region.ref_start,region.ref_end,region.rev_start
+                lo = max(a,a+k-v)
+                hi = min(b,a+k+last-v+1)
+                if lo >= hi:
+                    continue
+                left_end = min(hi,a+k)
+                right_start = max(lo,b-m+k+1,left_end)
+                for l,h in ((lo,left_end),(right_start,hi)):
+                    if l < h:
+                        first = bisect_left(anchor_occurrences,l)
+                        stop = bisect_left(anchor_occurrences,h,first)
+                        for i in range(first,stop):
+                            yield v+anchor_occurrences[i]-a-k
+            return
+        if method != "scan":
+            raise ValueError("unknown boundary method")
+        i = 0
+        for p in anchor_occurrences:
+            while i < len(regions) and regions[i].ref_end <= p:
+                i += 1
+            if i == len(regions):
+                break
+            region = regions[i]
+            if p < region.ref_start:
+                continue
+            start = region.rev_start+p-region.ref_start-k
+            if 0 <= start <= last and not (
+                region.rev_start <= start and start+m <= region.rev_end
+            ):
+                yield start
+
     def match_starts(
         self,
         phrase_token_ids: Sequence[int],
@@ -313,16 +365,7 @@ class SharedIndex:
             start = position - anchor_offset
             if 0 <= start <= last_valid and not self.fully_copied(start, m):
                 starts.add(start)
-        for reference_position in anchor_occurrences:
-            index = bisect_right(self.alignment._ref_starts, reference_position) - 1
-            if index < 0:
-                continue
-            region = self.alignment.regions[index]
-            if reference_position >= region.ref_end:
-                continue
-            start = region.rev_start + (reference_position - region.ref_start) - anchor_offset
-            if 0 <= start <= last_valid and not self.fully_copied(start, m):
-                starts.add(start)
+        starts.update(self._copied_boundary_starts(anchor_occurrences, anchor_offset, m))
         verified = []
         for start in starts:
             for offset in range(m):
@@ -399,26 +442,9 @@ class SharedIndex:
             start = position - anchor_offset
             if 0 <= start <= last_valid:
                 candidates.append(start)
-        regions = self.alignment.regions
-        region_index = 0
-        region_count = len(regions)
-        for reference_position in anchor_occurrences:
-            while region_index < region_count and regions[region_index].ref_end <= reference_position:
-                region_index += 1
-            if region_index >= region_count:
-                break
-            region = regions[region_index]
-            if reference_position < region.ref_start:
-                continue
-            start = region.rev_start + (reference_position - region.ref_start) - anchor_offset
-            if (
-                0 <= start <= last_valid
-                and not (
-                    start >= region.rev_start
-                    and start + m <= region.rev_end
-                )
-            ):
-                candidates.append(start)
+        candidates.extend(self._copied_boundary_starts(
+            anchor_occurrences, anchor_offset, m
+        ))
         total = copied
         tokens = tuple(phrase_token_ids)
         if revision_token_ids is not None:
