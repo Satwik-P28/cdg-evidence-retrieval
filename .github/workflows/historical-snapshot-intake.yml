@@ -1,0 +1,203 @@
+name: CDG verified dated snapshot intake
+on:
+  push:
+    branches: [research/historical-snapshot-intake-20261204]
+    paths: ['.github/workflows/historical-snapshot-intake.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-private-corpus-backfill
+  cancel-in-progress: false
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Inspect allowed public sources, pin shards, and verify content samples
+        run: |
+          set -euo pipefail
+          mkdir -p staged
+          python3 -m pip install --only-binary=:all: huggingface_hub==1.27.0 pyarrow==20.0.0
+          python3 - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          from huggingface_hub import HfApi,hf_hub_download
+          import pyarrow.parquet as pq
+          api=HfApi()
+          groups=[
+            ("wiki2023","wikimedia/wikipedia","en",r"20231101[.]en/train-[0-9]+-of-[0-9]+[.]parquet","cc-by-sa-3.0",["id","url","title","text"]),
+            ("wiki2023","wikimedia/wikipedia","fr",r"20231101[.]fr/train-[0-9]+-of-[0-9]+[.]parquet","cc-by-sa-3.0",["id","url","title","text"]),
+            ("finewiki2025","HuggingFaceFW/finewiki","fr",r"data/frwiki/[^/]+[.]parquet","cc-by-sa-4.0",["page_id","url","text","version","date_modified"]),
+            ("finewiki2025","HuggingFaceFW/finewiki","en",r"data/enwiki/[^/]+[.]parquet","cc-by-sa-4.0",["page_id","url","text","version","date_modified"])]
+          def sha(p):
+              h=hashlib.sha256()
+              with p.open("rb") as f:
+                  for b in iter(lambda:f.read(1048576),b""):h.update(b)
+              return h.hexdigest()
+          catalog=[];source_infos={}
+          for key,repo,lang,pattern,license,cols in groups:
+              if repo not in source_infos:
+                  s=api.dataset_info(repo,files_metadata=True,token=False)
+                  if s.private or s.gated or not re.fullmatch("[0-9a-f]{40}",s.sha):raise ValueError("public source")
+                  source_infos[repo]=s
+              s=source_infos[repo];licenses=s.card_data.license
+              if license not in ([licenses] if isinstance(licenses,str) else licenses or []):raise ValueError("license")
+              entries=[]
+              for f in s.siblings:
+                  if not re.fullmatch(pattern,f.rfilename):continue
+                  if not f.lfs or f.size!=f.lfs.size or not re.fullmatch("[0-9a-f]{64}",f.lfs.sha256) or not 0<f.size<=1500000000:raise ValueError("source shard metadata")
+                  entries.append({"path":f.rfilename,"destination":key+"/"+f.rfilename,"bytes":f.size,"sha256":f.lfs.sha256})
+              if not entries:raise ValueError("missing source config "+key+lang)
+              entries.sort(key=lambda x:x["path"])
+              # Reproducible sample from each source/language; never label all rows verified.
+              e=entries[0]
+              p=Path(hf_hub_download(repo_id=repo,repo_type="dataset",revision=s.sha,filename=e["path"],token=False))
+              if p.stat().st_size!=e["bytes"] or sha(p)!=e["sha256"]:raise ValueError("sample bytes")
+              pf=pq.ParquetFile(p)
+              if not set(cols)<=set(pf.schema_arrow.names) or pf.metadata.num_rows<1:raise ValueError("sample schema")
+              rows=next(pf.iter_batches(batch_size=512,columns=cols)).to_pylist()
+              valid=0;ids=set();lengths=[]
+              for row in rows:
+                  ident=str(row[cols[0]]);url=row["url"];text=row["text"]
+                  if not isinstance(url,str) or not url.startswith("https://"+lang+".wikipedia.org/wiki/") or not ident.isdecimal() or int(ident)<=0 or not isinstance(text,str) or not text.strip():continue
+                  if "version" in row and (not str(row["version"]).isdecimal() or not row["date_modified"]):continue
+                  ids.add(ident);lengths.append(len(text.encode()));valid+=1
+              if valid<.95*len(rows) or len(ids)<.95*valid:raise ValueError("sample quality")
+              catalog.append({"key":key,"repo":repo,"revision":s.sha,"language":lang,"license":license,"files":entries,
+                  "sample":{"path":e["path"],"sha256":e["sha256"],"rows":len(rows),"valid_rows":valid,"distinct_page_ids":len(ids),"sample_text_bytes":sum(lengths),"file_rows":pf.metadata.num_rows},
+                  "purpose":"dated main-article snapshot for page-ID matching; extraction pipelines differ, not exact consecutive revision pairs"})
+          Path("staged/catalog.json").write_text(json.dumps(catalog,sort_keys=True,separators=(",",":"))+"\n")
+          print(json.dumps([{"source":x["repo"],"language":x["language"],"revision":x["revision"],"bytes":sum(f["bytes"] for f in x["files"]),"files":len(x["files"]),"sample":x["sample"]} for x in catalog],sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: dated-snapshot-catalog
+          path: staged/catalog.json
+          retention-days: 14
+          if-no-files-found: error
+  copy:
+    needs: inspect
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/research/historical-snapshot-intake-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: dated-snapshot-catalog
+          path: staged
+      - name: Install pinned Hub client without token
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==1.27.0
+      - name: Verify source and private storage inventory, then copy by hash
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from huggingface_hub import HfApi,CommitOperationAdd,CommitOperationCopy,hf_hub_download
+          api=HfApi(endpoint="https://huggingface.co");token=os.environ["HF_TOKEN"];owner="Satwik-P28"
+          dest=owner+"/cdg-snapshot-corpus";CAP=95_000_000_000
+          if not token.startswith("hf_") or api.whoami(token=token)["name"].casefold()!=owner.casefold():raise ValueError("identity")
+          p=Path("staged/catalog.json")
+          if p.stat().st_size>2000000:raise ValueError("catalog cap")
+          groups=json.loads(p.read_bytes())
+          allowed={("wiki2023","wikimedia/wikipedia","en","cc-by-sa-3.0"),("wiki2023","wikimedia/wikipedia","fr","cc-by-sa-3.0"),
+                   ("finewiki2025","HuggingFaceFW/finewiki","en","cc-by-sa-4.0"),("finewiki2025","HuggingFaceFW/finewiki","fr","cc-by-sa-4.0")}
+          if len(groups)!=4 or {(g["key"],g["repo"],g["language"],g["license"]) for g in groups}!=allowed:raise ValueError("groups")
+          def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":")).encode()+b"\n"
+          verified={};cards={}
+          for g in groups:
+              if not re.fullmatch("[0-9a-f]{40}",g["revision"]) or g["sample"]["valid_rows"]<.95*g["sample"]["rows"]:raise ValueError("sample receipt")
+              s=api.dataset_info(g["repo"],revision=g["revision"],files_metadata=True,token=False)
+              license=s.card_data.license
+              if s.private or s.gated or s.sha!=g["revision"] or g["license"] not in ([license] if isinstance(license,str) else license or []):raise ValueError("source")
+              fs={f.rfilename:f for f in s.siblings}
+              for e in g["files"]:
+                  pat=r"20231101[.]"+g["language"]+r"/train-[0-9]+-of-[0-9]+[.]parquet" if g["key"]=="wiki2023" else r"data/"+g["language"]+r"wiki/[^/]+[.]parquet"
+                  if not re.fullmatch(pat,e["path"]) or e["destination"]!=g["key"]+"/"+e["path"]:raise ValueError("path")
+                  f=fs[e["path"]]
+                  if not f.lfs or f.lfs.sha256!=e["sha256"] or f.size!=e["bytes"] or not 0<f.size<=1500000000:raise ValueError("digest")
+                  if e["destination"] in verified:raise ValueError("duplicate")
+                  verified[e["destination"]]=(g,e)
+              if g["sample"]["sha256"]!=fs[g["sample"]["path"]].lfs.sha256:raise ValueError("sample digest")
+              if g["key"] not in cards:
+                  c=Path(hf_hub_download(repo_id=g["repo"],repo_type="dataset",revision=g["revision"],filename="README.md",token=False))
+                  if not 0<c.stat().st_size<=200000:raise ValueError("card cap")
+                  cards[g["key"]]=c.read_bytes()
+          # Count all visible private repo HEAD payloads, not historical billed storage.
+          def usage():
+              total=0
+              for kind,items in (("dataset",api.list_datasets(author=owner,token=token)),("model",api.list_models(author=owner,token=token)),("space",api.list_spaces(author=owner,token=token))):
+                  for repo in items:
+                      if not repo.id.casefold().startswith(owner.casefold()+"/"):continue
+                      info=api.repo_info(repo.id,repo_type=kind,files_metadata=True,token=token)
+                      if not info.private:continue
+                      for f in info.siblings:
+                          if f.size is None:raise ValueError("unknown private file size")
+                          total+=f.size
+              return total
+          before=usage()
+          if before>=CAP:raise ValueError("private HEAD storage cap")
+          api.create_repo(repo_id=dest,repo_type="dataset",private=True,exist_ok=True,token=token)
+          def inventory():
+              i=api.dataset_info(dest,files_metadata=True,token=token)
+              if not i.private or i.id.casefold()!=dest.casefold():raise ValueError("destination")
+              present={}
+              for f in i.siblings:
+                  if f.rfilename in {".gitattributes","README.md","catalog.json","wiki2023/UPSTREAM_README.md","finewiki2025/UPSTREAM_README.md"}:continue
+                  g,e=verified[f.rfilename]
+                  if not f.lfs or f.size!=e["bytes"] or f.lfs.sha256!=e["sha256"]:raise ValueError("destination digest")
+                  present[f.rfilename]=e
+              return i,present
+          i,present=inventory()
+          if not any(f.rfilename=="catalog.json" for f in i.siblings):
+              if present:raise ValueError("missing catalog")
+              readme=("---\nlicense: other\n---\n# CDG dated article snapshots\n\n"
+                      "Pinned original Wikimedia 2023 (CC BY-SA 3.0/GFDL) and FineWiki August 2025 (CC BY-SA 4.0/GFDL source). "
+                      "Wikipedia contributors retain attribution; original data cards included. Per-file provenance in catalog.json. "
+                      "Private research copy. Not a true consecutive-edit dataset: compare matching page IDs and account for differing text extraction.\n").encode()
+              api.create_commit(dest,repo_type="dataset",parent_commit=i.sha,token=token,commit_message="Preserve source attribution and sampled quality receipts",
+                   operations=[CommitOperationAdd(path_in_repo="README.md",path_or_fileobj=readme),CommitOperationAdd(path_in_repo="catalog.json",path_or_fileobj=canon(groups))]
+                   +[CommitOperationAdd(path_in_repo=k+"/UPSTREAM_README.md",path_or_fileobj=v) for k,v in cards.items()])
+              i,present=inventory()
+          initial=sum(e["bytes"] for e in present.values());added=0;commits=[]
+          # Keep at least 5GB headroom; no paid storage authorization.
+          budget=CAP-before-10_000_000
+          for g in groups:
+              pending=[e for e in g["files"] if e["destination"] not in present]
+              # deterministic source hash order if only a subset fits
+              if sum(e["bytes"] for e in pending)>budget-added:pending.sort(key=lambda e:e["sha256"])
+              chosen=[]
+              for e in pending:
+                  if added+sum(x["bytes"] for x in chosen)+e["bytes"]<=budget:chosen.append(e)
+              for start in range(0,len(chosen),24):
+                  batch=chosen[start:start+24]
+                  ops=[CommitOperationCopy(src_path_in_repo=e["path"],path_in_repo=e["destination"],src_revision=g["revision"],src_repo_id=g["repo"],src_repo_type="dataset") for e in batch]
+                  commit=api.create_commit(dest,repo_type="dataset",revision="main",parent_commit=i.sha,token=token,commit_message="Retain dated licensed article snapshots",operations=ops)
+                  i,present=inventory()
+                  if i.sha!=commit.oid or not all(e["destination"] in present for e in batch):raise ValueError("copy verification")
+                  added=sum(e["bytes"] for e in present.values())-initial
+                  commits.append({"revision":i.sha,"files":len(batch)})
+                  receipt={"status":"PASSED","destination":dest,"revision":i.sha,"new_bytes":added,"stored_snapshot_bytes":initial+added,
+                           "visible_private_bytes_before":before,"estimated_visible_private_bytes_after":before+added,"private_HEAD_cap":CAP,
+                           "files":len(present),"groups":[{"source":h["repo"],"language":h["language"],"revision":h["revision"],"stored_bytes":sum(e["bytes"] for e in h["files"] if e["destination"] in present),"stored_files":sum(e["destination"] in present for e in h["files"]),"source_files":len(h["files"])} for h in groups],
+                           "verification":"source and private destination SHA256/size metadata matched for every copied file; one full-hash content sample per group; not full byte readback or row-level review"}
+                  Path("evidence/receipt.json").write_bytes(canon(receipt));print(json.dumps(receipt,sort_keys=True))
+          if not commits:raise ValueError("no new files fit budget")
+          after=usage()
+          if after>CAP:raise ValueError("visible HEAD cap exceeded")
+          receipt["visible_private_bytes_after"]=after
+          Path("evidence/receipt.json").write_bytes(canon(receipt));print(json.dumps(receipt,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dated-snapshot-private-receipt
+          path: evidence/receipt.json
+          if-no-files-found: error
+          retention-days: 14
