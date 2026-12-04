@@ -34,7 +34,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned compression dependency
-        run: python -m pip install --only-binary=:all: zstandard==0.25.0
+        run: |
+          python -m pip install --only-binary=:all: zstandard==0.25.0
       - name: Acquire, validate, build, reconstruct and benchmark
         env:
           FAMILY: ${{ matrix.index }}
