@@ -446,9 +446,26 @@ class SharedIndex:
             start = position - anchor_offset
             if 0 <= start <= last_valid:
                 candidates.append(start)
-        candidates.extend(self._copied_boundary_starts(
-            anchor_occurrences, anchor_offset, m
-        ))
+        regions = self.alignment.regions
+        region_index = 0
+        region_count = len(regions)
+        for reference_position in anchor_occurrences:
+            while region_index < region_count and regions[region_index].ref_end <= reference_position:
+                region_index += 1
+            if region_index >= region_count:
+                break
+            region = regions[region_index]
+            if reference_position < region.ref_start:
+                continue
+            start = region.rev_start + (reference_position - region.ref_start) - anchor_offset
+            if (
+                0 <= start <= last_valid
+                and not (
+                    start >= region.rev_start
+                    and start + m <= region.rev_end
+                )
+            ):
+                candidates.append(start)
         total = copied
         tokens = tuple(phrase_token_ids)
         if revision_token_ids is not None:
