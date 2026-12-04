@@ -1,9 +1,10 @@
-name: CDG exact copied-window locate development
+name: CDG cache-aware exact locate development
 on:
   push:
-    branches: [research/exact-copied-locate-20261204]
+    branches: [research/cache-aware-locate-20261204]
     paths:
       - 'cdg/temporal.py'
+      - 'cdg/engine.py'
       - 'tests/integrated/test_boundary_seek.py'
       - 'benchmarks/integrated/exact_copied_locate.py'
       - '.github/workflows/exact-copied-locate.yml'
@@ -11,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: exact-copied-locate-${{ github.ref }}
+  group: cache-aware-locate-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   oracle:
@@ -32,7 +33,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: copied-locate-oracle
+          name: cache-aware-locate-oracle
           path: evidence/
           retention-days: 14
           if-no-files-found: error
@@ -67,7 +68,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: exact-copied-locate-${{ matrix.family }}
+          name: cache-aware-locate-${{ matrix.family }}
           path: evidence/
           retention-days: 14
           if-no-files-found: error
