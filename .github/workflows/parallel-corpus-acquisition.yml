@@ -1,0 +1,64 @@
+name: CDG parallel public corpus acquisition
+on:
+  push:
+    branches:
+      - research/parallel-dataset-acquisition-20261203
+    paths:
+      - 'research/data/parallel-acquisition-v1.json'
+      - 'scripts/acquire_public_corpus.py'
+      - '.github/workflows/parallel-corpus-acquisition.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: corpus-acquisition-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        corpus: [coreutils, kernel, einstein-en, qasper-train-dev, scifact, sosd-wiki, sosd-books]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate acquisition helper on bounded local fixtures
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import io
+          import hashlib
+          from scripts.acquire_public_corpus import digest_stream, verify
+          value = b"exact bytes"
+          assert digest_stream(io.BytesIO(value), len(value))[:2] == (len(value), hashlib.sha256(value).hexdigest())
+          for fn in (lambda: digest_stream(io.BytesIO(value), len(value)-1),
+                     lambda: digest_stream(io.BytesIO(b""), 1),
+                     lambda: verify("bad", "expected", "fixture")):
+              try:
+                  fn()
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("invalid fixture accepted")
+          PY
+      - name: Acquire and verify public corpus
+        env:
+          CORPUS: ${{ matrix.corpus }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          sha256sum research/data/parallel-acquisition-v1.json scripts/acquire_public_corpus.py > evidence/protocol.sha256
+          python3 scripts/acquire_public_corpus.py --dataset "$CORPUS" --work "${RUNNER_TEMP}/cdg-corpus" --out evidence/receipt.json
+      - name: Retain acquisition evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: acquisition-${{ matrix.corpus }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
