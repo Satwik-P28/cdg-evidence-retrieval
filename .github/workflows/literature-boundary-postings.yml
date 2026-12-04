@@ -1,0 +1,41 @@
+name: Literature boundary-postings development
+on:
+  pull_request:
+    paths:
+      - 'experiments/literature-boundary-postings/**'
+      - '.github/workflows/literature-boundary-postings.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: literature-boundary-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  oracle-and-microbenchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Run exact candidate and phrase oracle checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          python --version > evidence/python.txt
+          lscpu > evidence/cpu.txt
+          python experiments/literature-boundary-postings/boundary_postings.py --cases 5000 --seed 20261203 --out evidence/results.json | tee evidence/run.log
+          sha256sum experiments/literature-boundary-postings/boundary_postings.py > evidence/source.sha256
+          (cd evidence && sha256sum results.json run.log commit.txt python.txt cpu.txt source.sha256 > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: literature-boundary-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
