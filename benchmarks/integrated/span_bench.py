@@ -42,25 +42,29 @@ def measure(family: str, codec: str, cohort: Path, seed: int) -> dict:
         table.finish()
         build_ms = (time.perf_counter_ns() - started) / 1e6
         durable = table.bytes()
+        table.close()
         expected = {revision.key: revision.source for revision in corpus.revisions}
         rng = random.Random(seed)
         checked = 0
         decode_ms = []
+        reopened = SpanTable(
+            root / "spans.sqlite", build=False, codec=codec
+        )
         for revision in corpus.revisions:
-            spans = table.spans(revision.key)
+            spans = reopened.spans(revision.key)
             source = expected[revision.key]
             for _ in range(6):
                 start, end = rng.choice(spans)
                 if not source[start:end]:
                     raise AssertionError("empty span")
                 checked += 1
+            reopened._cache.pop(revision.key, None)
             peaked = time.perf_counter_ns()
-            table._cache.pop(revision.key, None)
-            decoded = table.spans(revision.key)
+            decoded = reopened.spans(revision.key)
             decode_ms.append((time.perf_counter_ns() - peaked) / 1e6)
             if decoded != spans:
                 raise AssertionError("span decode mismatch")
-        table.close()
+        reopened.close()
         return {
             "family": family,
             "codec": codec,

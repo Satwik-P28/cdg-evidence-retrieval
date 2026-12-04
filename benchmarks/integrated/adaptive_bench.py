@@ -81,96 +81,100 @@ def _expected(corpus) -> dict[str, dict[tuple[str, str], int]]:
 
 
 def _revision_targets(corpus, root: Path) -> dict[str, Any]:
-    positional, positional_build = _engine(corpus, root / "positional", {})
-    compact, compact_build = _engine(
-        corpus, root / "compact", {"shared_index": True, "compact_shared": True}
-    )
-    expected_all = _expected(corpus)
-    active_keys = set(corpus.active)
-    expected_active = {
-        phrase: {key: count for key, count in counts.items() if key in active_keys}
-        for phrase, counts in expected_all.items()
-    }
-    # Check every arm before using any timing.
-    for engine, strategy, expected in (
-        (positional, "positional", expected_active),
-        (compact, "shared", expected_active),
-        (positional, "positional", expected_all),
-        (compact, "shared", expected_all),
-    ):
-        scope = Scope.active() if expected is expected_active else Scope.all_history()
-        for phrase in corpus.queries:
-            got = {
-                (entry.document_id, entry.revision_id): entry.count
-                for entry in engine.count_phrase(phrase, scope, strategy=strategy).entries
-            }
-            if got != expected[phrase]:
-                raise AssertionError(f"pre-timing mismatch for {phrase!r}: {got} != {expected[phrase]}")
+    """Collect targets on one-document active-scope histories.
 
+    Each document is built in commit order, so ``Scope.active()`` at revision
+    ``i`` contains exactly that revision and nothing from another document.
+    This mirrors the active-scope query workload used for policy evaluation;
+    a revision-range query would instead measure a different workload with a
+    different fixed tokenization cost.
+    """
+    documents = {}
+    for revision in corpus.revisions:
+        documents.setdefault(revision.document_id, []).append(revision)
     rows = []
-    feature_started = time.perf_counter_ns()
-    for key, record in compact._records.items():
-        if record["deleted"] or record["frame_sha256"] is not None:
-            continue  # reference/full revisions have no representation decision
-        if record["shared_sha256"] is None:
-            continue
-        shared = compact._shared(record)
-        reference = compact._records[(record["document_id"], compact._documents[record["document_id"]]["reference"])]
-        features = adaptive.features_from_shared(shared, reference["n_tokens"])
-        full_record = positional._records[(record["document_id"], record["revision_id"])]
-        compact_bytes, full_bytes = _marginal_bytes_at(
-            compact.root, positional.root, record, full_record
+    feature_ns = 0
+    for document_id, revisions in documents.items():
+        positional = Engine(root / document_id / "positional", write=True)
+        compact = Engine(
+            root / document_id / "compact",
+            write=True,
+            shared_index=True,
+            compact_shared=True,
         )
-        rows.append(
-            {
-                "document_id": record["document_id"],
-                "revision_id": record["revision_id"],
-                "seq": record["seq"],
-                "features": features.as_dict(),
-                "features_object": features,
-                "full_bytes": full_bytes,
-                "compact_bytes": compact_bytes,
-                "bytes_ratio": compact_bytes / max(1, full_bytes),
-                "taxonomy": {
-                    "n_tokens": features.n_tokens,
-                    "local_tokens": features.local_tokens,
-                    "regions": features.regions,
-                    "longest_region": features.longest_region,
-                    "local_runs": features.local_runs,
-                    "reference_tokens": features.reference_tokens,
-                },
-            }
-        )
-    feature_ms = (time.perf_counter_ns() - feature_started) / 1e6
-
-    # Revision-scoped timings keep the query text identical across arms and
-    # isolate the decision for one revision from its siblings.
-    for row in rows:
-        seq = row["seq"]
-        scope = Scope.revision_range(seq, seq + 1)
-        positional_times = []
-        compact_times = []
-        for phrase in corpus.queries:
-            tokens = tokenizer.tokenize_phrase(phrase)
-            for _ in range(3):
+        try:
+            references = None
+            for index, revision in enumerate(revisions):
+                positional.add_revision(revision.document_id, revision.revision_id, revision.source)
+                compact.add_revision(revision.document_id, revision.revision_id, revision.source)
+                positional.commit_generation()
+                compact.commit_generation()
+                if index == 0:
+                    references = revision
+                    continue
+                record = compact._records[(revision.document_id, revision.revision_id)]
+                shared = compact._shared(record)
                 started = time.perf_counter_ns()
-                positional.count_phrase(phrase, scope, strategy="positional")
-                positional_times.append((time.perf_counter_ns() - started) / 1e6)
-                started = time.perf_counter_ns()
-                compact.count_phrase(phrase, scope, strategy="shared")
-                compact_times.append((time.perf_counter_ns() - started) / 1e6)
-        row["positional_p50_ms"] = statistics.median(positional_times)
-        row["compact_p50_ms"] = statistics.median(compact_times)
-        row["latency_ratio"] = row["compact_p50_ms"] / max(1e-9, row["positional_p50_ms"])
-        del row["features_object"]
-
-    positional.close()
-    compact.close()
+                features = adaptive.features_from_shared(
+                    shared, compact._records[(revision.document_id, references.revision_id)]["n_tokens"]
+                )
+                feature_ns += time.perf_counter_ns() - started
+                full_record = positional._records[(record["document_id"], record["revision_id"])]
+                compact_bytes, full_bytes = _marginal_bytes_at(
+                    compact.root, positional.root, record, full_record
+                )
+                positional_times = []
+                compact_times = []
+                expected = {
+                    phrase: oracle.count_occurrences(
+                        revision.tokens, tokenizer.tokenize_phrase(phrase)
+                    )
+                    for phrase in corpus.queries
+                }
+                for phrase in corpus.queries:
+                    for _ in range(3):
+                        started = time.perf_counter_ns()
+                        got = positional.count_phrase(phrase, Scope.active()).total_count
+                        positional_times.append((time.perf_counter_ns() - started) / 1e6)
+                        started = time.perf_counter_ns()
+                        compact_count = compact.count_phrase(
+                            phrase, Scope.active(), strategy="shared"
+                        ).total_count
+                        compact_times.append((time.perf_counter_ns() - started) / 1e6)
+                        if got != expected[phrase] or compact_count != expected[phrase]:
+                            raise AssertionError(
+                                f"target extraction mismatch for {phrase!r} at {revision.revision_id}"
+                            )
+                rows.append(
+                    {
+                        "document_id": document_id,
+                        "revision_id": revision.revision_id,
+                        "generation": index,
+                        "features": features.as_dict(),
+                        "full_bytes": full_bytes,
+                        "compact_bytes": compact_bytes,
+                        "bytes_ratio": compact_bytes / max(1, full_bytes),
+                        "taxonomy": {
+                            "n_tokens": features.n_tokens,
+                            "local_tokens": features.local_tokens,
+                            "regions": features.regions,
+                            "longest_region": features.longest_region,
+                            "local_runs": features.local_runs,
+                            "reference_tokens": features.reference_tokens,
+                        },
+                        "positional_p50_ms": statistics.median(positional_times),
+                        "compact_p50_ms": statistics.median(compact_times),
+                        "latency_ratio": statistics.median(compact_times)
+                        / max(1e-9, statistics.median(positional_times)),
+                    }
+                )
+        finally:
+            positional.close()
+            compact.close()
     return {
         "rows": rows,
-        "feature_extraction_ms": feature_ms,
-        "positional_build_ms": positional_build,
-        "compact_build_ms": compact_build,
+        "feature_extraction_ms": feature_ns / 1e6,
+        "documents": len(documents),
     }
 
 

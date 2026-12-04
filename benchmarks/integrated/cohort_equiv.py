@@ -11,8 +11,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import statistics
+import subprocess
 import sys
 import tempfile
 import time
@@ -32,17 +34,19 @@ DEFAULT_COHORT = ROOT / "research" / "campaigns" / "freebuff-cdg-003" / "cohort.
 ARMS = ("cdg", "fts5", "gap")
 
 
-def run(family: str, cohort: Path, blocks: int, seed: int, codec: str) -> dict:
-    corpus = cohort_module.load_frozen(family, cohort)
+def worker(spec: dict) -> dict:
+    family = spec["family"]
+    corpus = cohort_module.load_frozen(family, Path(spec["cohort"]))
     active = set(corpus.active)
-    with tempfile.TemporaryDirectory(prefix=f"cdg-equiv-{family}-") as temporary:
+    arm_name = spec["arm"]
+    codec = spec["codec"]
+    blocks = int(spec["blocks"])
+    seed = int(spec["seed"])
+    with tempfile.TemporaryDirectory(prefix=f"cdg-equiv-{family}-{arm_name}-") as temporary:
         root = Path(temporary)
-        arms = {}
-        builds = {}
-        for name in ARMS:
-            started = time.perf_counter_ns()
-            arms[name] = open_arm(name, corpus, root, build=True, span_codec_name=codec)
-            builds[name] = (time.perf_counter_ns() - started) / 1e6
+        started = time.perf_counter_ns()
+        arm = open_arm(arm_name, corpus, root, build=True, span_codec_name=codec)
+        build_ms = (time.perf_counter_ns() - started) / 1e6
         try:
             failures = []
             checked = 0
@@ -60,54 +64,95 @@ def run(family: str, cohort: Path, blocks: int, seed: int, codec: str) -> dict:
                     if revision.key in active
                 }
                 expected_spans = {key: value for key, value in expected_spans.items() if value}
-                for name, arm in arms.items():
-                    counts = arm.count(phrase, tokens)
-                    if counts != expected:
-                        failures.append({"arm": name, "query": phrase, "kind": "count", "got": counts, "expected": expected})
-                    matches = arm.matches(phrase, tokens)
-                    got_spans = {key: tuple(sorted(value)) for key, value in matches.items() if value}
-                    if got_spans != expected_spans:
-                        failures.append({"arm": name, "query": phrase, "kind": "spans"})
-                    checked += 1
+                counts = arm.count(phrase, tokens)
+                if counts != expected:
+                    failures.append({"query": phrase, "kind": "count"})
+                matches = arm.matches(phrase, tokens)
+                got_spans = {key: tuple(sorted(value)) for key, value in matches.items() if value}
+                if got_spans != expected_spans:
+                    failures.append({"query": phrase, "kind": "spans"})
+                checked += 1
             rng = random.Random(seed)
-            timings = {name: [] for name in ARMS}
+            timings = []
             for _ in range(blocks):
-                order = list(ARMS)
-                rng.shuffle(order)
-                for name in order:
-                    arm = arms[name]
-                    for phrase in corpus.queries:
-                        tokens = tokenizer.tokenize_phrase(phrase)
-                        started = time.perf_counter_ns()
-                        arm.count(phrase, tokens)
-                        timings[name].append((time.perf_counter_ns() - started) / 1e6)
-            storage = {name: arms[name].storage() for name in ARMS}
-            medians = {name: statistics.median(timings[name]) for name in ARMS}
-            fastest = min(ARMS, key=lambda name: medians[name])
-            for name in ARMS:
-                timings[name] = {
-                    "p50_ms": medians[name],
-                    "mean_ms": statistics.fmean(timings[name]),
-                    "speedup_vs_fastest": medians[fastest] / medians[name],
-                }
+                for phrase in corpus.queries:
+                    tokens = tokenizer.tokenize_phrase(phrase)
+                    started = time.perf_counter_ns()
+                    arm.count(phrase, tokens)
+                    timings.append((time.perf_counter_ns() - started) / 1e6)
+            storage = arm.storage()
             return {
-                "family": family,
-                "corpus": {
-                    "revisions": len(corpus.revisions),
-                    "active": len(corpus.active),
-                    "queries": len(corpus.queries),
-                    "tokens": sum(len(revision.tokens) for revision in corpus.revisions),
-                },
-                "codec": codec,
-                "build_ms": builds,
+                "arm": arm_name,
+                "build_ms": build_ms,
                 "validation": {"checked": checked, "failures": failures},
                 "timings": timings,
                 "storage": storage,
-                "fastest": fastest,
             }
         finally:
-            for arm in arms.values():
-                arm.close()
+            arm.close()
+
+
+def run(family: str, cohort: Path, blocks: int, seed: int, codec: str) -> dict:
+    corpus = cohort_module.load_frozen(family, cohort)
+    results = {}
+    for arm in ARMS:
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(Path(__file__).resolve()),
+                "--worker",
+                json.dumps(
+                    {
+                        "family": family,
+                        "cohort": str(cohort),
+                        "arm": arm,
+                        "codec": codec,
+                        "blocks": blocks,
+                        "seed": seed,
+                    }
+                ),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=900,
+            env={**os.environ, "PYTHONPATH": f"{ROOT}{os.pathsep}{HERE}"},
+        )
+        if completed.returncode != 0:
+            raise RuntimeError(
+                f"{family}/{arm} failed: {completed.stderr.strip().splitlines()[-6:]}"
+            )
+        results[arm] = json.loads(completed.stdout.strip().splitlines()[-1])
+    medians = {arm: statistics.median(results[arm]["timings"]) for arm in ARMS}
+    fastest = min(ARMS, key=lambda name: medians[name])
+    timings = {}
+    for arm in ARMS:
+        timings[arm] = {
+            "p50_ms": medians[arm],
+            "mean_ms": statistics.fmean(results[arm]["timings"]),
+            "speedup_vs_fastest": medians[fastest] / medians[arm],
+        }
+    return {
+        "family": family,
+        "corpus": {
+            "revisions": len(corpus.revisions),
+            "active": len(corpus.active),
+            "queries": len(corpus.queries),
+            "tokens": sum(len(revision.tokens) for revision in corpus.revisions),
+        },
+        "codec": codec,
+        "build_ms": {arm: results[arm]["build_ms"] for arm in ARMS},
+        "validation": {
+            "checked": sum(results[arm]["validation"]["checked"] for arm in ARMS),
+            "failures": [
+                {"arm": arm, **failure}
+                for arm in ARMS
+                for failure in results[arm]["validation"]["failures"]
+            ],
+        },
+        "timings": timings,
+        "storage": {arm: results[arm]["storage"] for arm in ARMS},
+        "fastest": fastest,
+    }
 
 
 def main(argv=None) -> int:
@@ -117,8 +162,12 @@ def main(argv=None) -> int:
     parser.add_argument("--blocks", type=int, default=3)
     parser.add_argument("--seed", type=int, default=20261203)
     parser.add_argument("--codec", default="bitpacked")
+    parser.add_argument("--worker", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args(argv)
+    if args.worker:
+        print(json.dumps(worker(json.loads(args.worker)), sort_keys=True))
+        return 0
     report = {"campaign": "CDG-FB-003", "cohort": str(args.cohort), "families": {}}
     failed = False
     for family in [name for name in args.families.split(",") if name]:

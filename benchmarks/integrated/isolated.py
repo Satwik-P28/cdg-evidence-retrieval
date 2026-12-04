@@ -186,8 +186,7 @@ def worker(spec: Mapping[str, Any]) -> dict[str, Any]:
                 engine.add_revision(revision.document_id, revision.revision_id, revision.source)
             engine.commit_generation()
             build_ms = (time.perf_counter_ns() - started) / 1e6
-        peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        steady_rss = _status_kb("VmRSS")
+        build_peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 
         engine.close()
         started = time.perf_counter_ns()
@@ -237,6 +236,10 @@ def worker(spec: Mapping[str, Any]) -> dict[str, Any]:
                 samples.setdefault(phrase, []).append(elapsed)
                 block_total += elapsed
             block_totals.append(block_total)
+
+        # RSS is sampled after the timed workload, not just after build.
+        peak_rss = max(build_peak_rss, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        steady_rss = _status_kb("VmRSS")
 
         # Incremental update is measured after query timing so it cannot alter
         # the measured query workload.

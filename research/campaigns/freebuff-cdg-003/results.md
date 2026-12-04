@@ -66,16 +66,16 @@ Five randomized paired blocks; every arm in its own process.
 
 | family | arm | p50 | p95 | p99 | durable bytes | storage vs positional |
 |---|---|---:|---:|---:|---:|---:|
-| dev_docs | positional | 0.0179 ms | 0.0316 | 0.0394 | 781,487 | — |
-| dev_docs | compact | 0.0331 ms | 0.0524 | 0.1108 | 551,118 | **29.5% lower** |
-| bips | positional | 0.0208 ms | 0.0367 | 0.0496 | 1,139,870 | — |
-| bips | compact | 0.0412 ms | 0.0621 | 1.1129 | 781,380 | **31.5% lower** |
+| dev_docs | positional | 0.0172 ms | 0.0305 | 0.0369 | 781,487 | — |
+| dev_docs | compact | 0.0285 ms | 0.0415 | 0.0458 | 551,118 | **29.5% lower** |
+| bips | positional | 0.0182 ms | 0.0292 | 0.0384 | 1,139,870 | — |
+| bips | compact | 0.0370 ms | 0.0486 | 0.0500 | 781,380 | **31.5% lower** |
 
-p50 ratios: 1.85x on development, 1.98x on validation. Paired block-total
-bootstrap intervals are much wider on bips because of a small number of
-multi-millisecond stalls in the compact arm; the median block ratio is 2.99x
-with 95% CI approximately [1.40x, 6.13x]. The p50 target is met on validation
-but not robustly, and not out-of-sample.
+p50 ratios: 1.66x on development, 2.03x on validation. The paired block-total
+median ratios are 1.48x on development (bootstrap 95% CI [1.41x, 1.55x]) and
+1.84x on bips ([1.63x, 1.90x]); the p50 view is more conservative than the
+block-total view here. The 2x p50 target is not met on validation in this
+isolated run, and it is not met out-of-sample.
 
 Cache ablation on bips (same five-block workload):
 
@@ -87,36 +87,45 @@ Cache ablation on bips (same five-block workload):
 
 `posix_fadvise` is not a privileged global page-cache flush; it is reported as
 an approximation. Query-result caching is an optional feature and is reported
-separately rather than used to claim cold-path performance.
+separately rather than used to claim cold-path performance. Peak RSS is sampled
+after the timed workload; span decode timing is measured after closing and
+reopening the SQLite span table, not from an in-memory cache.
 
 ## Adaptive representation selection
 
-Selection was done only on `dev_docs` (fit) and `bips` (policy choice). The
-rule was: minimum durable bytes among policies whose active-count p50 was at
+Targets are measured on one-document active-scope histories: each document is
+built in commit order so the active set contains exactly the target revision,
+matching the active-scope workload used for evaluation rather than a
+revision-range workload with a different fixed tokenization cost. Full-byte
+targets use the positional frame plus record overhead; compact targets use the
+shared blob plus record overhead (the full store does not contain the shared
+blob). Selection was done only on `dev_docs` (fit) and `bips` (policy choice).
+The rule was: minimum durable bytes among policies whose active-count p50 was at
 most 2x positional on validation. Selection chose ridge because it measured
-exactly 2.000x and slightly smaller than `lagrangian_2` (1.971x). This is a
-boundary result, not a stable win.
+1.965x while retaining 31.4% storage reduction; `lagrangian_2` measured 2.037x.
+This is a boundary result, not a stable win.
 
 Confirmation (first and only use of these families for evaluation):
 
 | family | policy | compact revisions | p50 ratio | p95 | p99 | storage vs positional |
 |---|---|---:|---:|---:|---:|---:|
 | peps (17 rev) | positional | 0 | 1.00x | 0.0359 | 0.0813 | — |
-| peps | fixed (0.10) | 13/17 | **2.14x** | 0.0610 | 0.1251 | **27.7% lower** |
-| peps | selected ridge | 8/17 | 2.31x | 0.0994 | 0.2078 | 18.3% lower |
-| peps | all compact | 13/17 | 2.41x | 0.0983 | 0.1448 | 27.7% lower |
+| peps | fixed (0.10) | 13/17 | **2.29x** | 0.0578 | 0.1063 | **27.7% lower** |
+| peps | selected ridge | 8/17 | 2.27x | 0.0584 | 0.1080 | 18.3% lower |
+| peps | all compact | 13/17 | 2.33x | 0.0613 | 0.1063 | 27.7% lower |
 | rfcs (100 rev) | positional | 0 | 1.00x | 0.0363 | 0.0672 | — |
-| rfcs | fixed (0.10) | 51/100 | **3.08x** | 0.0824 | 0.1210 | **16.2% lower** |
-| rfcs | selected ridge | 33/100 | 3.97x | 0.1520 | 0.2620 | 10.3% lower |
-| rfcs | all compact | 96/100 | 3.13x | 0.0828 | 0.1196 | 32.0% lower |
+| rfcs | fixed (0.10) | 51/100 | **3.69x** | 0.1059 | 0.1496 | **16.2% lower** |
+| rfcs | selected ridge | 35/100 | 3.93x | 0.2582 | 1.7816 | 11.4% lower |
+| rfcs | all compact | 96/100 | 3.37x | 0.0879 | 0.1375 | 32.0% lower |
 
-The learned selector did **not** improve the Pareto frontier. It selected fewer
-compact revisions than the fixed rule on both confirmation families and was
-slower at every retention level. The fixed threshold dominates the selected
-ridge policy on these measurements. Training cost was 0.19 ms for ridge and
-0.49 ms for GBDT; inference over 28 validation rows was 0.03 ms; stored models
-were 857 B (ridge) and 3,257 B (GBDT). These costs are too small to explain the
-result and are included in the artifact.
+The learned selector did **not** produce a stable improvement. On peps it was
+slightly faster than fixed (2.27x vs 2.29x) but stored only 8/17 compact
+revisions (18.3% reduction vs 27.7%). On rfcs it was both slower and smaller
+(3.93x, 11.4% vs 3.69x, 16.2%). The fixed threshold therefore dominates or
+matches it on the larger confirmation family. Training cost was 0.19 ms for
+ridge and 0.48 ms for GBDT; inference over 28 validation rows was 0.03 ms;
+stored models were 847 B (ridge) and 3,276 B (GBDT). These costs are too small
+to explain the result and are included in the artifact.
 
 No confirmation data was used to change the rule, the threshold, the model or
 the Lagrangian price after this measurement.
@@ -126,17 +135,22 @@ the Lagrangian price after this measurement.
 Frozen `bips` family, same CDC source store, same revisions and queries; native
 FTS5 loaded, exact spans for all arms.
 
-| arm | count p50 | speed vs fastest | durable bytes |
-|---|---:|---:|---:|
-| CDG positional | 0.01866 ms | 1.00x | 567,606 |
-| native FTS5 + span table | 0.01942 ms | 0.96x | 657,920 |
-| R300 gap + span table | 0.03272 ms | 0.57x | 601,322 |
+Strongest equivalent baseline (`zstd_varint` span table for FTS5 and gap):
 
-CDG is **1.04x** faster than native FTS5, not 1.25x, and uses **13.7%** fewer
-durable bytes, not 20% fewer. The acceptance target is therefore **not
-achieved** against this equivalent baseline. The compact representation does
-reach 63.2% lower index/source storage relative to the same CDG positional
-store, but its retrieval is slower; it is not a free trade.
+| arm | count p50 | speed vs CDG | durable bytes |
+|---|---:|---:|---:|
+| CDG positional | 0.02069 ms | 1.00x | 567,606 |
+| native FTS5 + zstd spans | 0.02143 ms | 0.97x | 588,290 |
+| R300 gap + zstd spans | 0.03263 ms | 0.63x | 531,692 |
+
+With the weaker `bitpacked` span table the same run gave CDG 0.01866 ms /
+567,606 B, FTS5 0.01942 ms / 657,920 B and gap 0.03272 ms / 601,322 B.
+CDG is about **1.0x** faster than the strongest FTS5 arm (a parity-level
+difference, not a proven 1.25x), **3.5% smaller** than FTS5, and **6.7% larger**
+than the gap arm once the strongest span codec is used. The acceptance target
+of 1.25x retrieval speed and 20% lower storage is therefore **not achieved**.
+The compact representation does reach 63.2% lower index storage relative to the
+same CDG positional store, but its retrieval is slower; it is not a free trade.
 
 ## Failed hypotheses and retained negatives
 
