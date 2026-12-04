@@ -7,15 +7,32 @@ on:
     branches:
       - main
   workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   qa-to-data2txt:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.11'
+      - name: Classify scope (fail open to full inference)
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python .github/scripts/cdg_nli_scope.py --self-test
+          python .github/scripts/cdg_nli_scope.py
       - name: Install pinned CPU NLI runtime
         run: |
           python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu torch==2.5.1
@@ -23,14 +40,23 @@ jobs:
       - name: R74 source-disjoint and human label isolation tests
         run: python -W error::ResourceWarning -m unittest discover -s experiments/round-74 -p 'test_*.py' -v
       - name: Calibrate on QA train only then test previously unseen Data2txt
+        if: steps.scope.outputs.full == 'true'
         env:
           HF_HUB_DISABLE_TELEMETRY: "1"
           TOKENIZERS_PARALLELISM: "false"
         run: python experiments/round-74/cross_task_calibration.py --out experiments/round-74/ci-results.json
       - name: Publish aggregate transfer metrics and immutable source hashes
-        if: always()
-        uses: actions/upload-artifact@v4
+        if: always() && steps.scope.outputs.full == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: round74-qa-to-data2txt-nli-calibration-results
           path: experiments/round-74/ci-results.json
-          if-no-files-found: ignore
+          if-no-files-found: error
+      - name: Publish scope decision (not an experimental result)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nli-scope-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-scope.json
+          if-no-files-found: error
+          retention-days: 30
