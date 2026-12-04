@@ -8,9 +8,9 @@ Development-only run at `bf5a5ab21bd5`. No novelty, answer-quality or held-out c
 - Python: `3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]`
 - zstandard: `0.25.0`, tiktoken: `0.14.0`
 - Quick mode: `False`
-- hotpotqa: 1986 documents, 200 queries, revision `7e54db4656209750ff487f6fdf8e39a66dba136b`, SHA-256 `e3da074df24e8369...`, CC BY-SA 4.0
-- musique: 2688 documents, 160 queries, revision `c8f4f8c9465fb69d31a8eae894c3fd509c4ca321`, SHA-256 `15fa63794d18a94c...`, CC BY 4.0
-- scifact: 5183 documents, 234 queries, revision `beir-scifact-2021-04-20`, SHA-256 `536e14446a0ba56e...`, CC BY 4.0
+- hotpotqa: 1986 documents, 200 queries (confirmation 0, dev 44, fit 156), revision `7e54db4656209750ff487f6fdf8e39a66dba136b`, SHA-256 `e3da074df24e8369...`, CC BY-SA 4.0
+- musique: 2688 documents, 160 queries (confirmation 0, dev 36, fit 124), revision `c8f4f8c9465fb69d31a8eae894c3fd509c4ca321`, SHA-256 `15fa63794d18a94c...`, CC BY 4.0
+- scifact: 5183 documents, 234 queries (confirmation 0, dev 58, fit 176), revision `beir-scifact-2021-04-20`, SHA-256 `536e14446a0ba56e...`, CC BY 4.0
 
 ## Storage (Phase 2)
 
@@ -30,11 +30,19 @@ Full F storage (hierarchical store + semantic address model + shared BM25):
 
 ## Retrieval (Phases 5 and 8)
 
-| Family | B recall@10 | E recall@10 | F recall@10 | F paired 95% CI | B p50 ms | F p50 ms | F latency change | F fallback |
-|---|---:|---:|---:|---|---:|---:|---:|---:|
-| hotpotqa | 0.830 | 0.136 | 0.693 | [-0.250, -0.045] | 5.24 | 7.27 | -38.7% | 0.77 |
-| musique | 0.387 | 0.106 | 0.296 | [-0.157, -0.032] | 8.58 | 11.32 | -32.0% | 0.75 |
-| scifact | 0.703 | 0.193 | 0.649 | [-0.120, -0.006] | 19.21 | 24.39 | -27.0% | 0.88 |
+| Family | n | B recall@10 | F recall@10 | F mean recall delta vs B [95% CI] | B complete | F complete | F complete delta vs B [95% CI] |
+|---|---:|---:|---:|---|---:|---:|---|
+| hotpotqa | 44 | 0.830 | 0.693 | [-0.250, -0.045] | 0.705 | 0.545 | [-0.295, -0.045] |
+| musique | 36 | 0.387 | 0.296 | [-0.157, -0.032] | 0.111 | 0.083 | [-0.083, +0.000] |
+| scifact | 58 | 0.703 | 0.649 | [-0.120, -0.006] | 0.690 | 0.638 | [-0.121, +0.000] |
+
+| Family | B p50 ms | F p50 ms | F latency change | B read bytes | F read bytes | F span-verify bytes | F policy bytes | F fallback |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| hotpotqa | 5.24 | 7.27 | -38.7% | 3875 | 2724 | 306 | 2694 | 0.77 |
+| musique | 8.58 | 11.32 | -32.0% | 3894 | 2736 | 132 | 2690 | 0.75 |
+| scifact | 19.21 | 24.39 | -27.0% | 7964 | 5819 | 419 | 5884 | 0.88 |
+
+Read bytes are compressed chunks plus the 64-byte records, before the evaluation-only gold-span re-read. Warm policy bytes are the deduplicated chunk union the policy is charged; physical reads can re-read shared chunks.
 
 F guardrails (warm policy bytes exclude resident dictionaries):
 
@@ -46,11 +54,19 @@ F guardrails (warm policy bytes exclude resident dictionaries):
 
 ## Identifiers (Phase 3)
 
-| Family | Semantic path tokens | Evidence id tokens | Reduction | Refit unchanged |
-|---|---:|---:|---:|---:|
-| hotpotqa | 3.18 | 36.66 | 91.3% | 0.006152125279642058 |
-| musique | 3.14 | 36.58 | 91.4% | 0.010330578512396695 |
-| scifact | 3.17 | 36.63 | 91.3% | 0.007502679528403001 |
+| Family | Documents | Unique paths | Paths/doc | Collision | Path tokens | Evidence id tokens | Reduction | Refit unchanged |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| hotpotqa | 1986 | 96 | 0.048 | 95.2% | 3.18 | 36.66 | 91.3% | 0.006152125279642058 |
+| musique | 2688 | 96 | 0.036 | 96.4% | 3.14 | 36.58 | 91.4% | 0.010330578512396695 |
+| scifact | 5183 | 96 | 0.019 | 98.1% | 3.17 | 36.63 | 91.3% | 0.007502679528403001 |
+
+| Family | PQ tokens | PQ unique | RVQ tokens | RVQ unique | Neighbour consistency | Chance |
+|---|---:|---:|---:|---:|---:|---:|
+| hotpotqa | 6.18 | 1956 | 5.18 | 1164 | 0.275 | 0.085 |
+| musique | 6.14 | 2603 | 5.14 | 1380 | 0.305 | 0.085 |
+| scifact | 6.17 | 5026 | 5.17 | 2125 | 0.240 | 0.085 |
+
+The path is a routing bucket, not a unique identifier: report paths per document and the collision rate, not only token length. Neighbour consistency compares neighbours produced by the same embedding, so it is self-consistency rather than ground-truth semantic purity.
 
 ## Navigator (Phase 4)
 

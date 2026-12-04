@@ -209,7 +209,7 @@ def run(*, quick: bool = False, repo_root: Path | None = None) -> dict[str, Any]
             {"finding": "AUD-1", "new_suite": "phase5 latency times BM25/routing/selection plus reconstruction; phase2 records serialized build/load bytes"},
             {"finding": "AUD-2", "new_suite": "phase2 decomposes manifest, dictionaries and chunk payloads"},
             {"finding": "AUD-3", "new_suite": "phase5 F fallback_fraction is measured, not assumed"},
-            {"finding": "AUD-4", "new_suite": "C/D/E share one physical store; this is declared, and routing index bytes are charged once"},
+            {"finding": "AUD-4", "new_suite": "D/E/F share the semantic store and pay its address model once; C uses a separate lexical-routing store whose recomputed index is explicitly uncharged"},
             {"finding": "AUD-5", "new_suite": "dictionaries remain transductive over the same corpus; no held-out compression generalisation is claimed"},
             {"finding": "AUD-6", "new_suite": "one shared BM25 index is serialized and charged to every arm; the store does not persist a duplicate IDF table"},
             {"finding": "AUD-7", "new_suite": "phase5 reports n_queries and n_latency_samples for every arm"},

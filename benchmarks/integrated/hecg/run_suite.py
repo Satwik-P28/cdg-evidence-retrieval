@@ -387,9 +387,12 @@ def render_markdown(results: Mapping[str, Any]) -> str:
     lines.append(f"- zstandard: `{manifest['zstandard']}`, tiktoken: `{manifest['tiktoken']}`")
     lines.append(f"- Quick mode: `{manifest['quick']}`")
     for family, summary in manifest["corpora"].items():
+        splits = summary.get("query_splits", {})
+        split_text = ", ".join(f"{name} {count}" for name, count in splits.items())
         lines.append(
-            f"- {family}: {summary['documents']} documents, {summary['queries']} queries, "
-            f"revision `{summary['revision']}`, SHA-256 `{summary['sha256'][:16]}...`, {summary['license']}"
+            f"- {family}: {summary['documents']} documents, {summary['queries']} queries "
+            f"({split_text}), revision `{summary['revision']}`, "
+            f"SHA-256 `{summary['sha256'][:16]}...`, {summary['license']}"
         )
     lines.append("")
     lines.append("## Storage (Phase 2)")
@@ -419,22 +422,48 @@ def render_markdown(results: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append("## Retrieval (Phases 5 and 8)")
     lines.append("")
-    lines.append("| Family | B recall@10 | E recall@10 | F recall@10 | F paired 95% CI | B p50 ms | F p50 ms | F latency change | F fallback |")
-    lines.append("|---|---:|---:|---:|---|---:|---:|---:|---:|")
+    lines.append("| Family | n | B recall@10 | F recall@10 | F mean recall delta vs B [95% CI] | B complete | F complete | F complete delta vs B [95% CI] |")
+    lines.append("|---|---:|---:|---:|---|---:|---:|---|")
     for family, data in results["retrieval"]["families"].items():
         if "arms" not in data:
             continue
-        b, e, f = data["arms"]["B_independent"], data["arms"]["E_learned_route"], data["arms"]["F_adaptive"]
-        change = 1.0 - f["median_latency_ns"] / b["median_latency_ns"]
-        ci = f.get("vs_B", {}).get("recall_difference", {})
-        ci_text = (
-            f"[{ci['low']:+.3f}, {ci['high']:+.3f}]" if ci.get("low") is not None else "n/a"
+        b, f = data["arms"]["B_independent"], data["arms"]["F_adaptive"]
+        paired = f.get("vs_B", {})
+        recall_ci = paired.get("recall_difference", {})
+        complete_ci = paired.get("complete_difference", {})
+        recall_text = (
+            f"[{recall_ci['low']:+.3f}, {recall_ci['high']:+.3f}]"
+            if recall_ci.get("low") is not None
+            else "n/a"
+        )
+        complete_text = (
+            f"[{complete_ci['low']:+.3f}, {complete_ci['high']:+.3f}]"
+            if complete_ci.get("low") is not None
+            else "n/a"
         )
         lines.append(
-            f"| {family} | {b['recall_at_k']:.3f} | {e['recall_at_k']:.3f} | {f['recall_at_k']:.3f} | {ci_text} | "
-            f"{b['median_latency_ns'] / 1e6:.2f} | {f['median_latency_ns'] / 1e6:.2f} | {change * 100:.1f}% | "
+            f"| {family} | {f['n_queries']} | {b['recall_at_k']:.3f} | {f['recall_at_k']:.3f} | "
+            f"{recall_text} | {b['complete_evidence_recall']:.3f} | "
+            f"{f['complete_evidence_recall']:.3f} | {complete_text} |"
+        )
+    lines.append("")
+    lines.append("| Family | B p50 ms | F p50 ms | F latency change | B read bytes | F read bytes | F span-verify bytes | F policy bytes | F fallback |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for family, data in results["retrieval"]["families"].items():
+        if "arms" not in data:
+            continue
+        b, f = data["arms"]["B_independent"], data["arms"]["F_adaptive"]
+        change = 1.0 - f["median_latency_ns"] / b["median_latency_ns"]
+        b_read = b.get("median_read_bytes", b["median_evidence_bytes"] - b.get("median_span_bytes", 0))
+        f_read = f.get("median_read_bytes", f["median_evidence_bytes"] - f.get("median_span_bytes", 0))
+        lines.append(
+            f"| {family} | {b['median_latency_ns'] / 1e6:.2f} | {f['median_latency_ns'] / 1e6:.2f} | "
+            f"{change * 100:.1f}% | {b_read:.0f} | {f_read:.0f} | "
+            f"{f.get('median_span_bytes', 0):.0f} | {f['median_policy_bytes']:.0f} | "
             f"{f['fallback_fraction']:.2f} |"
         )
+    lines.append("")
+    lines.append("Read bytes are compressed chunks plus the 64-byte records, before the evaluation-only gold-span re-read. Warm policy bytes are the deduplicated chunk union the policy is charged; physical reads can re-read shared chunks.")
     lines.append("")
     lines.append("F guardrails (warm policy bytes exclude resident dictionaries):")
     lines.append("")
@@ -452,17 +481,34 @@ def render_markdown(results: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append("## Identifiers (Phase 3)")
     lines.append("")
-    lines.append("| Family | Semantic path tokens | Evidence id tokens | Reduction | Refit unchanged |")
-    lines.append("|---|---:|---:|---:|---:|")
+    lines.append("| Family | Documents | Unique paths | Paths/doc | Collision | Path tokens | Evidence id tokens | Reduction | Refit unchanged |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
     for family, data in results["addressing"]["families"].items():
         systems = data["systems"]
+        codebook = data.get("codebook", {})
         semantic = systems["hierarchical"]["tokens_mean"]
         evidence = systems["evidence_sha256"]["tokens_mean"]
         stability = data.get("stability", {}).get("unchanged_after_refit_fraction")
+        documents = data.get("documents", 0)
+        unique_paths = codebook.get("unique_paths", systems["hierarchical"].get("unique"))
         lines.append(
-            f"| {family} | {semantic:.2f} | {evidence:.2f} | {100 * (1 - semantic / evidence):.1f}% | "
-            f"{stability if stability is not None else 'n/a'} |"
+            f"| {family} | {documents} | {unique_paths} | {unique_paths / max(1, documents):.3f} | "
+            f"{100 * (1 - unique_paths / max(1, documents)):.1f}% | {semantic:.2f} | {evidence:.2f} | "
+            f"{100 * (1 - semantic / evidence):.1f}% | {stability if stability is not None else 'n/a'} |"
         )
+    lines.append("")
+    lines.append("| Family | PQ tokens | PQ unique | RVQ tokens | RVQ unique | Neighbour consistency | Chance |")
+    lines.append("|---|---:|---:|---:|---:|---:|---:|")
+    for family, data in results["addressing"]["families"].items():
+        systems = data["systems"]
+        neighbour = data.get("codebook", {}).get("neighbourhood", {})
+        lines.append(
+            f"| {family} | {systems['learned_pq']['tokens_mean']:.2f} | {systems['learned_pq']['unique']} | "
+            f"{systems['learned_rvq']['tokens_mean']:.2f} | {systems['learned_rvq']['unique']} | "
+            f"{neighbour.get('purity', 0):.3f} | {neighbour.get('chance', 0):.3f} |"
+        )
+    lines.append("")
+    lines.append("The path is a routing bucket, not a unique identifier: report paths per document and the collision rate, not only token length. Neighbour consistency compares neighbours produced by the same embedding, so it is self-consistency rather than ground-truth semantic purity.")
     lines.append("")
     lines.append("## Navigator (Phase 4)")
     lines.append("")

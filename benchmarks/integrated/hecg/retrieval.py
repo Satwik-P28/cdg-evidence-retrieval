@@ -7,8 +7,8 @@ in-process, warm-cache, repeated with rotated arm order; it is not device I/O.
 
 Arms
 ----
-A  conventional RAG: flat BM25 over an uncompressed content-addressed pack.
-B  strong compressed RAG: flat BM25 over independent Zstandard documents.
+A  flat uncompressed BM25 pack (no reader; reader budget is zero).
+B  flat independent-Zstandard BM25 pack (the strong compressed baseline).
 C  hierarchical compressed RAG with title-order term-union routing.
 D  hierarchical RAG with semantic centroid routing.
 E  hierarchical RAG with a learned logistic query-to-path router.
@@ -153,24 +153,38 @@ def _normalise_scores(scored: Sequence[tuple[str, float]]) -> dict[str, float]:
 
 def _read_arm(arm: BuiltArm, doc_ids: Sequence[str]) -> dict[str, Any]:
     arm.reset_stats()
-    dictionaries_seen: set[str] = set()
-    dictionary_bytes = 0
+    record_bytes = len(doc_ids) * 64
     if arm.store is not None:
+        # Use the store's acquisition cost as the one owner of dependency
+        # accounting.  The warm union deduplicates shared chunks; the physical
+        # read below can re-read a shared chunk and is reported separately.
+        warm_bytes = 0
+        dictionary_bytes = 0
+        acquired_chunks: set[str] = set()
+        acquired_dictionaries: set[str] = set()
         for doc_id in doc_ids:
-            dependencies = arm.store.dependencies(doc_id)
-            for digest in dependencies["dictionaries"]:
-                if digest not in dictionaries_seen:
-                    dictionaries_seen.add(digest)
-                    dictionary_bytes += arm.store.dictionaries[digest].stored_length
+            cost = arm.store.acquisition_cost(
+                doc_id, acquired_chunks, acquired_dictionaries
+            )
+            warm_bytes += cost["warm_bytes"]
+            dictionary_bytes += cost["cold_bytes"]
+            acquired_chunks.update(cost["chunks"])
+            acquired_dictionaries.update(cost["dictionaries"])
+    else:
+        warm_bytes = arm.bytes_read + record_bytes
+        dictionary_bytes = 0
     for doc_id in doc_ids:
         arm.get(doc_id)
     # Dictionaries are resident before a query starts.  Report their cold
     # size separately instead of charging the same shared bytes on every
-    # query, which made F look 2-4x over its own warm byte budget.  The
-    # per-document record is part of the warm payload for every arm.
-    record_bytes = len(doc_ids) * 64
+    # query.  The per-document record is part of the physical read for every
+    # arm; gold-span verification is added by the caller as an evaluation
+    # cost, not acquisition cost.
+    read_bytes = arm.bytes_read + record_bytes
     return {
-        "evidence_bytes": arm.bytes_read + record_bytes,
+        "warm_bytes": warm_bytes,
+        "read_bytes": read_bytes,
+        "evidence_bytes": read_bytes,
         "record_bytes": record_bytes,
         "decompressed_bytes": arm.decompressed_bytes,
         "dictionary_bytes": dictionary_bytes,
@@ -482,7 +496,9 @@ def run(
                             "recall_at_k": recall_at_k(selected, query.gold_docs, top_k),
                             "complete": all(doc in set(selected[:top_k]) for doc in query.gold_docs),
                             "selected": selected,
-                            "evidence_bytes": read_stats["evidence_bytes"] + span_bytes,
+                            "warm_bytes": read_stats["warm_bytes"],
+                            "read_bytes": read_stats["read_bytes"],
+                            "evidence_bytes": read_stats["read_bytes"] + span_bytes,
                             "record_bytes": read_stats["record_bytes"],
                             "decompressed_bytes": read_stats["decompressed_bytes"] + span_decompressed,
                             "dictionary_bytes": read_stats["dictionary_bytes"],
@@ -550,6 +566,10 @@ def run(
                 "p99_latency_ns": percentile(latencies, 0.99),
                 "recall_at_k": statistics.mean(row["recall_at_k"] for row in once),
                 "complete_evidence_recall": statistics.mean(1.0 if row["complete"] else 0.0 for row in once),
+                "median_warm_bytes": statistics.median(row["warm_bytes"] for row in once),
+                "max_warm_bytes": max(row["warm_bytes"] for row in once),
+                "median_read_bytes": statistics.median(row["read_bytes"] for row in once),
+                "max_read_bytes": max(row["read_bytes"] for row in once),
                 "median_evidence_bytes": statistics.median(row["evidence_bytes"] for row in once),
                 "median_record_bytes": statistics.median(row["record_bytes"] for row in once),
                 "max_evidence_bytes": max(row["evidence_bytes"] for row in once),

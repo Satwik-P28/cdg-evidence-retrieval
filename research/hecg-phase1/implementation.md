@@ -56,8 +56,10 @@ them as follows:
 2. Bytes are decomposed into manifest, dictionaries, chunk payloads and the
    shared retrieval index; the index is serialized and charged once per arm.
 3. The adaptive fallback is measured (`fallback_fraction`), not assumed.
-4. C/D/E share one physical store; this is declared and the index is charged
-   once, so no fake storage difference is claimed.
+4. D/E/F share the semantic store and pay its address model and router once;
+   C uses a separate lexical-routing store whose recomputed route index is
+   explicitly uncharged and diagnostic, so no fake storage difference is
+   claimed for C.
 5. Dictionary training remains transductive; no compression-generalisation
    claim.
 6. One BM25 index is charged; the store does not persist a duplicate IDF table.
@@ -117,3 +119,22 @@ model and router were not charged. The final code now:
   one-time dictionary load; cold dictionary bytes are reported separately.
 - Full F storage is larger than the B+index baseline once the address model is
   charged; the best storage arm is not the full adaptive system.
+
+## Final audit corrections (2026-12-04)
+
+The final pass removed three overclaims and one stale receipt:
+
+- The 3.14–3.18-token semantic path is a 96-bucket locator, not a unique id:
+  report paths per document and the 95.2–98.1% collision rate, and label
+  neighbour consistency as self-consistency of the hashed embedding.
+- Mean-recall and complete-recall intervals are separate. Mean intervals are
+  below zero in all three families; complete intervals include zero in MuSiQue
+  and SciFact and only HotpotQA excludes a −0.02 margin.
+- Read bytes (chunks + 64-byte records) are separate from the evaluation-only
+  gold-span re-read. The policy charges a deduplicated warm union; physical
+  reads can re-read a shared chunk. C's lexical store and uncharged route index
+  are described as such, not as a shared physical store with D/E/F.
+- The digest receipt is `(cd evidence/hecg && sha256sum -c SHA256SUMS)`, and the
+  reviewed head/base are recorded alongside the measurement commit `bf5a5ab`.
+- A/B are flat BM25 packs without a reader, not conventional RAG systems; the
+  reader/evaluation budget is therefore zero for every arm.

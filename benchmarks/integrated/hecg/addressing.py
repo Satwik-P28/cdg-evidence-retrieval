@@ -219,7 +219,10 @@ def run(
             "dimensions": dim,
             "codebook": {
                 "fit_documents": len(sample),
+                "documents": len(documents),
                 "unique_paths": len(set(paths)),
+                "paths_per_document": len(set(paths)) / max(1, len(documents)),
+                "collision_rate": 1.0 - len(set(paths)) / max(1, len(documents)),
                 "silhouette": silhouette,
                 "neighbourhood": purity,
             },

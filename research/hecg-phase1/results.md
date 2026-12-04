@@ -1,32 +1,42 @@
 # HECG phases 2–5: development results
 
 This is a development run on pinned public data, not a held-out confirmation. It has no
-reader, so answer quality is **not measured**; this is a retrieval-only result. The raw
-artifacts are in `evidence/hecg/`; `evidence/hecg/RESULTS.md` is machine-generated from
-`evidence/hecg/results.json`. This page is the reviewable summary.
+reader, so answer quality is **not measured**; this is a retrieval-only result. A and B are
+flat BM25 packs (uncompressed and independently Zstandard-compressed), not full RAG systems
+with a reader. The raw artifacts are in `evidence/hecg/`; `evidence/hecg/RESULTS.md` is
+machine-generated from `evidence/hecg/results.json`. This page is the reviewable summary.
 
 ## Receipt
 
 | Item | Value |
 |---|---|
-| Code | `bf5a5ab` (`research/hecg-phase2-20261204`, merge of `3dfa5b8`) |
+| Reviewed tree | `research/hecg-phase2-20261204` (final head recorded in PR #128) |
+| Measurement code | `bf5a5ab`; merge of base `aa7e941` is later and does not regenerate the artifacts |
 | Command | `.venv/bin/python benchmarks/integrated/hecg/run_suite.py --output evidence/hecg` |
 | Wall time | 877.6 s |
 | Host | Linux x86_64, Python 3.12.3, zstandard 0.25.0, tiktoken 0.14.0 |
 | Protocol SHA-256 | `b71eac416c120ae83355eccb3b3f5c68c55aaef918e1fdf1e958ee3f313515c24` |
 | Unit tests | 18/18 pass (`.venv/bin/python -m unittest tests.test_hecg`) |
 | Integrity gate | pass (`.venv/bin/python benchmarks/integrated/hecg/verify_receipts.py --results evidence/hecg/results.json`) |
+| Digest check | pass (`(cd evidence/hecg && sha256sum -c SHA256SUMS)`) |
+| CI | run `47442543739` passed for `a74931b`; run `47445777157` passed for `a245a47`; the final-head run is recorded in PR #128 |
 
-| Family | Documents | Queries | Pinned revision | Raw SHA-256 prefix | Licence |
+The earlier `SHA256SUMS` instruction omitted the `cd`; the file contains bare filenames and
+must be checked from `evidence/hecg/`. The HECG measurement files are unchanged by the
+later report-only accounting labels and the phase 1 review merge.
+
+| Family | Documents | Queries (fit/dev) | Pinned revision | Raw SHA-256 prefix | Licence |
 |---|---:|---:|---|---|---|
-| HotpotQA distractor dev | 1,986 | 200 | `7e54db46…` | `e3da074d…` | CC BY-SA 4.0 |
-| MuSiQue answerable dev | 2,688 | 160 | `c8f4f8c9…` | `15fa6379…` | CC BY 4.0 |
-| SciFact (BEIR) | 5,183 | 234 | `beir-scifact-2021-04-20` | `536e1444…` | CC BY 4.0 |
+| HotpotQA distractor dev | 1,986 | 200 (156/44) | `7e54db46…` | `e3da074d…` | CC BY-SA 4.0 |
+| MuSiQue answerable dev | 2,688 | 160 (124/36) | `c8f4f8c9…` | `15fa6379…` | CC BY 4.0 |
+| SciFact (BEIR) | 5,183 | 234 (176/58) | `beir-scifact-2021-04-20` | `536e1444…` | CC BY 4.0 |
 
 Queries were split deterministically into codebook-fit and development partitions before
 any model fit. The codebook-fit partition is disjoint from every retrieval and routing
-measurement. Dictionary training is **transductive** over the store being compressed and is
-declared as such; it is not a held-out generalisation result.
+measurement. The `n` in every retrieval and navigation table is the development count
+(44/36/58); the intervals are over 36–58 source clusters, not 160–234 independent queries.
+Dictionary training is **transductive** over the store being compressed and is declared as
+such; it is not a held-out generalisation result.
 
 ## Targets (preregistered in `protocol.md`)
 
@@ -34,7 +44,7 @@ declared as such; it is not a held-out generalisation result.
 |---|---|
 | ≥30% storage reduction vs strong compressed baseline | **Not met in any family.** Best store-only 20.19–26.27%; with the shared index 14.26–19.64%. Full F is 1.2–5.5% **larger** than B+index once its address model is charged. |
 | ≥20% latency improvement | **Not met in any family.** F is 27.0–38.7% slower than B after charging its shared BM25 search and policy. |
-| Complete-evidence recall noninferior or better | **Not met in any family.** F 0.545/0.083/0.638 vs B 0.705/0.111/0.690; paired 95% intervals exclude noninferiority. |
+| Complete-evidence recall noninferior or better | **Not met.** F complete recall is 0.545/0.083/0.638 vs B 0.705/0.111/0.690. Mean-recall intervals are entirely below zero: HotpotQA [−0.250, −0.045], MuSiQue [−0.157, −0.032], SciFact [−0.120, −0.006]. The complete-recall intervals are [−0.295, −0.045], [−0.083, 0.000] and [−0.121, 0.000]: only HotpotQA excludes a −0.02 margin; MuSiQue and SciFact include zero, so their noninferiority is not established at n = 36/58. |
 | Exact reconstruction | **Met** for every built store; 68,999 document-arm checks, each decode-equal (the same documents recur across arms, so this is not a unique-document count). |
 | No material answer degradation | **Not measured** (no reader); this run is retrieval-only. |
 | Reduced compute where demonstrated | **Not demonstrated**; one-time build cost is reported separately. |
@@ -80,40 +90,41 @@ well-trained shared dictionary on these corpora. Larger dictionaries were tried 
 development and did not close the gap either; the recorded 32 KiB arm is the best measured
 configuration in this artifact.
 
-The C lexical route recomputes title/term groups from source, so its routing index is **not
-charged**; C is a diagnostic routing arm and its recall should not be read as a
-storage-controlled win. D/E/F pay the semantic address model and router shown above.
+C uses a separate lexical-routing store and recomputes title/term groups from source, so its
+routing index is **not charged**; C is a diagnostic routing arm and its recall should not be
+read as a storage-controlled win. D/E/F pay the semantic address model and router shown above.
 
 ## Retrieval (Phases 5 and 8)
 
 Development queries, BM25 reader-free relevance, fixed k = 10, byte budget 3× the median
 flat evidence size, token budget top-k × mean evidence tokens. Latency is wall-clock per
 query and includes query encoding, routing, selection and evidence materialisation on a warm
-process. Warm bytes include compressed chunks and one 64-byte record per selected document;
-cold resident dictionaries are reported separately. The paired interval is a source-cluster
-bootstrap of the mean recall difference.
+process. Read bytes are compressed chunks plus one 64-byte record per selected document,
+before the evaluation-only gold-span re-read; the span column is that separate verification
+cost. Physical reads can re-read a shared chunk while the policy charges the deduplicated
+chunk union. Cold resident dictionaries are reported separately. Paired intervals are
+source-cluster bootstraps over mean recall and complete recall separately.
 
-| Family | Arm | Recall@10 | Complete recall | p50 ms | p95 ms | Median warm bytes | Median tokens | Route recall | Fallback |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| HotpotQA | B flat | 0.830 | 0.705 | 5.24 | 7.98 | 4,378 | 828 | 1.000 | 0.00 |
-| HotpotQA | C lexical | 0.614 | 0.341 | 1.37 | 1.75 | 3,606 | 1,012 | 0.614 | 0.00 |
-| HotpotQA | E learned | 0.136 | 0.023 | 0.88 | 1.25 | 3,478 | 1,016 | 0.148 | 0.00 |
-| HotpotQA | F adaptive | 0.693 | 0.545 | 7.27 | 11.10 | 3,031 | 846 | 0.148 | 0.77 |
-| MuSiQue | B flat | 0.387 | 0.111 | 8.58 | 12.90 | 4,199 | 911 | 1.000 | 0.00 |
-| MuSiQue | C lexical | 0.306 | 0.056 | 2.13 | 2.74 | 3,598 | 1,044 | 0.356 | 0.00 |
-| MuSiQue | E learned | 0.106 | 0.000 | 1.53 | 2.38 | 3,226 | 893 | 0.169 | 0.00 |
-| MuSiQue | F adaptive | 0.296 | 0.083 | 11.32 | 16.40 | 2,868 | 784 | 0.169 | 0.75 |
-| SciFact | B flat | 0.703 | 0.690 | 19.21 | 34.99 | 8,592 | 2,330 | 1.000 | 0.00 |
-| SciFact | C lexical | 0.476 | 0.466 | 4.43 | 7.70 | 6,975 | 2,436 | 0.476 | 0.00 |
-| SciFact | E learned | 0.193 | 0.172 | 3.30 | 5.37 | 6,423 | 2,248 | 0.244 | 0.00 |
-| SciFact | F adaptive | 0.649 | 0.638 | 24.39 | 42.83 | 6,238 | 2,151 | 0.244 | 0.88 |
+| Family | n | B recall@10 | F recall@10 | F mean Δ vs B [95% CI] | B complete | F complete | F complete Δ vs B [95% CI] |
+|---|---:|---:|---:|---|---:|---:|---|
+| HotpotQA | 44 | 0.830 | 0.693 | [−0.250, −0.045] | 0.705 | 0.545 | [−0.295, −0.045] |
+| MuSiQue | 36 | 0.387 | 0.296 | [−0.157, −0.032] | 0.111 | 0.083 | [−0.083, 0.000] |
+| SciFact | 58 (57 clusters) | 0.703 | 0.649 | [−0.120, −0.006] | 0.690 | 0.638 | [−0.121, 0.000] |
 
-F charges the shared flat BM25 search because its fallback uses that pool. Its warm evidence
-is **smaller** than B (2.9–6.2 KB vs 4.2–8.6 KB), but it is 27.0–38.7% slower because
+| Family | B p50 ms | F p50 ms | F latency change | B read bytes | F read bytes | F span-verify bytes | F policy bytes | F fallback |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| HotpotQA | 5.24 | 7.27 | −38.7% | 3,875 | 2,725 | 307 | 2,695 | 0.77 |
+| MuSiQue | 8.58 | 11.32 | −32.0% | 3,894 | 2,736 | 132 | 2,690 | 0.75 |
+| SciFact | 19.21 | 24.39 | −27.0% | 7,964 | 5,819 | 419 | 5,885 | 0.88 |
+
+F charges the shared flat BM25 search because its fallback uses that pool. Its physical read
+is **smaller** than B (2.7–5.8 KB vs 3.9–8.0 KB), but it is 27.0–38.7% slower because
 routing, policy selection and fallback search dominate; its cold resident dictionaries are
 50–80 KB and are charged to store size, not to every query. The policy budget is respected:
 median policy bytes are 2.7/2.7/5.9 KB and maxima 3.4/3.0/6.7 KB against budgets
-14.9/12.5/42.8 KB; `queries_over_budget` is 0 and `max_selected` is 10 in every family.
+14.9/12.5/42.8 KB; `queries_over_budget` is 0 and `max_selected` is 10 in every family. The
+maximum policy bytes are below budget, but the maximum physical evidence read with span
+verification is 3.9/3.5/9.0 KB, so the two are not interchangeable.
 
 Routing diagnostics show where the loss is:
 
@@ -130,21 +141,34 @@ queries. F falls back on 75–88% of queries rather than trust a wrong route.
 
 ## Identifiers (Phase 3)
 
-| Family | Semantic path tokens | Evidence SHA-256 tokens | Reduction | PQ tokens | RVQ tokens | Purity | Chance | Refit unchanged |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| HotpotQA | 3.18 | 36.66 | 91.3% | 6.18 | 5.18 | 0.275 | 0.085 | 0.006 |
-| MuSiQue | 3.14 | 36.58 | 91.4% | 6.14 | 5.14 | 0.305 | 0.085 | 0.010 |
-| SciFact | 3.17 | 36.63 | 91.3% | 6.17 | 5.17 | 0.240 | 0.085 | 0.008 |
+Token counts use the actual `cl100k_base` tokenizer, not whitespace. The three-token path is
+**not a unique identifier**: it has only 96 possible buckets (12 roots × 8 children) on every
+corpus. It is a compact routing label whose collision rate is 95.2–98.1%; the 91% token
+reduction is real only in that locator sense.
 
-Token counts use the actual `cl100k_base` tokenizer, not whitespace. The 91% saving is real,
-but the semantic path is a **lossy locator**, not an identity: only 0.6–1.0% of documents keep
-their path after a full codebook refit. PQ/RVQ add 2–3 tokens and remain lossy. This is the
-central tension: compact addresses are cheap to route over but cannot replace immutable
-evidence IDs.
+| Family | Documents | Unique paths | Paths/doc | Collision | Path tokens | Evidence SHA-256 tokens | Reduction | Refit unchanged |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| HotpotQA | 1,986 | 96 | 0.048 | 95.2% | 3.18 | 36.66 | 91.3% | 0.006 |
+| MuSiQue | 2,688 | 96 | 0.036 | 96.4% | 3.14 | 36.58 | 91.4% | 0.010 |
+| SciFact | 5,183 | 96 | 0.019 | 98.1% | 3.17 | 36.63 | 91.3% | 0.008 |
+
+| Family | PQ tokens | PQ unique | RVQ tokens | RVQ unique | Neighbour consistency | Chance |
+|---|---:|---:|---:|---:|---:|---:|
+| HotpotQA | 6.18 | 1,956 | 5.18 | 1,164 | 0.275 | 0.085 |
+| MuSiQue | 6.14 | 2,603 | 5.14 | 1,380 | 0.305 | 0.085 |
+| SciFact | 6.17 | 5,026 | 5.17 | 2,125 | 0.240 | 0.085 |
+
+PQ/RVQ token counts include the path and are lossy; uniqueness is measured over documents,
+not over arbitrary future queries. “Neighbour consistency” is self-consistency of the same
+hashed TF-IDF embedding (the fraction of neighbours sharing a root), not ground-truth
+semantic purity. Only 0.6–1.0% of documents keep their path after a full codebook refit, so
+the compact address is a locator, never an identity. The immutable SHA-256 evidence id
+remains the source identity.
 
 ## Navigation (Phase 4)
 
-Queries fit on 124–176 examples, evaluated on 36–58. Inference is single-query CPU.
+Queries fit on 156/124/176 examples and are evaluated on 44/36/58. Inference is single-query
+CPU.
 
 | Family | Model | Top-1 path | Gold leaf R@3 | Train s | Infer µs | Tokens | FLOPs | Peak MB | Fallback |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -170,27 +194,32 @@ infer than the MLP on this run, but none of the routers is accurate enough to re
 `evidence/hecg/phase1_audit.json` reproduces ten pilot findings. The measured fixes are:
 serialized index bytes are charged (AUD-1/2/6), complete recall and latency use the same
 repetitions (AUD-7), Zstandard replaces zlib (AUD-8), the fallback is exercised on 75–88% of
-F queries (AUD-3), route arms pay their index share (AUD-4), dictionary generalisation is
-declared transductive (AUD-5), update amplification and random-access spans are recorded
-(AUD-10), and truncation remains non-triggered (AUD-9). The post-audit passes also removed the
+F queries (AUD-3), D/E/F pay their semantic address-model share while C's recomputed lexical
+route index is uncharged and diagnostic (AUD-4), dictionary generalisation is declared
+transductive (AUD-5), update amplification and random-access spans are recorded (AUD-10),
+and truncation remains non-triggered (AUD-9). The post-audit passes also removed the
 duplicate IDF table, charged the semantic address model and router, separated cold dictionary
-bytes from warm query bytes, included the per-document record in warm bytes, capped F at
-top-k, exposed per-query maxima and over-budget counts, required every family for aggregate
-targets, and replaced the degenerate median recall interval with a paired cluster bootstrap
-of the mean.
+bytes from warm query bytes, included the per-document record in read bytes, separated
+evaluation-only span verification, capped F at top-k, exposed per-query maxima and
+over-budget counts, required every family for aggregate targets, and replaced the degenerate
+median recall interval with a paired cluster bootstrap of the mean. C uses its own lexical
+store; D/E/F share the semantic store, so the accounting sentence is about the charged
+index, not a single physical store for all four arms.
 
 ## Negative findings
 
 1. Content-defined chunking is 8.5–19.8% **worse** than document-level independent Zstandard
    at this granularity: chunk table and per-chunk frame costs exceed boundary-shift savings.
 2. More dictionaries lose: 25 small group dictionaries cost more than one corpus dictionary.
-3. Semantic paths save 91% of tokens but churn on refit and are weak locators (purity ~3×
-   chance, not identity). Only 0.6–1.0% survive a full refit.
+3. Semantic paths save 91% of tokens but are a 96-bucket locator, not an identity: 95–98%
+   of documents collide, only 0.6–1.0% survive a full refit, and neighbour consistency is
+   self-consistency rather than semantic ground truth.
 4. Learned query-to-path routing does not beat a deterministic lexical baseline; root coverage
    is near or only modestly above chance (0.167) and routed document recall is worse still.
-5. Adaptive F is 27.0–38.7% slower than flat B, its paired recall interval excludes
-   noninferiority, and full F storage is 1.2–5.5% larger once the address model is charged.
-   It does keep warm evidence bytes below B and respects its own byte, token and item budgets.
+5. Adaptive F is 27.0–38.7% slower than flat B; its mean-recall interval excludes zero in all
+   three families, its complete-recall interval includes zero in MuSiQue and SciFact, and
+   full F storage is 1.2–5.5% larger once the address model is charged. It does keep
+   physical read bytes below B and respects its own byte, token and item budgets.
 6. The 30% storage and 20% latency targets are not met. The monolithic archive remains smaller
    than any random-access store.
 
