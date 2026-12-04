@@ -22,6 +22,8 @@ jobs:
           run-id: 47278377857
           github-token: ${{ github.token }}
           path: staged
+      - name: Install pinned Hugging Face client without credentials
+        run: python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
       - name: Validate exact measured payload and publish only to private ML repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -90,18 +92,22 @@ jobs:
           path=root+"/pair-costs.jsonl.gz"
           summary_path=root+"/manifest.json"
           manifest=canon({"schema":"cdg-iterater-pair-cost-v1","source":s,"source_run":47278377857,"artifact_id":15813917997,"code_commit":commit,"compressed_sha256":sha(compressed),"compressed_bytes":len(compressed),"license":"CC-BY-4.0 original measurement data; no raw source text"})+b"\n"
-          def raw(ref,path):return request("/datasets/"+repo+"/raw/"+ref+"/"+path)
-          try:old=raw(info["sha"],path)
-          except HTTPError as e:
-              if e.code!=404:raise
-              lines=[{"key":"header","value":{"summary":"Verified IteraTeR measured compression costs","description":"No raw source text; pinned development split"}}]
-              for name,b in ((path,compressed),(summary_path,manifest)):
-                  lines.append({"key":"file","value":{"path":name,"encoding":"base64","content":base64.b64encode(b).decode()}})
-              ref=json.loads(request("/api/datasets/"+repo+"/commit/main",b"\n".join(canon(x) for x in lines)+b"\n","application/x-ndjson"))["commitOid"]
-              new=True
-          else:
-              if old!=compressed or raw(info["sha"],summary_path)!=manifest:raise ValueError("existing shard differs")
+          from huggingface_hub import HfApi, CommitOperationAdd, hf_hub_download
+          api=HfApi(endpoint="https://huggingface.co",token=token)
+          def raw(ref,name):
+              f=Path(hf_hub_download(repo_id=repo,repo_type="dataset",filename=name,
+                    revision=ref,token=token,force_download=True))
+              if f.stat().st_size>10000000:raise ValueError("readback cap")
+              return f.read_bytes()
+          if api.file_exists(repo_id=repo,repo_type="dataset",filename=path,revision=info["sha"]):
+              if raw(info["sha"],path)!=compressed or raw(info["sha"],summary_path)!=manifest:raise ValueError("existing shard differs")
               ref=info["sha"];new=False
+          else:
+              result=api.create_commit(repo_id=repo,repo_type="dataset",revision="main",
+                  parent_commit=info["sha"],commit_message="Verified IteraTeR measured compression costs",
+                  operations=[CommitOperationAdd(path_in_repo=path,path_or_fileobj=compressed),
+                              CommitOperationAdd(path_in_repo=summary_path,path_or_fileobj=manifest)])
+              ref=result.oid;new=True
           if not re.fullmatch("[0-9a-f]{40}",ref) or raw(ref,path)!=compressed or raw(ref,summary_path)!=manifest:raise ValueError("readback")
           receipt={"status":"PASSED","repo":repo,"revision":ref,"path":path,"bytes":len(compressed),"sha256":sha(compressed),"rows":len(rows),"new":new,"exact_readback":True}
           Path("evidence/receipt.json").write_bytes(canon(receipt)+b"\n")
