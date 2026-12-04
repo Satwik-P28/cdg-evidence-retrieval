@@ -1,0 +1,37 @@
+name: CDG residual policy statistical verification
+on:
+  push:
+    branches: [research/residual-policy-rigor-20261204]
+    paths: ['.github/workflows/verify-residual-policy-rigor.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: residual-policy-rigor
+          run-id: 47303152656
+          github-token: ${{ github.token }}
+          path: original
+      - name: Verify frozen report and recompute statistics
+        run: |
+          set -euo pipefail
+          test "$(cat original/commit.txt)" = d7944a41b995e9a37ed4026aab43bbbd49abcc41
+          (cd original && sha256sum -c SHA256SUMS)
+          cmp original/PROTOCOL.md experiments/residual-policy-rigor/PROTOCOL.md
+          mkdir -p evidence
+          python3 benchmarks/integrated/verify_residual_policy_rigor.py --report original/results.json --out evidence/verification.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: residual-policy-verification
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
