@@ -1,0 +1,54 @@
+name: CDG HECG external versioned corpus
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - '.github/workflows/hecg-phase8.yml'
+      - 'benchmarks/integrated/hecg_phase8.py'
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Immutable dataset revision for replay
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: hecg-external-corpus-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Create isolated pinned runtime
+        run: |
+          python3 -m venv /tmp/hecg-corpus
+          /tmp/hecg-corpus/bin/pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==19.0.1
+      - name: Pin external source and audit exact acquisition
+        env:
+          REVISION: ${{ inputs.revision }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          set -euo pipefail
+          if [ -n "$REVISION" ]; then
+            /tmp/hecg-corpus/bin/python benchmarks/integrated/hecg_phase8.py --revision "$REVISION"
+          else
+            /tmp/hecg-corpus/bin/python benchmarks/integrated/hecg_phase8.py
+          fi
+      - name: Seal derived metrics and lock
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg8/commit.txt
+          cp research/hecg-phase8/protocol.md evidence/hecg8/PROTOCOL.md
+          (cd evidence/hecg8 && sha256sum commit.txt PROTOCOL.md dataset_lock.json results.json > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase8-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg8/
+          retention-days: 14
+          if-no-files-found: error
