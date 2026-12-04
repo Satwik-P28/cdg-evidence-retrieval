@@ -1,0 +1,169 @@
+name: CDG full stored source corpus audit
+on:
+  push:
+    branches: [research/full-corpus-audit-20261204]
+    paths: ['.github/workflows/full-corpus-audit.yml','experiments/full-corpus-audit/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-full-corpus-audit-v1
+  cancel-in-progress: false
+jobs:
+  catalog:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/research/full-corpus-audit-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      matrix: ${{ steps.catalog.outputs.matrix }}
+    steps:
+      - name: Install pinned client
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==1.27.0
+      - name: Check private source inventory and construct bounded work partitions
+        id: catalog
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p staged
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from huggingface_hub import HfApi
+          api=HfApi(endpoint="https://huggingface.co");token=os.environ["HF_TOKEN"]
+          if not token.startswith("hf_") or api.whoami(token=token)["name"].casefold()!="satwik-p28":raise ValueError("identity")
+          stored=[("Satwik-P28/cdg-compression-corpus","05e37d1df9fb0886974314ce28ca97e5a63d8cab"),("Satwik-P28/cdg-snapshot-corpus","749d30c992dc3293f775b14da4167fcad408fe86")]
+          public={
+              "structured2026":("wikimedia/structured-wikipedia","417c267bb457fa645c22eb3b5c77764963194c70","cc-by-sa-4.0"),
+              "wiki2023":("wikimedia/wikipedia","b04c8d1ceb2f5cd4588862100d08de323dccfbaa","cc-by-sa-3.0"),
+              "finewiki2025":("HuggingFaceFW/finewiki","8bd13e72e6a002407649b3e898535f42ceb1aeb9","cc-by-sa-4.0")}
+          metadata={}
+          for k,(repo,ref,lic) in public.items():
+              s=api.dataset_info(repo,revision=ref,files_metadata=True,token=False)
+              license=s.card_data.license
+              if s.sha!=ref or s.private or s.gated or lic not in ([license] if isinstance(license,str) else license or []):raise ValueError("public source")
+              metadata[k]={f.rfilename:f for f in s.siblings if f.rfilename.endswith(".parquet")}
+          entries=[];seen=set()
+          for dest,ref in stored:
+              info=api.dataset_info(dest,revision=ref,files_metadata=True,token=token)
+              if not info.private or info.sha!=ref:raise ValueError("private pin")
+              for f in info.siblings:
+                  if not f.rfilename.endswith(".parquet"):continue
+                  if dest.endswith("cdg-compression-corpus"):
+                      k="structured2026";p=f.rfilename;match=re.fullmatch(r"(en|fr)wiki/data/(?:en|fr)wiki_namespace_0_[0-9]+[.]parquet",p)
+                  else:
+                      k,p=f.rfilename.split("/",1)
+                      if k=="wiki2023":match=re.fullmatch(r"20231101[.](en|fr)/train-[0-9]+-of-[0-9]+[.]parquet",p)
+                      elif k=="finewiki2025":match=re.fullmatch(r"data/(en|fr)wiki/[^/]+[.]parquet",p)
+                      else:raise ValueError("unknown source")
+                  if not match or (k,p) in seen:raise ValueError("path")
+                  seen.add((k,p));s=metadata[k][p];repo,rev,lic=public[k]
+                  if not f.lfs or not s.lfs or not 0<f.size<=3000000000 or f.size!=s.size or f.lfs.sha256!=s.lfs.sha256:raise ValueError("storage digest")
+                  entries.append({"key":k,"repo":repo,"revision":rev,"language":match.group(1),"path":p,"bytes":s.size,"sha256":s.lfs.sha256,"license":lic})
+          if len(entries)!=183 or sum(e["bytes"] for e in entries)!=94529129520:raise ValueError("corpus inventory total")
+          groups=[];sizes=[]
+          for e in sorted(entries,key=lambda x:(-x["bytes"],x["key"],x["path"])):
+              for i,n in enumerate(sizes):
+                  if n+e["bytes"]<=4000000000:
+                      groups[i].append(e);sizes[i]+=e["bytes"];break
+              else:groups.append([e]);sizes.append(e["bytes"])
+          result={"schema":"cdg-full-source-audit-v1","groups":groups,"files":len(entries),"source_bytes":sum(sizes)}
+          Path("staged/catalog.json").write_text(json.dumps(result,sort_keys=True,separators=(",",":"))+"\n")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:f.write("matrix="+json.dumps({"group":list(range(len(groups)))},separators=(",",":"))+"\n")
+          print(json.dumps({"files":len(entries),"source_bytes":sum(sizes),"groups":len(groups),"max_group_bytes":max(sizes),"catalog_sha256":hashlib.sha256(Path("staged/catalog.json").read_bytes()).hexdigest()},sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: full-source-audit-catalog
+          path: staged/catalog.json
+          retention-days: 14
+          if-no-files-found: error
+  audit:
+    needs: catalog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.catalog.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: full-source-audit-catalog
+          path: staged
+      - name: Audit pinned public source bytes and article projections without private credentials
+        env:
+          GROUP: ${{ matrix.group }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m pip install --only-binary=:all: huggingface_hub==1.27.0 pyarrow==20.0.0
+          git rev-parse HEAD > evidence/commit.txt
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/full-corpus-audit/audit.py --catalog staged/catalog.json --group "$GROUP" --out evidence
+          (cd evidence && sha256sum * > /tmp/full-audit-sums && mv /tmp/full-audit-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: full-source-audit-${{ matrix.group }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
+  summarize:
+    needs: [catalog,audit]
+    if: ${{ !cancelled() && needs.catalog.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: full-source-audit-*
+          path: staged
+      - name: Aggregate full audit accounting and cross-date page sample
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import collections,hashlib,itertools,json
+          from pathlib import Path
+          catalog=json.loads(Path("staged/full-source-audit-catalog/catalog.json").read_text())
+          expected={(e["repo"],e["revision"],e["path"]):e for g in catalog["groups"] for e in g}
+          done={};totals=collections.defaultdict(collections.Counter);samples=collections.defaultdict(dict)
+          for p in Path("staged").glob("full-source-audit-*/audit.json"):
+              parent=p.parent
+              for line in (parent/"SHA256SUMS").read_text().splitlines():
+                  h,n=line.split()
+                  if n not in ("audit.json","commit.txt","resources.txt") or hashlib.sha256((parent/n).read_bytes()).hexdigest()!=h:raise ValueError("artifact manifest")
+              for x in json.loads(p.read_text())["files"]:
+                  e=x["source"];k=(e["repo"],e["revision"],e["path"])
+                  if k in done or e!=expected[k] or not x["full_source_sha256_verified"]:raise ValueError("receipt")
+                  done[k]=e;key=e["key"]+":"+e["language"];totals[key].update(x["stats"])
+                  for a in x["samples"]:
+                      if a["page"] in samples[key]:totals[key]["sample_duplicate_across_shards"]+=1;continue
+                      samples[key][a["page"]]=a
+          overlaps=[]
+          for a,b in itertools.combinations(sorted(samples),2):
+              if a.split(":")[1]!=b.split(":")[1]:continue
+              shared=set(samples[a])&set(samples[b]);same=sum(samples[a][k]["text_sha256"]==samples[b][k]["text_sha256"] for k in shared)
+              known=[k for k in shared if samples[a][k]["revision_id"] and samples[b][k]["revision_id"]]
+              same_rev=sum(samples[a][k]["revision_id"]==samples[b][k]["revision_id"] for k in known)
+              overlaps.append({"a":a,"b":b,"matched_sample_ids":len(shared),"same_projected_bytes":same,"both_revision_ids":len(known),"same_revision_id":same_rev,
+                               "warning":"different extraction pipelines; unequal bytes do not establish edits"})
+          result={"status":"COMPLETE" if len(done)==len(expected) else "PARTIAL","audited_files":len(done),"target_files":len(expected),
+                  "audited_source_bytes":sum(e["bytes"] for e in done.values()),"target_source_bytes":catalog["source_bytes"],
+                  "source_stats":dict(totals),"overlaps":overlaps}
+          Path("evidence/summary.json").write_text(json.dumps(result,sort_keys=True)+"\n");print(json.dumps(result,sort_keys=True))
+          if result["status"]!="COMPLETE":raise ValueError("partial audit")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: full-source-audit-summary
+          path: evidence/summary.json
+          retention-days: 14
+          if-no-files-found: error
