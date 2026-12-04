@@ -151,7 +151,7 @@ def _normalise_scores(scored: Sequence[tuple[str, float]]) -> dict[str, float]:
     return {doc: (score - low) / (high - low) for doc, score in scored}
 
 
-def _read_arm(arm: BuiltArm, doc_ids: Sequence[str], store_dictionaries: Mapping[str, int] | None = None) -> dict[str, Any]:
+def _read_arm(arm: BuiltArm, doc_ids: Sequence[str]) -> dict[str, Any]:
     arm.reset_stats()
     dictionaries_seen: set[str] = set()
     dictionary_bytes = 0
@@ -166,9 +166,12 @@ def _read_arm(arm: BuiltArm, doc_ids: Sequence[str], store_dictionaries: Mapping
         arm.get(doc_id)
     # Dictionaries are resident before a query starts.  Report their cold
     # size separately instead of charging the same shared bytes on every
-    # query, which made F look 2-4x over its own warm byte budget.
+    # query, which made F look 2-4x over its own warm byte budget.  The
+    # per-document record is part of the warm payload for every arm.
+    record_bytes = len(doc_ids) * 64
     return {
-        "evidence_bytes": arm.bytes_read,
+        "evidence_bytes": arm.bytes_read + record_bytes,
+        "record_bytes": record_bytes,
         "decompressed_bytes": arm.decompressed_bytes,
         "dictionary_bytes": dictionary_bytes,
     }
@@ -336,7 +339,7 @@ def run(
             embed_ns = time.perf_counter_ns() - started
 
             started = time.perf_counter_ns()
-            lexical_allowed_names, lexical_names = _lexical_route(
+            lexical_allowed_names, _lexical_names = _lexical_route(
                 query.question, group_names, groups, flattened_idf
             )
             lexical_docs = {
@@ -347,7 +350,7 @@ def run(
             lexical_route_ns = time.perf_counter_ns() - started
 
             started = time.perf_counter_ns()
-            semantic_allowed, semantic_paths, semantic_confidence = _semantic_route(
+            semantic_allowed, _semantic_paths, _semantic_confidence = _semantic_route(
                 query_vector, space, docs_by_root=docs_by_root
             )
             semantic_route_ns = time.perf_counter_ns() - started
@@ -480,6 +483,7 @@ def run(
                             "complete": all(doc in set(selected[:top_k]) for doc in query.gold_docs),
                             "selected": selected,
                             "evidence_bytes": read_stats["evidence_bytes"] + span_bytes,
+                            "record_bytes": read_stats["record_bytes"],
                             "decompressed_bytes": read_stats["decompressed_bytes"] + span_decompressed,
                             "dictionary_bytes": read_stats["dictionary_bytes"],
                             "evidence_tokens": evidence_tokens,
@@ -519,6 +523,10 @@ def run(
             "policy_relevance_power": policy.relevance_power,
             "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic",
             "address_model": address_stats,
+            "lexical_route_index": {
+                "status": "not charged",
+                "reason": "C recomputes title/term groups from source; it is a diagnostic routing arm, not a storage arm",
+            },
             "retrieval_index": index_stats,
             "arms": {},
             "fts5": {
@@ -543,6 +551,8 @@ def run(
                 "recall_at_k": statistics.mean(row["recall_at_k"] for row in once),
                 "complete_evidence_recall": statistics.mean(1.0 if row["complete"] else 0.0 for row in once),
                 "median_evidence_bytes": statistics.median(row["evidence_bytes"] for row in once),
+                "median_record_bytes": statistics.median(row["record_bytes"] for row in once),
+                "max_evidence_bytes": max(row["evidence_bytes"] for row in once),
                 "median_cold_dictionary_bytes": statistics.median(row["dictionary_bytes"] for row in once),
                 "median_decompressed_bytes": statistics.median(row["decompressed_bytes"] for row in once),
                 "median_evidence_tokens": statistics.median(row["evidence_tokens"] for row in once),
@@ -554,7 +564,15 @@ def run(
                 "spans_verified": sum(row["spans_verified"] for row in once),
                 "span_bytes": sum(row["span_bytes"] for row in once),
                 "median_policy_bytes": statistics.median(row["policy_bytes"] for row in once if row["policy_bytes"] is not None) if arm_name == "F_adaptive" else None,
+                "max_policy_bytes": max((row["policy_bytes"] for row in once if row["policy_bytes"] is not None), default=None) if arm_name == "F_adaptive" else None,
+                "max_policy_tokens": max((row["policy_tokens"] for row in once if row["policy_tokens"] is not None), default=None) if arm_name == "F_adaptive" else None,
                 "median_policy_tokens": statistics.median(row["policy_tokens"] for row in once if row["policy_tokens"] is not None) if arm_name == "F_adaptive" else None,
+                "max_selected": max((len(row["selected"]) for row in once), default=0),
+                "queries_over_budget": sum(
+                    1
+                    for row in once
+                    if row["policy_bytes"] is not None and row["policy_bytes"] > policy.byte_budget
+                ) if arm_name == "F_adaptive" else None,
                 "policy_guarantee": "none claimed: shared costs are submodular; measured heuristic" if arm_name == "F_adaptive" else None,
                 "storage": {
                     "bytes": arms[arm_name].report.get("total_bytes"),

@@ -259,11 +259,15 @@ def acceptance(
         "storage": storage_rows,
         "latency": latency_rows,
         "recall": recall_rows,
-        "exact_reconstruction_documents": exact,
+        "exact_reconstruction_document_checks": exact,
         "families_evaluated": families,
         "targets": {
-            "storage_reduction_30pct": any(row["target_met"] for row in storage_rows),
-            "latency_improvement_20pct": any(row["target_met"] for row in latency_rows),
+            # Targets are family-wide claims: a single passing family is not
+            # enough. Per-family status stays visible in the rows.
+            "storage_reduction_30pct": all(row["target_met"] for row in storage_rows) if storage_rows else False,
+            "latency_improvement_20pct": all(row["target_met"] for row in latency_rows) if latency_rows else False,
+            "storage_target_by_family": {row["family"]: row["target_met"] for row in storage_rows},
+            "latency_target_by_family": {row["family"]: row["target_met"] for row in latency_rows},
             "recall_noninferior": all(row["noninferior"] for row in recall_rows) if recall_rows else False,
             "three_dataset_families": families >= 3,
             "answer_quality": "not measured: no reader model",
@@ -467,7 +471,10 @@ def render_markdown(results: Mapping[str, Any]) -> str:
     lines.append("")
     for name, value in results["acceptance"]["targets"].items():
         lines.append(f"- {name}: `{value}`")
-    lines.append(f"- Exact reconstruction documents: `{results['acceptance']['exact_reconstruction_documents']}`")
+    lines.append(
+        f"- Exact reconstruction document checks (same docs across arms, so not unique): "
+        f"`{results['acceptance']['exact_reconstruction_document_checks']}`"
+    )
     lines.append("")
     lines.append("Negative findings:")
     if results["acceptance"]["negative_findings"]:

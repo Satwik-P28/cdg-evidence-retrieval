@@ -7,8 +7,10 @@ utility is weighted facility location over candidate evidence::
 
 which is monotone and submodular in ``S`` (the standard facility-location
 objective), with ``w_i`` the calibrated relevance of candidate ``i``.  Costs
-are the compressed bytes that must actually be read: unseen chunks, unseen
-dictionaries and one document record, plus an evidence-token budget.
+are the warm query bytes that must actually be read: unseen compressed chunks
+and one document record, plus an evidence-token budget.  Shared dictionaries
+are resident before the query and are charged to store size, not re-charged
+per query; :meth:`HierarchicalStore.acquisition_cost` reports them separately.
 
 Two cost modes are exposed because they have different theory:
 
