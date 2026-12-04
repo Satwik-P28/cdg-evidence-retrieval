@@ -205,6 +205,7 @@ class Engine:
         reference_cache: bool = True,
         reference_cache_entries: int = 4096,
         reference_cache_bytes: int = 16 * 1024 * 1024,
+        decode_cache_multiplier: int = 1,
         frame_block_size: int = 0,
         source_mode: str | None = None,
         source_frame_size: int = 4096,
@@ -251,6 +252,9 @@ class Engine:
         self._clock = clock
         self._lock_handle = None
         self._closed = False
+        if type(decode_cache_multiplier) is not int or not 1 <= decode_cache_multiplier <= 16:
+            raise ValueError('decode_cache_multiplier must be an integer in [1, 16]')
+        self._decode_cache_multiplier = decode_cache_multiplier
         self._frame_cache: dict[str, Frame] = {}
         self._shared_cache: dict[str, SharedIndex] = {}
         self._shared_postings_cache: dict[str, dict[int, tuple[int, ...]]] = {}
@@ -1064,7 +1068,7 @@ class Engine:
         except FileNotFoundError as exc:
             raise CorruptionError(f"frame {digest} is missing") from exc
         frame = decode_frame(blob, expected_sha256=digest, vocab_size=len(self._vocab_list))
-        if len(self._frame_cache) >= 64:
+        if len(self._frame_cache) >= 64 * self._decode_cache_multiplier:
             self._frame_cache.pop(next(iter(self._frame_cache)))
         self._frame_cache[digest] = frame
         return frame
@@ -1084,7 +1088,7 @@ class Engine:
         for position, token_id in zip(shared.local_positions, shared.local_token_ids):
             if token_id >= len(self._vocab_list) or self._vocab_list[token_id] != tokens[position].text:
                 raise CorruptionError("local token identity disagrees with the vocabulary")
-        if len(self._local_span_cache) >= 32:
+        if len(self._local_span_cache) >= 32 * self._decode_cache_multiplier:
             self._local_span_cache.pop(next(iter(self._local_span_cache)))
         self._local_span_cache[digest] = spans
         return spans
@@ -1099,7 +1103,7 @@ class Engine:
             return {}
         frame = self._frame(self._records[(document_id, state["reference"])])
         frequencies = {token_id: len(positions) for token_id, positions in frame.positions.items()}
-        if len(self._reference_frequency_cache) >= 32:
+        if len(self._reference_frequency_cache) >= 32 * self._decode_cache_multiplier:
             self._reference_frequency_cache.pop(next(iter(self._reference_frequency_cache)))
         self._reference_frequency_cache[document_id] = frequencies
         return frequencies
@@ -1122,7 +1126,7 @@ class Engine:
         local_postings = self._shared_postings_cache.get(digest)
         if local_postings is None:
             local_postings = shared.local_postings()
-            if len(self._shared_postings_cache) >= 32:
+            if len(self._shared_postings_cache) >= 32 * self._decode_cache_multiplier:
                 self._shared_postings_cache.pop(next(iter(self._shared_postings_cache)))
             self._shared_postings_cache[digest] = local_postings
         frequencies = self._reference_frequencies(record["document_id"])
@@ -1197,7 +1201,7 @@ class Engine:
         if sha256_hex(blob) != digest:
             raise CorruptionError("shared index digest mismatch")
         shared = SharedIndex.decode(blob, vocab_size=len(self._vocab_list))
-        if len(self._shared_cache) >= 64:
+        if len(self._shared_cache) >= 64 * self._decode_cache_multiplier:
             self._shared_cache.pop(next(iter(self._shared_cache)))
         self._shared_cache[digest] = shared
         return shared
@@ -1218,7 +1222,7 @@ class Engine:
         if covered != frame.n_tokens:
             raise CorruptionError("frame does not cover every position")
         value = tuple(array)
-        if len(self._token_array_cache) >= 64:
+        if len(self._token_array_cache) >= 64 * self._decode_cache_multiplier:
             self._token_array_cache.pop(next(iter(self._token_array_cache)))
         self._token_array_cache[digest] = value
         return value
@@ -1254,7 +1258,7 @@ class Engine:
         for position, token_id in zip(shared.local_positions, shared.local_token_ids):
             array[position] = token_id
         value = tuple(array)
-        if len(self._compact_token_cache) >= 64:
+        if len(self._compact_token_cache) >= 64 * self._decode_cache_multiplier:
             oldest = next(iter(self._compact_token_cache))
             self._compact_token_cache.pop(oldest)
             self._compact_frequency_cache.pop(oldest, None)
@@ -1463,7 +1467,7 @@ class Engine:
             return cached
         row = shared.alignment.endpoints_for(phrase_length)
         prepared = get_kernel("hybrid").prepare(row)
-        if len(self._endpoint_prepared_cache) >= 512:
+        if len(self._endpoint_prepared_cache) >= 512 * self._decode_cache_multiplier:
             self._endpoint_prepared_cache.pop(next(iter(self._endpoint_prepared_cache)))
         self._endpoint_prepared_cache[key] = prepared
         return prepared
