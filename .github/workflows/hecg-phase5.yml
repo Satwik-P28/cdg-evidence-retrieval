@@ -1,0 +1,55 @@
+name: CDG HECG frozen small reader
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths:
+      - 'benchmarks/integrated/hecg_phase5.py'
+      - 'research/hecg-phase5/**'
+      - '.github/workflows/hecg-phase5.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hecg-reader-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Scoring controls
+        run: python3 benchmarks/integrated/hecg_phase5.py --smoke
+      - name: Install fixed CPU reader dependencies
+        run: |
+          python3 -m venv /tmp/hecg-reader
+          /tmp/hecg-reader/bin/pip install --only-binary=:all: torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          /tmp/hecg-reader/bin/pip install --only-binary=:all: transformers==4.49.0 huggingface_hub==0.36.0 safetensors==0.5.3
+      - name: Run pinned data and frozen model
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg5
+          /tmp/hecg-reader/bin/pip freeze > evidence/hecg5/dependencies.txt
+          lscpu > evidence/hecg5/cpu.txt
+          /tmp/hecg-reader/bin/python benchmarks/integrated/hecg_phase5.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg5/commit.txt
+          cp research/hecg-phase5/protocol.md evidence/hecg5/PROTOCOL.md
+          (cd evidence/hecg5 && sha256sum commit.txt PROTOCOL.md results.json dependencies.txt cpu.txt > SHA256SUMS)
+          if [ -f scripts/strict_evidence_integrity.py ]; then
+            python3 scripts/strict_evidence_integrity.py evidence/hecg5 --commit "$(git rev-parse HEAD)" --protocol-sha256 "$(sha256sum research/hecg-phase5/protocol.md | cut -d' ' -f1)" --require results.json
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase5-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg5/
+          retention-days: 14
+          if-no-files-found: error
