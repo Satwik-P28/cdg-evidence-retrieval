@@ -61,7 +61,7 @@ jobs:
               if all(have):
                   completed+=1;done_bytes+=e["bytes"];continue
               if len(selected)<2 and budget+e["bytes"]<=2000000000:
-                  selected.append({"index":i,"reuse":i in (0,1)})
+                  selected.append({"index":i})
                   budget+=e["bytes"]
           Path("staged/catalog.json").write_text(json.dumps({"schema":"cdg-bulk-pinned-static-v1","files":entries},sort_keys=True,separators=(",",":"))+"\n")
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -85,24 +85,14 @@ jobs:
       max-parallel: 2
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: matrix.reuse
-        with:
-          name: bulk-measured-${{ matrix.index }}
-          run-id: 47282464159
-          github-token: ${{ github.token }}
-          path: evidence
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: '!matrix.reuse'
         with:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        if: '!matrix.reuse'
         with:
           name: bulk-pinned-selection
           path: staged
       - name: Measure new shard without Hugging Face credentials
-        if: '!matrix.reuse'
         env:
           SHARD: ${{ matrix.index }}
           HF_HUB_DISABLE_TELEMETRY: '1'
@@ -173,10 +163,7 @@ jobs:
           m=json.loads(read("staged/summary.json",100000));commit=read("staged/commit.txt",100).decode().strip()
           if not re.fullmatch("[0-9a-f]{40}",commit):raise ValueError("execution commit")
           if m["source"]!=e or m["schema"]!="cdg-structured-static-cost-v1" or m["mismatches"]!=0:raise ValueError("receipt")
-          if index in (0,1):
-              expected=["2f12de8df5eb7144d2ffd6e47b41d94bbcb3bf501e6e08abf4e369683eab47a3","0836845864265c977275129354dbc36d26ed9b6a2db6c82fcb2d147d2a6ac2f0"][index]
-              if commit!="76bfa13017a08a5d93f1b141a1682b013efcf2e6" or hash_file(p)!=expected:raise ValueError("pilot digest")
-          elif commit!=os.environ["GITHUB_SHA"]:raise ValueError("new execution commit")
+          if commit!=os.environ["GITHUB_SHA"]:raise ValueError("new execution commit")
           fields=["row","raw_bytes","zstd3_bytes","zstd9_bytes","zstd3_ns","zstd9_ns","decode3_ns"]
           digest=hash_file(p)
           if m["labels"]!={"bytes":p.stat().st_size,"fields":fields,"record_format":"<7Q","sha256":digest}:raise ValueError("label digest/schema")
