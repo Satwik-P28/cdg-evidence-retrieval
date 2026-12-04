@@ -57,4 +57,23 @@ class IntegrityTests(unittest.TestCase):
         with patch("scripts.strict_evidence_integrity.MAX_MANIFEST",8):self.reject()
     def test_invalid_path_separator(self):
         p=self.root/"SHA256SUMS";p.write_text(p.read_text()+digest(b"x")+"  a\\b\n");self.reject()
+    def test_scan_error(self):
+        with patch("scripts.strict_evidence_integrity.os.scandir",side_effect=PermissionError("denied")):
+            self.reject()
+    def test_directory_count(self):
+        (self.root/"empty").mkdir()
+        with patch("scripts.strict_evidence_integrity.MAX_DIRECTORIES",2):
+            self.reject()
+    def test_directory_depth(self):
+        (self.root/"nested"/"deep").mkdir()
+        with patch("scripts.strict_evidence_integrity.MAX_DEPTH",1):
+            self.reject()
+    def test_entry_count(self):
+        with patch("scripts.strict_evidence_integrity.MAX_ENTRIES",3):
+            self.reject()
+    def test_commit_read_bound(self):
+        self.files["commit.txt"]=b"x"*42
+        (self.root/"commit.txt").write_bytes(self.files["commit.txt"])
+        self.manifest()
+        with self.assertRaises(ValueError):verify(self.root,self.commit)
 if __name__=="__main__":unittest.main()
