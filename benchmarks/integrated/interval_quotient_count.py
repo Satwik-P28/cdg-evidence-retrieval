@@ -44,8 +44,9 @@ def copied(regions,groups,m,o,arm):
             for i in ids:out[i]+=v
     return out
 
-def residual(seqs,shared,q):
-    return [0 if x is None else sum(s[i:i+len(q)]==q for i in x.candidate_starts(len(q))) for s,x in zip(seqs,shared)]
+def residual(seqs,domains,q):
+    return [sum(s[i:i+len(q)]==q for i in starts) for s,starts in zip(seqs,domains)]
+def domains(shared,m):return [() if x is None else x.candidate_starts(m) for x in shared]
 def exact():
     strings=[s for n in range(5) for s in itertools.product(range(2),repeat=n)]
     qs=[s for n in range(1,4) for s in itertools.product(range(2),repeat=n)]
@@ -53,7 +54,7 @@ def exact():
     for ref in strings:
         seqs=[ref]+strings;regions,shared,groups,raw=build(seqs)
         for q in qs:
-            o=positions(ref,q);r=residual(seqs,shared,q);truth=[len(positions(s,q)) for s in seqs]
+            o=positions(ref,q);r=residual(seqs,domains(shared,len(q)),q);truth=[len(positions(s,q)) for s in seqs]
             for arm in ("baseline","quotient"):
                 if [x+y for x,y in zip(copied(regions,groups,len(q),o,arm),r)]!=truth:raise AssertionError("exhaustive")
                 checks+=len(seqs)
@@ -61,7 +62,8 @@ def exact():
 def main(c,group):
     rng=random.Random(20261204+group)
     docs=defaultdict(list)
-    for r in c.revisions:docs[r.document_id].append(tuple(r.tokens))
+    vocab={t:i for i,t in enumerate(sorted({t for r in c.revisions for t in r.tokens}))}
+    for r in c.revisions:docs[r.document_id].append(tuple(vocab[t] for t in r.tokens))
     data=[];stats=defaultdict(int);checks=exact()
     for doc,seqs in sorted(docs.items()):
         if not any(seqs):continue
@@ -75,25 +77,27 @@ def main(c,group):
                 if elig:
                     s=rng.choice(elig);i=rng.randrange(len(s)-m+1);q=s[i:i+m]
                     if q not in queries:queries.append(q)
-        q=("cdg_absent_token_9347",)
+        q=(-1,)
         if q not in queries:queries.append(q)
+        t=perf_counter_ns();residual_domains={m:domains(shared,m) for m in set(map(len,queries))};stats["common_domain_build_ns"]+=perf_counter_ns()-t
+        stats["common_domain_entries"]+=sum(len(x) for d in residual_domains.values() for x in d)
         for q in queries:
             o=positions(seqs[0],q);truth=[len(positions(s,q)) for s in seqs]
             stats["baseline_rank_calls"]+=2*sum(b-a>=len(q) for rs in regions for a,b in rs)
             stats["quotient_rank_calls"]+=2*sum(b-a>=len(q) for (a,b),_ in groups)
             stats["positive_revisions"]+=sum(x>0 for x in truth)
             stats["revision_query_pairs"]+=len(seqs)
-            data.append((doc,seqs,regions,shared,groups,q,truth))
+            data.append((doc,seqs,regions,residual_domains[len(q)],groups,q,truth))
     blocks=[]
     for rep in range(5):
         order=list(range(len(data)));rng.shuffle(order);rows=[]
         for j in order:
-            doc,seqs,regions,shared,groups,q,truth=data[j]
+            doc,seqs,regions,domain,groups,q,truth=data[j]
             arms=["baseline","quotient"];rng.shuffle(arms);row={"doc":hashlib.sha256(doc.encode()).hexdigest(),"job":j}
             for arm in arms:
                 t=perf_counter_ns();o=positions(seqs[0],q);t1=perf_counter_ns()
                 cp=copied(regions,groups,len(q),o,arm);t2=perf_counter_ns()
-                rr=residual(seqs,shared,q);got=[x+y for x,y in zip(cp,rr)];end=perf_counter_ns()
+                rr=residual(seqs,domain,q);got=[x+y for x,y in zip(cp,rr)];end=perf_counter_ns()
                 if got!=truth:raise AssertionError("real query")
                 checks+=len(seqs);row[arm]={"full_ns":end-t,"copied_ns":t2-t1}
             rows.append(row)
