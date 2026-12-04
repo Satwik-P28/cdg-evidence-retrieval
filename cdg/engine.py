@@ -256,8 +256,8 @@ class Engine:
         self._shared_postings_cache: dict[str, dict[int, tuple[int, ...]]] = {}
         self._local_span_cache: dict[str, tuple[tuple[int, int], ...]] = {}
         self._token_array_cache: dict[str, tuple[int, ...]] = {}
-        self._compact_token_cache: dict[str, tuple[int, ...]] = {}
-        self._compact_frequency_cache: dict[str, dict[int, int]] = {}
+        self._compact_token_cache: dict[tuple[str, str], tuple[int, ...]] = {}
+        self._compact_frequency_cache: dict[tuple[str, str], dict[int, int]] = {}
         self._endpoint_prepared_cache: dict[tuple[str, int], Any] = {}
         self._reference_frequency_cache: dict[str, dict[int, int]] = {}
         self._query_cache: dict[tuple, tuple[CountResult, int]] = {}
@@ -1223,11 +1223,26 @@ class Engine:
         self._token_array_cache[digest] = value
         return value
 
+    def _compact_cache_key(self, record: Mapping[str, Any]) -> tuple[str, str]:
+        """An alignment blob identifies the delta, not the reference tokens.
+
+        Two documents can have identical alignments and local token IDs while
+        their copied tokens differ. Bind every reconstructed-token/frequency
+        cache entry to both the shared blob and its immutable reference frame.
+        """
+        document_id = record["document_id"]
+        reference_id = self._documents[document_id]["reference"]
+        reference = self._records[(document_id, reference_id)]
+        frame_digest = reference["frame_sha256"]
+        if frame_digest is None:
+            raise CorruptionError("compact reference lacks a positional frame")
+        return (record["shared_sha256"], frame_digest)
+
     def _compact_token_array(
         self, record: Mapping[str, Any], shared: SharedIndex, reference_ids: Sequence[int]
     ) -> tuple[int, ...]:
         """Materialise one revision's token ids for fast exact verification."""
-        digest = record["shared_sha256"]
+        digest = self._compact_cache_key(record)
         cached = self._compact_token_cache.get(digest)
         if cached is not None:
             return cached
@@ -1248,7 +1263,7 @@ class Engine:
         return value
 
     def _compact_frequency(self, record, shared, reference_ids, token_id: int) -> int | None:
-        digest = record["shared_sha256"]
+        digest = self._compact_cache_key(record)
         frequencies = self._compact_frequency_cache.get(digest)
         if frequencies is None:
             self._compact_token_array(record, shared, reference_ids)
