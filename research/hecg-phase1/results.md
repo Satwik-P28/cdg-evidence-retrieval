@@ -11,7 +11,7 @@ machine-generated from `evidence/hecg/results.json`. This page is the reviewable
 | Item | Value |
 |---|---|
 | Reviewed tree | `research/hecg-phase2-20261204` (final head recorded in PR #128) |
-| Measurement code | `bf5a5ab`; merge of base `aa7e941` is later and does not regenerate the artifacts |
+| Measurement code | `bf5a5ab`; later commits only change report labels, evidence wording and base merges, not the measured numerical artifacts |
 | Command | `.venv/bin/python benchmarks/integrated/hecg/run_suite.py --output evidence/hecg` |
 | Wall time | 877.6 s |
 | Host | Linux x86_64, Python 3.12.3, zstandard 0.25.0, tiktoken 0.14.0 |
@@ -111,20 +111,24 @@ source-cluster bootstraps over mean recall and complete recall separately.
 | MuSiQue | 36 | 0.387 | 0.296 | [−0.157, −0.032] | 0.111 | 0.083 | [−0.083, 0.000] |
 | SciFact | 58 (57 clusters) | 0.703 | 0.649 | [−0.120, −0.006] | 0.690 | 0.638 | [−0.121, 0.000] |
 
-| Family | B p50 ms | F p50 ms | F latency change | B read bytes | F read bytes | F span-verify bytes | F policy bytes | F fallback |
+| Family | B p50 ms | F p50 ms | F latency change | B total bytes (read+span) | F total bytes (read+span) | F span-verify bytes | F policy bytes | F fallback |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| HotpotQA | 5.24 | 7.27 | −38.7% | 3,875 | 2,725 | 307 | 2,695 | 0.77 |
-| MuSiQue | 8.58 | 11.32 | −32.0% | 3,894 | 2,736 | 132 | 2,690 | 0.75 |
-| SciFact | 19.21 | 24.39 | −27.0% | 7,964 | 5,819 | 419 | 5,885 | 0.88 |
+| HotpotQA | 5.24 | 7.27 | −38.7% | 4,378 | 3,031 | 307 | 2,695 | 0.77 |
+| MuSiQue | 8.58 | 11.32 | −32.0% | 4,199 | 2,868 | 132 | 2,690 | 0.75 |
+| SciFact | 19.21 | 24.39 | −27.0% | 8,592 | 6,238 | 419 | 5,885 | 0.88 |
 
-F charges the shared flat BM25 search because its fallback uses that pool. Its physical read
-is **smaller** than B (2.7–5.8 KB vs 3.9–8.0 KB), but it is 27.0–38.7% slower because
-routing, policy selection and fallback search dominate; its cold resident dictionaries are
-50–80 KB and are charged to store size, not to every query. The policy budget is respected:
-median policy bytes are 2.7/2.7/5.9 KB and maxima 3.4/3.0/6.7 KB against budgets
-14.9/12.5/42.8 KB; `queries_over_budget` is 0 and `max_selected` is 10 in every family. The
-maximum policy bytes are below budget, but the maximum physical evidence read with span
-verification is 3.9/3.5/9.0 KB, so the two are not interchangeable.
+F charges the shared flat BM25 search because its fallback uses that pool. Its **total**
+evidence bytes are smaller than B (2.9–6.2 KB vs 4.2–8.6 KB), but that total includes the
+evaluation-only span re-read; this artifact does not contain per-query rows, so it cannot
+backfill an exact median read excluding span. The current code records `median_read_bytes`
+for future runs, and the policy charge already separates the deduplicated warm union. F is
+27.0–38.7% slower because routing, policy selection and fallback search dominate; its cold
+resident dictionaries are 50–80 KB and are charged to store size, not to every query. The
+policy budget is respected: median policy bytes are 2.7/2.7/5.9 KB and maxima
+3.4/3.0/6.7 KB against budgets 14.9/12.5/42.8 KB; `queries_over_budget` is 0 and
+`max_selected` is 10 in every family. The maximum total evidence read with span verification
+is 3.9/3.5/9.0 KB, so policy bytes, physical reads and span verification are not
+interchangeable.
 
 Routing diagnostics show where the loss is:
 
