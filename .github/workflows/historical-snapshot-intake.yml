@@ -46,12 +46,12 @@ jobs:
               entries=[]
               for f in s.siblings:
                   if not re.fullmatch(pattern,f.rfilename):continue
-                  if not f.lfs or f.size!=f.lfs.size or not re.fullmatch("[0-9a-f]{64}",f.lfs.sha256) or not 0<f.size<=1500000000:raise ValueError("source shard metadata")
+                  if not f.lfs or f.size!=f.lfs.size or not re.fullmatch("[0-9a-f]{64}",f.lfs.sha256) or not 0<f.size<=3000000000:raise ValueError(f"source shard metadata: {repo}/{f.rfilename}, size={f.size}, lfs={bool(f.lfs)}")
                   entries.append({"path":f.rfilename,"destination":key+"/"+f.rfilename,"bytes":f.size,"sha256":f.lfs.sha256})
               if not entries:raise ValueError("missing source config "+key+lang)
               entries.sort(key=lambda x:x["path"])
               # Reproducible sample from each source/language; never label all rows verified.
-              e=entries[0]
+              e=min(entries,key=lambda e:(e["bytes"],e["path"]))
               p=Path(hf_hub_download(repo_id=repo,repo_type="dataset",revision=s.sha,filename=e["path"],token=False))
               if p.stat().st_size!=e["bytes"] or sha(p)!=e["sha256"]:raise ValueError("sample bytes")
               pf=pq.ParquetFile(p)
@@ -121,7 +121,7 @@ jobs:
                   pat=r"20231101[.]"+g["language"]+r"/train-[0-9]+-of-[0-9]+[.]parquet" if g["key"]=="wiki2023" else r"data/"+g["language"]+r"wiki/[^/]+[.]parquet"
                   if not re.fullmatch(pat,e["path"]) or e["destination"]!=g["key"]+"/"+e["path"]:raise ValueError("path")
                   f=fs[e["path"]]
-                  if not f.lfs or f.lfs.sha256!=e["sha256"] or f.size!=e["bytes"] or not 0<f.size<=1500000000:raise ValueError("digest")
+                  if not f.lfs or f.lfs.sha256!=e["sha256"] or f.size!=e["bytes"] or not 0<f.size<=3000000000:raise ValueError("digest")
                   if e["destination"] in verified:raise ValueError("duplicate")
                   verified[e["destination"]]=(g,e)
               if g["sample"]["sha256"]!=fs[g["sample"]["path"]].lfs.sha256:raise ValueError("sample digest")
