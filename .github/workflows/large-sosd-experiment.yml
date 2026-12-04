@@ -1,0 +1,88 @@
+name: CDG full-size exact sorted lookup development
+on:
+  push:
+    branches: [research/parallel-dataset-acquisition-20261203]
+    paths:
+      - 'experiments/large-sosd/**'
+      - '.github/workflows/large-sosd-experiment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-large-sosd-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lookup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - corpus: wiki
+            url: https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/JGVF9A/SVN8PI
+            md5: 4f1402b1c476d67f77d2da4955432f7d
+            sha256: 097f218d6fc55d93ac3b5bdafc6f35bb34f027972334e929faea3da8198ea34d
+            width: 64
+            bytes: 1600000008
+          - corpus: books
+            url: https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/JGVF9A/5YTV8K
+            md5: 9f3e578671e5c0348cdddc9c68946770
+            sha256: 6e690b658db793ca77c1285c42ad681583374f1d11eb7a408e30e16ca0e450da
+            width: 32
+            bytes: 800000008
+          - corpus: fb
+            url: https://dataverse.harvard.edu/api/access/datafile/:persistentId?persistentId=doi:10.7910/DVN/JGVF9A/EATHF7
+            md5: 3b0f820caa0d62150e87ce94ec989978
+            sha256: ''
+            width: 64
+            bytes: 1600000008
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile and execute bounded correctness fixture
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          g++ --version > evidence/compiler.txt
+          lscpu > evidence/cpu.txt
+          g++ -std=c++17 -O3 -Wall -Wextra experiments/large-sosd/exact_lookup.cpp -o /tmp/lookup
+          python3 - <<'PY'
+          import struct
+          a=[0]*5000+[1]*3000+[7]*9000+[2**64-1]*100
+          with open('/tmp/sosd-fixture','wb') as f:
+              f.write(struct.pack('<Q',len(a)))
+              f.write(struct.pack('<'+'Q'*len(a),*a))
+          PY
+          /tmp/lookup /tmp/sosd-fixture 64 20261204 > evidence/fixture.json
+      - name: Download, verify and benchmark full SOSD array
+        env:
+          URL: ${{ matrix.url }}
+          EXPECTED_MD5: ${{ matrix.md5 }}
+          EXPECTED_SHA: ${{ matrix.sha256 }}
+          WIDTH: ${{ matrix.width }}
+          BYTES: ${{ matrix.bytes }}
+        run: |
+          set -euo pipefail
+          df -h > evidence/disk.txt
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --retry-max-time 600 --max-time 600 --connect-timeout 25 --max-filesize 2000000000 --silent --show-error "$URL" -o /tmp/sosd.zst
+          sha256sum /tmp/sosd.zst > evidence/compressed.sha256
+          # Limit decompressed output, even for malformed streams.
+          zstd -q -dc /tmp/sosd.zst | head -c "$((BYTES+1))" > /tmp/sosd.bin
+          test "$(stat -c%s /tmp/sosd.bin)" = "$BYTES"
+          echo "$EXPECTED_MD5  /tmp/sosd.bin" | md5sum -c -
+          if [ -n "$EXPECTED_SHA" ]; then echo "$EXPECTED_SHA  /tmp/sosd.bin" | sha256sum -c -; fi
+          sha256sum /tmp/sosd.bin > evidence/expanded.sha256
+          /usr/bin/time -v -o evidence/resources.txt /tmp/lookup /tmp/sosd.bin "$WIDTH" 20261204 > evidence/results.json
+          python3 -m json.tool evidence/results.json
+          rm /tmp/sosd.bin /tmp/sosd.zst
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: full-sosd-${{ matrix.corpus }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14
