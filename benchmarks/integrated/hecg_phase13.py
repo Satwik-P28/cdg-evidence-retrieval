@@ -56,11 +56,10 @@ def fixed(n,nodes,kind):
 def hit_counts(req,n):
     h=collections.Counter()
     for blocks in req:
-        for k in {i for i in blocks}:h[k,k+1]+=1
+        touched={(i,i+1) for i in blocks}
         for size in (8,32):
-            for a in {i//size*size for i in blocks}:
-                v=(a,min(a+size,n))
-                if size==8 or v[1]-v[0]>8:h[v]+=1
+            touched.update((a,min(a+size,n)) for a in {i//size*size for i in blocks})
+        h.update(touched)
     return h
 def pack_archive(path,lock,prov,cut,nodes):
     directory=[];payload=[];offset=0
@@ -121,6 +120,7 @@ def exhaustive(v,nodes,h,H):
         for parts in itertools.product(*(exhaustive(c,nodes,h,H) for c in cs)):out.append([item for part in parts for item in part])
     return out
 def smoke():
+    require(hit_counts([{32},{32,31}],33)[32,33]==2,"partial tail double counting")
     raws=[bytes([i])*128 for i in range(8)];nodes=candidates(raws);v=(0,8)
     for H in (1,16,64):
         h=hit_counts([{0,1},{2,4,6}],len(raws))
