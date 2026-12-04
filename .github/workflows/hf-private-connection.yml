@@ -57,7 +57,22 @@ jobs:
               if identity.get("name", "").casefold() != "satwik-p28":
                   raise ValueError("token owner mismatch")
               stage = "private_repository"
-              info = json.loads(request("/api/datasets/" + repo))
+              try:
+                  info = json.loads(request("/api/datasets/" + repo))
+              except HTTPError as missing:
+                  if missing.code != 404:
+                      raise
+                  stage = "create_private_repository"
+                  try:
+                      request("/api/repos/create", json.dumps({
+                          "name": "cdg-temporal-corpus", "type": "dataset", "private": True
+                      }).encode())
+                      receipt["created_private_repository"] = True
+                  except HTTPError as conflict:
+                      if conflict.code != 409:
+                          raise
+                  stage = "verify_private_repository"
+                  info = json.loads(request("/api/datasets/" + repo))
               if info.get("private") is not True or info.get("id", "").casefold() != repo.casefold():
                   raise ValueError("private destination verification failed")
               stage = "upload"
