@@ -1,0 +1,44 @@
+name: CDG HECG single-depth reference compression
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-phase10.yml', 'benchmarks/integrated/hecg_phase10.py', 'research/hecg-phase10/**']
+permissions:
+  contents: read
+concurrency:
+  group: hecg-phase10-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned dependencies
+        run: |
+          python3 -m venv /tmp/hecg10
+          /tmp/hecg10/bin/pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==19.0.1 zstandard==0.25.0
+      - name: Compare lossless source stores on fixed lexical requests
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg10
+          /tmp/hecg10/bin/pip freeze > evidence/hecg10/dependencies.txt
+          lscpu > evidence/hecg10/cpu.txt
+          /tmp/hecg10/bin/python benchmarks/integrated/hecg_phase10.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg10/commit.txt
+          cp research/hecg-phase10/protocol.md evidence/hecg10/PROTOCOL.md
+          (cd evidence/hecg10 && sha256sum results.json dependencies.txt cpu.txt commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase10-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg10/
+          retention-days: 14
+          if-no-files-found: error
