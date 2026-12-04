@@ -130,6 +130,45 @@ class CompactSharedTests(unittest.TestCase):
         compact.close()
         positional.close()
 
+    def test_shared_delta_cache_binds_reference_frame(self):
+        # Seed 20261205 hosted witness: identical deltas can refer to
+        # different documents. A shared blob alone does not identify tokens.
+        history = (
+            ("doc0", "r0", "c a b d c"),
+            ("doc0", "r1", "c a b d d"),
+            ("doc1", "r0", "b c c c b"),
+            ("doc1", "r1", "b c c c d"),
+        )
+        for name, rows in (("forward", history), ("reverse", history[2:] + history[:2])):
+            root = self.root / name
+            with Engine(root, write=True, shared_index=True, compact_shared=True) as e:
+                for d, r, source in rows:
+                    e.add_revision(d, r, source.encode("utf-8"))
+                e.commit_generation()
+                first = e._records[("doc0", "r1")]
+                second = e._records[("doc1", "r1")]
+                self.assertIsNone(first["frame_sha256"])
+                self.assertIsNone(second["frame_sha256"])
+                self.assertEqual(first["shared_sha256"], second["shared_sha256"])
+                self.assertNotEqual(e._compact_cache_key(first), e._compact_cache_key(second))
+            for order in (("a","b c","c a","d","a b"),("d","c a","b c","a b","a")):
+                with Engine(root, write=False) as e:
+                    for q in order:
+                        phrase = tokenizer.tokenize_phrase(q)
+                        for scope in (Scope.active(), Scope.all_history()):
+                            expected = {}
+                            for d,r,source in rows:
+                                if scope.kind == "active" and r != "r1":
+                                    continue
+                                n = oracle.count_occurrences(tokenizer.token_texts(source.encode()), phrase)
+                                if n:
+                                    expected[(d,r)] = n
+                            got = e.count_phrase(q, scope)
+                            self.assertEqual({(x.document_id,x.revision_id):x.count for x in got.entries}, expected)
+                            self.assertEqual(got.total_count, sum(expected.values()))
+                            matches = e.find_matches(q, scope)
+                            self.assertEqual({(x.document_id,x.revision_id):x.count for x in matches}, expected)
+
     def test_unicode_offsets_are_exact(self):
         source = "Préface αβγ Straße İstanbul".encode("utf-8")
         engine = Engine(self.root / "unicode", write=True, shared_index=True, compact_shared=True)
