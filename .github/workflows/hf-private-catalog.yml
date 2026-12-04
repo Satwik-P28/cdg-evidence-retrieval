@@ -34,7 +34,8 @@ jobs:
     timeout-minutes: 6
     steps:
       - name: Install pinned client before credentials
-        run: python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
