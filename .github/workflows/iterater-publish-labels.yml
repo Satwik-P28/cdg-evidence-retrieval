@@ -1,0 +1,116 @@
+name: CDG publish verified IteraTeR measurements
+on:
+  push:
+    branches: [research/iterater-full-revision-20261204]
+    paths: ['.github/workflows/iterater-publish-labels.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: cdg-hf-development-ingestion
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/research/iterater-full-revision-20261204'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: iterater-measured-pair-costs
+          run-id: 47278377857
+          github-token: ${{ github.token }}
+          path: staged
+      - name: Validate exact measured payload and publish only to private ML repository
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import base64,gzip,hashlib,json,os,re
+          from pathlib import Path
+          from urllib.request import Request,build_opener,HTTPRedirectHandler
+          from urllib.error import HTTPError
+          from urllib.parse import urlsplit
+          p=Path("staged")
+          def sha(b):return hashlib.sha256(b).hexdigest()
+          def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":")).encode()
+          def load(n,cap):
+              f=p/n
+              if f.is_symlink() or not f.is_file() or f.stat().st_size>cap:raise ValueError("file")
+              return f.read_bytes()
+          commit=load("commit.txt",100).strip().decode()
+          if commit!="1355b19a22c0f7fdbdc4e76ea98babe6e70c6ba2":raise ValueError("execution commit")
+          labels=load("pair-costs.jsonl",20000000)
+          if sha(labels)!="5289c2d8c26c63b756812400e6817402678f7be9fabe54d832d5cb3533c3ff56":raise ValueError("pinned labels hash")
+          s=json.loads(load("summary.json",100000))
+          if s["labels_sha256"]!=sha(labels) or s["source_sha256"]!="d2747e6c5c9cbdc0e577925c18c9763c18ec12fbf2ad2391260d916df4817b35":raise ValueError("source identity")
+          if s["valid_pairs"]!=29793 or s["mismatches"]!=0 or s["oracle_checks"]!=178758:raise ValueError("counts")
+          rows=labels.splitlines()
+          if len(rows)!=29793:raise ValueError("row count")
+          seen=set()
+          for l in rows:
+              x=json.loads(l)
+              if set(x)!={"schema","split","source_row","document_group","revision_depth","before_sha256","after_sha256","before_bytes","after_bytes","snapshot_bytes","delta_bytes","timings_ns","oracle_equal"}:raise ValueError("row schema")
+              if x["schema"]!="cdg-iterater-pair-cost-v1" or x["split"]!="development" or x["oracle_equal"] is not True:raise ValueError("row policy")
+              for k in ("document_group","before_sha256","after_sha256"):
+                  if not re.fullmatch("[0-9a-f]{64}",x[k]):raise ValueError("hash")
+              if not re.fullmatch("[0-9]{1,3}",x["revision_depth"]):raise ValueError("depth")
+              if type(x["source_row"]) is not int or not 0<=x["source_row"]<29848:raise ValueError("source row")
+              key=(x["before_sha256"],x["after_sha256"])
+              if key in seen:raise ValueError("duplicate")
+              seen.add(key)
+              for k in ("before_bytes","after_bytes","snapshot_bytes","delta_bytes"):
+                  if type(x[k]) is not int or not 0<x[k]<=2000000:raise ValueError("byte bounds")
+              if set(x["timings_ns"])!={"snapshot_build_ns","delta_build_ns","snapshot_decode_ns","delta_decode_ns"}:raise ValueError("timing fields")
+              for v in x["timings_ns"].values():
+                  if len(v)!=3 or not all(type(n)is int and 0<n<=10000000000 for n in v):raise ValueError("timing values")
+          compressed=gzip.compress(labels,compresslevel=6,mtime=0)
+          if len(compressed)>8000000 or gzip.decompress(compressed)!=labels:raise ValueError("compressed cap")
+          token=os.environ["HF_TOKEN"]
+          if not token.startswith("hf_"):raise ValueError("secret")
+          class SameOrigin(HTTPRedirectHandler):
+              def redirect_request(self,req,fp,code,msg,headers,newurl):
+                  u=urlsplit(newurl)
+                  if u.scheme!="https" or u.netloc!="huggingface.co":raise ValueError("redirect")
+                  return super().redirect_request(req,fp,code,msg,headers,newurl)
+          op=build_opener(SameOrigin())
+          def request(path,data=None,ctype="application/json",cap=10000000):
+              q=Request("https://huggingface.co"+path,data=data,headers={"Authorization":"Bearer "+token,"Content-Type":ctype,"User-Agent":"CDG-verified-measurements"})
+              with op.open(q,timeout=90) as f:b=f.read(cap+1)
+              if len(b)>cap:raise ValueError("response cap")
+              return b
+          repo="Satwik-P28/cdg-ml-training"
+          if json.loads(request("/api/whoami-v2")).get("name","").casefold()!="satwik-p28":raise ValueError("owner")
+          info=json.loads(request("/api/datasets/"+repo))
+          if info.get("private") is not True or info.get("id","").casefold()!=repo.casefold():raise ValueError("privacy")
+          root="iterater/"+sha(labels)
+          path=root+"/pair-costs.jsonl.gz"
+          summary_path=root+"/manifest.json"
+          manifest=canon({"schema":"cdg-iterater-pair-cost-v1","source":s,"source_run":47278377857,"artifact_id":15813917997,"code_commit":commit,"compressed_sha256":sha(compressed),"compressed_bytes":len(compressed),"license":"CC-BY-4.0 original measurement data; no raw source text"})+b"\n"
+          def raw(ref,path):return request("/datasets/"+repo+"/raw/"+ref+"/"+path)
+          try:old=raw(info["sha"],path)
+          except HTTPError as e:
+              if e.code!=404:raise
+              lines=[{"key":"header","value":{"summary":"Verified IteraTeR measured compression costs","description":"No raw source text; pinned development split"}}]
+              for name,b in ((path,compressed),(summary_path,manifest)):
+                  lines.append({"key":"file","value":{"path":name,"encoding":"base64","content":base64.b64encode(b).decode()}})
+              ref=json.loads(request("/api/datasets/"+repo+"/commit/main",b"\n".join(canon(x) for x in lines)+b"\n","application/x-ndjson"))["commitOid"]
+              new=True
+          else:
+              if old!=compressed or raw(info["sha"],summary_path)!=manifest:raise ValueError("existing shard differs")
+              ref=info["sha"];new=False
+          if not re.fullmatch("[0-9a-f]{40}",ref) or raw(ref,path)!=compressed or raw(ref,summary_path)!=manifest:raise ValueError("readback")
+          receipt={"status":"PASSED","repo":repo,"revision":ref,"path":path,"bytes":len(compressed),"sha256":sha(compressed),"rows":len(rows),"new":new,"exact_readback":True}
+          Path("evidence/receipt.json").write_bytes(canon(receipt)+b"\n")
+          print(json.dumps(receipt,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: iterater-private-upload-receipt
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
