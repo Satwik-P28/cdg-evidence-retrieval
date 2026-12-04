@@ -89,14 +89,17 @@
         {
           "sha": "d6eb42eaa89b5f14efee07e7ed1a8f3ac26506c7",
           "committed_at": "2026-08-24T07:19:51Z"
-        },
-        {
-          "sha": "c237e6e79a48a43d850b52da906014cae0c32e14",
-          "committed_at": "2026-09-01T21:10:27Z"
         }
       ],
       "split": "new-family evaluation; no tuning after access",
-      "raw_retention": false
+      "raw_retention": false,
+      "excluded_unavailable": [
+        {
+          "sha": "c237e6e79a48a43d850b52da906014cae0c32e14",
+          "committed_at": "2026-09-01T21:10:27Z",
+          "reason": "Exact path/commit returned HTTP 404 from hosted acquisition and independent GitHub connector; not a retrievable file snapshot. Excluded based on availability, not benchmark performance."
+        }
+      ]
     }
   ],
   "seed": 20261204,
@@ -114,5 +117,6 @@
     "learned"
   ],
   "objective": "exact phrase locate on materialized revisions; model selection overhead included; compare every fixed control, no tuning on evaluation",
-  "license_policy": "source metadata only, no raw publication; evaluate license before redistribution"
+  "license_policy": "source metadata only, no raw publication; evaluate license before redistribution",
+  "evaluation_note": "First run trained and evaluated Django/Julia, LLVM blocked on unavailable final revision. Retry preserves model algorithm, parameters and query protocol; all previously evaluated data is exposed development evidence."
 }
