@@ -39,6 +39,7 @@ class BoundarySeekTests(unittest.TestCase):
                         got=tuple(shared._copied_boundary_starts(ps,k,m,method=method))
                         self.assertEqual(got,brute)
                     self.assertEqual(shared.match_starts(q,rr,ref,k,ps,local),expected)
+                    self.assertEqual(shared.match_starts(q,rr,ref,k,ps,local,revision_token_ids=tuple(rev)),expected)
                     self.assertEqual(shared.count_anchor(q,rr,ref,k,ps,local),len(expected))
                     self.assertEqual(shared.count_anchor(q,rr,ref,k,ps,local,revision_token_ids=rev),len(expected))
                     checks+=1
