@@ -1,0 +1,118 @@
+{
+  "schema": "cdg-boundary-learned-v1",
+  "training": "pandas/numpy/postgres pinned protocol at 54ef604154bf526cee0e5800e7ba5d0023a7f384; exposed development",
+  "evaluation": [
+    {
+      "repo": "django/django",
+      "path": "docs/topics/db/queries.txt",
+      "commits": [
+        {
+          "sha": "c17e494866024304da7f49a8ac3a43ac53bec93e",
+          "committed_at": "2026-05-20T20:17:41Z"
+        },
+        {
+          "sha": "ad289c1de4c39cc2b35748dc7a5ac84c7cbdf10a",
+          "committed_at": "2026-07-16T20:13:53Z"
+        },
+        {
+          "sha": "9ea5f4facca9931519109ae5d3646d3077da3e5f",
+          "committed_at": "2026-07-24T13:36:57Z"
+        },
+        {
+          "sha": "0d0e7f15038360c158b6d22c679b47b21557fa1f",
+          "committed_at": "2026-09-03T17:32:09Z"
+        },
+        {
+          "sha": "badbcf20e1a2894bf557d9cf0707367da4abfe41",
+          "committed_at": "2026-10-09T13:05:35Z"
+        },
+        {
+          "sha": "e9f88e37164c73b324afeab3db56f8a64b7ea34f",
+          "committed_at": "2026-10-09T13:05:35Z"
+        }
+      ],
+      "split": "new-family evaluation; no tuning after access",
+      "raw_retention": false
+    },
+    {
+      "repo": "JuliaLang/julia",
+      "path": "doc/src/manual/arrays.md",
+      "commits": [
+        {
+          "sha": "f159538e753924b08036300c23e93f00d19cd045",
+          "committed_at": "2026-01-10T12:45:34Z"
+        },
+        {
+          "sha": "5f333188ed5d0fb645b1d9fb74ee04e55693d57d",
+          "committed_at": "2026-04-24T17:07:36Z"
+        },
+        {
+          "sha": "4c3153fa6ce71abcd1ef822d69962ae763a2c30e",
+          "committed_at": "2026-06-16T14:53:03Z"
+        },
+        {
+          "sha": "b8cb55c6d60aa3b3c886cba22b844905175ee9f5",
+          "committed_at": "2026-08-13T03:04:05Z"
+        },
+        {
+          "sha": "286f9dc314a90d4e7f1a8afdd6753bd2fc75d269",
+          "committed_at": "2026-10-12T01:11:52Z"
+        },
+        {
+          "sha": "0a0fefdebe7af9b5ba90814efaf175e1385df45d",
+          "committed_at": "2026-10-14T12:23:32Z"
+        }
+      ],
+      "split": "new-family evaluation; no tuning after access",
+      "raw_retention": false
+    },
+    {
+      "repo": "llvm/llvm-project",
+      "path": "llvm/docs/CommandGuide/opt.rst",
+      "commits": [
+        {
+          "sha": "2fa87ab52476fcf5554c0e57a555dcc10b8730e1",
+          "committed_at": "2022-02-10T23:38:31Z"
+        },
+        {
+          "sha": "6da1a0908a975a55adb5eae293b37ae0a850b21d",
+          "committed_at": "2025-08-01T13:18:01Z"
+        },
+        {
+          "sha": "35ffe103498029542222cf4edb31faea8e1ffb1c",
+          "committed_at": "2025-11-13T14:03:28Z"
+        },
+        {
+          "sha": "ddb306ab57f384ef4c3623cc2f885fe5d4332890",
+          "committed_at": "2026-04-10T08:31:33Z"
+        },
+        {
+          "sha": "d6eb42eaa89b5f14efee07e7ed1a8f3ac26506c7",
+          "committed_at": "2026-08-24T07:19:51Z"
+        },
+        {
+          "sha": "c237e6e79a48a43d850b52da906014cae0c32e14",
+          "committed_at": "2026-09-01T21:10:27Z"
+        }
+      ],
+      "split": "new-family evaluation; no tuning after access",
+      "raw_retention": false
+    }
+  ],
+  "seed": 20261204,
+  "query_count": 48,
+  "blocks": 7,
+  "training_repeats": 5,
+  "ridge": 1,
+  "token_cap": 12000,
+  "arms": [
+    "positional",
+    "scan",
+    "seek",
+    "fused",
+    "fixed_dispatch",
+    "learned"
+  ],
+  "objective": "exact phrase locate on materialized revisions; model selection overhead included; compare every fixed control, no tuning on evaluation",
+  "license_policy": "source metadata only, no raw publication; evaluate license before redistribution"
+}
