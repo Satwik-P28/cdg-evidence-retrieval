@@ -18,21 +18,29 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Run durable negative controls
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 -m unittest discover -s tests -p test_strict_evidence_integrity.py -v 2>&1 | tee evidence/controls.log
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/strict-evidence-integrity-20261204'
         with:
           name: cache-reuse-training
           run-id: 47308243541
           github-token: ${{ github.token }}
           path: original
-      - name: Run negative controls and audit complete immutable evidence
+      - name: Audit current experimental artifact (one-off branch reproduction)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/research/strict-evidence-integrity-20261204'
         run: |
           set -euo pipefail
-          mkdir -p evidence
-          python3 -m unittest discover -s tests -p test_strict_evidence_integrity.py -v 2>&1 | tee evidence/controls.log
           python3 scripts/strict_evidence_integrity.py original --commit be50ef4832ffd431acd4193942034960df93c830 --require PROTOCOL.md --require results.json --require resources.txt | tee evidence/audit.json
           echo '5c7523ef2c8717809bdec783646506e529f92bacc28d2484c99bdae7ef92f4ce  original/results.json' | sha256sum -c -
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
           git rev-parse HEAD > evidence/commit.txt
-          (cd evidence && sha256sum *.json *.txt *.log > SHA256SUMS)
+          (cd evidence && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
