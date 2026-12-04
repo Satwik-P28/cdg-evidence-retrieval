@@ -1,0 +1,45 @@
+name: CDG cache admission feasible bound follow-up
+on:
+  push:
+    branches: [research/cache-admission-feasible-20261204]
+    paths: ['.github/workflows/cache-admission-feasible.yml','benchmarks/integrated/cache_admission_feasible.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [0,3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: weighted-cache-bound-${{ matrix.group }}
+          run-id: 47304329237
+          github-token: ${{ github.token }}
+          path: original
+      - name: Check original evidence and compare deterministic admission and feasible interval bounds
+        run: |
+          set -euo pipefail
+          test "$(cat original/commit.txt)" = 28563d430c98603a19f223db8c89f2381e80fa73
+          (cd original && sha256sum -c SHA256SUMS)
+          cmp original/PROTOCOL.md experiments/weighted-cache-bound/PROTOCOL.md
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          cp experiments/cache-admission-feasible/PROTOCOL.md evidence/PROTOCOL.md
+          python3 benchmarks/integrated/cache_admission_feasible.py --input original/results.json --out evidence/results.json
+          (cd evidence && sha256sum * > /tmp/admission-sums && mv /tmp/admission-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cache-admission-feasible-${{ matrix.group }}
+          path: evidence/
+          retention-days: 14
+          if-no-files-found: error
