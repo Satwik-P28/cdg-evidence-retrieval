@@ -1,0 +1,96 @@
+name: CDG private corpus server-side copy
+on:
+  push:
+    branches: [research/bulk-backfill-20261204]
+    paths: ['.github/workflows/private-corpus-server-copy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-private-corpus-backfill
+  cancel-in-progress: false
+jobs:
+  copy:
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/research/bulk-backfill-20261204')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install pinned client without credentials
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==1.27.0
+      - name: Copy approved immutable Parquet files server-side and verify inventory
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence
+          python3 - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          from huggingface_hub import HfApi,CommitOperationCopy,hf_hub_download
+          src="wikimedia/structured-wikipedia"
+          pin="417c267bb457fa645c22eb3b5c77764963194c70"
+          dst="Satwik-P28/cdg-compression-corpus"
+          token=os.environ["HF_TOKEN"]
+          api=HfApi(endpoint="https://huggingface.co")
+          def canon(x):return json.dumps(x,sort_keys=True,separators=(",",":")).encode()+b"\n"
+          if not token.startswith("hf_") or api.whoami(token=token)["name"].casefold()!="satwik-p28":raise ValueError("identity")
+          s=api.dataset_info(src,revision=pin,files_metadata=True,token=False)
+          if s.private or s.gated or s.sha!=pin or s.card_data.license!="cc-by-sa-4.0":raise ValueError("source")
+          catalog={}
+          for f in sorted(s.siblings,key=lambda x:x.rfilename):
+              if not re.fullmatch(r"(enwiki|frwiki)/data/(enwiki|frwiki)_namespace_0_[0-9]+[.]parquet",f.rfilename):continue
+              if not f.lfs or f.lfs.size!=f.size or not re.fullmatch("[0-9a-f]{64}",f.lfs.sha256) or not 0<f.size<=1000000000:raise ValueError("source metadata")
+              catalog[f.rfilename]={"path":f.rfilename,"bytes":f.size,"sha256":f.lfs.sha256}
+          target=sum(e["bytes"] for e in catalog.values())
+          if len(catalog)!=112 or target!=47698719465 or target>50000000000:raise ValueError("catalog")
+          def inventory():
+              i=api.dataset_info(dst,files_metadata=True,token=token)
+              if not i.private or i.id.casefold()!=dst.casefold() or i.card_data.license!="cc-by-sa-4.0":raise ValueError("destination identity/license")
+              files={f.rfilename:f for f in i.siblings}
+              required={"README.md","UPSTREAM_README.md","source-catalog.json"}
+              if not required<=set(files):raise ValueError("missing attribution")
+              present={}
+              for name,f in files.items():
+                  if name in required|{".gitattributes"}:continue
+                  if name not in catalog or not f.lfs or f.size!=catalog[name]["bytes"] or f.lfs.sha256!=catalog[name]["sha256"]:raise ValueError("unexpected destination file")
+                  present[name]=catalog[name]
+              return i,present
+          i,existing=inventory()
+          # Download only the small attribution catalog, never any large source files.
+          p=Path(hf_hub_download(repo_id=dst,repo_type="dataset",revision=i.sha,filename="source-catalog.json",token=token))
+          if p.stat().st_size>1000000:raise ValueError("catalog cap")
+          m=json.loads(p.read_bytes())
+          if m!={"repo":src,"revision":pin,"license":"cc-by-sa-4.0","files":list(catalog.values())}:raise ValueError("stored catalog")
+          previous=sum(x["bytes"] for x in existing.values())
+          commits=[]
+          def record(i,present):
+              total=sum(x["bytes"] for x in present.values())
+              result={"status":"COMPLETE" if len(present)==len(catalog) else "PARTIAL","source":src,"source_revision":pin,"destination":dst,"destination_revision":i.sha,
+                      "previous_bytes":previous,"new_bytes":total-previous,"total_bytes":total,"verified_shards":len(present),"target_shards":len(catalog),
+                      "target_bytes":target,"commits":commits,"verification":"pinned source and destination LFS SHA256/size metadata match; no full byte readback of newly server-copied files",
+                      "inventory_sha256":hashlib.sha256(canon(list(present.values()))).hexdigest()}
+              Path("evidence/receipt.json").write_bytes(canon(result));print(json.dumps(result,sort_keys=True))
+          record(i,existing)
+          missing=[name for name in catalog if name not in existing]
+          for offset in range(0,len(missing),24):
+              names=missing[offset:offset+24]
+              ops=[CommitOperationCopy(src_path_in_repo=name,path_in_repo=name,src_revision=pin,src_repo_id=src,src_repo_type="dataset") for name in names]
+              commit=api.create_commit(repo_id=dst,repo_type="dataset",revision="main",parent_commit=i.sha,token=token,
+                  commit_message="Copy pinned licensed Wikimedia article shards by hash",operations=ops)
+              i,present=inventory()
+              if i.sha!=commit.oid or not set(names)<=set(present):raise ValueError("copy verification")
+              commits.append({"revision":i.sha,"shards":len(names)})
+              record(i,present)
+          i,present=inventory()
+          if len(present)!=len(catalog) or sum(x["bytes"] for x in present.values())!=target:raise ValueError("incomplete corpus")
+          record(i,present)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: private-corpus-server-copy-receipt
+          path: evidence/receipt.json
+          retention-days: 14
+          if-no-files-found: error
