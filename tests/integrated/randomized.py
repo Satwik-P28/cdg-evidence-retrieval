@@ -45,7 +45,10 @@ for entry in (str(ROOT), str(HERE)):
 
 from cdg import Engine, Scope, tokenizer  # noqa: E402
 from cdg.kernels import KERNELS, EndpointRow, reference_count  # noqa: E402
+from cdg.compressed_store import _zstd  # noqa: E402
 from cdg.temporal import build_shared  # noqa: E402
+
+HAS_ZSTD = _zstd is not None
 import cdg.oracle as oracle  # noqa: E402
 
 from support import edit_sequence, tokens_source, write_witness  # noqa: E402
@@ -477,8 +480,14 @@ def run(
     positional_target = int(engine_target * 0.45)
     shared_target = int(engine_target * 0.30)
     compact_target = int(engine_target * 0.15)
-    compressed_target = max(100, int(engine_target * 0.05))
-    adaptive_target = engine_target - positional_target - shared_target - compact_target - compressed_target
+    compressed_target = max(100, int(engine_target * 0.05)) if HAS_ZSTD else 0
+    adaptive_target = (
+        engine_target
+        - positional_target
+        - shared_target
+        - compact_target
+        - compressed_target
+    )
     positional_checked, positional_mismatches, positional_witnesses = engine_comparisons(
         rng, positional_target, "positional", seed, out_dir
     )
@@ -488,9 +497,12 @@ def run(
     compact_checked, compact_mismatches, compact_witnesses = engine_comparisons(
         rng, compact_target, "compact", seed, out_dir
     )
-    compressed_checked, compressed_mismatches, compressed_witnesses = engine_comparisons(
-        rng, compressed_target, "compressed", seed, out_dir
-    )
+    if compressed_target:
+        compressed_checked, compressed_mismatches, compressed_witnesses = engine_comparisons(
+            rng, compressed_target, "compressed", seed, out_dir
+        )
+    else:
+        compressed_checked, compressed_mismatches, compressed_witnesses = 0, [], []
     adaptive_checked, adaptive_mismatches, adaptive_witnesses = engine_comparisons(
         rng, adaptive_target, "adaptive", seed, out_dir
     )

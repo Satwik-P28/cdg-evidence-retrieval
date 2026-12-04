@@ -198,7 +198,7 @@ peak-RSS costs are not in the objective because they were not measured per repre
 ## 6. Verification actually executed
 
 - `157 tests, OK` under Python 3.12 with zstandard 0.25.0 and the native FTS5 extension.  The
-  system interpreter without those optional builds reports `OK (skipped=2)`; no test fails there.
+  system interpreter without those optional builds reports `OK (skipped=16)`; no test fails there.
 - 100,000 randomized differential comparisons: 35,000 kernels, 45,000 temporal, 9,000 positional
   engines, 6,000 additive shared, 3,000 compact, 1,000 CDC-compressed-source, 1,000 adaptive;
   **0 mismatches**, all negative controls detected, 10.9 s.  Report `randomized-100k.json`.
