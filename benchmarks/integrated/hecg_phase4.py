@@ -19,22 +19,22 @@ def require(ok,msg):
 def dp(groups, budget):
     # Each option: token count, integer objective, tuple of evidence keys.
     # Exactly one option per group, including empty.
-    states={0:(0,())}
+    states={0:(0,(),())}
     for group in groups:
         new={}
-        for used,(score,keys) in states.items():
-            for n,v,k in group:
+        for used,(score,choices,keys) in states.items():
+            for option,(n,v,k) in enumerate(group):
                 require(n>=0,"negative token cost")
                 t=used+n
                 if t>budget:
                     continue
-                candidate=(score+v,keys+k)
+                candidate=(score+v,choices+(option,),keys+k)
                 old=new.get(t)
                 if old is None or candidate[0]>old[0] or (candidate[0]==old[0] and candidate[1]<old[1]):
                     new[t]=candidate
         require(bool(new),"no feasible option")
         states=new
-    t,(v,keys)=min(states.items(),key=lambda item:(-item[1][0],item[0],item[1][1]))
+    t,(v,_,keys)=min(states.items(),key=lambda item:(-item[1][0],item[0],item[1][1]))
     return t,v,keys
 
 def smoke():
@@ -43,11 +43,13 @@ def smoke():
         [(0,0,()),(3,8,("e",))]]
     for budget in range(11):
         choices=[]
-        for opts in itertools.product(*gs):
+        for inds in itertools.product(*(range(len(g)) for g in gs)):
+            opts=[g[i] for g,i in zip(gs,inds)]
             n=sum(o[0] for o in opts)
             if n<=budget:
-                choices.append((n,sum(o[1] for o in opts),sum((o[2] for o in opts),())))
-        require(dp(gs,budget)==min(choices,key=lambda x:(-x[1],x[0],x[2])),"DP parity")
+                choices.append((n,sum(o[1] for o in opts),inds,sum((o[2] for o in opts),())))
+        expected=min(choices,key=lambda x:(-x[1],x[0],x[2]))
+        require(dp(gs,budget)==(expected[0],expected[1],expected[3]),"DP parity")
     print("HECG granularity DP exhaustive controls passed")
 
 def contains(haystack,needle):
@@ -56,7 +58,7 @@ def contains(haystack,needle):
 def features(query,topdocs,docs):
     q=set(p.tokens(query))
     titles={i:p.tokens(docs[i][0]) for i in topdocs}
-    values={}; tokens={}; bydoc={}
+    values={}; lexical={}; tokens={}; bydoc={}
     for i in topdocs:
         ranked=[]
         for j,raw in enumerate(docs[i][1]):
@@ -64,10 +66,11 @@ def features(query,topdocs,docs):
             terms=p.tokens(raw.decode())
             tokens[key]=len(terms)
             bridges=sum(1 for d,t in titles.items() if d!=i and (len(t)>1 or (t and len(t[0])>=4)) and contains(terms,t))
-            values[key]=1+8*len(q&set(terms))+12*bridges
+            lexical[key]=1+8*len(q&set(terms))
+            values[key]=lexical[key]+12*bridges
             ranked.append(key)
         bydoc[i]=sorted(ranked,key=lambda k:(-values[k],k))
-    return values,tokens,bydoc
+    return values,lexical,tokens,bydoc
 
 def pack_greedy(order,tokens,budget):
     chosen=[]; used=0
@@ -105,10 +108,10 @@ def evaluate(records,limit):
     for qid,q,gold in queries:
         t0=time.perf_counter_ns()
         topdocs,_,_,_=p.rank(state,q,"zlib_flat",10)
-        values,tokens,bydoc=features(q,topdocs,docs)
+        values,lexical,tokens,bydoc=features(q,topdocs,docs)
         allkeys=tuple(k for ks in bydoc.values() for k in ks)
-        lex=sorted(allkeys,key=lambda k:(-values[k],k))
-        first=[ks[0] for ks in bydoc.values() if ks]
+        lex=sorted(allkeys,key=lambda k:(-lexical[k],k))
+        first=[min(ks,key=lambda k:(-lexical[k],k)) for ks in bydoc.values() if ks]
         seen=set(first)
         diverse=first+[k for k in lex if k not in seen]
         prep=time.perf_counter_ns()-t0
