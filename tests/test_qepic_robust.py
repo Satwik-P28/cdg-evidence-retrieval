@@ -173,5 +173,114 @@ class PartitionAmbiguityContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             partition_uncertainty({"a":True})
 
+
+
+class ScalablePartitionContracts(unittest.TestCase):
+    def test_scalable_matches_exhaustive_and_outer_bounds(self):
+        from cdg.hecg.epistemic import partition_uncertainty, scalable_partition_bounds
+        rng=random.Random(621209)
+        feasible=infeasible=0
+        for trial in range(1800):
+            ids=[str(i) for i in range(rng.randrange(1,9))]
+            votes={i:rng.choice((-1,1)) for i in ids}
+            required=[];possible=[];forbidden=[]
+            for edge in itertools.combinations(ids,2):
+                x=rng.random()
+                if x<0.08: required.append(edge)
+                elif x<0.55: possible.append(edge)
+                elif x<0.72: forbidden.append(edge)
+            kwargs=dict(must_link=required,possible_link=possible,cannot_link=forbidden,
+                        threshold=rng.randrange(1,4))
+            try:
+                reference=partition_uncertainty(votes,**kwargs)
+            except ValueError:
+                with self.assertRaises(ValueError):
+                    scalable_partition_bounds(votes,**kwargs)
+                with self.assertRaises(ValueError):
+                    scalable_partition_bounds(votes,exact_component_cap=0,**kwargs)
+                infeasible+=1
+                continue
+            got=scalable_partition_bounds(votes,**kwargs)
+            loose=scalable_partition_bounds(votes,exact_component_cap=2,**kwargs)
+            extrema=reference["extrema"]
+            self.assertTrue(got["exact"])
+            self.assertEqual(got["admissible_partitions"],reference["admissible_partitions"])
+            for key,old in (("lower_margin","minimum_margin"),("upper_margin","maximum_margin"),
+                            ("lower_fragility","minimum_fragility"),("upper_fragility","maximum_fragility")):
+                self.assertEqual(got[key],extrema[old]["value"])
+            self.assertLessEqual(loose["lower_margin"],got["lower_margin"])
+            self.assertGreaterEqual(loose["upper_margin"],got["upper_margin"])
+            self.assertLessEqual(loose["lower_fragility"],got["lower_fragility"])
+            self.assertGreaterEqual(loose["upper_fragility"],got["upper_fragility"])
+            # Independently verify attaining partitions as valid and score them.
+            allowed=set(map(frozenset,required+possible))
+            blocked=set(map(frozenset,forbidden))
+            for name,value in (("minimum_partition",got["lower_margin"]),
+                               ("maximum_partition",got["upper_margin"])):
+                part=got[name]
+                self.assertEqual(sorted(i for b in part for i in b),sorted(ids))
+                owner={i:j for j,b in enumerate(part) for i in b}
+                self.assertTrue(all(owner[a]==owner[b] for a,b in required))
+                self.assertTrue(all(owner[a]!=owner[b] for a,b in forbidden))
+                score=0
+                for block in part:
+                    self.assertFalse(any(set(e)<=set(block) for e in blocked))
+                    reached={block[0]}
+                    while True:
+                        expanded=reached|{b for a in reached for b in block
+                                          if frozenset((a,b)) in allowed}
+                        if reached==expanded: break
+                        reached=expanded
+                    self.assertEqual(reached,set(block))
+                    signs={votes[i] for i in block}
+                    score+=next(iter(signs)) if len(signs)==1 else 0
+                self.assertEqual(score,value)
+            feasible+=1
+        print("QEPIC_SCALABLE_DIFFERENTIAL",feasible,"INFEASIBLE",infeasible,flush=True)
+
+    def test_large_decomposition_and_contraction(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        import time
+        start=time.perf_counter_ns()
+        votes={f"{g}:{i}":1 for g in range(1000) for i in range(6)}
+        possible=[(f"{g}:{i}",f"{g}:{j}") for g in range(1000)
+                  for i,j in itertools.combinations(range(6),2)]
+        got=scalable_partition_bounds(votes,possible_link=possible)
+        self.assertTrue(got["exact"])
+        self.assertEqual(got["admissible_partitions"],203**1000)
+        self.assertEqual((got["lower_margin"],got["upper_margin"]),(1000,6000))
+        self.assertEqual(len(got["components"]),1000)
+        elapsed=time.perf_counter_ns()-start
+        print("QEPIC_SCALABLE_6000_REPORTS_NS",elapsed,flush=True)
+        votes={str(i):1 if i%2==0 else -1 for i in range(10000)}
+        required=[(str(i),str(i+1)) for i in range(0,10000,2)]
+        got=scalable_partition_bounds(votes,must_link=required)
+        self.assertTrue(got["exact"])
+        self.assertEqual(got["contracted_units"],5000)
+        self.assertEqual(got["admissible_partitions"],1)
+        self.assertEqual((got["lower_margin"],got["upper_margin"]),(0,0))
+
+    def test_dense_twelve_and_conservative_fallback(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        import time
+        votes={str(i):1 for i in range(12)}
+        edges=list(itertools.combinations(votes,2))
+        start=time.perf_counter_ns()
+        got=scalable_partition_bounds(votes,possible_link=edges)
+        self.assertTrue(got["exact"])
+        self.assertEqual(got["admissible_partitions"],4213597)
+        self.assertEqual((got["lower_margin"],got["upper_margin"]),(1,12))
+        print("QEPIC_SCALABLE_DENSE12_NS",time.perf_counter_ns()-start,
+              "STATES",got["components"][0]["states"],flush=True)
+        large={str(i):1 if i%2==0 else -1 for i in range(100)}
+        edges=[(str(i),str(i+1)) for i in range(99)]
+        outer=scalable_partition_bounds(large,possible_link=edges)
+        self.assertFalse(outer["exact"])
+        self.assertIsNone(outer["admissible_partitions"])
+        self.assertEqual((outer["lower_margin"],outer["upper_margin"]),(-50,50))
+        self.assertIsNone(outer["minimum_partition"])
+        with self.assertRaises(ValueError):
+            scalable_partition_bounds(large,must_link=edges,cannot_link=[("0","99")])
+
 if __name__=="__main__":
     unittest.main()
