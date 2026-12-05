@@ -615,6 +615,72 @@ def _small_dictionary_layouts(corpus, documents, document_tokens, independent_ar
     return layouts, templates
 
 
+def _fixed_workload_validation(layouts, templates, corpus, index, clusters):
+    """Evaluate identical top-10 sets; query selection is not affected by byte caps.
+
+    Fit queries are used for layout design only. Development results are reported
+    separately. This is exposed development, not prospective holdout evidence.
+    """
+    rows = {"fit": [], "dev": []}
+    for q in corpus.queries:
+        if q.split not in rows:
+            continue
+        selected = [doc for doc,_ in index.search(q.question, k=10)]
+        if len(selected) != len(set(selected)):
+            raise ValueError("duplicate fixed-query evidence")
+        costs = {}
+        for name, arm in layouts.items():
+            objects = {}
+            metadata = 0
+            for doc in selected:
+                t = templates[name][doc]
+                metadata += t["metadata_bytes"]
+                for kind, keys, sizes in (
+                    ("chunk", t["chunks"], t["chunk_sizes"]),
+                    ("dictionary", t["dictionaries"], t["dictionary_sizes"]),
+                ):
+                    for k,v in zip(keys, sizes, strict=True):
+                        key = (kind,k)
+                        if key in objects and objects[key] != v:
+                            raise ValueError("inconsistent fixed-workload dependency")
+                        objects[key] = v
+            cost = metadata + sum(objects.values())
+            observed = _read_arm(arm, selected)["evidence_bytes"]
+            if cost != observed:
+                raise ValueError("fixed-query cost parity failure")
+            costs[name] = {"logical_bytes": cost,
+                           "dictionary_activated": any(k[0]=="dictionary" for k in objects)}
+        rows[q.split].append({"qid": q.qid, "selected": selected, "costs": costs})
+    fit_ids = {r["qid"] for r in rows["fit"]}
+    dev_ids = {r["qid"] for r in rows["dev"]}
+    if not fit_ids or not dev_ids or fit_ids.intersection(dev_ids):
+        raise ValueError("invalid fixed-query fit/dev split")
+    summary = {"scope": "fixed top-10 BM25 sets; exact acquisition accounting; exposed development",
+               "splits": {}}
+    for split, data in rows.items():
+        split_summary = {"queries": len(data), "arms": {}}
+        for name, arm in layouts.items():
+            values = [r["costs"][name]["logical_bytes"] for r in data]
+            baseline = [r["costs"]["independent"]["logical_bytes"] for r in data]
+            item = {"mean_logical_bytes": statistics.mean(values),
+                    "median_logical_bytes": statistics.median(values),
+                    "total_logical_bytes": sum(values),
+                    "relative_total_cost": sum(values)/max(1,sum(baseline)),
+                    "worse_queries": sum(a>b for a,b in zip(values,baseline)),
+                    "dictionary_activation_rate": statistics.mean(r["costs"][name]["dictionary_activated"] for r in data),
+                    "serialized_bytes": arm.report["total_bytes"],
+                    "combined_objectives": {
+                        str(h): arm.report["total_bytes"] + h*statistics.mean(values)
+                        for h in (64,1024)}}
+            if split=="dev" and all(r["qid"] in clusters for r in data):
+                item["paired_logical_byte_delta_ci"] = bootstrap_cluster_mean_difference([
+                    (clusters[r["qid"]], r["costs"]["independent"]["logical_bytes"],
+                     r["costs"][name]["logical_bytes"]) for r in data])
+            split_summary["arms"][name] = item
+        summary["splits"][split] = split_summary
+    return {"summary": summary, "rows": rows}
+
+
 def _flat_layout_probe(layouts, templates, flat_scored, policy, query, top_k):
     """Identical ranking and cold logical cost contract, across fixed byte caps."""
     gold = set(query.gold_docs)
@@ -1086,6 +1152,11 @@ def run(
         document_lookup = {doc.evidence_id: doc for doc in corpus.documents}
         clusters = {query.qid: cluster_of(query, document_lookup) for query in dev_queries}
         if small_dictionary_rows:
+            fixed_workload = _fixed_workload_validation(
+                small_dictionary_layouts, small_dictionary_templates, corpus, index, clusters)
+            family_result["fixed_workload_development"] = fixed_workload
+            print(f"  {family} fixed workload development: " +
+                  json.dumps(fixed_workload["summary"], sort_keys=True), flush=True)
             small_summary = {"scope": "transductive whole-doc global dictionary layout; identical flat ranking; cold logical acquisition, not physical I/O",
                              "queries": len(small_dictionary_rows), "layouts": {}, "arms": {}}
             for name, arm in small_dictionary_layouts.items():
