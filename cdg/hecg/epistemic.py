@@ -163,3 +163,110 @@ def run_development(seed=821205, trials=1000):
             result[f"copies={copies};missing={missing};wrong={wrong}"] = totals
     return {"scope":"synthetic independent-root binary model; true provenance supplied; false-root sensitivity, not real CTI or LLM calibration",
             "seed":seed,"trials_per_condition":trials,"conditions":result}
+
+
+def uncertainty_interval(votes, *, bad_roots=0, missing_roots=0, reliability=0.75):
+    """Exact extrema under at most b arbitrary sign flips and u missing +/- roots.
+
+    Bounds are on the assumed model posterior, NOT a frequentist confidence
+    interval or a guarantee of calibration. The assumed independence and
+    reliability of valid roots, and bounds on errors, are external assumptions.
+    """
+    if (type(bad_roots) is not int or type(missing_roots) is not int
+            or bad_roots < 0 or missing_roots < 0
+            or any(v not in (-1, 1) for v in votes.values())):
+        raise ValueError("invalid uncertainty budget")
+    if not 0.5 < reliability < 1.0:
+        raise ValueError("invalid reliability")
+    margin = sum(votes.values())
+    positive = sum(v == 1 for v in votes.values())
+    negative = len(votes) - positive
+    lower = margin - 2*min(positive,bad_roots) - missing_roots
+    upper = margin + 2*min(negative,bad_roots) + missing_roots
+    def logistic_margin(m):
+        odds = m*math.log(reliability/(1-reliability))
+        if odds >= 0:
+            return 1/(1+math.exp(-odds))
+        e = math.exp(odds)
+        return e/(1+e)
+    return {"lower_margin":lower,"upper_margin":upper,
+            "lower":logistic_margin(lower),"upper":logistic_margin(upper)}
+
+
+def weighted_fragility(votes, threshold):
+    """Exact minimum number of removed roots for integer weighted support.
+
+    Each root has an independent additive signed integer contribution.
+    The sorted positive contributions give the greatest achievable decrease
+    for each cardinality. No claim about arbitrary nonadditive inference.
+    """
+    if type(threshold) is not int or threshold < 1 or any(
+            type(v) is not int or v == 0 for v in votes.values()):
+        raise ValueError("invalid weighted support model")
+    margin = sum(votes.values())
+    positive = sorted(((k,v) for k,v in votes.items() if v>0),
+                      key=lambda kv: (-kv[1],kv[0]))
+    witness = []
+    removed = 0
+    for k,v in positive:
+        if margin-removed < threshold:
+            break
+        witness.append(k)
+        removed += v
+    if margin-removed >= threshold:
+        raise ValueError("no invalidating deletion")
+    # Greatest possible reduction at cardinality k-1 is the prefix sum.
+    lower_bound_margin = margin - sum(v for _,v in positive[:max(0,len(witness)-1)])
+    if witness and lower_bound_margin < threshold:
+        raise ValueError("nonminimal deletion")
+    return {"minimum_removals":len(witness),"witness":witness,
+            "margin":margin,"remaining_margin":margin-removed,
+            "best_margin_one_fewer":lower_bound_margin,"threshold":threshold}
+
+
+def witness_fragility(witnesses, *, max_roots=20):
+    """Exact hitting set for a monotone OR of AND evidence-root witnesses.
+
+    A claim is supported iff at least one complete witness remains. Each
+    deletion removes one root everywhere. Exponential worst case: refuse
+    larger instances rather than silently outputting an approximate certificate.
+    Empty witness means support survives all evidence deletions.
+    """
+    if type(max_roots) is not int or not 0 <= max_roots <= 20:
+        raise ValueError("invalid exact search cap")
+    sets = set(frozenset(w) for w in witnesses)
+    if not sets:
+        return {"minimum_removals":0,"witness":[],"states":1,"status":"unsupported"}
+    if frozenset() in sets:
+        return {"minimum_removals":None,"witness":None,"states":1,"status":"undeletable"}
+    roots = sorted(set().union(*sets))
+    if len(roots)>max_roots:
+        raise ValueError("exact hitting-set root cap exceeded")
+    # Supersets are redundant in a monotone DNF. Remove them without
+    # modifying support semantics.
+    sets = sorted(sets,key=lambda w:(len(w),tuple(sorted(w))))
+    reduced = []
+    for w in sets:
+        if not any(v <= w for v in reduced):
+            reduced.append(w)
+    states = 0
+    for k in range(len(roots)+1):
+        for selected in combinations(roots,k):
+            states += 1
+            removed = set(selected)
+            if all(w & removed for w in reduced):
+                if not all(w & removed for w in sets):
+                    raise ValueError("hitting certificate mismatch")
+                return {"minimum_removals":k,"witness":list(selected),
+                        "states":states,"status":"exact","minimal_witnesses":len(reduced)}
+    raise ValueError("unreachable exact search state")
+
+
+def selective_decision(interval, threshold=0.95):
+    if not 0.5 < threshold < 1:
+        raise ValueError("invalid decision threshold")
+    if interval["lower"] >= threshold:
+        return "support"
+    if interval["upper"] <= 1-threshold:
+        return "contradict"
+    return "abstain"
