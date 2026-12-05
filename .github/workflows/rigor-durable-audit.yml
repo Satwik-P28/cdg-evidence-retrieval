@@ -1,0 +1,28 @@
+name: Cross-run durable evidence audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/rigor-audit/**'
+      - '.github/workflows/rigor-durable-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify archived ZIPs and independently rederive results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python research/rigor-audit/audit.py evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-evidence-bundle
+          path: evidence/
+          retention-days: 90
