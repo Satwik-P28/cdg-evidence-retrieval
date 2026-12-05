@@ -494,6 +494,59 @@ def _tree_partition_extrema(comp, neighbors, signs, units):
     return low,high,1<<(len(comp)-1),reconstruct(low_sign,0),reconstruct(high_sign,1),states
 
 
+def _unicyclic_partition_extrema(comp, neighbors, signs, units,
+                                   cycle_cap=32, work_cap=500000):
+    """Exact extrema for one-cycle, conflict-free contracted graphs.
+
+    Every connected partition has a spanning forest omitting some cycle
+    edge. Solve the spanning tree formed by deleting each cycle edge and
+    take extrema over the union. Do not sum tree partition counts: the
+    same partition may occur in multiple spanning trees. A cycle of c
+    vertices has 2**c-c distinct connected partitions (zero or one cut
+    denotes the same one-block partition). The other n-c edges are bridges.
+    Return None if the deterministic work budget would be exceeded.
+    """
+    from collections import deque
+    n=len(comp)
+    degree={u:len(neighbors[u]) for u in comp}
+    queue=deque(u for u in comp if degree[u]==1)
+    while queue:
+        u=queue.popleft()
+        if degree[u]!=1:
+            continue
+        degree[u]=0
+        for v in neighbors[u]:
+            if degree[v]>0:
+                degree[v]-=1
+                if degree[v]==1:
+                    queue.append(v)
+    core={u for u in comp if degree[u]>0}
+    if len(core)<3 or any(degree[u]!=2 for u in core):
+        raise ValueError("invalid unicyclic core")
+    cycle_edges=sorted((u,v) for u in core for v in neighbors[u]&core if u<v)
+    if len(cycle_edges)!=len(core):
+        raise ValueError("invalid unicyclic edge count")
+    if len(core)>cycle_cap or n*len(core)>work_cap:
+        return None
+    local={u:set(neighbors[u]) for u in comp}
+    low=high=None
+    low_part=high_part=None
+    states=0
+    for a,b in cycle_edges:
+        local[a].remove(b);local[b].remove(a)
+        try:
+            lo,hi,_,lp,hp,visited=_tree_partition_extrema(comp,local,signs,units)
+        finally:
+            local[a].add(b);local[b].add(a)
+        states+=visited
+        if low is None or lo<low:
+            low,low_part=lo,lp
+        if high is None or hi>high:
+            high,high_part=hi,hp
+    count=((1<<len(core))-len(core))<<(n-len(core))
+    return low,high,count,low_part,high_part,states,len(core)
+
+
 def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_link=(),
                               threshold=2, reliability=0.75, exact_component_cap=12,
                               component_cache=None):
@@ -501,7 +554,7 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
 
     For a component of <= cap contracted units, subset DP enumerates connected
     conflict-free blocks, not whole partitions. The recurrence chooses the
-    block containing the least remaining unit. Larger conflict-free trees use exact three-state edge DP; other
+    block containing the least remaining unit. Larger conflict-free trees and bounded-work unicyclic graphs use exact DP; other
     large components use a safe outer bound (not an attained extremum). Must-link conflicts are rejected
     even on the approximate path. Fragility is monotone in the unit margin.
     """
@@ -586,6 +639,19 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
                                 "partitions":count,"states":states})
                 solved+=1
                 continue
+            if (sum(len(neighbors[u]) for u in comp)==2*n
+                    and not any(conflicts[u]&local for u in comp)):
+                cycle=_unicyclic_partition_extrema(comp,neighbors,signs,units)
+                if cycle is not None:
+                    lo,hi,count,low_part,high_part,states,cycle_size=cycle
+                    lower+=lo;upper+=hi
+                    if total_count is not None:
+                        total_count*=count
+                    min_partition.extend(low_part);max_partition.extend(high_part)
+                    details.append({"units":n,"mode":"exact_unicyclic_dp","lower":lo,"upper":hi,
+                                    "partitions":count,"states":states,"cycle_size":cycle_size})
+                    solved+=1
+                    continue
             lo=-sum(signs[u]==-1 for u in comp)
             hi=sum(signs[u]==1 for u in comp)
             # A nonempty uniformly signed component must retain at least one
