@@ -478,5 +478,62 @@ class DualBudgetPortfolioResearch(unittest.TestCase):
             "scope": "fixed synthetic development; oracle utility only; no approximation claim",
             "control": control, "summary": summary, "rows": rows}, sort_keys=True), flush=True)
 
+
+
+class EpistemicResearchTests(unittest.TestCase):
+    def test_signed_fragility_matches_exhaustive_root_deletion(self):
+        from itertools import product, combinations
+        from cdg.hecg.epistemic import fragility
+        cases = 0
+        for n in range(7):
+            for signs in product((-1,1), repeat=n):
+                votes = dict(zip(map(str,range(n)), signs))
+                for threshold in (1,2,3):
+                    expected = next(k for k in range(n+1)
+                                    if any(sum(v for r,v in votes.items() if r not in removed)<threshold
+                                           for removed in combinations(votes,k)))
+                    cert = fragility(votes, threshold)
+                    self.assertEqual(cert["minimum_removals"],expected)
+                    self.assertEqual(cert["lower_bound"],expected)
+                    cases += 1
+        print("QEPIC_FRAGILITY_CASES",cases,flush=True)
+
+    def test_temporal_receipt_compressed_replay(self):
+        from dataclasses import asdict, replace
+        from cdg.hecg.epistemic import Report, canonical, receipt, verify_receipt, grouped_votes
+        import json
+        reports = [Report("r0","p0","o0",0,0,1,"initial"),
+                   Report("r1","p1","o1",0,0,1,"independent"),
+                   Report("r2","p2","o0",1,0,1,"derivative"),
+                   Report("r0","p0","o0",2,1,0,"withdrawn"),
+                   Report("r2","p2","o0",2,1,0,"withdrawn derivative"),
+                   Report("r3","p3",None,1,0,1,"unknown origin")]
+        raw = [canonical(asdict(r)) for r in reports]
+        store = HierarchicalStore.build([(r.report_id,b,"qepic",str(r.revision))
+                                         for r,b in zip(reports,raw)],
+                                        StoreConfig(chunking="whole",dict_mode="none",max_delta_depth=0))
+        restored = HierarchicalStore.deserialize(store.serialize())
+        recovered = [Report(**json.loads(restored.get(hashlib.sha256(b).hexdigest()))) for b in raw]
+        self.assertEqual(recovered,reports)
+        before,digest = receipt(recovered,1)
+        self.assertEqual(before["fragility"]["minimum_removals"],1)
+        self.assertEqual(before["unknown_lineage_reports"],1)
+        self.assertEqual(verify_receipt(recovered,before,digest),before)
+        self.assertEqual(receipt(recovered,2)[0]["fragility"]["minimum_removals"],0)
+        self.assertEqual(receipt(recovered,1),receipt(reports[:3]+reports[5:],1))
+        changed = [replace(reports[0],text="tampered")]+reports[1:]
+        with self.assertRaises(ValueError):
+            verify_receipt(changed,before,digest)
+        self.assertEqual(grouped_votes(reports,1),{"o0":1,"o1":1})
+        conflict = reports+[Report("conflict","p4","o0",1,0,-1,"disagreement")]
+        self.assertEqual(grouped_votes(conflict,1),{"o1":1})
+
+    def test_controlled_lineage_calibration_stress(self):
+        from cdg.hecg.epistemic import run_development
+        import json
+        results = run_development()
+        self.assertEqual(len(results["conditions"]),9)
+        print("QEPIC_DEVELOPMENT",json.dumps(results,sort_keys=True),flush=True)
+
 if __name__ == "__main__":
     unittest.main()
