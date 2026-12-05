@@ -400,6 +400,100 @@ class PartitionComponentCache:
             self.evictions+=1
 
 
+def _tree_partition_extrema(comp, neighbors, signs, units):
+    """Exact cut/keep DP on a conflict-free tree of contracted units.
+
+    The open root block has sign -1, 0 (mixed), or +1. Joining two
+    open blocks preserves the sign iff equal; cutting closes the child
+    block and adds its sign. Store extremal backpointers, not partitions
+    at each state. Each edge has two choices; all cuts induce unique
+    connected partitions. Iterative traversal avoids recursion depth.
+    """
+    root=comp[0]
+    parents={root:None}
+    children={u:[] for u in comp}
+    order=[root]
+    for u in order:
+        for v in sorted(neighbors[u]):
+            if v==parents[u]:
+                continue
+            if v in parents:
+                raise ValueError("tree DP received a cyclic component")
+            parents[v]=u
+            children[u].append(v)
+            order.append(v)
+    if len(order)!=len(comp):
+        raise ValueError("tree DP received a disconnected component")
+    dp={}
+    trace={}
+    states=0
+    for u in reversed(order):
+        values={signs[u]:(0,0)}
+        stages=[]
+        states+=1
+        for v in children[u]:
+            next_values={}
+            choices={}
+            for a,(alo,ahi) in sorted(values.items()):
+                for b,(blo,bhi) in sorted(dp[v].items()):
+                    for keep in (False,True):
+                        sign=(a if a==b else 0) if keep else a
+                        add=0 if keep else b
+                        lo,hi=alo+blo+add,ahi+bhi+add
+                        choice=(a,b,keep)
+                        if sign not in next_values:
+                            next_values[sign]=(lo,hi)
+                            choices[sign]=(choice,choice)
+                        else:
+                            oldlo,oldhi=next_values[sign]
+                            oldlc,oldhc=choices[sign]
+                            next_values[sign]=(min(lo,oldlo),max(hi,oldhi))
+                            choices[sign]=(choice if lo<oldlo else oldlc,
+                                           choice if hi>oldhi else oldhc)
+            values=next_values
+            stages.append(choices)
+            states+=len(values)
+        dp[u]=values
+        trace[u]=stages
+    low_sign=min(dp[root],key=lambda s:(dp[root][s][0]+s,s))
+    high_sign=max(dp[root],key=lambda s:(dp[root][s][1]+s,-s))
+    low=dp[root][low_sign][0]+low_sign
+    high=dp[root][high_sign][1]+high_sign
+    def reconstruct(sign, which):
+        # A kept child edge joins the current root block; a cut starts a
+        # new block. Reconstruct in reverse child order with backpointers.
+        retained={u:[] for u in comp}
+        todo=[(root,sign)]
+        while todo:
+            u,state=todo.pop()
+            for v,choices in reversed(list(zip(children[u],trace[u]))):
+                old,child_sign,keep=choices[state][which]
+                todo.append((v,child_sign))
+                if keep:
+                    retained[u].append(v);retained[v].append(u)
+                state=old
+            if state!=signs[u]:
+                raise ValueError("tree DP backpointer mismatch")
+        visited=set()
+        result=[]
+        margin=0
+        for u in comp:
+            if u in visited:
+                continue
+            queue=[u];visited.add(u)
+            for x in queue:
+                for v in retained[x]:
+                    if v not in visited:
+                        visited.add(v);queue.append(v)
+            block_signs={signs[x] for x in queue}
+            margin+=next(iter(block_signs)) if len(block_signs)==1 else 0
+            result.append(tuple(sorted(r for x in queue for r in units[x])))
+        if margin!=(low if which==0 else high):
+            raise ValueError("tree DP attaining partition mismatch")
+        return tuple(result)
+    return low,high,1<<(len(comp)-1),reconstruct(low_sign,0),reconstruct(high_sign,1),states
+
+
 def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_link=(),
                               threshold=2, reliability=0.75, exact_component_cap=12,
                               component_cache=None):
@@ -407,8 +501,8 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
 
     For a component of <= cap contracted units, subset DP enumerates connected
     conflict-free blocks, not whole partitions. The recurrence chooses the
-    block containing the least remaining unit. Larger components use a safe
-    outer bound (not an attained extremum). Must-link conflicts are rejected
+    block containing the least remaining unit. Larger conflict-free trees use exact three-state edge DP; other
+    large components use a safe outer bound (not an attained extremum). Must-link conflicts are rejected
     even on the approximate path. Fragility is monotone in the unit margin.
     """
     from functools import lru_cache
@@ -479,6 +573,19 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
     for comp in components:
         n=len(comp)
         if n>exact_component_cap:
+            local=set(comp)
+            if (sum(len(neighbors[u]) for u in comp)==2*(n-1)
+                    and not any(conflicts[u]&local for u in comp)):
+                lo,hi,count,low_part,high_part,states=_tree_partition_extrema(
+                    comp,neighbors,signs,units)
+                lower+=lo;upper+=hi
+                if total_count is not None:
+                    total_count*=count
+                min_partition.extend(low_part);max_partition.extend(high_part)
+                details.append({"units":n,"mode":"exact_tree_dp","lower":lo,"upper":hi,
+                                "partitions":count,"states":states})
+                solved+=1
+                continue
             lo=-sum(signs[u]==-1 for u in comp)
             hi=sum(signs[u]==1 for u in comp)
             # A nonempty uniformly signed component must retain at least one
