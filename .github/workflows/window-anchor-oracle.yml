@@ -28,6 +28,26 @@ jobs:
           node research/window-anchor-oracle/oracle.mjs /tmp/cdg-window-evidence/costs.json > /tmp/cdg-window-evidence/results.json
           cd /tmp/cdg-window-evidence
           sha256sum costs.json results.json > SHA256SUMS
+      - name: Independent exhaustive artifact verification
+        run: |
+          python research/window-anchor-oracle/verify.py /tmp/cdg-window-evidence | tee /tmp/cdg-window-evidence/verification.json
+      - name: Capture execution environment and evidence digests
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          {
+            printf 'run_id=%s\nrun_attempt=%s\nhead_sha=%s\ncheckout_sha=%s\n' "$RUN_ID" "$RUN_ATTEMPT" "$HEAD_SHA" "$(git rev-parse HEAD)"
+            uname -a
+            node --version
+            /tmp/cdg-window-venv/bin/python --version
+            /tmp/cdg-window-venv/bin/pip freeze
+            git --version
+            sha256sum research/window-anchor-oracle/{protocol.md,oracle.mjs,prepare.py,verify.py}
+          } > /tmp/cdg-window-evidence/environment.txt
+          cd /tmp/cdg-window-evidence
+          sha256sum SHA256SUMS verification.json environment.txt > VERIFICATION_SHA256SUMS
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: window-anchor-oracle
