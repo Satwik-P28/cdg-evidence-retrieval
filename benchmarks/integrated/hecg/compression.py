@@ -181,6 +181,73 @@ def _exact_candidate_probe(corpus: Corpus) -> dict[str, Any]:
             "summary": summary, "paired_rows": rows}
 
 
+
+def _impact_accumulation_probe(corpus: Corpus) -> dict[str, Any]:
+    """Precompute exact BM25 contributions; measure full added index cost."""
+    import heapq
+    import json
+    import random
+    import zstandard as zstd
+    from common import tokens_of
+    index = BM25Index(document_bytes_map(corpus))
+    start = time.perf_counter_ns()
+    impacts = {}
+    for ordinal, doc_id in enumerate(index.doc_ids):
+        norm = 1.2 * (0.25 + 0.75 * index.lengths[doc_id] / index.avg)
+        for term, tf in index.counts[doc_id].items():
+            value = index.idf[term] * tf * 2.2 / (tf + norm)
+            impacts.setdefault(term, []).append((ordinal, value))
+    build_ns = time.perf_counter_ns() - start
+    packed = json.dumps({"ids": index.doc_ids, "impacts": impacts}, separators=(",", ":"), sort_keys=True).encode()
+    stored = zstd.ZstdCompressor(level=19, write_checksum=True).compress(packed)
+    assert zstd.ZstdDecompressor().decompress(stored) == packed
+
+    def search(query, k):
+        if k <= 0:
+            return []
+        scores = {}
+        # Preserve the reference's term traversal and floating-point addition order.
+        for term in set(tokens_of(query)):
+            for ordinal, impact in impacts.get(term, ()):
+                scores[ordinal] = scores.get(ordinal, 0.0) + impact
+        top = heapq.nsmallest(k, scores.items(), key=lambda x: (-x[1], x[0]))
+        if len(top) < k:
+            for ordinal in range(len(index.doc_ids)):
+                if ordinal not in scores:
+                    top.append((ordinal, 0.0))
+                    if len(top) >= k:
+                        break
+        return [(index.doc_ids[i], score) for i, score in top]
+
+    controls = [("", 10), ("unlikelyzzzztermzzzz", 10), ("the", 1),
+                ("the the and of", 10), ("the", len(index.doc_ids)+1), ("the", 0)]
+    for query, k in controls:
+        assert search(query, k) == index.search(query, k)
+    queries = [(q.qid, q.question) for q in corpus.queries[:32]]
+    order = [(i, rep) for i in range(len(queries)) for rep in range(3)]
+    random.Random(20261206).shuffle(order)
+    rows = []
+    for ordinal, (i, rep) in enumerate(order):
+        qid, query = queries[i]
+        methods = [("reference", index.search), ("impact", search)]
+        if ordinal % 2:
+            methods.reverse()
+        timings, outputs = {}, {}
+        for label, method in methods:
+            t = time.perf_counter_ns()
+            outputs[label] = method(query, 10)
+            timings[label] = time.perf_counter_ns() - t
+        if outputs["reference"] != outputs["impact"]:
+            raise ValueError("impact accumulation differs from exact reference")
+        rows.append({"qid": qid, "rep": rep, **timings})
+    summary = {"queries": len(queries), "paired_runs": len(rows), "controls": len(controls),
+               "build_ns": build_ns, "index_raw_bytes": len(packed), "index_zstd_bytes": len(stored),
+               "median_reference_ns": statistics.median(r["reference"] for r in rows) if rows else None,
+               "median_impact_ns": statistics.median(r["impact"] for r in rows) if rows else None}
+    return {"scope": "development exact BM25 scoring; no I/O, update or end-to-end claim",
+            "summary": summary, "paired_rows": rows}
+
+
 def run(
     corpora: Mapping[str, Corpus],
     *,
@@ -311,6 +378,8 @@ def run(
         print(f"  {family} physical layout: " + str({k: v["total_bytes"] for k, v in family_result["physical_layout_ablation"]["arms"].items()}), flush=True)
         family_result["exact_candidate_probe"] = _exact_candidate_probe(corpus)
         print(f"  {family} exact candidate probe: " + str(family_result["exact_candidate_probe"]["summary"]), flush=True)
+        family_result["impact_accumulation_probe"] = _impact_accumulation_probe(corpus)
+        print(f"  {family} impact accumulation: " + str(family_result["impact_accumulation_probe"]["summary"]), flush=True)
         results["families"][family] = family_result
     # Acceptance-facing summary, reported whether or not targets are met.
     reductions = []
