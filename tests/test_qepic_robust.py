@@ -282,5 +282,133 @@ class ScalablePartitionContracts(unittest.TestCase):
         with self.assertRaises(ValueError):
             scalable_partition_bounds(large,must_link=edges,cannot_link=[("0","99")])
 
+
+
+class IncrementalPartitionContracts(unittest.TestCase):
+    @staticmethod
+    def same_result(a,b):
+        omit={"reused_exact_components","solved_exact_components"}
+        return {k:v for k,v in a.items() if k not in omit} == {
+            k:v for k,v in b.items() if k not in omit}
+
+    def test_random_mutation_sequence_matches_cold_recompute(self):
+        from cdg.hecg.epistemic import PartitionComponentCache, scalable_partition_bounds
+        rng=random.Random(621210)
+        cache=PartitionComponentCache(64)
+        votes={str(i):rng.choice((-1,1)) for i in range(24)}
+        required=set();possible=set();forbidden=set()
+        checked=rejected=0
+        for t in range(1600):
+            keys=sorted(votes)
+            action=rng.randrange(8)
+            if action==0 and len(keys)>1:
+                item=rng.choice(keys)
+                del votes[item]
+                for edges in (required,possible,forbidden):
+                    edges.difference_update([e for e in edges if item in e])
+            elif action==1 and len(keys)<36:
+                votes[f"new-{t}"]=rng.choice((-1,1))
+            elif action==2:
+                item=rng.choice(keys)
+                votes[item]*=-1
+            elif len(keys)>=2:
+                edge=tuple(sorted(rng.sample(keys,2)))
+                edges=rng.choice((required,possible,forbidden))
+                if edge in edges: edges.remove(edge)
+                elif action==3 and edges:
+                    edges.remove(rng.choice(sorted(edges)))
+                else: edges.add(edge)
+            kwargs=dict(must_link=sorted(required),possible_link=sorted(possible),
+                        cannot_link=sorted(forbidden),threshold=rng.randrange(1,6),
+                        reliability=rng.choice((0.6,0.75,0.9)),exact_component_cap=6)
+            try:
+                cold=scalable_partition_bounds(votes,**kwargs)
+            except ValueError:
+                with self.assertRaises(ValueError):
+                    scalable_partition_bounds(votes,component_cache=cache,**kwargs)
+                rejected+=1
+            else:
+                warm=scalable_partition_bounds(votes,component_cache=cache,**kwargs)
+                self.assertTrue(self.same_result(cold,warm))
+                checked+=1
+            self.assertLessEqual(len(cache._entries),64)
+        self.assertGreater(checked,100)
+        self.assertGreater(cache.hits,0)
+        self.assertGreater(cache.evictions,0)
+        print("QEPIC_INCREMENTAL_MUTATIONS",checked,"REJECTED",rejected,
+              "HITS",cache.hits,"MISSES",cache.misses,"EVICTIONS",cache.evictions,flush=True)
+
+    def test_component_merge_split_and_conflict_revalidation(self):
+        from cdg.hecg.epistemic import PartitionComponentCache, scalable_partition_bounds
+        cache=PartitionComponentCache(32)
+        votes={str(i):1 for i in range(12)}
+        links=[(str(g+i),str(g+j)) for g in (0,4,8)
+               for i,j in itertools.combinations(range(4),2)]
+        first=scalable_partition_bounds(votes,possible_link=links,component_cache=cache)
+        self.assertEqual(first["solved_exact_components"],3)
+        again=scalable_partition_bounds(votes,possible_link=list(reversed(links)),component_cache=cache)
+        self.assertEqual(again["reused_exact_components"],3)
+        self.assertTrue(self.same_result(first,again))
+        merged=scalable_partition_bounds(votes,possible_link=links+[("0","4")],component_cache=cache)
+        self.assertEqual(merged["reused_exact_components"],1)
+        self.assertEqual(merged["solved_exact_components"],1)
+        split=scalable_partition_bounds(votes,possible_link=links,component_cache=cache)
+        self.assertEqual(split["reused_exact_components"],3)
+        self.assertTrue(self.same_result(split,first))
+        changed=scalable_partition_bounds(votes,possible_link=links,cannot_link=[("0","1")],
+                                          component_cache=cache)
+        self.assertEqual(changed["reused_exact_components"],2)
+        self.assertEqual(changed["solved_exact_components"],1)
+        with self.assertRaises(ValueError):
+            scalable_partition_bounds(votes,must_link=[("0","1")],cannot_link=[("0","1")],
+                                      component_cache=cache)
+        # Caller-mutated returned structures must not poison immutable entries.
+        again["minimum_partition"].clear()
+        again["components"][0]["lower"]=999
+        self.assertTrue(self.same_result(first,scalable_partition_bounds(
+            votes,possible_link=links,component_cache=cache)))
+
+    def test_incremental_6000_reports_paired_timing(self):
+        from cdg.hecg.epistemic import PartitionComponentCache, scalable_partition_bounds
+        import time, statistics
+        votes={f"{g}:{i}":1 for g in range(1000) for i in range(6)}
+        edges=[(f"{g}:{i}",f"{g}:{j}") for g in range(1000)
+               for i,j in itertools.combinations(range(6),2)]
+        cache=PartitionComponentCache(1024)
+        start=time.perf_counter_ns()
+        first=scalable_partition_bounds(votes,possible_link=edges,component_cache=cache)
+        initial=time.perf_counter_ns()-start
+        self.assertEqual(first["solved_exact_components"],1000)
+        rows=[]
+        for t in range(12):
+            votes[f"{t}:0"]=-1
+            arms=[("cold",None),("cached",cache)]
+            if t%2: arms.reverse()
+            results={};times={}
+            for name,active in arms:
+                start=time.perf_counter_ns()
+                results[name]=scalable_partition_bounds(votes,possible_link=edges,
+                                                        component_cache=active)
+                times[name]=time.perf_counter_ns()-start
+            self.assertTrue(self.same_result(results["cold"],results["cached"]))
+            self.assertEqual(results["cached"]["reused_exact_components"],999)
+            self.assertEqual(results["cached"]["solved_exact_components"],1)
+            rows.append(times)
+        print("QEPIC_INCREMENTAL_6000",{"initial_ns":initial,
+              "paired_updates":len(rows),"cold_median_ns":statistics.median(x["cold"] for x in rows),
+              "cached_median_ns":statistics.median(x["cached"] for x in rows),
+              "median_paired_speedup":statistics.median(x["cold"]/x["cached"] for x in rows),
+              "rows":rows},flush=True)
+
+    def test_uniform_large_component_outer_bound(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        for sign in (1,-1):
+            votes={str(i):sign for i in range(100)}
+            edges=[(str(i),str(i+1)) for i in range(99)]
+            result=scalable_partition_bounds(votes,possible_link=edges)
+            self.assertFalse(result["exact"])
+            self.assertEqual((result["lower_margin"],result["upper_margin"]),
+                             (1,100) if sign==1 else (-100,-1))
+
 if __name__=="__main__":
     unittest.main()
