@@ -1,0 +1,41 @@
+name: CDG HECG co-access ordering
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-phase14.yml', 'benchmarks/integrated/hecg_phase14.py', 'research/hecg-phase14/**']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned runtime
+        run: |
+          python3 -m venv /tmp/hecg14
+          /tmp/hecg14/bin/pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==19.0.1 zstandard==0.25.0
+      - name: Run fixed ordering controls and adaptive tree cuts
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg14
+          /tmp/hecg14/bin/pip freeze > evidence/hecg14/dependencies.txt
+          lscpu > evidence/hecg14/cpu.txt
+          /tmp/hecg14/bin/python benchmarks/integrated/hecg_phase14.py
+      - name: Bind evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg14/commit.txt
+          cp research/hecg-phase14/protocol.md evidence/hecg14/PROTOCOL.md
+          (cd evidence/hecg14 && sha256sum results.json dependencies.txt cpu.txt commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase14-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg14/
+          if-no-files-found: error
+          retention-days: 14
