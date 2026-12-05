@@ -461,6 +461,14 @@ def run(
                   "acquisition_reduction_vs_zstd19", "codec_counts")}
                    for name, value in family_result["independent_codec_portfolio"]["summary"].items()}),
               flush=True)
+        from factorized_index import run as run_factorized_index
+        factorized = run_factorized_index(corpus, quick=quick)
+        family_result["factorized_index"] = factorized
+        impact_bytes = family_result["impact_accumulation_probe"]["summary"]["binary_zstd_bytes"]
+        for values in factorized["variants"].values():
+            values["reduction_vs_binary_impact_index"] = 1-values["serialized_bytes"]/impact_bytes
+        print(f"  {family} factorized exact index: " +
+              str({key: value for key,value in factorized.items() if key!="rows"}), flush=True)
         results["families"][family] = family_result
     # Acceptance-facing summary, reported whether or not targets are met.
     reductions = []
