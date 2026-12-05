@@ -202,6 +202,77 @@ def _impact_accumulation_probe(corpus: Corpus) -> dict[str, Any]:
     stored = zstd.ZstdCompressor(level=19, write_checksum=True).compress(packed)
     assert zstd.ZstdDecompressor().decompress(stored) == packed
 
+    # Exact binary representation: fixed-width float64 (no quantization),
+    # gap-coded ordinals, UTF-8 term lengths, and all document identifiers.
+    import struct
+    import io
+    def put_varint(out, value):
+        while value >= 128:
+            out.write(bytes([(value & 127) | 128]))
+            value >>= 7
+        out.write(bytes([value]))
+
+    def get_varint(inp):
+        value = shift = 0
+        for _ in range(10):
+            b = inp.read(1)
+            if not b:
+                raise ValueError("truncated varint")
+            value |= (b[0] & 127) << shift
+            if not b[0] & 128:
+                return value
+            shift += 7
+        raise ValueError("oversized varint")
+
+    def put_text(out, value):
+        data = value.encode("utf-8")
+        put_varint(out, len(data))
+        out.write(data)
+
+    def get_text(inp):
+        n = get_varint(inp)
+        data = inp.read(n)
+        if len(data) != n:
+            raise ValueError("truncated text")
+        return data.decode("utf-8")
+
+    t = time.perf_counter_ns()
+    buf = io.BytesIO()
+    buf.write(b"IMP1")
+    put_varint(buf, len(index.doc_ids))
+    for doc_id in index.doc_ids:
+        put_text(buf, doc_id)
+    put_varint(buf, len(impacts))
+    for term, entries in sorted(impacts.items()):
+        put_text(buf, term)
+        put_varint(buf, len(entries))
+        prev = 0
+        for ordinal, impact in entries:
+            put_varint(buf, ordinal - prev)
+            buf.write(struct.pack("<d", impact))
+            prev = ordinal
+    binary = buf.getvalue()
+    binary_zstd = zstd.ZstdCompressor(level=19, write_checksum=True).compress(binary)
+    encode_ns = time.perf_counter_ns() - t
+    t = time.perf_counter_ns()
+    inp = io.BytesIO(zstd.ZstdDecompressor().decompress(binary_zstd))
+    assert inp.read(4) == b"IMP1"
+    decoded_ids = [get_text(inp) for _ in range(get_varint(inp))]
+    decoded = {}
+    for _ in range(get_varint(inp)):
+        term = get_text(inp)
+        prev = 0
+        entries = []
+        for _ in range(get_varint(inp)):
+            prev += get_varint(inp)
+            entries.append((prev, struct.unpack("<d", inp.read(8))[0]))
+        decoded[term] = entries
+    assert inp.read(1) == b""
+    assert decoded_ids == index.doc_ids and decoded == impacts
+    decode_ns = time.perf_counter_ns() - t
+    # Query the reconstructed index, not the original dictionary.
+    impacts = decoded
+
     def search(query, k):
         if k <= 0:
             return []
@@ -242,6 +313,8 @@ def _impact_accumulation_probe(corpus: Corpus) -> dict[str, Any]:
         rows.append({"qid": qid, "rep": rep, **timings})
     summary = {"queries": len(queries), "paired_runs": len(rows), "controls": len(controls),
                "build_ns": build_ns, "index_raw_bytes": len(packed), "index_zstd_bytes": len(stored),
+               "binary_raw_bytes": len(binary), "binary_zstd_bytes": len(binary_zstd),
+               "binary_encode_ns": encode_ns, "binary_decode_ns": decode_ns,
                "median_reference_ns": statistics.median(r["reference"] for r in rows) if rows else None,
                "median_impact_ns": statistics.median(r["impact"] for r in rows) if rows else None}
     return {"scope": "development exact BM25 scoring; no I/O, update or end-to-end claim",
