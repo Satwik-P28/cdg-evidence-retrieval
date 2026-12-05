@@ -1,0 +1,47 @@
+name: CDG HECG calibrated context engineering
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-phase17.yml', 'benchmarks/integrated/hecg_phase17.py', 'research/hecg-phase17/**']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: aa7e941b049200d31674bccb5e291ba4bace4f7f
+          path: audited
+          persist-credentials: false
+      - name: Install pinned tokenizer runtime
+        run: |
+          python3 -m venv /tmp/hecg17
+          /tmp/hecg17/bin/pip install --only-binary=:all: tiktoken==0.14.0
+      - name: Evaluate complete-support coverage
+        env:
+          HECG_CORRECTED_SOURCE: ${{ github.workspace }}/audited/benchmarks/integrated
+        run: |
+          set -euo pipefail
+          test "$(git -C audited rev-parse HEAD)" = aa7e941b049200d31674bccb5e291ba4bace4f7f
+          mkdir -p evidence/hecg17
+          /tmp/hecg17/bin/pip freeze > evidence/hecg17/dependencies.txt
+          lscpu > evidence/hecg17/cpu.txt
+          /tmp/hecg17/bin/python benchmarks/integrated/hecg_phase17.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg17/commit.txt
+          git -C audited rev-parse HEAD > evidence/hecg17/source-commit.txt
+          cp research/hecg-phase17/protocol.md evidence/hecg17/PROTOCOL.md
+          (cd evidence/hecg17 && sha256sum results.json dependencies.txt cpu.txt commit.txt source-commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase17-${{ github.run_id }}
+          path: evidence/hecg17/
+          retention-days: 14
+          if-no-files-found: error
