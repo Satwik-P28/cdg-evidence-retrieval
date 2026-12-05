@@ -499,5 +499,90 @@ class TreePartitionContracts(unittest.TestCase):
         self.assertIsNone(result["minimum_partition"])
         self.assertEqual((result["lower_margin"],result["upper_margin"]),(1,100))
 
+
+
+class UnicyclicPartitionContracts(unittest.TestCase):
+    def test_cycle_extrema_and_unique_counts_against_edge_subset_oracle(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        rng=random.Random(621212)
+        for trial in range(1000):
+            n=rng.randrange(3,10)
+            ids=[str(i) for i in range(n)]
+            edges=[(ids[i],ids[rng.randrange(i)]) for i in range(1,n)]
+            existing=set(map(frozenset,edges))
+            options=[e for e in itertools.combinations(ids,2) if frozenset(e) not in existing]
+            edges.append(rng.choice(options))
+            votes={i:rng.choice((-1,1)) for i in ids}
+            required=[]
+            for i in ids:
+                if rng.random()<0.2:
+                    duplicate="mixed-"+i
+                    votes[duplicate]=-votes[i]
+                    required.append((i,duplicate))
+            partitions=set()
+            for mask in range(1<<len(edges)):
+                blocks=[{i} for i in votes]
+                for a,b in required+[e for j,e in enumerate(edges) if mask&(1<<j)]:
+                    x=next(s for s in blocks if a in s)
+                    y=next(s for s in blocks if b in s)
+                    if x is not y:
+                        blocks.remove(y);x.update(y)
+                partitions.add(tuple(sorted(tuple(sorted(s)) for s in blocks)))
+            def margin(part):
+                return sum(next(iter(signs)) for block in part
+                           if len(signs:={votes[i] for i in block})==1)
+            values=[margin(part) for part in partitions]
+            got=scalable_partition_bounds(votes,must_link=required,
+                                         possible_link=edges,exact_component_cap=0)
+            self.assertTrue(got["exact"])
+            self.assertEqual(got["components"][0]["mode"],"exact_unicyclic_dp")
+            self.assertEqual(got["admissible_partitions"],len(partitions))
+            self.assertEqual((got["lower_margin"],got["upper_margin"]),(min(values),max(values)))
+            ref=scalable_partition_bounds(votes,must_link=required,possible_link=edges)
+            self.assertEqual(got["admissible_partitions"],ref["admissible_partitions"])
+            self.assertEqual(got["lower_margin"],ref["lower_margin"])
+            self.assertEqual(got["upper_margin"],ref["upper_margin"])
+            for key,expected in (("minimum_partition",min(values)),("maximum_partition",max(values))):
+                witness=tuple(sorted(got[key]))
+                self.assertIn(witness,partitions)
+                self.assertEqual(margin(witness),expected)
+        print("QEPIC_UNICYCLIC_ORACLE_CASES",1000,flush=True)
+
+    def test_large_short_cycle_with_attached_tree(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        import time
+        n=10000
+        ids=[str(i) for i in range(n)]
+        edges=[(ids[i-1],ids[i]) for i in range(1,n)]+[("0","2")]
+        votes={i:1 for i in ids}
+        start=time.perf_counter_ns()
+        result=scalable_partition_bounds(votes,possible_link=edges)
+        elapsed=time.perf_counter_ns()-start
+        self.assertTrue(result["exact"])
+        self.assertEqual(result["components"][0]["cycle_size"],3)
+        self.assertEqual(result["admissible_partitions"],5<<(n-3))
+        self.assertEqual((result["lower_margin"],result["upper_margin"]),(1,n))
+        self.assertEqual(len(result["minimum_partition"]),1)
+        self.assertEqual(len(result["maximum_partition"]),n)
+        print("QEPIC_UNICYCLIC_LARGE",n,"NS",elapsed,
+              "STATES",result["components"][0]["states"],flush=True)
+
+    def test_cycle_limits_and_nonlocal_conflicts_fail_closed(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        ids=[str(i) for i in range(40)]
+        votes={i:1 for i in ids}
+        cycle=list(zip(ids,ids[1:]+ids[:1]))
+        result=scalable_partition_bounds(votes,possible_link=cycle)
+        self.assertFalse(result["exact"])
+        self.assertIsNone(result["admissible_partitions"])
+        self.assertEqual((result["lower_margin"],result["upper_margin"]),(1,40))
+        edges=list(zip(ids,ids[1:]))+[("0","2")]
+        result=scalable_partition_bounds(votes,possible_link=edges,
+                                         cannot_link=[("0","39")])
+        self.assertFalse(result["exact"])
+        self.assertIsNone(result["minimum_partition"])
+        result=scalable_partition_bounds(votes,possible_link=edges+[("3","5")])
+        self.assertFalse(result["exact"])
+
 if __name__=="__main__":
     unittest.main()
