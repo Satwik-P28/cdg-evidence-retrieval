@@ -94,5 +94,84 @@ class RobustContracts(unittest.TestCase):
         self.assertEqual(selective_decision(uncertainty_interval({"a":-1,"b":-1,"c":-1})), "contradict")
 
 
+
+
+class PartitionAmbiguityContracts(unittest.TestCase):
+    def test_partition_extrema_against_independent_edge_subset_oracle(self):
+        from cdg.hecg.epistemic import partition_uncertainty
+        rng=random.Random(621208)
+        cases=0
+        infeasible=0
+        for t in range(1200):
+            n=rng.randrange(1,7)
+            ids=list(map(str,range(n)))
+            votes={i:rng.choice((-1,1)) for i in ids}
+            all_edges=list(itertools.combinations(ids,2))
+            rng.shuffle(all_edges)
+            required=all_edges[:rng.randrange(min(3,len(all_edges))+1)]
+            remaining=[e for e in all_edges if e not in required]
+            possible=remaining[:rng.randrange(min(9,len(remaining))+1)]
+            forbidden=[e for e in remaining if rng.random()<0.15]
+            threshold=rng.randrange(1,4)
+            partitions=set()
+            for mask in range(1<<len(possible)):
+                blocks=[{i} for i in ids]
+                for a,b in required+[e for i,e in enumerate(possible) if mask&(1<<i)]:
+                    x=next(block for block in blocks if a in block)
+                    y=next(block for block in blocks if b in block)
+                    if x is not y:
+                        blocks.remove(y)
+                        x.update(y)
+                if any(any(a in block and b in block for block in blocks) for a,b in forbidden):
+                    continue
+                partitions.add(tuple(sorted(tuple(sorted(block)) for block in blocks)))
+            kwargs=dict(must_link=required,possible_link=possible,cannot_link=forbidden,
+                        threshold=threshold)
+            if not partitions:
+                with self.assertRaises(ValueError):
+                    partition_uncertainty(votes,**kwargs)
+                infeasible+=1
+                continue
+            outcomes=[]
+            for part in partitions:
+                roots=[next(iter(signs)) for block in part
+                       if len(signs:={votes[i] for i in block})==1]
+                margin=sum(roots)
+                minimum=next(k for k in range(len(roots)+1)
+                    if any(sum(v for j,v in enumerate(roots) if j not in removed)<threshold
+                           for removed in itertools.combinations(range(len(roots)),k)))
+                outcomes.append((margin,minimum))
+            result=partition_uncertainty(votes,**kwargs)
+            self.assertEqual(result["admissible_partitions"],len(partitions))
+            for name,expected in (("minimum_margin",min(x[0] for x in outcomes)),
+                                  ("maximum_margin",max(x[0] for x in outcomes)),
+                                  ("minimum_fragility",min(x[1] for x in outcomes)),
+                                  ("maximum_fragility",max(x[1] for x in outcomes))):
+                certificate=result["extrema"][name]
+                self.assertEqual(certificate["value"],expected)
+                self.assertIn(tuple(sorted(certificate["partition"])),partitions)
+            self.assertLessEqual(result["lower"],result["upper"])
+            cases+=1
+        print("QEPIC_PARTITION_ORACLE_CASES",cases,"INFEASIBLE",infeasible,flush=True)
+
+    def test_partition_adversarial_controls(self):
+        from cdg.hecg.epistemic import partition_uncertainty,selective_decision
+        votes={str(i):1 for i in range(9)}
+        edges=list(itertools.combinations(votes,2))
+        result=partition_uncertainty(votes,possible_link=edges)
+        self.assertEqual(result["admissible_partitions"],21147)
+        self.assertEqual(result["extrema"]["minimum_margin"]["value"],1)
+        self.assertEqual(result["extrema"]["maximum_margin"]["value"],9)
+        self.assertEqual(result["extrema"]["minimum_fragility"]["value"],0)
+        self.assertEqual(result["extrema"]["maximum_fragility"]["value"],8)
+        self.assertEqual(selective_decision(result),"abstain")
+        with self.assertRaises(ValueError):
+            partition_uncertainty({"a":1,"b":-1,"c":1},
+                                  must_link=[("a","b"),("b","c")],cannot_link=[("a","c")])
+        with self.assertRaises(ValueError):
+            partition_uncertainty({str(i):1 for i in range(10)})
+        with self.assertRaises(ValueError):
+            partition_uncertainty({"a":True})
+
 if __name__=="__main__":
     unittest.main()
