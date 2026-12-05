@@ -463,11 +463,11 @@ def render_markdown(results: Mapping[str, Any]) -> str:
             f"{f['fallback_fraction']:.2f} |"
         )
     lines.append("")
-    lines.append("Read bytes are compressed chunks plus the 64-byte records, before the evaluation-only gold-span re-read. Warm policy bytes are the deduplicated chunk union the policy is charged; physical reads can re-read shared chunks.")
+    lines.append("Read bytes are decoder payload counters before evaluation-only gold-span re-reads. Policy bytes are framed logical acquisition including unique dictionary closure and document records; these are not physical I/O measurements. Online latency excludes offline gold-span verification.")
     lines.append("")
-    lines.append("F guardrails (warm policy bytes exclude resident dictionaries):")
+    lines.append("F guardrails (logical acquisition includes dictionary closure):")
     lines.append("")
-    lines.append("| Family | Median policy bytes | Max policy bytes | Byte budget | Max selected | Queries over budget | Cold dictionary bytes |")
+    lines.append("| Family | Median policy bytes | Max policy bytes | Byte budget | Max selected | Queries over budget | Dictionary payload bytes |")
     lines.append("|---|---:|---:|---:|---:|---:|---:|")
     for family, data in results["retrieval"]["families"].items():
         if "arms" not in data:

@@ -1,3 +1,5 @@
+> **Historical development evidence:** The later 2026-12-05 correction withdraws the dual-budget approximation guarantee and changes the acquisition and online latency accounting contract. This report retains the original observations for provenance, not as current logical-budget or physical-I/O evidence. See the protocol amendment and new CI receipts.
+
 # HECG phases 2–5: development results
 
 This is a development run on pinned public data, not a held-out confirmation. It has no

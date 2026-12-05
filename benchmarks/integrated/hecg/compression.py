@@ -90,6 +90,237 @@ def _update_microbenchmark(corpus: Corpus, arm: str, *, documents: int = 40) -> 
     }
 
 
+
+def _physical_layout_ablation(corpus: Corpus, *, quick: bool) -> dict[str, Any]:
+    """Bounded, transductive development only; not a frozen confirmation."""
+    limit = 64 if quick else 256
+    docs = sorted(corpus.documents, key=lambda d: hashlib.sha256(d.evidence_id.encode()).hexdigest())[:limit]
+    bundles = [(d.key, d.source, d.family, d.version or "") for d in docs]
+    # Same source set and level for every arm; charge serialized representation.
+    configs = [("whole_plain", StoreConfig(chunking="whole", dict_mode="none", level=19, max_delta_depth=0))]
+    for size in (1024, 4096, 8192, 32768):
+        configs.append((f"whole_global_{size}", StoreConfig(chunking="whole", dict_mode="group",
+            group_size=10**9, leaf_dict_bytes=size, level=19, max_delta_depth=0)))
+    for chunk in (256, 1024, 4096):
+        configs.append((f"cdc_plain_{chunk}", StoreConfig(chunking="cdc", average_chunk=chunk,
+            dict_mode="none", level=19, max_delta_depth=0)))
+    rows = {}
+    for label, config in configs:
+        started = time.perf_counter()
+        store = HierarchicalStore.build(bundles, config)
+        report = store.storage_report()
+        verification = store.verify(deep=True)
+        if verification["documents_verified"] != len({d.evidence_id for d in docs}):
+            raise ValueError("physical layout ablation failed exact coverage")
+        rows[label] = {"config": config.as_dict(), "total_bytes": report["total_bytes"],
+            "dictionary_bytes": report.get("dictionary_bytes"), "manifest_bytes": report.get("manifest_bytes"),
+            "chunk_bytes": report.get("chunk_bytes"), "verified_documents": verification["documents_verified"],
+            "build_and_verify_seconds": time.perf_counter() - started}
+    baseline = rows["whole_plain"]["total_bytes"]
+    for row in rows.values():
+        row["reduction_vs_whole_plain"] = 1 - row["total_bytes"] / baseline
+    return {"scope": "exploratory same-corpus fit; storage only; no holdout or promotion",
+            "source_ids": [d.evidence_id for d in docs], "arms": rows}
+
+
+
+def _exact_candidate_probe(corpus: Corpus) -> dict[str, Any]:
+    """Exact postings-union baseline, NOT block-max pruning or production integration."""
+    import json
+    import random
+    from common import tokens_of
+    docs = document_bytes_map(corpus)
+    index = BM25Index(docs)
+    start = time.perf_counter_ns()
+    postings = {}
+    for doc_id, counter in index.counts.items():
+        for term in counter:
+            postings.setdefault(term, []).append(doc_id)
+    build_ns = time.perf_counter_ns() - start
+    def candidate_search(query, k):
+        candidates = set()
+        for term in set(tokens_of(query)):
+            candidates.update(postings.get(term, ()))
+        scored = [(d, index.score(query, d)) for d in candidates]
+        scored.sort(key=lambda x: (-x[1], x[0]))
+        # The reference includes zero-score documents in lexicographic order.
+        # BM25 contributions are nonnegative, and present terms have positive IDF.
+        if len(scored) < k:
+            for d in index.doc_ids:
+                if d not in candidates:
+                    scored.append((d, 0.0))
+                    if len(scored) >= k:
+                        break
+        return scored[:k], len(candidates)
+    queries = [(q.qid, q.question) for q in corpus.queries[:32]]
+    controls = [("", 10), ("unlikelyzzzztermzzzz", 10), ("the", 1), ("the", len(docs)+1)]
+    for query, k in controls:
+        assert candidate_search(query, k)[0] == index.search(query, k)
+    rows = []
+    order = [(i, rep) for i in range(len(queries)) for rep in range(3)]
+    random.Random(20261205).shuffle(order)
+    for ordinal, (i, rep) in enumerate(order):
+        qid, q = queries[i]
+        if ordinal % 2:
+            t = time.perf_counter_ns(); fast, count = candidate_search(q, 10); fast_ns = time.perf_counter_ns()-t
+            t = time.perf_counter_ns(); ref = index.search(q, 10); ref_ns = time.perf_counter_ns()-t
+        else:
+            t = time.perf_counter_ns(); ref = index.search(q, 10); ref_ns = time.perf_counter_ns()-t
+            t = time.perf_counter_ns(); fast, count = candidate_search(q, 10); fast_ns = time.perf_counter_ns()-t
+        if fast != ref:
+            raise ValueError("ordered exact postings candidate search mismatch")
+        rows.append({"qid": qid, "rep": rep, "reference_ns": ref_ns, "candidate_ns": fast_ns,
+                     "scored_documents": count})
+    summary = {"queries": len(queries), "paired_runs": len(rows), "controls": len(controls),
+               "documents": len(docs), "index_build_ns": build_ns,
+               "extra_postings_json_bytes": len(json.dumps(postings, separators=(",", ":"), sort_keys=True).encode()),
+               "median_reference_ns": statistics.median(r["reference_ns"] for r in rows) if rows else None,
+               "median_candidate_ns": statistics.median(r["candidate_ns"] for r in rows) if rows else None,
+               "median_scored_documents": statistics.median(r["scored_documents"] for r in rows) if rows else None}
+    return {"scope": "development in-memory lexical scoring only; no disk IO, evidence-read or quality improvement claim",
+            "summary": summary, "paired_rows": rows}
+
+
+
+def _impact_accumulation_probe(corpus: Corpus) -> dict[str, Any]:
+    """Precompute exact BM25 contributions; measure full added index cost."""
+    import heapq
+    import json
+    import random
+    import zstandard as zstd
+    from common import tokens_of
+    index = BM25Index(document_bytes_map(corpus))
+    start = time.perf_counter_ns()
+    impacts = {}
+    for ordinal, doc_id in enumerate(index.doc_ids):
+        norm = 1.2 * (0.25 + 0.75 * index.lengths[doc_id] / index.avg)
+        for term, tf in index.counts[doc_id].items():
+            value = index.idf[term] * tf * 2.2 / (tf + norm)
+            impacts.setdefault(term, []).append((ordinal, value))
+    build_ns = time.perf_counter_ns() - start
+    packed = json.dumps({"ids": index.doc_ids, "impacts": impacts}, separators=(",", ":"), sort_keys=True).encode()
+    stored = zstd.ZstdCompressor(level=19, write_checksum=True).compress(packed)
+    assert zstd.ZstdDecompressor().decompress(stored) == packed
+
+    # Exact binary representation: fixed-width float64 (no quantization),
+    # gap-coded ordinals, UTF-8 term lengths, and all document identifiers.
+    import struct
+    import io
+    def put_varint(out, value):
+        while value >= 128:
+            out.write(bytes([(value & 127) | 128]))
+            value >>= 7
+        out.write(bytes([value]))
+
+    def get_varint(inp):
+        value = shift = 0
+        for _ in range(10):
+            b = inp.read(1)
+            if not b:
+                raise ValueError("truncated varint")
+            value |= (b[0] & 127) << shift
+            if not b[0] & 128:
+                return value
+            shift += 7
+        raise ValueError("oversized varint")
+
+    def put_text(out, value):
+        data = value.encode("utf-8")
+        put_varint(out, len(data))
+        out.write(data)
+
+    def get_text(inp):
+        n = get_varint(inp)
+        data = inp.read(n)
+        if len(data) != n:
+            raise ValueError("truncated text")
+        return data.decode("utf-8")
+
+    t = time.perf_counter_ns()
+    buf = io.BytesIO()
+    buf.write(b"IMP1")
+    put_varint(buf, len(index.doc_ids))
+    for doc_id in index.doc_ids:
+        put_text(buf, doc_id)
+    put_varint(buf, len(impacts))
+    for term, entries in sorted(impacts.items()):
+        put_text(buf, term)
+        put_varint(buf, len(entries))
+        prev = 0
+        for ordinal, impact in entries:
+            put_varint(buf, ordinal - prev)
+            buf.write(struct.pack("<d", impact))
+            prev = ordinal
+    binary = buf.getvalue()
+    binary_zstd = zstd.ZstdCompressor(level=19, write_checksum=True).compress(binary)
+    encode_ns = time.perf_counter_ns() - t
+    t = time.perf_counter_ns()
+    inp = io.BytesIO(zstd.ZstdDecompressor().decompress(binary_zstd))
+    assert inp.read(4) == b"IMP1"
+    decoded_ids = [get_text(inp) for _ in range(get_varint(inp))]
+    decoded = {}
+    for _ in range(get_varint(inp)):
+        term = get_text(inp)
+        prev = 0
+        entries = []
+        for _ in range(get_varint(inp)):
+            prev += get_varint(inp)
+            entries.append((prev, struct.unpack("<d", inp.read(8))[0]))
+        decoded[term] = entries
+    assert inp.read(1) == b""
+    assert decoded_ids == index.doc_ids and decoded == impacts
+    decode_ns = time.perf_counter_ns() - t
+    # Query the reconstructed index, not the original dictionary.
+    impacts = decoded
+
+    def search(query, k):
+        if k <= 0:
+            return []
+        scores = {}
+        # Preserve the reference's term traversal and floating-point addition order.
+        for term in set(tokens_of(query)):
+            for ordinal, impact in impacts.get(term, ()):
+                scores[ordinal] = scores.get(ordinal, 0.0) + impact
+        top = heapq.nsmallest(k, scores.items(), key=lambda x: (-x[1], x[0]))
+        if len(top) < k:
+            for ordinal in range(len(index.doc_ids)):
+                if ordinal not in scores:
+                    top.append((ordinal, 0.0))
+                    if len(top) >= k:
+                        break
+        return [(index.doc_ids[i], score) for i, score in top]
+
+    controls = [("", 10), ("unlikelyzzzztermzzzz", 10), ("the", 1),
+                ("the the and of", 10), ("the", len(index.doc_ids)+1), ("the", 0)]
+    for query, k in controls:
+        assert search(query, k) == index.search(query, k)
+    queries = [(q.qid, q.question) for q in corpus.queries[:32]]
+    order = [(i, rep) for i in range(len(queries)) for rep in range(3)]
+    random.Random(20261206).shuffle(order)
+    rows = []
+    for ordinal, (i, rep) in enumerate(order):
+        qid, query = queries[i]
+        methods = [("reference", index.search), ("impact", search)]
+        if ordinal % 2:
+            methods.reverse()
+        timings, outputs = {}, {}
+        for label, method in methods:
+            t = time.perf_counter_ns()
+            outputs[label] = method(query, 10)
+            timings[label] = time.perf_counter_ns() - t
+        if outputs["reference"] != outputs["impact"]:
+            raise ValueError("impact accumulation differs from exact reference")
+        rows.append({"qid": qid, "rep": rep, **timings})
+    summary = {"queries": len(queries), "paired_runs": len(rows), "controls": len(controls),
+               "build_ns": build_ns, "index_raw_bytes": len(packed), "index_zstd_bytes": len(stored),
+               "binary_raw_bytes": len(binary), "binary_zstd_bytes": len(binary_zstd),
+               "binary_encode_ns": encode_ns, "binary_decode_ns": decode_ns,
+               "median_reference_ns": statistics.median(r["reference"] for r in rows) if rows else None,
+               "median_impact_ns": statistics.median(r["impact"] for r in rows) if rows else None}
+    return {"scope": "development exact BM25 scoring; no I/O, update or end-to-end claim",
+            "summary": summary, "paired_rows": rows}
+
+
 def run(
     corpora: Mapping[str, Corpus],
     *,
@@ -216,6 +447,12 @@ def run(
             "zstd_archive_bytes": archive_bytes,
             "strongest_random_access_bytes": strongest_random_access,
         }
+        family_result["physical_layout_ablation"] = _physical_layout_ablation(corpus, quick=quick)
+        print(f"  {family} physical layout: " + str({k: v["total_bytes"] for k, v in family_result["physical_layout_ablation"]["arms"].items()}), flush=True)
+        family_result["exact_candidate_probe"] = _exact_candidate_probe(corpus)
+        print(f"  {family} exact candidate probe: " + str(family_result["exact_candidate_probe"]["summary"]), flush=True)
+        family_result["impact_accumulation_probe"] = _impact_accumulation_probe(corpus)
+        print(f"  {family} impact accumulation: " + str(family_result["impact_accumulation_probe"]["summary"]), flush=True)
         results["families"][family] = family_result
     # Acceptance-facing summary, reported whether or not targets are met.
     reductions = []

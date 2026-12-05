@@ -1,4 +1,4 @@
-"""Budgeted evidence acquisition with explicit physical costs.
+"""Budgeted evidence acquisition with explicit logical costs.
 
 The policy selects *documents* to reconstruct, not sentences to generate.  Its
 utility is weighted facility location over candidate evidence::
@@ -7,24 +7,20 @@ utility is weighted facility location over candidate evidence::
 
 which is monotone and submodular in ``S`` (the standard facility-location
 objective), with ``w_i`` the calibrated relevance of candidate ``i``.  Costs
-are the warm query bytes that must actually be read: unseen compressed chunks
-and one document record, plus an evidence-token budget.  Shared dictionaries
-are resident before the query and are charged to store size, not re-charged
-per query; :meth:`HierarchicalStore.acquisition_cost` reports them separately.
+are explicit caller-provided logical acquisition estimates, plus an evidence-token
+budget. The caller must define whether resident dictionaries are charged.
 
 Two cost modes are exposed because they have different theory:
 
 ``additive``
-    Every candidate is charged its full independent cost.  Density greedy for
-    monotone submodular maximisation under a knapsack constraint has the
-    standard ``(1 - 1/e) / 2`` guarantee (Khuller-Moss-Naor via the
-    Krause-Golovin survey).  The result string states exactly that bound.
+    Every candidate is charged its full independent cost. With simultaneous
+    byte, token and optional item constraints, this heuristic has no claimed
+    single-knapsack approximation guarantee.
 ``shared``
     Only objects not already acquired are charged.  Costs are then submodular,
     not modular, so the classical guarantee does not apply; the implementation
-    is a measured heuristic and the result says so.  Every selection is still
-    verified against the real store, and the byte counter includes exactly the
-    objects that would be read.
+    is a measured heuristic and the result says so. The byte counter is a logical
+    cost model, not a measurement of physical I/O.
 
 No semantic-completeness guarantee is claimed.  A route can miss evidence;
 :class:`EvidencePolicy` exposes an uncertainty-triggered fallback and reports
@@ -199,6 +195,8 @@ def greedy_select(
                 improvement = row[item] - best_similarity[item]
                 if improvement > 0.0:
                     gain += weight * improvement
+            if gain <= 0.0:
+                continue
             density = gain / cost if cost > 0 else float("inf")
             key = (density, gain, -index)
             if best is None or key > best[0]:
@@ -225,8 +223,8 @@ def greedy_select(
                 "cumulative_tokens": tokens_read,
             }
         )
-    if use_best_singleton and selected:
-        # Khuller-Moss-Naor requires comparing against the best singleton.
+    if use_best_singleton and cost_mode == "additive" and max_items != 0:
+        # Compare actual utility rather than the singleton's own relevance.
         affordable = [
             index
             for index, candidate in enumerate(candidates)
@@ -235,7 +233,7 @@ def greedy_select(
         if affordable:
             singleton = max(
                 affordable,
-                key=lambda index: (relevance[index], -candidates[index].bytes, -index),
+                key=lambda index: (_utility([index], relevance, similarities), -candidates[index].bytes, -index),
             )
             singleton_utility = _utility([singleton], relevance, similarities)
             greedy_utility = _utility(selected, relevance, similarities)
@@ -256,14 +254,7 @@ def greedy_select(
                     }
                 ]
     utility = _utility(selected, relevance, similarities)
-    guarantee = (
-        "(1-1/e)/2 for additive costs (monotone submodular facility location, "
-        "density greedy with the best-singleton comparison under a knapsack constraint)"
-        if cost_mode == "additive" and use_best_singleton
-        else "none claimed: shared costs or a disabled best-singleton comparison"
-        if cost_mode == "shared"
-        else "none claimed: density greedy without the best-singleton comparison"
-    )
+    guarantee = "none claimed: dual-budget density heuristic (optional item cap and shared costs)"
     return PolicyResult(
         selected=[candidates[index].doc_id for index in selected],
         utility=utility,

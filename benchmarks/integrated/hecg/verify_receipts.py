@@ -121,6 +121,24 @@ def verify(results_path: Path) -> list[str]:
             recall = values.get("recall_at_k")
             check(isinstance(recall, (int, float)) and 0.0 <= recall <= 1.0,
                   f"{family}/{arm}: recall outside [0,1]", failures)
+        adaptive = arms.get("F_adaptive", {})
+        budgets = data.get("policy_budgets", {})
+        check(bool(data.get("acquisition_scope")), f"{family}: missing logical cost contract", failures)
+        check(adaptive.get("n_queries", 0) > 0, f"{family}: no adaptive requests", failures)
+        check(adaptive.get("median_logical_bytes") is not None
+              and adaptive.get("median_logical_bytes") == adaptive.get("median_policy_bytes"),
+              f"{family}: median logical/policy parity mismatch", failures)
+        check(adaptive.get("max_evidence_bytes") is not None
+              and adaptive.get("max_evidence_bytes") == adaptive.get("max_policy_bytes"),
+              f"{family}: maximum logical/policy parity mismatch", failures)
+        check(adaptive.get("max_policy_bytes") is not None
+              and adaptive["max_policy_bytes"] <= budgets.get("bytes", -1),
+              f"{family}: byte cap violated", failures)
+        check(adaptive.get("max_policy_tokens") is not None
+              and adaptive["max_policy_tokens"] <= budgets.get("tokens", -1),
+              f"{family}: token cap violated", failures)
+        check(adaptive.get("queries_over_budget") == 0,
+              f"{family}: over-budget queries", failures)
         check(bool(data.get("not_measured")), f"{family}: no explicit not-measured block", failures)
 
     sums = results_path.parent / "SHA256SUMS"
