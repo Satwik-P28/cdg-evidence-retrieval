@@ -365,8 +365,44 @@ def partition_uncertainty(votes, *, must_link=(), possible_link=(), cannot_link=
             "scope":"exact over supplied connected partitions and unit-vote model only"}
 
 
+class PartitionComponentCache:
+    """Bounded process-local LRU of exact component results.
+
+    Keys are full immutable structural tuples (not digest-only identifiers).
+    No externally supplied cache entries or probabilistic equality checks.
+    Not thread-safe; use one instance per sequential worker.
+    """
+    def __init__(self, capacity=1024):
+        from collections import OrderedDict
+        if type(capacity) is not int or not 0<=capacity<=10000:
+            raise ValueError("invalid component cache capacity")
+        self.capacity=capacity
+        self._entries=OrderedDict()
+        self.hits=0
+        self.misses=0
+        self.evictions=0
+
+    def _get(self,key):
+        if key not in self._entries:
+            self.misses+=1
+            return None
+        self.hits+=1
+        self._entries.move_to_end(key)
+        return self._entries[key]
+
+    def _put(self,key,value):
+        if not self.capacity:
+            return
+        self._entries[key]=value
+        self._entries.move_to_end(key)
+        if len(self._entries)>self.capacity:
+            self._entries.popitem(last=False)
+            self.evictions+=1
+
+
 def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_link=(),
-                              threshold=2, reliability=0.75, exact_component_cap=12):
+                              threshold=2, reliability=0.75, exact_component_cap=12,
+                              component_cache=None):
     """Contract attested links, decompose, and solve additive margin extrema.
 
     For a component of <= cap contracted units, subset DP enumerates connected
@@ -382,6 +418,8 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
     if any(not isinstance(k,str) or not k or type(v) is not int or v not in (-1,1)
            for k,v in votes.items()):
         raise ValueError("invalid signed report")
+    if component_cache is not None and type(component_cache) is not PartitionComponentCache:
+        raise ValueError("invalid component cache")
     ids=sorted(votes)
     parent={i:i for i in ids}
     def find(a):
@@ -422,8 +460,10 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
     # Its sign is zero, but its presence suppresses the entire merged block.
     components=[]
     unseen=set(units)
-    while unseen:
-        root=min(unseen);unseen.remove(root)
+    for root in sorted(units):
+        if root not in unseen:
+            continue
+        unseen.remove(root)
         queue=[root]
         for u in queue:
             new=neighbors[u]&unseen
@@ -435,11 +475,18 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
     total_count=1
     min_partition,max_partition=[],[]
     details=[]
+    reused=solved=0
     for comp in components:
         n=len(comp)
         if n>exact_component_cap:
             lo=-sum(signs[u]==-1 for u in comp)
             hi=sum(signs[u]==1 for u in comp)
+            # A nonempty uniformly signed component must retain at least one
+            # concordant block; forbidden links cannot remove all its roots.
+            if all(signs[u]==1 for u in comp):
+                lo=1
+            elif all(signs[u]==-1 for u in comp):
+                hi=-1
             # Each concordant root consumes at least one pure unit. Dropping
             # all other structural constraints can only widen the interval.
             exact=False
@@ -450,6 +497,19 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
         pos={u:i for i,u in enumerate(comp)}
         adjacency=[sum(1<<pos[v] for v in neighbors[u] if v in pos) for u in comp]
         conflict=[sum(1<<pos[v] for v in conflicts[u] if v in pos) for u in comp]
+        key=(tuple(tuple(units[u]) for u in comp),tuple(signs[u] for u in comp),
+             tuple(adjacency),tuple(conflict))
+        cached=component_cache._get(key) if component_cache is not None else None
+        if cached is not None:
+            lo,hi,count,low_part,high_part,states=cached
+            min_partition.extend(low_part);max_partition.extend(high_part)
+            lower+=lo;upper+=hi
+            if total_count is not None:
+                total_count*=count
+            details.append({"units":n,"mode":"exact_dp","lower":lo,"upper":hi,
+                            "partitions":count,"states":states})
+            reused+=1
+            continue
         full=(1<<n)-1
         blocks=[[] for _ in comp]
         def indices(mask):
@@ -498,7 +558,12 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
                 out.append(tuple(sorted(r for i in indices(block) for r in units[comp[i]])))
                 mask^=block
             return out
-        min_partition.extend(reconstruct(3));max_partition.extend(reconstruct(4))
+        low_part,high_part=tuple(reconstruct(3)),tuple(reconstruct(4))
+        states=solve.cache_info().currsize
+        if component_cache is not None:
+            component_cache._put(key,(lo,hi,count,low_part,high_part,states))
+        solved+=1
+        min_partition.extend(low_part);max_partition.extend(high_part)
         lower+=lo;upper+=hi
         if total_count is not None:
             total_count*=count
@@ -515,4 +580,5 @@ def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_l
             "minimum_partition":min_partition if exact else None,
             "maximum_partition":max_partition if exact else None,
             "components":details,"reports":len(ids),"contracted_units":len(units),
+            "reused_exact_components":reused,"solved_exact_components":solved,
             "scope":"conditional exact or conservative partition margin bounds; not calibrated confidence"}
