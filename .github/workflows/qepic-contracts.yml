@@ -1,0 +1,46 @@
+name: Q-EPIC mathematical and temporal contracts
+on:
+  pull_request:
+    paths:
+      - 'cdg/hecg/epistemic.py'
+      - 'tests/test_qepic_robust.py'
+      - 'tests/test_hecg.py'
+      - '.github/workflows/qepic-contracts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qepic-contracts-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  oracle:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONHASHSEED: '137'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run independent exhaustive and metamorphic contracts
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/qepic
+          python -m unittest tests.test_qepic_robust -v 2>&1 | tee evidence/qepic/contracts.txt
+          git rev-parse HEAD > evidence/qepic/commit.txt
+          python -VV > evidence/qepic/python.txt
+          (cd evidence/qepic && sha256sum contracts.txt commit.txt python.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qepic-contracts-${{ matrix.python }}-${{ github.run_id }}
+          path: evidence/qepic/
+          if-no-files-found: error
+          retention-days: 14
