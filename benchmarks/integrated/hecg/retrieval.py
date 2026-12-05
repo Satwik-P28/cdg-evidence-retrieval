@@ -350,6 +350,71 @@ def _portfolio_probe(pool, policy, original, arm, query, top_k):
             "paired_timings": paired}
 
 
+def _budget_layout_probe(pool, policy, original, semantic_arm, independent_arm,
+                         independent_templates, flat_scored, query, top_k):
+    """Matched budgets and candidate pools, separating layout from selection."""
+    from cdg.hecg.policy import greedy_select
+    gold = set(query.gold_docs)
+    byte_cap, token_cap = policy.byte_budget, policy.token_budget
+    cap = policy.max_items if policy.max_items is not None else top_k
+    def eligible(c):
+        return c.bytes <= byte_cap and c.tokens <= token_cap and cap > 0
+    def rebase(c):
+        return _candidate_for(c.doc_id, c.relevance, independent_templates[c.doc_id],
+                              c.vector, c.uncertainty).with_temporal_decay(policy.temporal_half_life_ns)
+    independent_pool = [rebase(c) for c in pool]
+    started = time.perf_counter_ns()
+    independent = greedy_select(independent_pool, byte_budget=byte_cap, token_budget=token_cap,
+                                max_items=cap, cost_mode="shared", relevance_power=policy.relevance_power)
+    independent_ns = time.perf_counter_ns() - started
+    flat = []
+    tokens = 0
+    acquired = set()
+    logical = 0
+    started = time.perf_counter_ns()
+    # Full flat-ranked pool (same top-20 source used for F fallback), no routing.
+    # Skip infeasible items rather than silently enlarging either budget.
+    for doc_id, _ in flat_scored:
+        if len(flat) >= cap:
+            break
+        t = independent_templates[doc_id]
+        objects = {("chunk", k): v for k, v in zip(t["chunks"], t["chunk_sizes"], strict=True)}
+        objects.update({("dict", k): v for k, v in zip(t["dictionaries"], t["dictionary_sizes"], strict=True)})
+        marginal = t["metadata_bytes"] + sum(v for k,v in objects.items() if k not in acquired)
+        if logical + marginal <= byte_cap and tokens + t["tokens"] <= token_cap:
+            flat.append(doc_id)
+            logical += marginal
+            tokens += t["tokens"]
+            acquired.update(objects)
+    flat_ns = time.perf_counter_ns() - started
+    for arm, ids, charged, token_count in (
+        (semantic_arm, original.selected, original.bytes_read, original.tokens_read),
+        (independent_arm, independent.selected, independent.bytes_read, independent.tokens_read),
+        (independent_arm, flat, logical, tokens),
+    ):
+        if charged > byte_cap or token_count > token_cap or len(ids) > cap:
+            raise ValueError("matched budget exceeded")
+        if _read_arm(arm, ids)["evidence_bytes"] != charged:
+            raise ValueError("matched budget reconstruction cost mismatch")
+    def counts(cs):
+        return {"pool": len(cs), "byte_feasible": sum(c.bytes <= byte_cap for c in cs),
+                "token_feasible": sum(c.tokens <= token_cap for c in cs),
+                "joint_feasible": sum(eligible(c) for c in cs),
+                "gold_in_pool": sum(c.doc_id in gold for c in cs),
+                "gold_joint_feasible": sum(c.doc_id in gold and eligible(c) for c in cs),
+                "minimum_singleton_bytes": min((c.bytes for c in cs), default=None)}
+    def metrics(ids, charged, token_count, elapsed):
+        return {"selected": ids, "bytes": charged, "tokens": token_count,
+                "recall": recall_at_k(ids, query.gold_docs, top_k),
+                "complete": gold.issubset(ids), "selector_ns": elapsed}
+    return {"qid": query.qid, "byte_budget": byte_cap, "token_budget": token_cap,
+            "hierarchical_feasibility": counts(pool), "independent_feasibility": counts(independent_pool),
+            "hierarchical": metrics(original.selected, original.bytes_read, original.tokens_read, None),
+            "independent_same_pool": metrics(independent.selected, independent.bytes_read,
+                                             independent.tokens_read, independent_ns),
+            "independent_flat": metrics(flat, logical, tokens, flat_ns)}
+
+
 def _fts5_index(documents: Mapping[str, bytes], path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
     connection.execute("PRAGMA journal_mode=OFF")
@@ -421,6 +486,11 @@ def run(
         for doc_id, source in documents.items():
             candidate_templates[doc_id] = _dependency_template(
                 semantic_store.store, doc_id, len(document_tokens[doc_id]))
+        independent_templates = {
+            doc_id: _dependency_template(independent_arm.store, doc_id, len(document_tokens[doc_id]))
+            for doc_id in documents
+        }
+        budget_layout_rows = []
         docs_by_root: dict[str, set[str]] = {root: set() for root in space.root_paths}
         for doc_id, path in space.path_by_id.items():
             docs_by_root.setdefault(space.path_root.get(path, ""), set()).add(doc_id)
@@ -566,6 +636,11 @@ def run(
                 fallback_candidates=fallback_candidates,
             )
             policy_ns = time.perf_counter_ns() - started
+            pool = (fallback_candidates[:policy.fallback_k] if policy_result.fallback_used
+                    else policy_candidates)
+            budget_layout_rows.append(_budget_layout_probe(
+                pool, policy, policy_result, semantic_store, independent_arm,
+                independent_templates, flat_scored, query, top_k))
             if query.qid in portfolio_qids:
                 pool = (fallback_candidates[:policy.fallback_k] if policy_result.fallback_used
                         else policy_candidates)
@@ -769,6 +844,36 @@ def run(
         # Paired comparisons against the strong compressed baseline B.
         document_lookup = {doc.evidence_id: doc for doc in corpus.documents}
         clusters = {query.qid: cluster_of(query, document_lookup) for query in dev_queries}
+        if budget_layout_rows:
+            layout_summary = {
+                "scope": "matched logical byte/token/item budgets; diagnostic development only",
+                "queries": len(budget_layout_rows),
+                "byte_budget": policy.byte_budget,
+                "token_budget": policy.token_budget,
+                "hierarchical_zero_feasible": sum(r["hierarchical_feasibility"]["joint_feasible"] == 0 for r in budget_layout_rows),
+                "independent_zero_feasible": sum(r["independent_feasibility"]["joint_feasible"] == 0 for r in budget_layout_rows),
+                "hierarchical_zero_byte_feasible": sum(r["hierarchical_feasibility"]["byte_feasible"] == 0 for r in budget_layout_rows),
+                "independent_zero_byte_feasible": sum(r["independent_feasibility"]["byte_feasible"] == 0 for r in budget_layout_rows),
+                "hierarchical_minimum_singleton_bytes": statistics.median([
+                    r["hierarchical_feasibility"]["minimum_singleton_bytes"] for r in budget_layout_rows
+                    if r["hierarchical_feasibility"]["minimum_singleton_bytes"] is not None]),
+                "independent_minimum_singleton_bytes": statistics.median([
+                    r["independent_feasibility"]["minimum_singleton_bytes"] for r in budget_layout_rows
+                    if r["independent_feasibility"]["minimum_singleton_bytes"] is not None]),
+                "arms": {},
+            }
+            for method in ("hierarchical", "independent_same_pool", "independent_flat"):
+                layout_summary["arms"][method] = {
+                    "recall": statistics.mean(r[method]["recall"] for r in budget_layout_rows),
+                    "complete": statistics.mean(r[method]["complete"] for r in budget_layout_rows),
+                    "empty": sum(not r[method]["selected"] for r in budget_layout_rows),
+                    "median_bytes": statistics.median(r[method]["bytes"] for r in budget_layout_rows),
+                    "recall_delta_ci": bootstrap_cluster_mean_difference([
+                        (clusters[r["qid"]], r["hierarchical"]["recall"], r[method]["recall"])
+                        for r in budget_layout_rows]),
+                }
+            family_result["budget_layout_development"] = {"summary": layout_summary, "rows": budget_layout_rows}
+            print(f"  {family} budget layout development: " + json.dumps(layout_summary, sort_keys=True), flush=True)
         if portfolio_rows:
             portfolio_summary = {
                 "scope": "exploratory matched-pool development; optimizer timing only; no reader or holdout",
