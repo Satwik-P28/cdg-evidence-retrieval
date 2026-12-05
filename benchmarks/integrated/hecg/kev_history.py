@@ -249,6 +249,136 @@ def build(snapshots,receipts,mode):
     return pack({"mode":mode,"snapshots":entries},objects)
 
 
+class GitPackArchive:
+    """Actual Git pack+index, canonical JSON manifest, persistent cat-file process.
+
+    No working tree or loose objects counted as retained archive files. Git
+    runtime and configuration are environmental dependencies, as with zlib.
+    Timing includes pipe protocol and SHA-256 check, not process startup.
+    """
+    def __init__(self,root,snapshots,receipts):
+        import subprocess
+        self.root=root
+        self.process=None
+        root.mkdir(parents=True,exist_ok=True)
+        env=dict(__import__("os").environ)
+        env.update({"GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null",
+                    "GIT_DEFAULT_HASH":"sha1","LC_ALL":"C"})
+        self.env=env
+        def git(*args,data=None):
+            return subprocess.run(["git","--git-dir",str(root),*args],input=data,
+                                  stdout=subprocess.PIPE,stderr=subprocess.PIPE,
+                                  env=env,check=True).stdout
+        self.git=git
+        git("init","--bare","--object-format=sha1")
+        entries=[]
+        oids=[]
+        for data,receipt in zip(snapshots,receipts,strict=True):
+            raw=canonical(data)
+            oid=git("hash-object","-w","--stdin",data=raw).decode().strip()
+            if len(oid)!=40:
+                raise ValueError("unexpected Git object identifier")
+            oids.append(oid)
+            entries.append(dict(receipt,git_oid=oid))
+        manifest=zlib.compress(canonical({"mode":"git_pack","snapshots":entries}),9)
+        self.manifest_path=root/"qepic-manifest.z"
+        self.manifest_path.write_bytes(manifest)
+        prefix=root/"objects"/"pack"/"pack"
+        git("pack-objects","--window=32","--depth=8","--compression=9",
+            "--threads=1",str(prefix),data=("\n".join(oids)+"\n").encode())
+        for oid in set(oids):
+            (root/"objects"/oid[:2]/oid[2:]).unlink()
+        files=sorted((root/"objects"/"pack").glob("*"))
+        if sorted(x.suffix for x in files)!=[".idx",".pack"]:
+            raise ValueError("unexpected Git pack files")
+        self.files=[*files,self.manifest_path]
+        self.serialized_bytes=sum(x.stat().st_size for x in self.files)
+        self.archive_sha256=sha(canonical({x.name:sha(x.read_bytes()) for x in self.files}))
+        index=next(x for x in files if x.suffix==".idx")
+        git("verify-pack","-v",str(index))
+        self.manifest=json.loads(zlib.decompress(self.manifest_path.read_bytes()))
+        self.process=subprocess.Popen(["git","--git-dir",str(root),"cat-file","--batch"],
+                      stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=env)
+
+    def snapshot(self,i):
+        entry=self.manifest["snapshots"][i]
+        oid=entry["git_oid"]
+        self.process.stdin.write(oid.encode()+b"\n")
+        self.process.stdin.flush()
+        header=self.process.stdout.readline().split()
+        if len(header)!=3 or header[0].decode()!=oid or header[1]!=b"blob":
+            raise ValueError("Git packed object unavailable")
+        n=int(header[2])
+        if not 0<=n<=MAX_BYTES:
+            raise ValueError("Git blob size outside bounds")
+        raw=self.process.stdout.read(n)
+        if len(raw)!=n or self.process.stdout.read(1)!=b"\n" or sha(raw)!=entry["canonical_sha256"]:
+            raise ValueError("Git packed snapshot integrity mismatch")
+        return raw
+
+    def close(self):
+        if self.process is not None:
+            self.process.stdin.close()
+            self.process.stdout.close()
+            self.process.wait(timeout=10)
+            self.process=None
+
+
+def git_pack_probe(snapshots,receipts):
+    import tempfile
+    import subprocess
+    with tempfile.TemporaryDirectory() as temporary:
+        root=Path(temporary)
+        start=time.perf_counter_ns()
+        full=GitPackArchive(root/"full.git",snapshots,receipts)
+        build_ns=time.perf_counter_ns()-start
+        try:
+            for i,data in enumerate(snapshots):
+                if full.snapshot(i)!=canonical(data):
+                    raise ValueError("Git baseline reconstruction mismatch")
+            prefix_checks=0
+            for i in range(len(snapshots)):
+                prefix=GitPackArchive(root/f"prefix-{i}.git",snapshots[:i+1],receipts[:i+1])
+                try:
+                    for j in range(i+1):
+                        if prefix.snapshot(j)!=full.snapshot(j):
+                            raise ValueError("Git prefix mismatch")
+                        prefix_checks+=1
+                finally:
+                    prefix.close()
+            timings=[]
+            for rep in range(3):
+                for i in range(len(snapshots)):
+                    start=time.perf_counter_ns()
+                    raw=full.snapshot(i)
+                    timings.append(time.perf_counter_ns()-start)
+                    if raw!=canonical(snapshots[i]):
+                        raise ValueError("Git timed replay mismatch")
+            # Corrupt one byte in a copy of the packed data and verify-pack
+            # against the corresponding index. The trusted original is intact.
+            import shutil
+            bad=root/"corrupt.git"
+            shutil.copytree(full.root,bad)
+            pack=next((bad/"objects"/"pack").glob("*.pack"))
+            idx=next((bad/"objects"/"pack").glob("*.idx"))
+            data=bytearray(pack.read_bytes())
+            data[len(data)//2]^=1
+            pack.write_bytes(data)
+            outcome=subprocess.run(["git","--git-dir",str(bad),"verify-pack","-v",str(idx)],
+                                   stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env=full.env)
+            if outcome.returncode==0:
+                raise ValueError("Git accepted corrupt pack")
+            return {"serialized_bytes":full.serialized_bytes,"objects":len(snapshots),
+                    "build_ns":build_ns,"archive_sha256":full.archive_sha256,
+                    "snapshot_checks":len(snapshots),"prefix_checks":prefix_checks,
+                    "corruption_checks":1,"median_snapshot_replay_ns":statistics.median(timings),
+                    "timing_scope":"persistent cat-file pipe + verified bytes; separate timing block",
+                    "git_version":subprocess.check_output(["git","--version"]).decode().strip(),
+                    "files":{x.suffix:x.stat().st_size for x in full.files}}
+        finally:
+            full.close()
+
+
 def run(cache):
     snapshots=[];receipts=[]
     for pin in PINS:
@@ -315,6 +445,7 @@ def run(cache):
             timings.append(row)
     for mode in stats:
         stats[mode]["median_snapshot_replay_ns"]=statistics.median(r[mode] for r in timings)
+    stats["git_pack"]=git_pack_probe(snapshots,receipts)
     return {"scope":"eight exposed public KEV snapshots; canonical catalog reconstruction, no real-world claim inference or cryptographic signature validation",
             "pins":receipts,"changes":changes,"arms":stats,"paired_timings":timings,
             "delta_randomized_controls":controls,
