@@ -170,6 +170,9 @@ def run(path):
         threshold=max(feasible,key=lambda p:(p[1]["recall"],p[0]))[0] if feasible else 1.1
         output[method]={"threshold":threshold,"fit":evaluate(scored_fit,threshold),
                         "dev":evaluate(scored_dev,threshold),"fit_thresholds":stats,
+                        "dev_thresholds_diagnostic":[(t,evaluate(scored_dev,t)) for t in candidates],
+                        "fit_perfect_score_different_record_controls":sum(not label and value==1.0 for _,_,label,value in scored_fit),
+                        "dev_perfect_score_different_record_controls":sum(not label and value==1.0 for _,_,label,value in scored_dev),
                         "dev_root_cluster_intervals":bootstrap(scored_dev,threshold),
                         "elapsed_ns":time.perf_counter_ns()-started}
     return {"scope":"semi-synthetic derivatives of pinned KEV descriptions; different-record controls; no actual independent-source labels or claim truth",
