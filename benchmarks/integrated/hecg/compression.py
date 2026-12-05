@@ -123,6 +123,64 @@ def _physical_layout_ablation(corpus: Corpus, *, quick: bool) -> dict[str, Any]:
             "source_ids": [d.evidence_id for d in docs], "arms": rows}
 
 
+
+def _exact_candidate_probe(corpus: Corpus) -> dict[str, Any]:
+    """Exact postings-union baseline, NOT block-max pruning or production integration."""
+    import json
+    import random
+    from common import tokens_of
+    docs = document_bytes_map(corpus)
+    index = BM25Index(docs)
+    start = time.perf_counter_ns()
+    postings = {}
+    for doc_id, counter in index.counts.items():
+        for term in counter:
+            postings.setdefault(term, []).append(doc_id)
+    build_ns = time.perf_counter_ns() - start
+    def candidate_search(query, k):
+        candidates = set()
+        for term in set(tokens_of(query)):
+            candidates.update(postings.get(term, ()))
+        scored = [(d, index.score(query, d)) for d in candidates]
+        scored.sort(key=lambda x: (-x[1], x[0]))
+        # The reference includes zero-score documents in lexicographic order.
+        # BM25 contributions are nonnegative, and present terms have positive IDF.
+        if len(scored) < k:
+            for d in index.doc_ids:
+                if d not in candidates:
+                    scored.append((d, 0.0))
+                    if len(scored) >= k:
+                        break
+        return scored[:k], len(candidates)
+    queries = [(q.qid, q.question) for q in corpus.queries[:32]]
+    controls = [("", 10), ("unlikelyzzzztermzzzz", 10), ("the", 1), ("the", len(docs)+1)]
+    for query, k in controls:
+        assert candidate_search(query, k)[0] == index.search(query, k)
+    rows = []
+    order = [(i, rep) for i in range(len(queries)) for rep in range(3)]
+    random.Random(20261205).shuffle(order)
+    for ordinal, (i, rep) in enumerate(order):
+        qid, q = queries[i]
+        if ordinal % 2:
+            t = time.perf_counter_ns(); fast, count = candidate_search(q, 10); fast_ns = time.perf_counter_ns()-t
+            t = time.perf_counter_ns(); ref = index.search(q, 10); ref_ns = time.perf_counter_ns()-t
+        else:
+            t = time.perf_counter_ns(); ref = index.search(q, 10); ref_ns = time.perf_counter_ns()-t
+            t = time.perf_counter_ns(); fast, count = candidate_search(q, 10); fast_ns = time.perf_counter_ns()-t
+        if fast != ref:
+            raise ValueError("ordered exact postings candidate search mismatch")
+        rows.append({"qid": qid, "rep": rep, "reference_ns": ref_ns, "candidate_ns": fast_ns,
+                     "scored_documents": count})
+    summary = {"queries": len(queries), "paired_runs": len(rows), "controls": len(controls),
+               "documents": len(docs), "index_build_ns": build_ns,
+               "extra_postings_json_bytes": len(json.dumps(postings, separators=(",", ":"), sort_keys=True).encode()),
+               "median_reference_ns": statistics.median(r["reference_ns"] for r in rows) if rows else None,
+               "median_candidate_ns": statistics.median(r["candidate_ns"] for r in rows) if rows else None,
+               "median_scored_documents": statistics.median(r["scored_documents"] for r in rows) if rows else None}
+    return {"scope": "development in-memory lexical scoring only; no disk IO, evidence-read or quality improvement claim",
+            "summary": summary, "paired_rows": rows}
+
+
 def run(
     corpora: Mapping[str, Corpus],
     *,
@@ -250,6 +308,9 @@ def run(
             "strongest_random_access_bytes": strongest_random_access,
         }
         family_result["physical_layout_ablation"] = _physical_layout_ablation(corpus, quick=quick)
+        print(f"  {family} physical layout: " + str({k: v["total_bytes"] for k, v in family_result["physical_layout_ablation"]["arms"].items()}), flush=True)
+        family_result["exact_candidate_probe"] = _exact_candidate_probe(corpus)
+        print(f"  {family} exact candidate probe: " + str(family_result["exact_candidate_probe"]["summary"]), flush=True)
         results["families"][family] = family_result
     # Acceptance-facing summary, reported whether or not targets are met.
     reductions = []
