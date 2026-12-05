@@ -90,6 +90,39 @@ def _update_microbenchmark(corpus: Corpus, arm: str, *, documents: int = 40) -> 
     }
 
 
+
+def _physical_layout_ablation(corpus: Corpus, *, quick: bool) -> dict[str, Any]:
+    """Bounded, transductive development only; not a frozen confirmation."""
+    limit = 64 if quick else 256
+    docs = sorted(corpus.documents, key=lambda d: hashlib.sha256(d.evidence_id.encode()).hexdigest())[:limit]
+    bundles = [(d.key, d.source, d.family, d.version or "") for d in docs]
+    # Same source set and level for every arm; charge serialized representation.
+    configs = [("whole_plain", StoreConfig(chunking="whole", dict_mode="none", level=19, max_delta_depth=0))]
+    for size in (1024, 4096, 8192, 32768):
+        configs.append((f"whole_global_{size}", StoreConfig(chunking="whole", dict_mode="group",
+            group_size=10**9, leaf_dict_bytes=size, level=19, max_delta_depth=0)))
+    for chunk in (256, 1024, 4096):
+        configs.append((f"cdc_plain_{chunk}", StoreConfig(chunking="cdc", average_chunk=chunk,
+            dict_mode="none", level=19, max_delta_depth=0)))
+    rows = {}
+    for label, config in configs:
+        started = time.perf_counter()
+        store = HierarchicalStore.build(bundles, config)
+        report = store.storage_report()
+        verification = store.verify(deep=True)
+        if verification["documents_verified"] != len({d.evidence_id for d in docs}):
+            raise ValueError("physical layout ablation failed exact coverage")
+        rows[label] = {"config": config.as_dict(), "total_bytes": report["total_bytes"],
+            "dictionary_bytes": report.get("dictionary_bytes"), "manifest_bytes": report.get("manifest_bytes"),
+            "chunk_bytes": report.get("chunk_bytes"), "verified_documents": verification["documents_verified"],
+            "build_and_verify_seconds": time.perf_counter() - started}
+    baseline = rows["whole_plain"]["total_bytes"]
+    for row in rows.values():
+        row["reduction_vs_whole_plain"] = 1 - row["total_bytes"] / baseline
+    return {"scope": "exploratory same-corpus fit; storage only; no holdout or promotion",
+            "source_ids": [d.evidence_id for d in docs], "arms": rows}
+
+
 def run(
     corpora: Mapping[str, Corpus],
     *,
@@ -216,6 +249,7 @@ def run(
             "zstd_archive_bytes": archive_bytes,
             "strongest_random_access_bytes": strongest_random_access,
         }
+        family_result["physical_layout_ablation"] = _physical_layout_ablation(corpus, quick=quick)
         results["families"][family] = family_result
     # Acceptance-facing summary, reported whether or not targets are met.
     reductions = []
