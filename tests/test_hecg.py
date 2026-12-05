@@ -1,8 +1,7 @@
 """Contract tests for the HECG store, policy, identifiers and navigators.
 
 These tests check mechanisms, not research claims: exact reconstruction,
-bounded dependencies, budget feasibility, determinism and the published
-approximation bound.  They do not benchmark retrieval quality.
+bounded dependencies, budget feasibility, determinism and explicit counterexamples.  They do not benchmark retrieval quality.
 """
 
 from __future__ import annotations
@@ -348,6 +347,136 @@ class DatasetTests(unittest.TestCase):
         for start, end in sentence_spans(source):
             self.assertTrue(source[start:end].strip())
 
+
+
+
+class DualBudgetPortfolioResearch(unittest.TestCase):
+    def test_development_portfolio_against_exhaustive_oracle(self):
+        """Fixed synthetic instances; exploratory, not a general guarantee or holdout."""
+        import itertools
+        import json
+        import statistics
+        import time
+        from cdg.hecg.policy import _prepare, _utility
+
+        def evaluate(candidates, byte_budget, token_budget, item_cap, mode):
+            weights, similarity = _prepare(candidates)
+            n = len(candidates)
+            def cost(indices):
+                if mode == "additive":
+                    return sum(candidates[i].bytes for i in indices)
+                chunks, dictionaries = {}, {}
+                total = 0
+                for i in indices:
+                    c = candidates[i]
+                    total += c.metadata_bytes
+                    for keys, sizes, table in ((c.chunks, c.chunk_sizes, chunks),
+                                               (c.dictionaries, c.dictionary_sizes, dictionaries)):
+                        for key, size in zip(keys, sizes, strict=True):
+                            if key in table and table[key] != size:
+                                raise ValueError("inconsistent dependency")
+                            table[key] = size
+                return total + sum(chunks.values()) + sum(dictionaries.values())
+            def tokens(indices):
+                return sum(candidates[i].tokens for i in indices)
+            def feasible(indices):
+                return (len(indices) <= item_cap and cost(indices) <= byte_budget
+                        and tokens(indices) <= token_budget)
+            def utility(indices):
+                return _utility(indices, weights, similarity)
+            baseline_start = time.perf_counter_ns()
+            baseline = greedy_select(candidates, byte_budget=byte_budget, token_budget=token_budget,
+                                     max_items=item_cap, cost_mode=mode,
+                                     use_best_singleton=(mode == "additive"))
+            baseline_ns = time.perf_counter_ns() - baseline_start
+            index = {c.doc_id: i for i, c in enumerate(candidates)}
+            initial = tuple(index[d] for d in baseline.selected)
+            self.assertTrue(feasible(initial))
+            self.assertEqual(cost(initial), baseline.bytes_read)
+            self.assertEqual(tokens(initial), baseline.tokens_read)
+            self.assertAlmostEqual(utility(initial), baseline.utility)
+            start = time.perf_counter_ns()
+            options = [("baseline", initial)]
+            for weight in (0.0, 0.25, 0.5, 0.75, 1.0):
+                chosen = ()
+                while len(chosen) < item_cap:
+                    scores = []
+                    base = utility(chosen)
+                    b0, t0 = cost(chosen), tokens(chosen)
+                    for i in range(n):
+                        if i in chosen:
+                            continue
+                        trial = chosen + (i,)
+                        if not feasible(trial):
+                            continue
+                        gain = utility(trial) - base
+                        if gain <= 1e-12:
+                            continue
+                        normalized = (weight * (cost(trial)-b0)/max(1, byte_budget)
+                                      + (1-weight) * (tokens(trial)-t0)/max(1, token_budget))
+                        scores.append((gain/max(normalized, 1e-15), gain, -i, i))
+                    if not scores:
+                        break
+                    chosen += (max(scores)[3],)
+                options.append((str(weight), chosen))
+            options.extend(("singleton", (i,)) for i in range(n) if feasible((i,)))
+            label, selected = max(options, key=lambda x: (utility(x[1]), -cost(x[1]), -tokens(x[1])))
+            portfolio_ns = time.perf_counter_ns() - start + baseline_ns
+            optimum = max(utility(s) for k in range(min(n, item_cap)+1)
+                          for s in itertools.combinations(range(n), k) if feasible(s))
+            self.assertTrue(feasible(selected))
+            self.assertGreaterEqual(utility(selected)+1e-10, baseline.utility)
+            self.assertLessEqual(utility(selected), optimum+1e-10)
+            return {"mode": mode, "baseline_ratio": baseline.utility/max(optimum, 1e-15),
+                    "portfolio_ratio": utility(selected)/max(optimum, 1e-15),
+                    "winner": label, "baseline_ns": baseline_ns, "portfolio_ns": portfolio_ns,
+                    "optimum": optimum, "selected": list(selected)}
+
+        rows = []
+        # The published counterexample is an explicit control, not evidence of generalization.
+        trap = [Candidate("trap", 1.0, 1, 10, vector={0: 1.0})]
+        trap += [Candidate(f"d{i}", 1.0, 2, 1, vector={i+1: 1.0}) for i in range(10)]
+        control = evaluate(trap, 20, 10, 10, "additive")
+        self.assertAlmostEqual(control["baseline_ratio"], 0.1)
+        self.assertAlmostEqual(control["portfolio_ratio"], 1.0)
+        # Fixed seeds and three budget regimes, with shared chunks and dictionary costs.
+        for seed in range(24):
+            rng = random.Random(126000 + seed)
+            cs = []
+            for i in range(10):
+                chunk = f"chunk-{i%4}"
+                dictionary = f"dictionary-{i%2}"
+                chunk_size = 11 + i%4
+                dictionary_size = 7 + i%2
+                metadata = rng.randint(1, 9)
+                vector = {i%5: 1.0, 5+i: rng.random()}
+                cs.append(Candidate(str(i), rng.uniform(0.1, 1.0),
+                                    metadata + chunk_size + dictionary_size,
+                                    rng.randint(1, 20), chunks=(chunk,), chunk_sizes=(chunk_size,),
+                                    dictionaries=(dictionary,), dictionary_sizes=(dictionary_size,),
+                                    metadata_bytes=metadata, vector=vector))
+            for mode in ("additive", "shared"):
+                budgets = ((60, 25, 5), (100, 15, 4), (38, 55, 6))
+                b, t, cap = budgets[seed%len(budgets)]
+                row = evaluate(cs, b, t, cap, mode)
+                self.assertGreater(row["optimum"], 0)
+                rows.append({"seed": seed, **row})
+        summary = {}
+        for mode in ("additive", "shared"):
+            subset = [r for r in rows if r["mode"] == mode]
+            summary[mode] = {
+                "instances": len(subset),
+                "baseline_mean_ratio": statistics.mean(r["baseline_ratio"] for r in subset),
+                "portfolio_mean_ratio": statistics.mean(r["portfolio_ratio"] for r in subset),
+                "baseline_min_ratio": min(r["baseline_ratio"] for r in subset),
+                "portfolio_min_ratio": min(r["portfolio_ratio"] for r in subset),
+                "strict_improvements": sum(r["portfolio_ratio"] > r["baseline_ratio"]+1e-10 for r in subset),
+                "median_baseline_ns": statistics.median(r["baseline_ns"] for r in subset),
+                "median_portfolio_ns": statistics.median(r["portfolio_ns"] for r in subset),
+            }
+        print("DUAL_BUDGET_PORTFOLIO", json.dumps({
+            "scope": "fixed synthetic development; oracle utility only; no approximation claim",
+            "control": control, "summary": summary, "rows": rows}, sort_keys=True), flush=True)
 
 if __name__ == "__main__":
     unittest.main()
