@@ -114,19 +114,103 @@ class Archive:
         entry=self.manifest["snapshots"][i]
         if self.manifest["mode"]=="full":
             raw=self.get(entry["snapshot"])
-        else:
+        elif self.manifest["mode"]=="records":
             data=dict(entry["metadata"])
             data["vulnerabilities"]=[json.loads(self.get(d)) for d in entry["records"]]
             raw=canonical(data)
+        elif self.manifest["mode"].startswith("delta"):
+            checkpoint=i
+            while checkpoint>=0 and "snapshot" not in self.manifest["snapshots"][checkpoint]:
+                checkpoint-=1
+            if checkpoint<0:
+                raise ValueError("missing checkpoint")
+            data=json.loads(self.get(self.manifest["snapshots"][checkpoint]["snapshot"]))
+            if sha(canonical(data))!=self.manifest["snapshots"][checkpoint]["canonical_sha256"]:
+                raise ValueError("checkpoint digest mismatch")
+            for j in range(checkpoint+1,i+1):
+                step=self.manifest["snapshots"][j]
+                delta=json.loads(self.get(step["delta"]))
+                data=apply_delta(data,delta)
+                if sha(canonical(data))!=step["canonical_sha256"]:
+                    raise ValueError("intermediate snapshot digest mismatch")
+            raw=canonical(data)
+        else:
+            raise ValueError("unknown archive mode")
         if sha(raw)!=entry["canonical_sha256"]:
             raise ValueError("snapshot reconstruction mismatch")
         return raw
 
 
+def make_delta(previous,current):
+    """Record changes and deterministic edits to the original CVE order."""
+    import difflib
+    old_rows={r["cveID"]:r for r in previous["vulnerabilities"]}
+    new_rows={r["cveID"]:r for r in current["vulnerabilities"]}
+    old_order=list(old_rows);new_order=list(new_rows)
+    edits=[]
+    matcher=difflib.SequenceMatcher(None,old_order,new_order,autojunk=False)
+    for tag,i,j,a,b in matcher.get_opcodes():
+        if tag!="equal":
+            edits.append([i,j,new_order[a:b]])
+    return {"metadata":{k:v for k,v in current.items() if k!="vulnerabilities"},
+            "removed":sorted(old_rows.keys()-new_rows.keys()),
+            "upserts":[new_rows[k] for k in sorted(new_rows)
+                       if k not in old_rows or canonical(new_rows[k])!=canonical(old_rows[k])],
+            "order_edits":edits}
+
+
+def apply_delta(previous,delta):
+    old={r["cveID"]:r for r in previous["vulnerabilities"]}
+    order=list(old)
+    last=0;new_order=[]
+    for i,j,replacement in delta["order_edits"]:
+        if type(i) is not int or type(j) is not int or not last<=i<=j<=len(order):
+            raise ValueError("invalid order delta")
+        new_order.extend(order[last:i]);new_order.extend(replacement)
+        last=j
+    new_order.extend(order[last:])
+    for key in delta["removed"]:
+        if key not in old:
+            raise ValueError("missing removed record")
+        del old[key]
+    seen=set()
+    for row in delta["upserts"]:
+        key=row["cveID"]
+        if key in seen:
+            raise ValueError("duplicate upsert")
+        seen.add(key);old[key]=row
+    if len(new_order)!=len(old) or set(new_order)!=set(old):
+        raise ValueError("record order does not match reconstructed set")
+    result=dict(delta["metadata"])
+    result["vulnerabilities"]=[old[k] for k in new_order]
+    if result["count"]!=len(old):
+        raise ValueError("delta count mismatch")
+    return result
+
+
+def delta_controls():
+    import random
+    rng=random.Random(621213)
+    for t in range(500):
+        keys=[str(i) for i in range(rng.randrange(1,30))]
+        old={"count":len(keys),"release":0,
+             "vulnerabilities":[{"cveID":k,"value":rng.randrange(10)} for k in keys]}
+        rows=[dict(r) for r in old["vulnerabilities"] if rng.random()>0.25]
+        for row in rows:
+            if rng.random()<0.3:
+                row["value"]+=1
+        rows.extend({"cveID":f"new-{i}","value":i} for i in range(rng.randrange(8)))
+        rng.shuffle(rows)
+        new={"count":len(rows),"release":1,"vulnerabilities":rows}
+        if canonical(apply_delta(old,make_delta(old,new)))!=canonical(new):
+            raise ValueError("randomized delta oracle failed")
+    return 500
+
+
 def build(snapshots,receipts,mode):
     entries=[]
     objects={}
-    for data,receipt in zip(snapshots,receipts,strict=True):
+    for i,(data,receipt) in enumerate(zip(snapshots,receipts,strict=True)):
         item=dict(receipt)
         if mode=="full":
             raw=canonical(data)
@@ -143,6 +227,22 @@ def build(snapshots,receipts,mode):
                     raise ValueError("digest collision")
                 objects[digest]=raw
                 item["records"].append(digest)
+        elif mode in ("delta2","delta4","delta8"):
+            interval=int(mode[5:])
+            if i%interval==0:
+                raw=canonical(data)
+                digest=sha(raw)
+                item["snapshot"]=digest
+            else:
+                delta=make_delta(snapshots[i-1],data)
+                if canonical(apply_delta(snapshots[i-1],delta))!=canonical(data):
+                    raise ValueError("delta build verification failed")
+                raw=canonical(delta)
+                digest=sha(raw)
+                item["delta"]=digest
+            if digest in objects and objects[digest]!=raw:
+                raise ValueError("digest collision")
+            objects[digest]=raw
         else:
             raise ValueError("unknown mode")
         entries.append(item)
@@ -165,8 +265,10 @@ def run(cache):
                         "changed":sum(now[k]!=prior[k] for k in now.keys()&prior.keys()),
                         "unchanged":sum(now[k]==prior[k] for k in now.keys()&prior.keys())})
         prior=now
+    controls=delta_controls()
     archives={};stats={}
-    for mode in ("full","records"):
+    modes=("full","records","delta2","delta4","delta8")
+    for mode in modes:
         start=time.perf_counter_ns()
         blob=build(snapshots,receipts,mode)
         build_ns=time.perf_counter_ns()-start
@@ -201,7 +303,8 @@ def run(cache):
     timings=[]
     for rep in range(3):
         for i in range(len(snapshots)):
-            arms=("full","records") if (rep+i)%2==0 else ("records","full")
+            shift=(rep+i)%len(modes)
+            arms=modes[shift:]+modes[:shift]
             row={"snapshot":i,"rep":rep}
             for mode in arms:
                 start=time.perf_counter_ns()
@@ -214,6 +317,7 @@ def run(cache):
         stats[mode]["median_snapshot_replay_ns"]=statistics.median(r[mode] for r in timings)
     return {"scope":"eight exposed public KEV snapshots; canonical catalog reconstruction, no real-world claim inference or cryptographic signature validation",
             "pins":receipts,"changes":changes,"arms":stats,"paired_timings":timings,
+            "delta_randomized_controls":controls,
             "record_versions":sum(r["count"] for r in receipts),
             "storage_reduction":1-stats["records"]["serialized_bytes"]/stats["full"]["serialized_bytes"]}
 
