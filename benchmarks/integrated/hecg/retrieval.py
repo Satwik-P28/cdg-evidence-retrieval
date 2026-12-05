@@ -217,6 +217,139 @@ def _read_arm(arm: BuiltArm, doc_ids: Sequence[str]) -> dict[str, Any]:
             "decompressed_bytes": arm.decompressed_bytes, "dictionary_bytes": dictionary_bytes}
 
 
+def _portfolio_probe(pool, policy, original, arm, query, top_k):
+    """Exploratory real-query policy comparison; frozen candidate pool and budgets."""
+    from cdg.hecg.policy import _prepare, _utility, greedy_select
+
+    if not pool:
+        return None
+    if len({c.doc_id for c in pool}) != len(pool):
+        raise ValueError("duplicate portfolio candidates")
+    pool = [c.with_temporal_decay(policy.temporal_half_life_ns) for c in pool]
+    n = len(pool)
+    cap = min(n, policy.max_items if policy.max_items is not None else n)
+    byte_budget, token_budget = policy.byte_budget, policy.token_budget
+    positions = {c.doc_id: i for i, c in enumerate(pool)}
+    dependencies = []
+    consistent = {}
+    for c in pool:
+        objects = {}
+        for kind, keys, sizes in (("chunk", c.chunks, c.chunk_sizes),
+                                  ("dictionary", c.dictionaries, c.dictionary_sizes)):
+            for key, size in zip(keys, sizes, strict=True):
+                identifier = (kind, key)
+                if identifier in consistent and consistent[identifier] != size:
+                    raise ValueError("inconsistent dependency size")
+                consistent[identifier] = size
+                objects[identifier] = size
+        if c.bytes != c.metadata_bytes + sum(objects.values()):
+            raise ValueError("candidate logical cost mismatch")
+        dependencies.append(objects)
+
+    def cost(indices):
+        union = set()
+        for i in indices:
+            union.update(dependencies[i])
+        return sum(pool[i].metadata_bytes for i in indices) + sum(consistent[key] for key in union)
+
+    def token_cost(indices):
+        return sum(pool[i].tokens for i in indices)
+
+    def greedy():
+        return greedy_select(pool, byte_budget=byte_budget, token_budget=token_budget,
+                             cost_mode="shared", relevance_power=policy.relevance_power,
+                             max_items=cap)
+
+    def portfolio():
+        baseline = greedy()
+        weights, similarity = _prepare(pool, policy.relevance_power)
+        options = [("baseline", tuple(positions[d] for d in baseline.selected))]
+        for weight in (0.0, 0.25, 0.5, 0.75, 1.0):
+            chosen = []
+            acquired = set()
+            covered = [0.0] * n
+            used_bytes = used_tokens = 0
+            while len(chosen) < cap:
+                best = None
+                for i, candidate in enumerate(pool):
+                    if i in chosen:
+                        continue
+                    marginal = candidate.metadata_bytes + sum(
+                        size for key, size in dependencies[i].items() if key not in acquired)
+                    if used_bytes + marginal > byte_budget or used_tokens + candidate.tokens > token_budget:
+                        continue
+                    gain = sum(w * max(0.0, similarity[j][i] - covered[j])
+                               for j, w in enumerate(weights))
+                    if gain <= 1e-12:
+                        continue
+                    normalized = (weight * marginal / max(1, byte_budget)
+                                  + (1.0 - weight) * candidate.tokens / max(1, token_budget))
+                    key = (gain / max(normalized, 1e-15), gain, -i)
+                    if best is None or key > best[0]:
+                        best = (key, i, marginal)
+                if best is None:
+                    break
+                _, i, marginal = best
+                chosen.append(i)
+                acquired.update(dependencies[i])
+                used_bytes += marginal
+                used_tokens += pool[i].tokens
+                covered = [max(v, similarity[j][i]) for j, v in enumerate(covered)]
+            if cost(chosen) != used_bytes or token_cost(chosen) != used_tokens:
+                raise ValueError("incremental portfolio accounting mismatch")
+            options.append((str(weight), tuple(chosen)))
+        options.extend(("singleton", (i,)) for i in range(n)
+                       if cap >= 1 and cost((i,)) <= byte_budget and token_cost((i,)) <= token_budget)
+        label, chosen = max(options, key=lambda pair: (
+            _utility(pair[1], weights, similarity), -cost(pair[1]), -token_cost(pair[1])))
+        value = _utility(chosen, weights, similarity)
+        if value + 1e-10 < baseline.utility:
+            raise ValueError("portfolio lost baseline utility")
+        if cost(chosen) > byte_budget or token_cost(chosen) > token_budget or len(chosen) > cap:
+            raise ValueError("portfolio budget violation")
+        return label, chosen, value
+
+    paired = []
+    for rep in range(3):
+        methods = (("greedy", greedy), ("portfolio", portfolio))
+        if (rep + int(hashlib.sha256(query.qid.encode()).hexdigest(), 16)) % 2:
+            methods = methods[::-1]
+        output = {}
+        elapsed = {}
+        for name, method in methods:
+            started = time.perf_counter_ns()
+            output[name] = method()
+            elapsed[name] = time.perf_counter_ns() - started
+        baseline = output["greedy"]
+        label, chosen, value = output["portfolio"]
+        if baseline.selected != original.selected or abs(baseline.utility - original.utility) > 1e-10:
+            raise ValueError("matched-pool greedy reproduction mismatch")
+        ids = [pool[i].doc_id for i in chosen]
+        row = {"rep": rep, "greedy_ns": elapsed["greedy"], "portfolio_ns": elapsed["portfolio"],
+               "selected": ids, "utility": value, "winner": label}
+        if paired and any(row[k] != paired[0][k] for k in ("selected", "utility", "winner")):
+            raise ValueError("nondeterministic portfolio selection")
+        paired.append(row)
+    selected = paired[0]["selected"]
+    indices = tuple(positions[d] for d in selected)
+    # Independent online read of actual source-store objects; keep outside optimizer timing.
+    read = _read_arm(arm, selected)
+    if read["evidence_bytes"] != cost(indices):
+        raise ValueError("portfolio/store logical cost mismatch")
+    gold = set(query.gold_docs)
+    return {"qid": query.qid, "pool_size": n, "fallback": original.fallback_used,
+            "baseline_utility": original.utility, "portfolio_utility": paired[0]["utility"],
+            "baseline_selected": original.selected, "portfolio_selected": selected,
+            "baseline_bytes": original.bytes_read, "portfolio_bytes": cost(indices),
+            "baseline_tokens": original.tokens_read, "portfolio_tokens": token_cost(indices),
+            "baseline_recall": recall_at_k(original.selected, query.gold_docs, top_k),
+            "portfolio_recall": recall_at_k(selected, query.gold_docs, top_k),
+            "baseline_complete": gold.issubset(original.selected),
+            "portfolio_complete": gold.issubset(selected),
+            "candidate_gold_recall": len(gold.intersection(positions)) / max(1, len(gold)),
+            "paired_timings": paired}
+
+
 def _fts5_index(documents: Mapping[str, bytes], path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
     connection.execute("PRAGMA journal_mode=OFF")
@@ -347,6 +480,10 @@ def run(
         fts = _fts5_index(documents, fts_path)
         arm_rows: dict[str, list[dict[str, Any]]] = {arm: [] for arm in ARMS}
         fts_rows: list[dict[str, Any]] = []
+        portfolio_rows = []
+        # Fixed hash-order sample, selected without gold labels; no holdout.
+        portfolio_qids = {q.qid for q in sorted(dev_queries, key=lambda q: (
+            hashlib.sha256(q.qid.encode()).hexdigest(), q.qid))[:12]}
         for query_index, query in enumerate(dev_queries):
             # Full per-query cost: BM25, embedding, routing, policy selection
             # and reconstruction all count.  Selection is deterministic, so it
@@ -429,6 +566,12 @@ def run(
                 fallback_candidates=fallback_candidates,
             )
             policy_ns = time.perf_counter_ns() - started
+            if query.qid in portfolio_qids:
+                pool = (fallback_candidates[:policy.fallback_k] if policy_result.fallback_used
+                        else policy_candidates)
+                probe = _portfolio_probe(pool, policy, policy_result, semantic_store, query, top_k)
+                if probe is not None:
+                    portfolio_rows.append(probe)
 
             started = time.perf_counter_ns()
             lexical_selected = [
@@ -626,6 +769,27 @@ def run(
         # Paired comparisons against the strong compressed baseline B.
         document_lookup = {doc.evidence_id: doc for doc in corpus.documents}
         clusters = {query.qid: cluster_of(query, document_lookup) for query in dev_queries}
+        if portfolio_rows:
+            portfolio_summary = {
+                "scope": "exploratory matched-pool development; optimizer timing only; no reader or holdout",
+                "queries": len(portfolio_rows), "requested_queries": len(portfolio_qids),
+                "baseline_mean_utility": statistics.mean(r["baseline_utility"] for r in portfolio_rows),
+                "portfolio_mean_utility": statistics.mean(r["portfolio_utility"] for r in portfolio_rows),
+                "strict_utility_improvements": sum(r["portfolio_utility"] > r["baseline_utility"] + 1e-10 for r in portfolio_rows),
+                "baseline_mean_recall": statistics.mean(r["baseline_recall"] for r in portfolio_rows),
+                "portfolio_mean_recall": statistics.mean(r["portfolio_recall"] for r in portfolio_rows),
+                "baseline_complete_recall": statistics.mean(r["baseline_complete"] for r in portfolio_rows),
+                "portfolio_complete_recall": statistics.mean(r["portfolio_complete"] for r in portfolio_rows),
+                "mean_candidate_gold_recall": statistics.mean(r["candidate_gold_recall"] for r in portfolio_rows),
+                "baseline_median_ns": statistics.median(t["greedy_ns"] for r in portfolio_rows for t in r["paired_timings"]),
+                "portfolio_median_ns": statistics.median(t["portfolio_ns"] for r in portfolio_rows for t in r["paired_timings"]),
+                "recall_difference_ci": bootstrap_cluster_mean_difference([
+                    (clusters[r["qid"]], r["baseline_recall"], r["portfolio_recall"]) for r in portfolio_rows]),
+                "complete_difference_ci": bootstrap_cluster_mean_difference([
+                    (clusters[r["qid"]], float(r["baseline_complete"]), float(r["portfolio_complete"])) for r in portfolio_rows]),
+            }
+            family_result["portfolio_development"] = {"summary": portfolio_summary, "rows": portfolio_rows}
+            print(f"  {family} portfolio development: " + json.dumps(portfolio_summary, sort_keys=True), flush=True)
         for candidate in ("D_semantic_route", "E_learned_route", "F_adaptive"):
             baseline = {row["qid"]: row for row in arm_rows["B_independent"] if row["rep"] == 0}
             treatment = {row["qid"]: row for row in arm_rows[candidate] if row["rep"] == 0}
