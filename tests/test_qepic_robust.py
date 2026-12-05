@@ -274,7 +274,7 @@ class ScalablePartitionContracts(unittest.TestCase):
               "STATES",got["components"][0]["states"],flush=True)
         large={str(i):1 if i%2==0 else -1 for i in range(100)}
         edges=[(str(i),str(i+1)) for i in range(99)]
-        outer=scalable_partition_bounds(large,possible_link=edges)
+        outer=scalable_partition_bounds(large,possible_link=edges+[("0","99")])
         self.assertFalse(outer["exact"])
         self.assertIsNone(outer["admissible_partitions"])
         self.assertEqual((outer["lower_margin"],outer["upper_margin"]),(-50,50))
@@ -405,10 +405,99 @@ class IncrementalPartitionContracts(unittest.TestCase):
         for sign in (1,-1):
             votes={str(i):sign for i in range(100)}
             edges=[(str(i),str(i+1)) for i in range(99)]
-            result=scalable_partition_bounds(votes,possible_link=edges)
+            result=scalable_partition_bounds(votes,possible_link=edges+[("0","99")])
             self.assertFalse(result["exact"])
             self.assertEqual((result["lower_margin"],result["upper_margin"]),
                              (1,100) if sign==1 else (-100,-1))
+
+
+
+class TreePartitionContracts(unittest.TestCase):
+    def test_tree_dp_against_independent_edge_cut_oracle(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        rng=random.Random(621211)
+        for trial in range(1200):
+            n=rng.randrange(2,10)
+            ids=[str(i) for i in range(n)]
+            edges=[(ids[i],ids[rng.randrange(i)]) for i in range(1,n)]
+            votes={i:rng.choice((-1,1)) for i in ids}
+            required=[]
+            for i in ids:
+                if rng.random()<0.2:
+                    duplicate="mixed-"+i
+                    votes[duplicate]=-votes[i]
+                    required.append((i,duplicate))
+            margins=[]
+            for mask in range(1<<len(edges)):
+                blocks=[{i} for i in votes]
+                for a,b in required+[edge for j,edge in enumerate(edges) if mask&(1<<j)]:
+                    first=next(s for s in blocks if a in s)
+                    second=next(s for s in blocks if b in s)
+                    if first is not second:
+                        blocks.remove(second)
+                        first.update(second)
+                margins.append(sum(next(iter(signs)) for s in blocks
+                                   if len(signs:={votes[i] for i in s})==1))
+            result=scalable_partition_bounds(votes,must_link=required,
+                                            possible_link=edges,exact_component_cap=0)
+            self.assertTrue(result["exact"])
+            self.assertEqual(result["components"][0]["mode"],"exact_tree_dp")
+            self.assertEqual(result["admissible_partitions"],len(margins))
+            self.assertEqual((result["lower_margin"],result["upper_margin"]),
+                             (min(margins),max(margins)))
+            # The independently coded subset solver must agree too.
+            reference=scalable_partition_bounds(votes,must_link=required,possible_link=edges)
+            self.assertEqual(result["admissible_partitions"],reference["admissible_partitions"])
+            self.assertEqual(result["lower_margin"],reference["lower_margin"])
+            self.assertEqual(result["upper_margin"],reference["upper_margin"])
+            for name,expected in (("minimum_partition",min(margins)),
+                                  ("maximum_partition",max(margins))):
+                blocks=result[name]
+                self.assertEqual(sorted(i for block in blocks for i in block),sorted(votes))
+                owners={i:j for j,block in enumerate(blocks) for i in block}
+                self.assertTrue(all(owners[a]==owners[b] for a,b in required))
+                allowed=set(map(frozenset,required+edges))
+                actual=0
+                for block in blocks:
+                    seen={block[0]}
+                    while True:
+                        expanded=seen|{b for a in seen for b in block
+                                       if frozenset((a,b)) in allowed}
+                        if expanded==seen: break
+                        seen=expanded
+                    self.assertEqual(seen,set(block))
+                    signs={votes[i] for i in block}
+                    actual+=next(iter(signs)) if len(signs)==1 else 0
+                self.assertEqual(actual,expected)
+        print("QEPIC_TREE_ORACLE_CASES",1200,flush=True)
+
+    def test_large_connected_trees(self):
+        from cdg.hecg.epistemic import scalable_partition_bounds
+        import time
+        n=10000
+        ids=[str(i) for i in range(n)]
+        path=[(ids[i-1],ids[i]) for i in range(1,n)]
+        star=[(ids[0],ids[i]) for i in range(1,n)]
+        for name,edges,votes,expected in (
+            ("uniform_path",path,{i:1 for i in ids},(1,n)),
+            ("mixed_star",star,{i:(-1 if i=="0" else 1) for i in ids},(0,n-2)),
+        ):
+            start=time.perf_counter_ns()
+            result=scalable_partition_bounds(votes,possible_link=edges)
+            elapsed=time.perf_counter_ns()-start
+            self.assertTrue(result["exact"])
+            self.assertEqual(result["admissible_partitions"],1<<(n-1))
+            self.assertEqual((result["lower_margin"],result["upper_margin"]),expected)
+            self.assertLessEqual(result["components"][0]["states"],4*n)
+            print("QEPIC_TREE_LARGE",name,"REPORTS",n,"NS",elapsed,
+                  "STATES",result["components"][0]["states"],flush=True)
+        # A nonlocal forbidden edge invalidates the unconstrained tree DP.
+        # The fallback must not return an exact count or attaining witness.
+        result=scalable_partition_bounds({i:1 for i in ids[:100]},
+            possible_link=path[:99],cannot_link=[("0","99")])
+        self.assertFalse(result["exact"])
+        self.assertIsNone(result["minimum_partition"])
+        self.assertEqual((result["lower_margin"],result["upper_margin"]),(1,100))
 
 if __name__=="__main__":
     unittest.main()
