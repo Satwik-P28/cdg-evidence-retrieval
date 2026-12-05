@@ -415,6 +415,67 @@ def _budget_layout_probe(pool, policy, original, semantic_arm, independent_arm,
             "independent_flat": metrics(flat, logical, tokens, flat_ns)}
 
 
+def _small_dictionary_layouts(corpus, documents, document_tokens, independent_arm):
+    """Transductive development layouts: whole documents, one small shared dictionary."""
+    from cdg.hecg.store import HierarchicalStore, StoreConfig
+    layouts = {"independent": independent_arm}
+    for size in (1024, 4096):
+        config = StoreConfig(chunking="whole", dict_mode="group", level=19,
+                             group_size=10**9, leaf_dict_bytes=size, max_delta_depth=0)
+        started = time.perf_counter_ns()
+        store = HierarchicalStore.build(
+            [(d.key, d.source, "global", d.version or "") for d in corpus.documents], config)
+        # Include actual serialized manifest and dictionary payloads in storage.
+        report = store.storage_report()
+        for doc_id, source in documents.items():
+            if store.get(doc_id) != source:
+                raise ValueError("small dictionary exact reconstruction mismatch")
+        if len(store.dictionaries) > 1:
+            raise ValueError("expected at most one global dictionary")
+        layouts[f"global_{size}"] = BuiltArm(
+            name=f"global_{size}", store=store, report=report,
+            build_seconds=(time.perf_counter_ns()-started)/1e9)
+    templates = {name: {doc_id: _dependency_template(arm.store, doc_id, len(document_tokens[doc_id]))
+                        for doc_id in documents} for name, arm in layouts.items()}
+    return layouts, templates
+
+
+def _flat_layout_probe(layouts, templates, flat_scored, policy, query, top_k):
+    """Identical ranking and cold logical cost contract, across fixed byte caps."""
+    gold = set(query.gold_docs)
+    output = {}
+    for multiplier in (0.5, 1.0, 2.0):
+        cap = int(policy.byte_budget * multiplier)
+        for name, arm in layouts.items():
+            selected = []
+            charged = tokens = 0
+            acquired = set()
+            for doc_id, _score in flat_scored:
+                if len(selected) >= top_k:
+                    break
+                t = templates[name][doc_id]
+                objects = {("chunk", k): v for k, v in zip(t["chunks"], t["chunk_sizes"], strict=True)}
+                objects.update({("dict", k): v for k,v in zip(t["dictionaries"], t["dictionary_sizes"], strict=True)})
+                marginal = t["metadata_bytes"] + sum(v for k,v in objects.items() if k not in acquired)
+                if charged + marginal <= cap and tokens + t["tokens"] <= policy.token_budget:
+                    selected.append(doc_id)
+                    charged += marginal
+                    tokens += t["tokens"]
+                    acquired.update(objects)
+            if _read_arm(arm, selected)["evidence_bytes"] != charged:
+                raise ValueError("small-dictionary query accounting mismatch")
+            if charged > cap or tokens > policy.token_budget or len(selected) > top_k:
+                raise ValueError("small-dictionary cap exceeded")
+            output[f"{name}/{multiplier}"] = {
+                "selected": selected, "logical_bytes": charged, "tokens": tokens,
+                "recall": recall_at_k(selected, query.gold_docs, top_k),
+                "complete": gold.issubset(selected),
+                "dictionary_payload_bytes": sum(
+                    arm.store.dictionaries[k].stored_length for kind,k in acquired if kind=="dict"),
+            }
+    return {"qid": query.qid, "arms": output}
+
+
 def _fts5_index(documents: Mapping[str, bytes], path: Path) -> sqlite3.Connection:
     connection = sqlite3.connect(path)
     connection.execute("PRAGMA journal_mode=OFF")
@@ -491,6 +552,9 @@ def run(
             for doc_id in documents
         }
         budget_layout_rows = []
+        small_dictionary_layouts, small_dictionary_templates = _small_dictionary_layouts(
+            corpus, documents, document_tokens, independent_arm)
+        small_dictionary_rows = []
         docs_by_root: dict[str, set[str]] = {root: set() for root in space.root_paths}
         for doc_id, path in space.path_by_id.items():
             docs_by_root.setdefault(space.path_root.get(path, ""), set()).add(doc_id)
@@ -566,6 +630,8 @@ def run(
             flat_ns = time.perf_counter_ns() - started
             selection_cost["A_raw"] = flat_ns
             selection_cost["B_independent"] = flat_ns
+            small_dictionary_rows.append(_flat_layout_probe(
+                small_dictionary_layouts, small_dictionary_templates, flat_scored, policy, query, top_k))
 
             started = time.perf_counter_ns()
             query_vector = space.embedder.vector(query.question)
@@ -844,6 +910,32 @@ def run(
         # Paired comparisons against the strong compressed baseline B.
         document_lookup = {doc.evidence_id: doc for doc in corpus.documents}
         clusters = {query.qid: cluster_of(query, document_lookup) for query in dev_queries}
+        if small_dictionary_rows:
+            small_summary = {"scope": "transductive whole-doc global dictionary layout; identical flat ranking; cold logical acquisition, not physical I/O",
+                             "queries": len(small_dictionary_rows), "layouts": {}, "arms": {}}
+            for name, arm in small_dictionary_layouts.items():
+                small_summary["layouts"][name] = {
+                    "serialized_bytes": arm.report["total_bytes"],
+                    "dictionary_bytes": arm.report["dictionary_bytes"],
+                    "dictionary_count": arm.report["dictionary_count"],
+                    "build_seconds": arm.build_seconds,
+                    "exact_documents": len(documents)}
+            for key in small_dictionary_rows[0]["arms"]:
+                multiplier = key.split("/")[1]
+                control = "independent/" + multiplier
+                rows = [r["arms"][key] for r in small_dictionary_rows]
+                small_summary["arms"][key] = {
+                    "recall": statistics.mean(r["recall"] for r in rows),
+                    "complete": statistics.mean(r["complete"] for r in rows),
+                    "empty": sum(not r["selected"] for r in rows),
+                    "median_logical_bytes": statistics.median(r["logical_bytes"] for r in rows),
+                    "median_dictionary_payload_bytes": statistics.median(r["dictionary_payload_bytes"] for r in rows),
+                    "recall_delta_ci": bootstrap_cluster_mean_difference([
+                        (clusters[r["qid"]], r["arms"][control]["recall"], r["arms"][key]["recall"])
+                        for r in small_dictionary_rows]),
+                }
+            family_result["small_dictionary_development"] = {"summary": small_summary, "rows": small_dictionary_rows}
+            print(f"  {family} small dictionary development: " + json.dumps(small_summary, sort_keys=True), flush=True)
         if budget_layout_rows:
             layout_summary = {
                 "scope": "matched logical byte/token/item budgets; diagnostic development only",
