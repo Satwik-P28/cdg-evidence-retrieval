@@ -492,7 +492,7 @@ def _closure_controls():
             raise ValueError("closure exhaustive-oracle mismatch")
 
 
-def _mixed_dictionary_layout(global_arm, corpus, documents, index, horizon):
+def _mixed_dictionary_layout(global_arm, corpus, documents, index, horizon, *, mode='closure', smooth=False):
     """Optimize a fixed-query payload-storage/whole-document acquisition proxy.
 
     The selected documents share one trained dictionary. A document choice
@@ -518,15 +518,31 @@ def _mixed_dictionary_layout(global_arm, corpus, documents, index, horizon):
     m = len(fit_sets)
     if not m:
         raise ValueError("missing fit queries for mixed-layout selection")
+    # Each fit query gets equal mass. Smoothing gives half the total mass
+    # to three deterministic, corpus-wide partitions of ten documents.
+    # This covers unseen documents without accessing dev-query identities.
+    workloads = list(fit_sets)
+    pseudo = []
+    if smooth:
+        for seed in (104, 205, 306):
+            order = sorted(doc_ids, key=lambda doc: hashlib.sha256(
+                f"{seed}:{doc}".encode()).hexdigest())
+            pseudo.extend(set(order[i:i+10]) for i in range(0, len(order), 10))
+        workloads.extend(pseudo)
+        query_weights = [len(pseudo)]*m + [m]*len(pseudo)
+    else:
+        query_weights = [1]*m
+    scale = sum(query_weights)
     membership = {doc: [] for doc in doc_ids}
-    for j, docs in enumerate(fit_sets):
+    for j, docs in enumerate(workloads):
         for doc in docs:
             membership[doc].append(j)
     payloads = {}
     weights = []
     edges = []
     n = len(doc_ids)
-    dict_node = n+m
+    dict_node = n+len(workloads)
+    storage_gains = []
     for i, doc in enumerate(doc_ids):
         d = store.docs[doc]
         if len(d.chunks) != 1 or d.chunks[0] != doc or d.base is not None:
@@ -541,16 +557,37 @@ def _mixed_dictionary_layout(global_arm, corpus, documents, index, horizon):
         storage_saved = len(plain)-chunk.payload_length
         acquisition_saved = (_framed_bytes("chunk", doc, plain_meta, len(plain))
                              - _framed_bytes("chunk", doc, chunk.as_dict(), chunk.payload_length))
-        weights.append(m*storage_saved + horizon*len(membership[doc])*acquisition_saved)
+        storage_gains.append(storage_saved)
+        weights.append(scale*storage_saved + horizon*sum(query_weights[j] for j in membership[doc])*acquisition_saved)
         edges.append((i, dict_node))
         edges.extend((i, n+j) for j in membership[doc])
-    weights.extend([-horizon*dictionary_cost]*m)
-    weights.append(-m*record.stored_length)
-    selected, optimum = _maximum_closure(weights, edges)
+    weights.extend(-horizon*dictionary_cost*w for w in query_weights)
+    weights.append(-scale*record.stored_length)
+    def closure_of(indices):
+        indices = set(indices)
+        if not indices:
+            return indices
+        return indices | {dict_node} | {n+j for i in indices for j in membership[doc_ids[i]]}
+    if mode == "storage_only":
+        # Strong simple baseline: choose smaller payload per document, but
+        # charge the dictionary once and decline it if total gain is negative.
+        indices = {i for i,gain in enumerate(storage_gains) if gain > 0}
+        if sum(storage_gains[i] for i in indices) <= record.stored_length:
+            indices = set()
+        selected = closure_of(indices)
+        optimum = sum(weights[i] for i in selected)
+        certificate = "feasible storage-only comparator; no workload optimality claim"
+    elif mode == "closure":
+        selected, optimum = _maximum_closure(weights, edges)
+        simple = closure_of(i for i,g in enumerate(storage_gains) if g>0)
+        if optimum < max(0, sum(weights[i] for i in simple)):
+            raise ValueError("closure worse than storage-only comparator")
+        certificate = "integer feasible flow equals recomputed cut"
+    else:
+        raise ValueError("unknown mixed assignment mode")
     chosen = {doc_ids[i] for i in selected if i<n}
-    all_active = {n+j for j,docs in enumerate(fit_sets) if docs}
-    all_objective = sum(weights[:n])+sum(weights[j] for j in all_active)+weights[dict_node]
-    if optimum < max(0, all_objective):
+    all_objective = sum(weights[i] for i in closure_of(range(n)))
+    if mode == "closure" and optimum < max(0, all_objective):
         raise ValueError("closure worse than all-independent or all-dictionary")
     for doc, plain in payloads.items():
         if doc in chosen:
@@ -580,8 +617,10 @@ def _mixed_dictionary_layout(global_arm, corpus, documents, index, horizon):
             json.dumps(query_ids, separators=(",", ":")).encode()).hexdigest(),
         "horizon": horizon, "selected_dictionary_documents": len(chosen),
         "proxy_gain_scaled": optimum, "all_dictionary_proxy_gain_scaled": all_objective,
-        "proxy_scale": m, "certificate": "integer feasible flow equals recomputed cut",
-        "scope": "payload storage plus fixed fit-query logical acquisition; manifest measured separately"}
+        "proxy_scale": scale, "certificate": certificate,
+        "mode": mode, "pseudo_queries": len(pseudo),
+        "pseudo_weight_fraction": (sum(query_weights[m:])/scale),
+        "scope": "payload storage plus fixed weighted acquisition; manifest measured separately"}
     return BuiltArm(name=f"mixed_{horizon}", store=restored, report=report,
                     build_seconds=(time.perf_counter_ns()-start)/1e9)
 
@@ -610,6 +649,12 @@ def _small_dictionary_layouts(corpus, documents, document_tokens, independent_ar
     for horizon in (64, 1024):
         layouts[f"mixed_{horizon}"] = _mixed_dictionary_layout(
             layouts["global_4096"], corpus, documents, index, horizon)
+    layouts["storage_only_4096"] = _mixed_dictionary_layout(
+        layouts["global_4096"], corpus, documents, index, 64, mode="storage_only")
+    layouts["smoothed_4096_64"] = _mixed_dictionary_layout(
+        layouts["global_4096"], corpus, documents, index, 64, smooth=True)
+    layouts["smoothed_1024_64"] = _mixed_dictionary_layout(
+        layouts["global_1024"], corpus, documents, index, 64, smooth=True)
     templates = {name: {doc_id: _dependency_template(arm.store, doc_id, len(document_tokens[doc_id]))
                         for doc_id in documents} for name, arm in layouts.items()}
     return layouts, templates
