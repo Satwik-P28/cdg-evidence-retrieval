@@ -453,6 +453,14 @@ def run(
         print(f"  {family} exact candidate probe: " + str(family_result["exact_candidate_probe"]["summary"]), flush=True)
         family_result["impact_accumulation_probe"] = _impact_accumulation_probe(corpus)
         print(f"  {family} impact accumulation: " + str(family_result["impact_accumulation_probe"]["summary"]), flush=True)
+        from codec_portfolio import run as run_codec_portfolio
+        family_result["independent_codec_portfolio"] = run_codec_portfolio(corpus, quick=quick)
+        print(f"  {family} independent codec portfolio: " +
+              str({name: {k: value[k] for k in ("serialized_bytes", "mean_acquisition_bytes",
+                  "median_verified_decode_ns", "storage_reduction_vs_zstd19",
+                  "acquisition_reduction_vs_zstd19", "codec_counts")}
+                   for name, value in family_result["independent_codec_portfolio"]["summary"].items()}),
+              flush=True)
         results["families"][family] = family_result
     # Acceptance-facing summary, reported whether or not targets are met.
     reductions = []
