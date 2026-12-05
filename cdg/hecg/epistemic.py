@@ -270,3 +270,96 @@ def selective_decision(interval, threshold=0.95):
     if interval["upper"] <= 1-threshold:
         return "contradict"
     return "abstain"
+
+
+def partition_uncertainty(votes, *, must_link=(), possible_link=(), cannot_link=(),
+                          threshold=2, reliability=0.75, max_reports=9):
+    """Exact ambiguity-set extrema for bounded, structured lineage evidence.
+
+    Each admissible partition contains all must-links, no cannot-links,
+    and each block is connected by must/possible links. Each concordant
+    block contributes one signed observation; conflicting blocks contribute
+    zero. The true lineage need not be in this explicitly supplied model.
+    No text-similarity edge is promoted to a provenance attestation.
+    Enumerates restricted-growth partitions, at most Bell(9)=21147.
+    """
+    if type(max_reports) is not int or not 0 <= max_reports <= 9:
+        raise ValueError("invalid partition enumeration cap")
+    if len(votes)>max_reports:
+        raise ValueError("partition enumeration report cap exceeded")
+    if type(threshold) is not int or threshold<1 or not 0.5<reliability<1:
+        raise ValueError("invalid support model")
+    if any(not isinstance(k,str) or not k or type(v) is not int or v not in (-1,1)
+           for k,v in votes.items()):
+        raise ValueError("invalid signed report")
+    ids=sorted(votes)
+    def pairs(values):
+        result=set()
+        for pair in values:
+            a,b=pair
+            if a==b or a not in votes or b not in votes:
+                raise ValueError("invalid lineage edge")
+            result.add(frozenset((a,b)))
+        return result
+    required=pairs(must_link)
+    possible=pairs(possible_link)|required
+    forbidden=pairs(cannot_link)
+    if required & forbidden:
+        raise ValueError("contradictory lineage constraints")
+    neighbors={k:set() for k in ids}
+    for edge in possible:
+        a,b=edge
+        neighbors[a].add(b)
+        neighbors[b].add(a)
+    def connected(block):
+        seen={block[0]}
+        queue=list(seen)
+        allowed=set(block)
+        for a in queue:
+            new=neighbors[a]&allowed-seen
+            seen.update(new)
+            queue.extend(sorted(new))
+        return seen==allowed
+    def partitions(i,blocks):
+        if i==len(ids):
+            yield tuple(tuple(block) for block in blocks)
+            return
+        item=ids[i]
+        for block in blocks:
+            if any(frozenset((item,x)) in forbidden for x in block):
+                continue
+            block.append(item)
+            yield from partitions(i+1,blocks)
+            block.pop()
+        yield from partitions(i+1,blocks+[[item]])
+    count=0
+    extrema={}
+    def record(name,value,partition,choose_min):
+        if name not in extrema or (value<extrema[name]["value"] if choose_min else value>extrema[name]["value"]):
+            extrema[name]={"value":value,"partition":partition}
+    for partition in partitions(0,[]):
+        membership={item:i for i,block in enumerate(partition) for item in block}
+        if any(membership[a]!=membership[b] for a,b in map(tuple,required)):
+            continue
+        if any(not connected(block) for block in partition):
+            continue
+        root_votes={}
+        for i,block in enumerate(partition):
+            signs={votes[item] for item in block}
+            if len(signs)==1:
+                root_votes[str(i)]=next(iter(signs))
+        margin=sum(root_votes.values())
+        deletion=fragility(root_votes,threshold)["minimum_removals"]
+        record("minimum_margin",margin,partition,True)
+        record("maximum_margin",margin,partition,False)
+        record("minimum_fragility",deletion,partition,True)
+        record("maximum_fragility",deletion,partition,False)
+        count+=1
+    if not count:
+        raise ValueError("no admissible lineage partition")
+    def p(m):
+        return probability({str(i):1 if m>=0 else -1 for i in range(abs(m))},reliability)
+    return {"admissible_partitions":count,"extrema":extrema,
+            "lower":p(extrema["minimum_margin"]["value"]),
+            "upper":p(extrema["maximum_margin"]["value"]),
+            "scope":"exact over supplied connected partitions and unit-vote model only"}
