@@ -415,7 +415,178 @@ def _budget_layout_probe(pool, policy, original, semantic_arm, independent_arm,
             "independent_flat": metrics(flat, logical, tokens, flat_ns)}
 
 
-def _small_dictionary_layouts(corpus, documents, document_tokens, independent_arm):
+def _maximum_closure(weights, prerequisites):
+    """Integer max-weight closure via a certified s-t cut (Picard reduction)."""
+    from collections import deque
+    n = len(weights)
+    source, sink = n, n+1
+    graph = [[] for _ in range(n+2)]
+    def edge(a, b, capacity):
+        graph[a].append([b, capacity, len(graph[b])])
+        graph[b].append([a, 0, len(graph[a])-1])
+    positive = sum(max(0, w) for w in weights)
+    infinite = positive + 1
+    for i, w in enumerate(weights):
+        if w > 0:
+            edge(source, i, w)
+        elif w < 0:
+            edge(i, sink, -w)
+    for a, b in prerequisites:
+        edge(a, b, infinite)
+    flow = 0
+    while True:
+        level = [-1]*(n+2)
+        level[source] = 0
+        queue = deque([source])
+        while queue:
+            a = queue.popleft()
+            for b, capacity, _ in graph[a]:
+                if capacity and level[b] < 0:
+                    level[b] = level[a]+1
+                    queue.append(b)
+        if level[sink] < 0:
+            break
+        cursor = [0]*(n+2)
+        def push(a, capacity):
+            if a == sink:
+                return capacity
+            while cursor[a] < len(graph[a]):
+                item = graph[a][cursor[a]]
+                b, available, rev = item
+                if available and level[b] == level[a]+1:
+                    sent = push(b, min(capacity, available))
+                    if sent:
+                        item[1] -= sent
+                        graph[b][rev][1] += sent
+                        return sent
+                cursor[a] += 1
+            return 0
+        while True:
+            sent = push(source, infinite)
+            if not sent:
+                break
+            flow += sent
+    selected = {i for i in range(n) if level[i] >= 0}
+    if any(a in selected and b not in selected for a,b in prerequisites):
+        raise ValueError("infeasible closure")
+    objective = sum(weights[i] for i in selected)
+    # Independently recompute the cut capacity from original weights.
+    cut = sum(w for i,w in enumerate(weights) if w>0 and i not in selected)
+    cut += sum(-w for i,w in enumerate(weights) if w<0 and i in selected)
+    if cut != flow or objective != positive-flow:
+        raise ValueError("max-flow/min-cut certificate mismatch")
+    return selected, objective
+
+
+def _closure_controls():
+    import random
+    for seed in range(24):
+        rng = random.Random(81200+seed)
+        weights = [rng.randint(-20, 20) for _ in range(8)]
+        arcs = [(a,b) for a in range(8) for b in range(a+1,8) if rng.random()<0.25]
+        chosen, objective = _maximum_closure(weights, arcs)
+        oracle = max(sum(w for i,w in enumerate(weights) if mask & (1<<i))
+                     for mask in range(1<<8)
+                     if all(not mask & (1<<a) or mask & (1<<b) for a,b in arcs))
+        if objective != oracle:
+            raise ValueError("closure exhaustive-oracle mismatch")
+
+
+def _mixed_dictionary_layout(global_arm, corpus, documents, index, horizon):
+    """Optimize a fixed-query payload-storage/whole-document acquisition proxy.
+
+    The selected documents share one trained dictionary. A document choice
+    activates a single storage charge and one cold charge per fit query that
+    includes it. This is maximum closure, not an optimum of actual manifest
+    bytes, dynamic ranking, or constrained recall. No gold labels are used.
+    """
+    from cdg.hecg.store import HierarchicalStore
+    start = time.perf_counter_ns()
+    store = HierarchicalStore.deserialize(global_arm.store.serialize())
+    if len(store.dictionaries) != 1:
+        raise ValueError("mixed experiment requires one trained dictionary")
+    dictionary = next(iter(store.dictionaries))
+    record = store.dictionaries[dictionary]
+    dictionary_cost = _framed_bytes("dictionary", dictionary, record.as_dict(), record.stored_length)
+    doc_ids = sorted(documents)
+    query_ids = []
+    fit_sets = []
+    for q in corpus.queries:
+        if q.split == "fit":
+            query_ids.append(q.qid)
+            fit_sets.append(set(doc for doc,_ in index.search(q.question, k=10)))
+    m = len(fit_sets)
+    if not m:
+        raise ValueError("missing fit queries for mixed-layout selection")
+    membership = {doc: [] for doc in doc_ids}
+    for j, docs in enumerate(fit_sets):
+        for doc in docs:
+            membership[doc].append(j)
+    payloads = {}
+    weights = []
+    edges = []
+    n = len(doc_ids)
+    dict_node = n+m
+    for i, doc in enumerate(doc_ids):
+        d = store.docs[doc]
+        if len(d.chunks) != 1 or d.chunks[0] != doc or d.base is not None:
+            raise ValueError("mixed closure requires unique whole-document chunks")
+        chunk = store.chunks[doc]
+        if chunk.dictionary != dictionary:
+            raise ValueError("unexpected dictionary assignment")
+        plain = store._compressor(None).compress(documents[doc])
+        payloads[doc] = plain
+        plain_meta = dict(chunk.as_dict(), dictionary=None, payload_length=len(plain),
+                          payload_sha256=hashlib.sha256(plain).hexdigest())
+        storage_saved = len(plain)-chunk.payload_length
+        acquisition_saved = (_framed_bytes("chunk", doc, plain_meta, len(plain))
+                             - _framed_bytes("chunk", doc, chunk.as_dict(), chunk.payload_length))
+        weights.append(m*storage_saved + horizon*len(membership[doc])*acquisition_saved)
+        edges.append((i, dict_node))
+        edges.extend((i, n+j) for j in membership[doc])
+    weights.extend([-horizon*dictionary_cost]*m)
+    weights.append(-m*record.stored_length)
+    selected, optimum = _maximum_closure(weights, edges)
+    chosen = {doc_ids[i] for i in selected if i<n}
+    all_active = {n+j for j,docs in enumerate(fit_sets) if docs}
+    all_objective = sum(weights[:n])+sum(weights[j] for j in all_active)+weights[dict_node]
+    if optimum < max(0, all_objective):
+        raise ValueError("closure worse than all-independent or all-dictionary")
+    for doc, plain in payloads.items():
+        if doc in chosen:
+            continue
+        chunk = store.chunks[doc]
+        chunk.dictionary = None
+        chunk.payload_length = len(plain)
+        chunk.payload_sha256 = hashlib.sha256(plain).hexdigest()
+        store._chunk_payloads[doc] = plain
+    if not chosen:
+        store.dictionaries.clear()
+        store._dict_raw.clear()
+        store._dict_stored.clear()
+        store._leaf_dictionary.clear()
+        store._compressors.clear()
+        store._decompressors.clear()
+    store._invalidate()
+    # Real persisted representation, not a modeled byte count.
+    serialized = store.serialize()
+    restored = HierarchicalStore.deserialize(serialized)
+    for doc, source in documents.items():
+        if restored.get(doc) != source:
+            raise ValueError("mixed layout serialization mismatch")
+    report = restored.storage_report()
+    report["closure"] = {
+        "fit_queries": m, "query_ids_sha256": hashlib.sha256(
+            json.dumps(query_ids, separators=(",", ":")).encode()).hexdigest(),
+        "horizon": horizon, "selected_dictionary_documents": len(chosen),
+        "proxy_gain_scaled": optimum, "all_dictionary_proxy_gain_scaled": all_objective,
+        "proxy_scale": m, "certificate": "integer feasible flow equals recomputed cut",
+        "scope": "payload storage plus fixed fit-query logical acquisition; manifest measured separately"}
+    return BuiltArm(name=f"mixed_{horizon}", store=restored, report=report,
+                    build_seconds=(time.perf_counter_ns()-start)/1e9)
+
+
+def _small_dictionary_layouts(corpus, documents, document_tokens, independent_arm, index):
     """Transductive development layouts: whole documents, one small shared dictionary."""
     from cdg.hecg.store import HierarchicalStore, StoreConfig
     layouts = {"independent": independent_arm}
@@ -435,6 +606,10 @@ def _small_dictionary_layouts(corpus, documents, document_tokens, independent_ar
         layouts[f"global_{size}"] = BuiltArm(
             name=f"global_{size}", store=store, report=report,
             build_seconds=(time.perf_counter_ns()-started)/1e9)
+    _closure_controls()
+    for horizon in (64, 1024):
+        layouts[f"mixed_{horizon}"] = _mixed_dictionary_layout(
+            layouts["global_4096"], corpus, documents, index, horizon)
     templates = {name: {doc_id: _dependency_template(arm.store, doc_id, len(document_tokens[doc_id]))
                         for doc_id in documents} for name, arm in layouts.items()}
     return layouts, templates
@@ -553,7 +728,7 @@ def run(
         }
         budget_layout_rows = []
         small_dictionary_layouts, small_dictionary_templates = _small_dictionary_layouts(
-            corpus, documents, document_tokens, independent_arm)
+            corpus, documents, document_tokens, independent_arm, index)
         small_dictionary_rows = []
         docs_by_root: dict[str, set[str]] = {root: set() for root in space.root_paths}
         for doc_id, path in space.path_by_id.items():
@@ -919,7 +1094,7 @@ def run(
                     "dictionary_bytes": arm.report["dictionary_bytes"],
                     "dictionary_count": arm.report["dictionary_count"],
                     "build_seconds": arm.build_seconds,
-                    "exact_documents": len(documents)}
+                    "exact_documents": len(documents), "closure": arm.report.get("closure")}
             for key in small_dictionary_rows[0]["arms"]:
                 multiplier = key.split("/")[1]
                 control = "independent/" + multiplier
