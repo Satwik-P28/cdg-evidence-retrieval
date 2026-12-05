@@ -363,3 +363,156 @@ def partition_uncertainty(votes, *, must_link=(), possible_link=(), cannot_link=
             "lower":p(extrema["minimum_margin"]["value"]),
             "upper":p(extrema["maximum_margin"]["value"]),
             "scope":"exact over supplied connected partitions and unit-vote model only"}
+
+
+def scalable_partition_bounds(votes, *, must_link=(), possible_link=(), cannot_link=(),
+                              threshold=2, reliability=0.75, exact_component_cap=12):
+    """Contract attested links, decompose, and solve additive margin extrema.
+
+    For a component of <= cap contracted units, subset DP enumerates connected
+    conflict-free blocks, not whole partitions. The recurrence chooses the
+    block containing the least remaining unit. Larger components use a safe
+    outer bound (not an attained extremum). Must-link conflicts are rejected
+    even on the approximate path. Fragility is monotone in the unit margin.
+    """
+    from functools import lru_cache
+    if (type(exact_component_cap) is not int or not 0<=exact_component_cap<=12
+            or type(threshold) is not int or threshold<1 or not 0.5<reliability<1):
+        raise ValueError("invalid model parameters")
+    if any(not isinstance(k,str) or not k or type(v) is not int or v not in (-1,1)
+           for k,v in votes.items()):
+        raise ValueError("invalid signed report")
+    ids=sorted(votes)
+    parent={i:i for i in ids}
+    def find(a):
+        while parent[a]!=a:
+            parent[a]=parent[parent[a]]
+            a=parent[a]
+        return a
+    def edges(values):
+        result=set()
+        for a,b in values:
+            if a==b or a not in votes or b not in votes:
+                raise ValueError("invalid lineage edge")
+            result.add(tuple(sorted((a,b))))
+        return result
+    required=edges(must_link)
+    possible=edges(possible_link)|required
+    forbidden=edges(cannot_link)
+    for a,b in sorted(required):
+        ra,rb=find(a),find(b)
+        if ra!=rb:
+            parent[max(ra,rb)]=min(ra,rb)
+    units={}
+    for i in ids:
+        units.setdefault(find(i),[]).append(i)
+    neighbors={u:set() for u in units}
+    conflicts={u:set() for u in units}
+    for a,b in forbidden:
+        a,b=find(a),find(b)
+        if a==b:
+            raise ValueError("contradictory must/cannot lineage constraints")
+        conflicts[a].add(b);conflicts[b].add(a)
+    for a,b in possible:
+        a,b=find(a),find(b)
+        if a!=b and b not in conflicts[a]:
+            neighbors[a].add(b);neighbors[b].add(a)
+    signs={u:sum({votes[i] for i in members}) for u,members in units.items()}
+    # A mixed must-link unit remains conflicting in any larger block.
+    # Its sign is zero, but its presence suppresses the entire merged block.
+    components=[]
+    unseen=set(units)
+    while unseen:
+        root=min(unseen);unseen.remove(root)
+        queue=[root]
+        for u in queue:
+            new=neighbors[u]&unseen
+            unseen.difference_update(new)
+            queue.extend(sorted(new))
+        components.append(sorted(queue))
+    lower=upper=0
+    exact=True
+    total_count=1
+    min_partition,max_partition=[],[]
+    details=[]
+    for comp in components:
+        n=len(comp)
+        if n>exact_component_cap:
+            lo=-sum(signs[u]==-1 for u in comp)
+            hi=sum(signs[u]==1 for u in comp)
+            # Each concordant root consumes at least one pure unit. Dropping
+            # all other structural constraints can only widen the interval.
+            exact=False
+            total_count=None
+            details.append({"units":n,"mode":"outer_bound","lower":lo,"upper":hi})
+            lower+=lo;upper+=hi
+            continue
+        pos={u:i for i,u in enumerate(comp)}
+        adjacency=[sum(1<<pos[v] for v in neighbors[u] if v in pos) for u in comp]
+        conflict=[sum(1<<pos[v] for v in conflicts[u] if v in pos) for u in comp]
+        full=(1<<n)-1
+        blocks=[[] for _ in comp]
+        def indices(mask):
+            while mask:
+                bit=mask&-mask
+                yield bit.bit_length()-1
+                mask^=bit
+        for mask in range(1,full+1):
+            members=list(indices(mask))
+            if any(conflict[i]&mask for i in members):
+                continue
+            reached=1<<members[0]
+            while True:
+                expanded=reached
+                for i in indices(reached):
+                    expanded|=adjacency[i]&mask
+                if expanded==reached:
+                    break
+                reached=expanded
+            if reached!=mask:
+                continue
+            local={signs[comp[i]] for i in members}
+            value=next(iter(local)) if len(local)==1 else 0
+            blocks[members[0]].append((mask,value))
+        @lru_cache(None)
+        def solve(mask):
+            if not mask:
+                return 0,0,1,0,0
+            least=(mask&-mask).bit_length()-1
+            lo,hi,count,low_choice,high_choice=None,None,0,0,0
+            for block,value in blocks[least]:
+                if block&mask!=block:
+                    continue
+                a,b,c,_,_=solve(mask^block)
+                count+=c
+                if lo is None or a+value<lo:
+                    lo,low_choice=a+value,block
+                if hi is None or b+value>hi:
+                    hi,high_choice=b+value,block
+            return lo,hi,count,low_choice,high_choice
+        lo,hi,count,_,_=solve(full)
+        def reconstruct(which):
+            mask=full;out=[]
+            while mask:
+                block=solve(mask)[which]
+                out.append(tuple(sorted(r for i in indices(block) for r in units[comp[i]])))
+                mask^=block
+            return out
+        min_partition.extend(reconstruct(3));max_partition.extend(reconstruct(4))
+        lower+=lo;upper+=hi
+        if total_count is not None:
+            total_count*=count
+        details.append({"units":n,"mode":"exact_dp","lower":lo,"upper":hi,
+                        "partitions":count,"states":solve.cache_info().currsize})
+    def prob(m):
+        z=m*math.log(reliability/(1-reliability))
+        return 1/(1+math.exp(-z)) if z>=0 else math.exp(z)/(1+math.exp(z))
+    return {"exact":exact,"admissible_partitions":total_count,
+            "lower_margin":lower,"upper_margin":upper,
+            "lower":prob(lower),"upper":prob(upper),
+            "lower_fragility":max(0,lower-threshold+1),
+            "upper_fragility":max(0,upper-threshold+1),
+            "minimum_partition":min_partition if exact else None,
+            "maximum_partition":max_partition if exact else None,
+            "components":details,"reports":len(ids),"contracted_units":len(units),
+            "scope":"conditional exact or conservative partition margin bounds; not calibrated confidence"}
