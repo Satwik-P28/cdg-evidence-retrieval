@@ -1,0 +1,49 @@
+name: CDG HECG learned context calibration
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-phase19.yml', 'benchmarks/integrated/hecg_phase19.py', 'research/hecg-phase19/**']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: aa7e941b049200d31674bccb5e291ba4bace4f7f
+          path: audited
+          persist-credentials: false
+      - name: Install pinned statistical runtime
+        run: |
+          python3 -m venv /tmp/hecg19
+          /tmp/hecg19/bin/pip install --only-binary=:all: tiktoken==0.14.0 scikit-learn==1.6.1 numpy==2.2.3 scipy==1.15.2
+      - name: Fit and calibrate on separate source groups
+        env:
+          HECG_CORRECTED_SOURCE: ${{ github.workspace }}/audited/benchmarks/integrated
+          OMP_NUM_THREADS: '2'
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          set -euo pipefail
+          test "$(git -C audited rev-parse HEAD)" = aa7e941b049200d31674bccb5e291ba4bace4f7f
+          mkdir -p evidence/hecg19
+          /tmp/hecg19/bin/pip freeze > evidence/hecg19/dependencies.txt
+          lscpu > evidence/hecg19/cpu.txt
+          /tmp/hecg19/bin/python benchmarks/integrated/hecg_phase19.py
+      - name: Seal evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg19/commit.txt
+          git -C audited rev-parse HEAD > evidence/hecg19/source-commit.txt
+          cp research/hecg-phase19/protocol.md evidence/hecg19/PROTOCOL.md
+          (cd evidence/hecg19 && sha256sum results.json dependencies.txt cpu.txt commit.txt source-commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase19-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg19/
+          if-no-files-found: error
+          retention-days: 14
