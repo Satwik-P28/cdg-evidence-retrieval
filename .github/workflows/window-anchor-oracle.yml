@@ -1,0 +1,35 @@
+name: Window anchor oracle development
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/window-anchor-oracle/**'
+      - '.github/workflows/window-anchor-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Differential oracle controls
+        run: node research/window-anchor-oracle/oracle.mjs
+      - name: Pinned codec-cost preparation
+        run: |
+          python -m venv /tmp/cdg-window-venv
+          /tmp/cdg-window-venv/bin/pip install zstandard==0.25.0
+          mkdir -p /tmp/cdg-window-evidence
+          /tmp/cdg-window-venv/bin/python research/window-anchor-oracle/prepare.py > /tmp/cdg-window-evidence/costs.json
+      - name: Exact and greedy comparison
+        run: |
+          node research/window-anchor-oracle/oracle.mjs /tmp/cdg-window-evidence/costs.json > /tmp/cdg-window-evidence/results.json
+          cd /tmp/cdg-window-evidence
+          sha256sum costs.json results.json > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: window-anchor-oracle
+          path: /tmp/cdg-window-evidence/
+          retention-days: 30
