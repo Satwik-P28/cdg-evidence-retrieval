@@ -42,12 +42,12 @@ def fit(blocks):
             if other!=new:push(other,new)
     return cuts
 def model_blob(mapping,rows):
-    return s16.C.compress(bytes(mapping)+b"".join(struct.pack(">256H",*r) for r in rows))
+    return s16.C.compress(struct.pack(">257H",*mapping)+b"".join(struct.pack(">256H",*r) for r in rows))
 def load_model(blob,k):
-    raw=s16.D.decompress(blob,max_output_size=257+512*k,allow_extra_data=False)
-    require(len(raw)==257+512*k,"model length")
-    mapping=list(raw[:257]);require(set(mapping)==set(range(k)),"map")
-    rows=[list(struct.unpack(">256H",raw[i:i+512])) for i in range(257,len(raw),512)]
+    raw=s16.D.decompress(blob,max_output_size=514+512*k,allow_extra_data=False)
+    require(len(raw)==514+512*k,"model length")
+    mapping=list(struct.unpack(">257H",raw[:514]));require(set(mapping)==set(range(k)),"map")
+    rows=[list(struct.unpack(">256H",raw[i:i+512])) for i in range(514,len(raw),512)]
     return mapping,rows,s16.cum(rows)
 def encode(raw,model):
     mapping,rows,cs=model;state=s16.L;tail=bytearray()
@@ -114,7 +114,7 @@ def run(test,models,dictblob,lock,root):
         # Model frame plus envelope charged once for each session; fixed-codec
         # model acquisition even if a dictionary session happens to use raw only.
         sessions={str(n):sum(8+sum(len(r)+40 for r in rr[i:i+n])+(8+len(mf) if mf else 0) for i in range(0,len(rr),n)) for n in s18.SIZES}
-        arms[name]=dict(store_bytes=path.stat().st_size,model_bytes=len(mf)+(8 if mf else 0),estimated_native_table_bytes=(257+k*(1026+4096)) if k>0 else None,record_bytes=sum(map(len,rr)),sessions=sessions,checks=len(data),sha256=p.sha(path.read_bytes()))
+        arms[name]=dict(store_bytes=path.stat().st_size,model_bytes=len(mf)+(8 if mf else 0),estimated_native_table_bytes=(514+k*(1026+4096)) if k>0 else None,record_bytes=sum(map(len,rr)),sessions=sessions,checks=len(data),sha256=p.sha(path.read_bytes()))
     for name in arms:
         ci,n=s18.cluster_ci(blobs[name],blobs["dictionary"],groups);arms[name]["record_reduction_ci"]=ci;arms[name]["clusters"]=n
     return arms
