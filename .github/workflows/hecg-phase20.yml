@@ -1,0 +1,41 @@
+name: CDG HECG native statistical decode
+on:
+  push:
+    branches: [research/hecg-granularity-20261204]
+    paths: ['.github/workflows/hecg-phase20.yml', 'benchmarks/integrated/hecg_phase20.py', 'benchmarks/integrated/hecg_rans_native.c', 'research/hecg-phase20/**']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned runtime
+        run: |
+          python3 -m venv /tmp/hecg20
+          /tmp/hecg20/bin/pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==19.0.1 zstandard==0.25.0
+      - name: Compile native decoder and benchmark exact output
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/hecg20
+          /tmp/hecg20/bin/pip freeze > evidence/hecg20/dependencies.txt
+          lscpu > evidence/hecg20/cpu.txt
+          /tmp/hecg20/bin/python benchmarks/integrated/hecg_phase20.py
+      - name: Bind models and evidence
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg20/commit.txt
+          cp research/hecg-phase20/protocol.md evidence/hecg20/PROTOCOL.md
+          (cd evidence/hecg20 && sha256sum results.json model2.bin model3.bin model4.bin dependencies.txt cpu.txt commit.txt PROTOCOL.md > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase20-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg20/
+          retention-days: 30
+          if-no-files-found: error
