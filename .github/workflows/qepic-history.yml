@@ -7,6 +7,7 @@ on:
       - 'benchmarks/integrated/hecg/qepic_mldsa.py'
       - 'benchmarks/integrated/hecg/qepic_end_to_end.py'
       - 'benchmarks/integrated/hecg/qepic_nonmembership.py'
+      - 'benchmarks/integrated/hecg/qepic_retrospective.py'
       - 'cdg/hecg/epistemic.py'
       - '.github/workflows/qepic-history.yml'
   workflow_dispatch:
@@ -39,9 +40,10 @@ jobs:
           python benchmarks/integrated/hecg/qepic_mldsa.py --cache /tmp/qepic/history --output evidence/qepic/mldsa.json
           PYTHONPATH=. python benchmarks/integrated/hecg/qepic_end_to_end.py --cache /tmp/qepic/history --output evidence/qepic/end-to-end.json
           python benchmarks/integrated/hecg/qepic_nonmembership.py --cache /tmp/qepic/history --output evidence/qepic/nonmembership.json
+          python benchmarks/integrated/hecg/qepic_retrospective.py --cache /tmp/qepic/history --output evidence/qepic/retrospective.json
           git rev-parse HEAD > evidence/qepic/commit.txt
           python -VV > evidence/qepic/python.txt
-          (cd evidence/qepic && sha256sum kev-history.json mldsa.json end-to-end.json nonmembership.json commit.txt python.txt > SHA256SUMS)
+          (cd evidence/qepic && sha256sum kev-history.json mldsa.json end-to-end.json nonmembership.json retrospective.json commit.txt python.txt > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
