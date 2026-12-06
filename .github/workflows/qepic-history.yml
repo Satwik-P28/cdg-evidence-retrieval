@@ -4,6 +4,9 @@ on:
     paths:
       - 'benchmarks/integrated/hecg/kev_history.py'
       - 'benchmarks/integrated/hecg/qepic_merkle.py'
+      - 'benchmarks/integrated/hecg/qepic_mldsa.py'
+      - 'benchmarks/integrated/hecg/qepic_end_to_end.py'
+      - 'cdg/hecg/epistemic.py'
       - '.github/workflows/qepic-history.yml'
   workflow_dispatch:
 permissions:
@@ -24,14 +27,18 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+      - name: Install pinned ML-DSA dependency
+        run: python -m pip install --only-binary=:all: cryptography==49.0.0
       - name: Verify public historical replay
         run: |
           set -euo pipefail
           mkdir -p evidence/qepic
           python benchmarks/integrated/hecg/kev_history.py --cache /tmp/qepic/history --output evidence/qepic/kev-history.json
+          python benchmarks/integrated/hecg/qepic_mldsa.py --cache /tmp/qepic/history --output evidence/qepic/mldsa.json
+          PYTHONPATH=. python benchmarks/integrated/hecg/qepic_end_to_end.py --cache /tmp/qepic/history --output evidence/qepic/end-to-end.json
           git rev-parse HEAD > evidence/qepic/commit.txt
           python -VV > evidence/qepic/python.txt
-          (cd evidence/qepic && sha256sum kev-history.json commit.txt python.txt > SHA256SUMS)
+          (cd evidence/qepic && sha256sum kev-history.json mldsa.json end-to-end.json commit.txt python.txt > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
