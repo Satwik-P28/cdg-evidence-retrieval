@@ -1,0 +1,60 @@
+name: NCRC CDG learned codec development
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/integrated/hecg/learned_codec_selector.py'
+      - 'benchmarks/integrated/hecg/codec_portfolio.py'
+      - 'cdg/hecg/datasets.py'
+      - '.github/workflows/ncrc-codec-selector.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 9 * * 1,4'
+permissions:
+  contents: read
+concurrency:
+  group: ncrc-codec-selector-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  fit-and-screen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned dependencies and record environment
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/selector
+          python -m pip install --disable-pip-version-check zstandard==0.25.0 tiktoken==0.14.0
+          python -m pip freeze --all > evidence/selector/dependencies.txt
+          git rev-parse HEAD > evidence/selector/commit.txt
+          uname -a > evidence/selector/kernel.txt
+          lscpu > evidence/selector/cpu.txt
+      - name: Restore existing digest-pinned public data cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/hecg-cache
+          key: hecg-data-v1-${{ runner.os }}-e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8-15fa63794d18a94ce12411aca6e2327e65b6e83b0b1490efab3f1962e48abf3b-536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165
+      - name: Test then train and evaluate family-disjoint development folds
+        run: |
+          set -euo pipefail
+          python benchmarks/integrated/hecg/learned_codec_selector.py --selftest
+          python benchmarks/integrated/hecg/learned_codec_selector.py --output evidence/selector/results.json
+      - name: Preserve evidence including failures
+        if: always()
+        run: |
+          mkdir -p evidence/selector
+          cd evidence/selector
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 -r sha256sum > SHA256SUMS
+          if test -s SHA256SUMS; then sha256sum -c SHA256SUMS; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ncrc-codec-selector-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/selector/
+          if-no-files-found: error
+          retention-days: 90
