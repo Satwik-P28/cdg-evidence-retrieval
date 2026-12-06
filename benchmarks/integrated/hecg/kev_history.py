@@ -550,10 +550,15 @@ def run(cache):
             timings.append(row)
     for mode in stats:
         stats[mode]["median_snapshot_replay_ns"]=statistics.median(r[mode] for r in timings)
+    # Import alongside this script when invoked by the pinned workflow.
+    from qepic_merkle import proof_probe
+    proofs=proof_probe(snapshots,receipts)
+    print("QEPIC_MERKLE",json.dumps(proofs,sort_keys=True),flush=True)
     stats["git_pack"]=git_pack_probe(snapshots,receipts,point_queries)
     return {"scope":"eight exposed public KEV snapshots; canonical catalog reconstruction, no real-world claim inference or cryptographic signature validation",
             "pins":receipts,"changes":changes,"arms":stats,"paired_timings":timings,
             "delta_randomized_controls":controls,"point_timings":point_rows,
+            "authenticated_record_proofs":proofs,
             "record_versions":sum(r["count"] for r in receipts),
             "storage_reduction":1-stats["records"]["serialized_bytes"]/stats["full"]["serialized_bytes"]}
 
