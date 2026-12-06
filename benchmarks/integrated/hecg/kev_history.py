@@ -289,8 +289,13 @@ class GitPackArchive:
         for oid in set(oids):
             (root/"objects"/oid[:2]/oid[2:]).unlink()
         files=sorted((root/"objects"/"pack").glob("*"))
-        if sorted(x.suffix for x in files)!=[".idx",".pack"]:
-            raise ValueError("unexpected Git pack files")
+        suffixes=sorted(x.suffix for x in files)
+        if suffixes not in ([".idx",".pack"],[".idx",".pack",".rev"]):
+            raise ValueError(f"unexpected Git pack files: {[x.name for x in files]}")
+        # Git versions may generate a reverse index. Charge it rather than
+        # deleting it or omitting it from the serialized baseline.
+        if len({x.stem for x in files})!=1 or not all(x.is_file() for x in files):
+            raise ValueError("inconsistent Git pack identity")
         self.files=[*files,self.manifest_path]
         self.serialized_bytes=sum(x.stat().st_size for x in self.files)
         self.archive_sha256=sha(canonical({x.name:sha(x.read_bytes()) for x in self.files}))
