@@ -128,7 +128,7 @@ def sorted_verify(key,proof,receipt,root,present):
     found=[]
     for i,raw,auth in proof:
         row=json.loads(raw)
-        if canon(row)!=raw or not isinstance(row.get("cveID"),str):
+        if not isinstance(row,dict) or canon(row)!=raw or not isinstance(row.get("cveID"),str):
             raise ValueError("invalid sorted record")
         verify(receipt,i,raw,auth,root)
         found.append((i,row["cveID"]))
@@ -161,7 +161,8 @@ def synthetic_controls():
         rows={k:canon({"cveID":k,"v":trial}) for k in keys}
         layers=sparse_build(rows);root=sparse_root(layers)
         sk,tree,sr,st=sorted_build(rows,{"trial":trial})
-        for key in keys+["a","z"]+[f"missing-{trial}"]:
+        absent=[f"k{j:04d}" for j in rng.sample(range(1000),12) if f"k{j:04d}" not in rows]
+        for key in keys+["a","z"]+[f"missing-{trial}"]+absent:
             raw=rows.get(key)
             p=sparse_prove(layers,key)
             if sparse_verify(key,raw,p,root)!=(raw is not None):
@@ -230,9 +231,10 @@ def run(cache):
                     p=sorted_prove(keys,tree,rows,key)
                     payload=sum(len(auth) for _,_,auth in p)
                     # Wire estimate: 8-byte ordinal and 4-byte length per
-                    # neighbor plus its canonical record. Common query and
-                    # signed receipt are excluded equally.
-                    extra=sum(12+len(raw) for _,raw,_ in p)
+                    # neighbor plus its canonical record. Common query,
+                    # requested present-record bytes and signed receipt
+                    # are excluded equally.
+                    extra=sum(12+(0 if present else len(raw)) for _,raw,_ in p)
                 gen=time.perf_counter_ns()-start
                 start=time.perf_counter_ns()
                 result=(sparse_verify(key,rows.get(key),p,root) if arm=="sparse"
