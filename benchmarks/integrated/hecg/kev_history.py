@@ -118,6 +118,20 @@ class Archive:
             data=dict(entry["metadata"])
             data["vulnerabilities"]=[json.loads(self.get(d)) for d in entry["records"]]
             raw=canonical(data)
+        elif self.manifest["mode"] in ("block32","block128"):
+            data=dict(entry["metadata"])
+            loaded={}
+            rows=[]
+            for index in entry["record_ids"]:
+                block,offset,size,digest=self.manifest["record_directory"][index]
+                if block not in loaded:
+                    loaded[block]=self.get(block)
+                raw=loaded[block][offset:offset+size]
+                if len(raw)!=size or sha(raw)!=digest:
+                    raise ValueError("record block integrity mismatch")
+                rows.append(json.loads(raw))
+            data["vulnerabilities"]=rows
+            raw=canonical(data)
         elif self.manifest["mode"].startswith("delta"):
             checkpoint=i
             while checkpoint>=0 and "snapshot" not in self.manifest["snapshots"][checkpoint]:
@@ -139,6 +153,24 @@ class Archive:
         if sha(raw)!=entry["canonical_sha256"]:
             raise ValueError("snapshot reconstruction mismatch")
         return raw
+
+    def record(self,i,ordinal):
+        if type(i) is not int or not 0<=i<len(self.manifest["snapshots"]):
+            raise ValueError("invalid snapshot")
+        entry=self.manifest["snapshots"][i]
+        if type(ordinal) is not int or not 0<=ordinal<entry["count"]:
+            raise ValueError("invalid record ordinal")
+        mode=self.manifest["mode"]
+        if mode=="records":
+            return self.get(entry["records"][ordinal])
+        if mode in ("block32","block128"):
+            index=entry["record_ids"][ordinal]
+            block,offset,size,digest=self.manifest["record_directory"][index]
+            raw=self.get(block)[offset:offset+size]
+            if len(raw)!=size or sha(raw)!=digest:
+                raise ValueError("record block integrity mismatch")
+            return raw
+        return canonical(json.loads(self.snapshot(i))["vulnerabilities"][ordinal])
 
 
 def make_delta(previous,current):
@@ -210,6 +242,8 @@ def delta_controls():
 def build(snapshots,receipts,mode):
     entries=[]
     objects={}
+    record_ids={}
+    record_payloads=[]
     for i,(data,receipt) in enumerate(zip(snapshots,receipts,strict=True)):
         item=dict(receipt)
         if mode=="full":
@@ -227,6 +261,19 @@ def build(snapshots,receipts,mode):
                     raise ValueError("digest collision")
                 objects[digest]=raw
                 item["records"].append(digest)
+        elif mode in ("block32","block128"):
+            item["metadata"]={k:v for k,v in data.items() if k!="vulnerabilities"}
+            item["record_ids"]=[]
+            for row in data["vulnerabilities"]:
+                raw=canonical(row)
+                digest=sha(raw)
+                if digest not in record_ids:
+                    record_ids[digest]=len(record_payloads)
+                    record_payloads.append((digest,raw))
+                index=record_ids[digest]
+                if record_payloads[index][1]!=raw:
+                    raise ValueError("record identity collision")
+                item["record_ids"].append(index)
         elif mode in ("delta2","delta4","delta8"):
             interval=int(mode[5:])
             if i%interval==0:
@@ -246,7 +293,25 @@ def build(snapshots,receipts,mode):
         else:
             raise ValueError("unknown mode")
         entries.append(item)
-    return pack({"mode":mode,"snapshots":entries},objects)
+    manifest={"mode":mode,"snapshots":entries}
+    if mode in ("block32","block128"):
+        width=int(mode[5:])
+        directory=[]
+        # First-appearance order: no access to future record text is needed
+        # for earlier record IDs. The final partial block may be repacked.
+        for start in range(0,len(record_payloads),width):
+            batch=record_payloads[start:start+width]
+            payload=b"".join(raw for _,raw in batch)
+            block=sha(payload)
+            if block in objects and objects[block]!=payload:
+                raise ValueError("block identity collision")
+            objects[block]=payload
+            offset=0
+            for digest,raw in batch:
+                directory.append([block,offset,len(raw),digest])
+                offset+=len(raw)
+        manifest["record_directory"]=directory
+    return pack(manifest,objects)
 
 
 class GitPackArchive:
@@ -329,7 +394,7 @@ class GitPackArchive:
             self.process=None
 
 
-def git_pack_probe(snapshots,receipts):
+def git_pack_probe(snapshots,receipts,point_queries):
     import tempfile
     import subprocess
     with tempfile.TemporaryDirectory() as temporary:
@@ -359,6 +424,13 @@ def git_pack_probe(snapshots,receipts):
                     timings.append(time.perf_counter_ns()-start)
                     if raw!=canonical(snapshots[i]):
                         raise ValueError("Git timed replay mismatch")
+            point_timings=[]
+            for i,j in point_queries:
+                start=time.perf_counter_ns()
+                raw=canonical(json.loads(full.snapshot(i))["vulnerabilities"][j])
+                point_timings.append(time.perf_counter_ns()-start)
+                if raw!=canonical(snapshots[i]["vulnerabilities"][j]):
+                    raise ValueError("Git point replay mismatch")
             # Corrupt one byte in a copy of the packed data and verify-pack
             # against the corresponding index. The trusted original is intact.
             import shutil
@@ -377,6 +449,8 @@ def git_pack_probe(snapshots,receipts):
                     "build_ns":build_ns,"archive_sha256":full.archive_sha256,
                     "snapshot_checks":len(snapshots),"prefix_checks":prefix_checks,
                     "corruption_checks":1,"median_snapshot_replay_ns":statistics.median(timings),
+                    "point_checks":len(point_timings),
+                    "median_record_replay_ns":statistics.median(point_timings),
                     "timing_scope":"persistent cat-file pipe + verified bytes; separate timing block",
                     "git_version":subprocess.check_output(["git","--version"]).decode().strip(),
                     "files":{x.suffix:x.stat().st_size for x in full.files}}
@@ -402,7 +476,7 @@ def run(cache):
         prior=now
     controls=delta_controls()
     archives={};stats={}
-    modes=("full","records","delta2","delta4","delta8")
+    modes=("full","records","delta2","delta4","delta8","block32","block128")
     for mode in modes:
         start=time.perf_counter_ns()
         blob=build(snapshots,receipts,mode)
@@ -435,6 +509,28 @@ def run(cache):
                      "build_ns":build_ns,"archive_sha256":sha(blob),
                      "snapshot_checks":len(snapshots),"prefix_checks":prefix_checks,
                      "corruption_checks":1}
+    # Fixed hash-selected ordinal queries, same inputs for all architectures.
+    # Ordinals are supplied, not CVE-ID search; no hidden lookup index.
+    point_queries=[]
+    for i,data in enumerate(snapshots):
+        order=sorted(range(len(data["vulnerabilities"])),key=lambda j:sha(
+            f"qepic-point-v1:{i}:{j}".encode()))
+        point_queries.extend((i,j) for j in order[:8])
+    point_rows=[]
+    for i,j in point_queries:
+        expected=canonical(snapshots[i]["vulnerabilities"][j])
+        row={"snapshot":i,"ordinal":j}
+        shift=len(point_rows)%len(modes)
+        for mode in modes[shift:]+modes[:shift]:
+            start=time.perf_counter_ns()
+            raw=archives[mode].record(i,j)
+            row[mode]=time.perf_counter_ns()-start
+            if raw!=expected:
+                raise ValueError("historical point retrieval mismatch")
+        point_rows.append(row)
+    for mode in modes:
+        stats[mode]["point_checks"]=len(point_rows)
+        stats[mode]["median_record_replay_ns"]=statistics.median(r[mode] for r in point_rows)
     timings=[]
     for rep in range(3):
         for i in range(len(snapshots)):
@@ -450,10 +546,10 @@ def run(cache):
             timings.append(row)
     for mode in stats:
         stats[mode]["median_snapshot_replay_ns"]=statistics.median(r[mode] for r in timings)
-    stats["git_pack"]=git_pack_probe(snapshots,receipts)
+    stats["git_pack"]=git_pack_probe(snapshots,receipts,point_queries)
     return {"scope":"eight exposed public KEV snapshots; canonical catalog reconstruction, no real-world claim inference or cryptographic signature validation",
             "pins":receipts,"changes":changes,"arms":stats,"paired_timings":timings,
-            "delta_randomized_controls":controls,
+            "delta_randomized_controls":controls,"point_timings":point_rows,
             "record_versions":sum(r["count"] for r in receipts),
             "storage_reduction":1-stats["records"]["serialized_bytes"]/stats["full"]["serialized_bytes"]}
 
@@ -466,4 +562,4 @@ if __name__=="__main__":
     result=run(args.cache)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
-    print("QEPIC_KEV_HISTORY",json.dumps({k:v for k,v in result.items() if k!="paired_timings"},sort_keys=True),flush=True)
+    print("QEPIC_KEV_HISTORY",json.dumps({k:v for k,v in result.items() if k not in ("paired_timings","point_timings")},sort_keys=True),flush=True)
