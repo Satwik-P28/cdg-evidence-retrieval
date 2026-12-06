@@ -43,7 +43,8 @@ def scenario(rng,i,snapshots):
             elif x<0.45: forbidden.append([ids[b],ids[a]])
     # No must/cannot conflicts: keep inconsistent-case controls separate.
     forbidden=[] if required else forbidden
-    return {"id":i,"snapshot":revision,"ordinals":ordinals,"keys":ids,
+    return {"id":i,"snapshot":revision,"snapshot_revision":PINS[revision][0],
+            "ordinals":ordinals,"keys":ids,
             "votes":{k:rng.choice((-1,1)) for k in ids},
             "must_link":required,"possible_link":possible,"cannot_link":forbidden,
             "threshold":rng.randrange(1,4),"reliability":0.75}
@@ -59,6 +60,8 @@ def retrieve(archive,tree,mapping,s):
 def certify(s,items,receipt,root):
     # Scenario is supplied only after external policy signature verification.
     # Explicitly require completeness and exact requested ordinal/key order.
+    if s["snapshot_revision"]!=receipt["revision"]:
+        raise ValueError("requested historical revision mismatch")
     if len(items)!=len(s["keys"]) or len(s["keys"])!=len(set(s["keys"])):
         raise ValueError("incomplete or duplicate evidence")
     if len(s["ordinals"])!=len(s["keys"]) or set(s["votes"])!=set(s["keys"]):
@@ -87,6 +90,65 @@ def reject(call):
     raise ValueError("tampering accepted")
 
 
+
+def temporal_controls(snapshots,receipts,trees,roots,mappings,archives):
+    """Use actual observed transitions, not synthetic claim labels.
+
+    Positive tests recover newly visible and revised records from their
+    historical source. A previous value or a future value must not verify
+    against a different version when that value was absent or changed.
+    An unchanged record MAY verify across snapshots if its proof is valid;
+    membership does not establish the chronology of a record by itself.
+    """
+    added=modified=removed=unchanged=0
+    proof_checks=reject_checks=0
+    controls=[]
+    for i in range(1,len(snapshots)):
+        old={row["cveID"]:(j,row) for j,row in enumerate(snapshots[i-1]["vulnerabilities"])}
+        new={row["cveID"]:(j,row) for j,row in enumerate(snapshots[i]["vulnerabilities"])}
+        a=sorted(new.keys()-old.keys())
+        d=sorted(old.keys()-new.keys())
+        m=sorted(k for k in old.keys()&new.keys() if canon(old[k][1])!=canon(new[k][1]))
+        u=sorted((old.keys()&new.keys())-set(m))
+        added+=len(a);removed+=len(d);modified+=len(m);unchanged+=len(u)
+        # All changed keys plus a deterministic unchanged control sample.
+        sample=sorted(u,key=lambda k:h(k.encode()))[:8]
+        for key in a+m+sample:
+            j,row=new[key]
+            slot=mappings[i][j]
+            proof=prove(trees[i],STABLE_CAPACITY,slot)
+            for mode,archive in archives.items():
+                raw=archive.record(i,j)
+                if raw!=canon(row):
+                    raise ValueError("real historical query mismatch")
+                stable_verify(receipts[i],key,slot,raw,proof,roots[i])
+                proof_checks+=1
+            if key in a+m:
+                # Prove against the previous tree at the same stable slot.
+                # New values cannot pass membership at the earlier version.
+                old_proof=prove(trees[i-1],STABLE_CAPACITY,slot)
+                reject(lambda:stable_verify(receipts[i-1],key,slot,canon(row),
+                                            old_proof,roots[i-1]))
+                reject_checks+=1
+            if key in m:
+                _,prior=old[key]
+                reject(lambda:stable_verify(receipts[i],key,slot,canon(prior),proof,roots[i]))
+                reject_checks+=1
+        for key in d:
+            j,row=old[key]
+            slot=mappings[i-1][j]
+            reject(lambda:stable_verify(receipts[i],key,slot,canon(row),
+                                        prove(trees[i],STABLE_CAPACITY,slot),roots[i]))
+            reject_checks+=1
+        controls.append({"revision":receipts[i]["revision"],"added":len(a),
+                         "modified":len(m),"removed":len(d),"unchanged":len(u),
+                         "unchanged_controls":len(sample)})
+    return {"scope":"observed catalog record additions/modifications; absence controls reject invalid membership, not independent nonmembership proofs",
+            "added":added,"modified":modified,"removed":removed,"unchanged":unchanged,
+            "record_membership_checks":proof_checks,"cross_version_rejections":reject_checks,
+            "transitions":controls}
+
+
 def run(cache):
     snapshots=[];receipts=[]
     for pin in PINS:
@@ -110,6 +172,7 @@ def run(cache):
     reject(lambda:MLDSA65PrivateKey.generate().public_key().verify(sig,policy,context=CONTEXT))
     modes=("full","records","block32","block128","delta8")
     archives={m:Archive(build(snapshots,receipts,m)) for m in modes}
+    real_controls=temporal_controls(snapshots,receipts,trees,roots,mappings,archives)
     timings={m:[] for m in modes}
     certificates=[];negatives=3
     for i,s in enumerate(scenarios):
@@ -149,6 +212,7 @@ def run(cache):
     return {"scope":"pinned real record contents; synthetic signed scenarios; warm trusted policy session, no publisher authentication",
             "scenarios":len(scenarios),"arms":len(modes),"certificates":len(scenarios)*len(modes),
             "record_proofs":6*len(scenarios)*len(modes),"negative_controls":negatives,
+            "real_temporal_controls":real_controls,
             "policy_bytes":len(policy),"signature_bytes":len(sig),"public_key_bytes":len(trusted),
             "certificate_digest":h(canon(certificates)).hex(),
             "decisions":{d:sum(c["decision"]==d for c in certificates)
