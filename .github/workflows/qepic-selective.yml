@@ -1,0 +1,56 @@
+name: Q-EPIC selective risk and coverage
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/integrated/hecg/qepic_selective_risk.py'
+      - 'benchmarks/integrated/hecg/qepic_reliability.py'
+      - 'benchmarks/integrated/hecg/qepic_book_real.py'
+      - 'benchmarks/integrated/hecg/qepic_book_confidence.py'
+      - 'benchmarks/integrated/hecg/qepic_averitec.py'
+      - 'benchmarks/integrated/hecg/qepic_averitec_strong.py'
+      - 'cdg/hecg/epistemic.py'
+      - '.github/workflows/qepic-selective.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qepic-selective-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  risk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONHASHSEED: '137'
+      PYTHONPATH: '.'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install pinned lexical model dependencies
+        run: |
+          python -m pip install --only-binary=:all: numpy==1.26.4 scipy==1.13.1 scikit-learn==1.5.2 joblib==1.4.2 threadpoolctl==3.5.0
+      - name: Evaluate fixed risk protocol
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/qepic
+          python benchmarks/integrated/hecg/qepic_selective_risk.py --output evidence/qepic/selective.json
+          python benchmarks/integrated/hecg/qepic_reliability.py --output evidence/qepic/reliability.json
+          python benchmarks/integrated/hecg/qepic_book_real.py --cache /tmp/qepic/book --output evidence/qepic/book-real.json
+          python benchmarks/integrated/hecg/qepic_book_confidence.py --cache /tmp/qepic/book --output evidence/qepic/book-confidence.json
+          python benchmarks/integrated/hecg/qepic_averitec.py --cache /tmp/qepic/averitec --output evidence/qepic/averitec.json
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python benchmarks/integrated/hecg/qepic_averitec_strong.py --cache /tmp/qepic/averitec --output evidence/qepic/averitec-strong.json
+          python -m pip freeze > evidence/qepic/dependencies.txt
+          git rev-parse HEAD > evidence/qepic/commit.txt
+          python -VV > evidence/qepic/python.txt
+          (cd evidence/qepic && sha256sum selective.json reliability.json book-real.json book-confidence.json averitec.json averitec-strong.json commit.txt python.txt dependencies.txt > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qepic-selective-${{ github.run_id }}
+          path: evidence/qepic/
+          if-no-files-found: error
+          retention-days: 14
