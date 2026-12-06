@@ -440,6 +440,10 @@ def git_pack_probe(snapshots,receipts,point_queries):
             idx=next((bad/"objects"/"pack").glob("*.idx"))
             data=bytearray(pack.read_bytes())
             data[len(data)//2]^=1
+            # Git pack files are deliberately read-only. Change permissions
+            # on the isolated corruption-test copy, never the real archive.
+            import stat
+            pack.chmod(pack.stat().st_mode | stat.S_IWUSR)
             pack.write_bytes(data)
             outcome=subprocess.run(["git","--git-dir",str(bad),"verify-pack","-v",str(idx)],
                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env=full.env)
