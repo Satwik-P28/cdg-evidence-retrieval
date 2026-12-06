@@ -28,7 +28,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned ML-DSA dependency
-        run: python -m pip install --only-binary=:all: cryptography==49.0.0
+        run: |
+          python -m pip install --only-binary=:all: cryptography==49.0.0
       - name: Verify public historical replay
         run: |
           set -euo pipefail
