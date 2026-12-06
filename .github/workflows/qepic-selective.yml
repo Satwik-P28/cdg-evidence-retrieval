@@ -6,6 +6,7 @@ on:
       - 'benchmarks/integrated/hecg/qepic_reliability.py'
       - 'benchmarks/integrated/hecg/qepic_book_real.py'
       - 'benchmarks/integrated/hecg/qepic_book_confidence.py'
+      - 'benchmarks/integrated/hecg/qepic_averitec.py'
       - 'cdg/hecg/epistemic.py'
       - '.github/workflows/qepic-selective.yml'
   workflow_dispatch:
@@ -36,9 +37,10 @@ jobs:
           python benchmarks/integrated/hecg/qepic_reliability.py --output evidence/qepic/reliability.json
           python benchmarks/integrated/hecg/qepic_book_real.py --cache /tmp/qepic/book --output evidence/qepic/book-real.json
           python benchmarks/integrated/hecg/qepic_book_confidence.py --cache /tmp/qepic/book --output evidence/qepic/book-confidence.json
+          python benchmarks/integrated/hecg/qepic_averitec.py --cache /tmp/qepic/averitec --output evidence/qepic/averitec.json
           git rev-parse HEAD > evidence/qepic/commit.txt
           python -VV > evidence/qepic/python.txt
-          (cd evidence/qepic && sha256sum selective.json reliability.json book-real.json book-confidence.json commit.txt python.txt > SHA256SUMS)
+          (cd evidence/qepic && sha256sum selective.json reliability.json book-real.json book-confidence.json averitec.json commit.txt python.txt > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
