@@ -4,6 +4,7 @@ on:
     paths:
       - 'benchmarks/integrated/hecg/qepic_selective_risk.py'
       - 'benchmarks/integrated/hecg/qepic_reliability.py'
+      - 'benchmarks/integrated/hecg/qepic_book_real.py'
       - 'cdg/hecg/epistemic.py'
       - '.github/workflows/qepic-selective.yml'
   workflow_dispatch:
@@ -32,9 +33,10 @@ jobs:
           mkdir -p evidence/qepic
           python benchmarks/integrated/hecg/qepic_selective_risk.py --output evidence/qepic/selective.json
           python benchmarks/integrated/hecg/qepic_reliability.py --output evidence/qepic/reliability.json
+          python benchmarks/integrated/hecg/qepic_book_real.py --cache /tmp/qepic/book --output evidence/qepic/book-real.json
           git rev-parse HEAD > evidence/qepic/commit.txt
           python -VV > evidence/qepic/python.txt
-          (cd evidence/qepic && sha256sum selective.json reliability.json commit.txt python.txt > SHA256SUMS)
+          (cd evidence/qepic && sha256sum selective.json reliability.json book-real.json commit.txt python.txt > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
