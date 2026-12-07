@@ -4,8 +4,8 @@
   "pilot": {
     "audit": {
       "hotpotqa": {
-        "cache_authentication": "a cached payload is used only if the pinned source SHA-256 and the payload's own recorded content digest both match",
-        "cache_rebuilt": true,
+        "cache_authentication": "a cached payload is used only if the pinned source SHA-256 and the independently pinned parsed-content digest (corpus-provenance.json) both match; the payload's self-recorded digest is not trusted",
+        "cache_rebuilt": false,
         "excluded_missing_support": 0,
         "rows_seen": 60,
         "rows_used": 60,
@@ -15,8 +15,8 @@
         "answers_seen": 376,
         "articles_seen": 61,
         "articles_used": 60,
-        "cache_authentication": "a cached payload is used only if the pinned tar digest, the pinned dev-member digest and the payload's own recorded content digest all match; the tar itself is not re-downloaded on a verified cache hit",
-        "cache_rebuilt": true,
+        "cache_authentication": "a cached payload is used only if the pinned tar digest, the pinned dev-member digest and the independently pinned parsed-content digest (corpus-provenance.json) all match; the payload's self-recorded digest is not trusted, and the tar itself is not re-downloaded on a verified cache hit",
+        "cache_rebuilt": false,
         "content_sha256": "8dd6860aeb57f2d10148e73963beb3d3a3d970d13cd949f52eff8cb75534d555",
         "dev_member_sha256": "2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93",
         "questions_seen": 212,
@@ -55,7 +55,7 @@
           "n": 60
         }
       },
-      "elapsed_wall_s": 13.721,
+      "elapsed_wall_s": 7.931,
       "families": {
         "hotpotqa": {
           "joint_layout_counts": {
@@ -105,7 +105,7 @@
           "n": 60
         }
       },
-      "elapsed_wall_s": 12.34,
+      "elapsed_wall_s": 6.943,
       "families": {
         "qasper": {
           "joint_layout_counts": {
@@ -156,7 +156,7 @@
       1.5,
       2.0
     ],
-    "elapsed_wall_s": 159.122,
+    "elapsed_wall_s": 166.508,
     "families": [
       "uniform",
       "clustered",
@@ -166,7 +166,7 @@
     ],
     "instances": 1240,
     "rows": 6200,
-    "seconds_per_instance": 0.1283,
+    "seconds_per_instance": 0.1343,
     "seeds_per_family": 200,
     "sweep": true
   },
