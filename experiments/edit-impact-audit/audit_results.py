@@ -1,19 +1,26 @@
 #!/usr/bin/env python3
 """Fail-closed audit of the Phase 0.2A edit-impact artifacts.
 
-Recomputes every reported family mean and headroom from ``measurements.csv``
-alone and exits nonzero on any inconsistency.  It never trusts the summary in
-``results.json``: that file is treated as a claim to be checked.
+Recomputes every reported family mean, headroom and modelled diagnostic from
+``measurements.csv`` alone and exits nonzero on any inconsistency.  It never
+trusts the summary in ``results.json``: that file is treated as a claim to be
+checked.
 
-It also enforces the invariants the audit depends on:
+It enforces the invariants the audit depends on:
 
 * the exact residual-multiplicity identity
   ``residual = affected_old + affected_new - 2 * cancelled`` on every row;
-* finite, non-negative values for every timing and modelled-work column;
+* the modelled decomposition ``no_cancellation_units = (candidate_f_units +
+  query_count) / 2`` and ``cancellation_specific_units = no_cancellation_units -
+  oracle_h_units``, with zero cancellation implying zero cancellation-specific
+  modelled work;
+* finite, non-negative values for every timing and modelled-work column, and
+  finite claimed values for every required summary metric *before* any numerical
+  comparison;
 * the family list, transition count and phrase count declared in
   ``protocol.json`` (not a value taken from the results file);
-* a shipped-engine cross-check record for every declared family, with zero
-  mismatches.
+* a shipped-engine cross-check record for every declared family, with an
+  explicit check count and an explicit mismatch count.
 
 A single commit containing both the protocol and the results does **not** by
 itself establish that the protocol was frozen before the measurements.  This
@@ -70,6 +77,8 @@ REQUIRED_COLUMNS = (
     "candidate_e_units",
     "candidate_f_units",
     "oracle_h_units",
+    "no_cancellation_units",
+    "cancellation_specific_units",
     "metadata_bytes",
     "decoded_bytes",
 )
@@ -93,8 +102,25 @@ WORK_COLUMNS = (
     "candidate_e_units",
     "candidate_f_units",
     "oracle_h_units",
+    "no_cancellation_units",
+    "cancellation_specific_units",
     "metadata_bytes",
     "decoded_bytes",
+)
+
+REQUIRED_SUMMARY = (
+    "mean_incumbent_us",
+    "headroom_e_pct",
+    "headroom_f_pct",
+    "headroom_h_pct",
+    "headroom_h_query_pct",
+    "mean_build_share_of_incumbent",
+    "residual_window_multiplicity",
+    "cancelled_window_pairs",
+    "mean_no_cancellation_units",
+    "mean_cancellation_specific_units",
+    "cancellation_specific_pct_of_query_incumbent",
+    "composite_modelled_difference_pct",
 )
 
 
@@ -107,8 +133,11 @@ def _is_number(value):
 
 
 def finite(value, label, violations):
-    if value is None or (isinstance(value, float) and not math.isfinite(value)):
-        violations.append(f"non-finite or missing {label}")
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        violations.append(f"non-numeric or missing {label}")
+        return False
+    if not math.isfinite(value):
+        violations.append(f"non-finite {label}")
         return False
     return True
 
@@ -200,6 +229,30 @@ def audit_directory(directory: Path) -> list[str]:
         if row["cancelled_window_pairs"] > min(row["affected_old_starts"], row["affected_new_starts"]):
             violations.append(f"cancelled pairs exceed the smaller affected domain at {key}")
 
+        # The modelled decomposition: cancellation separated from the
+        # factor-of-two accounting difference between the F and H work models.
+        queries = row["query_count"]
+        no_cancel = row["no_cancellation_units"]
+        expected_no_cancel = (row["candidate_f_units"] + queries) / 2.0
+        if abs(no_cancel - expected_no_cancel) > 1e-9:
+            violations.append(
+                f"no_cancellation_units {no_cancel!r} != (candidate_f_units + query_count)/2 "
+                f"({expected_no_cancel!r}) at {key}"
+            )
+        cancellation_specific = row["cancellation_specific_units"]
+        if abs(cancellation_specific - (no_cancel - row["oracle_h_units"])) > 1e-9:
+            violations.append(f"cancellation_specific_units != no_cancellation_units - oracle_h_units at {key}")
+        if cancellation_specific < 0:
+            violations.append(f"negative cancellation-specific work at {key}")
+        if cancellation_specific > no_cancel:
+            violations.append(f"cancellation-specific work exceeds the no-cancellation reference at {key}")
+        if row["cancelled_window_pairs"] == 0 and cancellation_specific != 0:
+            violations.append(
+                f"zero cancelled windows but non-zero cancellation-specific work at {key}"
+            )
+        if row["oracle_h_units"] > no_cancel + 1e-9:
+            violations.append(f"gold work exceeds the no-cancellation reference at {key}")
+
         for full, stage in (
             ("baseline_a_us", "baseline_a_query_us"),
             ("baseline_c_us", "baseline_c_query_us"),
@@ -240,15 +293,26 @@ def audit_directory(directory: Path) -> list[str]:
     if results.get("authentic_families"):
         violations.append("results claim authentic families but none are present in this environment")
 
-    # The shipped-engine cross-check must be recorded for every declared family.
+    # The shipped-engine cross-check must be recorded for every declared family,
+    # with explicit counts rather than defaults.
     controls = results.get("engine_controls") or {}
     for family in observed_families:
         record = controls.get(family)
         if record is None:
             violations.append(f"no shipped-engine cross-check record for {family}")
             continue
-        checks = int(record.get("engine_checks", 0))
-        mismatches = int(record.get("engine_mismatches", 0))
+        if "engine_checks" not in record:
+            violations.append(f"{family} engine record omits engine_checks")
+            continue
+        if "engine_mismatches" not in record:
+            violations.append(f"{family} engine record omits engine_mismatches")
+            continue
+        checks = record["engine_checks"]
+        mismatches = record["engine_mismatches"]
+        if not finite(checks, f"{family} engine_checks", violations):
+            continue
+        if not finite(mismatches, f"{family} engine_mismatches", violations):
+            continue
         if checks <= 0:
             violations.append(f"{family} shipped-engine cross-check recorded no checks")
         if mismatches:
@@ -260,47 +324,62 @@ def audit_directory(directory: Path) -> list[str]:
         violations.append(f"results.families {sorted(claimed)} does not match CSV {observed_families}")
     for family in observed_families:
         subset = [row for row in rows if row["corpus_id"] == family]
-        incumbent = [min(row["baseline_a_us"], row["baseline_c_us"]) for row in subset]
-        # Same estimator as the summary generator (statistics.mean), so the
-        # reproduction is exact rather than tolerance-limited.
-        mean_incumbent = statistics.mean(incumbent)
         claim = claimed.get(family, {})
-        if abs(claim.get("mean_incumbent_us", 0.0) - mean_incumbent) > TOLERANCE_US * max(1.0, mean_incumbent):
-            violations.append(f"{family} mean_incumbent_us does not reproduce")
-        for name, column in (
-            ("headroom_e_pct", "candidate_e_us"),
-            ("headroom_f_pct", "candidate_f_us"),
-            ("headroom_h_pct", "oracle_h_us_est"),
-            ("residual_window_multiplicity", "residual_window_multiplicity"),
-            ("cancelled_window_pairs", "cancelled_window_pairs"),
-            ("mean_build_share_of_incumbent", "alignment_us"),
-            ("headroom_h_query_pct", "oracle_h_us_est"),
-        ):
-            values = [row[column] for row in subset]
-            mean = statistics.mean(values)
-            if column == "alignment_us":
-                recomputed = statistics.mean(
-                    row["alignment_us"] / max(1e-9, min(row["baseline_a_us"], row["baseline_c_us"]))
-                    for row in subset
-                )
-            elif column == "oracle_h_us_est":
-                if name == "headroom_h_query_pct":
-                    query_incumbent = statistics.mean(
-                        min(row["baseline_a_query_us"], row["baseline_c_query_us"]) for row in subset
-                    )
-                    recomputed = 100.0 * (1.0 - mean / query_incumbent)
-                else:
-                    recomputed = 100.0 * (1.0 - mean / mean_incumbent)
-            elif column in ("candidate_e_us", "candidate_f_us"):
-                recomputed = 100.0 * (1.0 - mean / mean_incumbent)
-            else:
-                recomputed = mean
-            claimed_value = claim.get(name)
-            if claimed_value is None:
+
+        # Reject missing or non-finite claims before comparing any numbers.
+        usable = True
+        for name in REQUIRED_SUMMARY:
+            if name not in claim:
                 violations.append(f"{family} summary omits {name}")
-                continue
-            if abs(claimed_value - recomputed) > TOLERANCE_PCT * max(1.0, abs(recomputed)):
-                violations.append(f"{family} {name} claim {claimed_value!r} does not reproduce as {recomputed!r}")
+                usable = False
+            elif not finite(claim[name], f"{family} {name}", violations):
+                usable = False
+        if not usable:
+            continue
+
+        mean_incumbent = statistics.mean(min(row["baseline_a_us"], row["baseline_c_us"]) for row in subset)
+        mean_query_incumbent = statistics.mean(
+            min(row["baseline_a_query_us"], row["baseline_c_query_us"]) for row in subset
+        )
+        mean_e = statistics.mean(row["candidate_e_us"] for row in subset)
+        mean_f = statistics.mean(row["candidate_f_us"] for row in subset)
+        mean_f_query = statistics.mean(row["candidate_f_query_us"] for row in subset)
+        mean_h = statistics.mean(row["oracle_h_us_est"] for row in subset)
+        expected_summary = {
+            "mean_incumbent_us": mean_incumbent,
+            "headroom_e_pct": 100.0 * (1.0 - mean_e / mean_incumbent),
+            "headroom_f_pct": 100.0 * (1.0 - mean_f / mean_incumbent),
+            "headroom_h_pct": 100.0 * (1.0 - mean_h / mean_incumbent),
+            "headroom_h_query_pct": 100.0 * (1.0 - mean_h / mean_query_incumbent),
+            "mean_build_share_of_incumbent": statistics.mean(
+                row["alignment_us"] / max(1e-9, min(row["baseline_a_us"], row["baseline_c_us"]))
+                for row in subset
+            ),
+            "residual_window_multiplicity": statistics.mean(
+                row["residual_window_multiplicity"] for row in subset
+            ),
+            "cancelled_window_pairs": statistics.mean(row["cancelled_window_pairs"] for row in subset),
+            "mean_no_cancellation_units": statistics.mean(row["no_cancellation_units"] for row in subset),
+            "mean_cancellation_specific_units": statistics.mean(
+                row["cancellation_specific_units"] for row in subset
+            ),
+            "cancellation_specific_pct_of_query_incumbent": 100.0
+            * statistics.mean(
+                row["candidate_f_query_us"]
+                * row["cancellation_specific_units"]
+                / max(1e-9, row["candidate_f_units"])
+                for row in subset
+            )
+            / mean_query_incumbent,
+            "composite_modelled_difference_pct": 100.0
+            * (mean_f_query - mean_h)
+            / mean_query_incumbent,
+        }
+        for name, expected_value in expected_summary.items():
+            if abs(claim[name] - expected_value) > TOLERANCE_PCT * max(1.0, abs(expected_value)):
+                violations.append(
+                    f"{family} {name} claim {claim[name]!r} does not reproduce as {expected_value!r}"
+                )
     return violations
 
 
@@ -316,8 +395,10 @@ def main(argv=None):
             "required_columns": len(REQUIRED_COLUMNS),
             "timing_columns": len(TIMING_COLUMNS),
             "work_columns": len(WORK_COLUMNS),
+            "required_summary_metrics": len(REQUIRED_SUMMARY),
             "protocol_derived_limits": ("families", "transitions", "phrase_count"),
             "residual_identity": "residual = affected_old + affected_new - 2*cancelled",
+            "modelled_decomposition": "cancellation_specific = (F_units + Q)/2 - H_units",
             "chronology": "not established by this script",
         },
     }

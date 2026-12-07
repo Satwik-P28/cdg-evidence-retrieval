@@ -49,7 +49,8 @@ COLUMNS = [
     "baseline_a_query_us", "baseline_c_query_us", "candidate_e_query_us", "candidate_f_query_us",
     "baseline_a_us", "baseline_c_us", "candidate_e_us", "candidate_f_us", "oracle_h_us_est",
     "baseline_a_units", "baseline_c_units", "candidate_e_units", "candidate_f_units",
-    "oracle_h_units", "metadata_bytes", "decoded_bytes",
+    "oracle_h_units", "no_cancellation_units", "cancellation_specific_units",
+    "metadata_bytes", "decoded_bytes",
 ]
 
 
@@ -92,6 +93,9 @@ def make_row(family="S1_append_only", step=0, **overrides):
         "candidate_e_units": 400,
         "candidate_f_units": 300,
         "oracle_h_units": 40,
+        # (candidate_f_units + query_count) / 2 = (300 + 128) / 2
+        "no_cancellation_units": 214,
+        "cancellation_specific_units": 174,
         "metadata_bytes": 960,
         "decoded_bytes": 880,
     }
@@ -129,6 +133,25 @@ def write_artifacts(directory: Path, rows, families=None, controls=None, protoco
                 / len(subset)
                 / (sum(min(r["baseline_a_query_us"], r["baseline_c_query_us"]) for r in subset) / len(subset))
             ),
+            "mean_no_cancellation_units": sum(r["no_cancellation_units"] for r in subset) / len(subset),
+            "mean_cancellation_specific_units": sum(
+                r["cancellation_specific_units"] for r in subset
+            ) / len(subset),
+            "cancellation_specific_pct_of_query_incumbent": 100.0
+            * (
+                sum(
+                    r["candidate_f_query_us"] * r["cancellation_specific_units"] / max(1e-9, r["candidate_f_units"])
+                    for r in subset
+                )
+                / len(subset)
+            )
+            / (sum(min(r["baseline_a_query_us"], r["baseline_c_query_us"]) for r in subset) / len(subset)),
+            "composite_modelled_difference_pct": 100.0
+            * (
+                sum(r["candidate_f_query_us"] for r in subset) / len(subset)
+                - sum(r["oracle_h_us_est"] for r in subset) / len(subset)
+            )
+            / (sum(min(r["baseline_a_query_us"], r["baseline_c_query_us"]) for r in subset) / len(subset)),
         }
     results = {
         "protocol_sha256": hashlib.sha256(protocol_path.read_bytes()).hexdigest(),
@@ -268,6 +291,56 @@ class AuditCorruption(unittest.TestCase):
     def test_count_partition_break_is_caught(self):
         self.clean([make_row(step=0, queries_with_unchanged_counts=100)] + [make_row(step=s) for s in (1, 2)])
         self.assertTrue(self.violations())
+
+    def test_non_finite_summary_metric_is_caught(self):
+        results = write_artifacts(self.directory, [make_row(step=step) for step in range(3)])
+        results["families"]["S1_append_only"]["headroom_f_pct"] = float("nan")
+        (self.directory / "results.json").write_text(json.dumps(results))
+        self.assertTrue(
+            any("headroom_f_pct" in item and "non-finite" in item for item in self.violations()),
+            self.violations(),
+        )
+
+    def test_missing_summary_metric_is_caught(self):
+        results = write_artifacts(self.directory, [make_row(step=step) for step in range(3)])
+        results["families"]["S1_append_only"].pop("composite_modelled_difference_pct")
+        (self.directory / "results.json").write_text(json.dumps(results))
+        self.assertTrue(
+            any("composite_modelled_difference_pct" in item for item in self.violations()),
+            self.violations(),
+        )
+
+    def test_missing_engine_mismatch_field_is_caught(self):
+        write_artifacts(
+            self.directory,
+            [make_row(step=step) for step in range(3)],
+            controls={"S1_append_only": {"engine_checks": 192}},
+        )
+        self.assertTrue(
+            any("omits engine_mismatches" in item for item in self.violations()), self.violations()
+        )
+
+    def test_no_cancellation_reference_break_is_caught(self):
+        self.clean([make_row(step=0, no_cancellation_units=200)] + [make_row(step=s) for s in (1, 2)])
+        self.assertTrue(
+            any("no_cancellation_units" in item for item in self.violations()), self.violations()
+        )
+
+    def test_cancellation_specific_break_is_caught(self):
+        self.clean(
+            [make_row(step=0, cancellation_specific_units=10)] + [make_row(step=s) for s in (1, 2)]
+        )
+        self.assertTrue(
+            any("cancellation_specific_units" in item for item in self.violations()), self.violations()
+        )
+
+    def test_cancellation_specific_without_cancellation_is_caught(self):
+        row = make_row(step=0, cancelled_window_pairs=0, residual_window_multiplicity=50)
+        self.clean([row] + [make_row(step=s) for s in (1, 2)])
+        self.assertTrue(
+            any("zero cancelled windows but non-zero" in item for item in self.violations()),
+            self.violations(),
+        )
 
     def test_engine_mismatch_is_caught(self):
         write_artifacts(

@@ -60,6 +60,9 @@ TIMING_COLUMNS = {
 # Corrected in this commit; everything else deterministic must already agree.
 CORRECTED_COLUMNS = set(RENAMES) | {"oracle_h_units"}
 
+# Derived from committed columns alone; no measurement is involved.
+DERIVED_COLUMNS = ("no_cancellation_units", "cancellation_specific_units")
+
 
 def read(path):
     with path.open(newline="", encoding="utf-8") as handle:
@@ -106,7 +109,7 @@ def main(argv=None):
             "reproduce the reviewed history, so transplanting is not licensed"
         )
 
-    out_columns = [RENAMES.get(column, column) for column in reviewed_columns]
+    out_columns = [RENAMES.get(column, column) for column in reviewed_columns] + list(DERIVED_COLUMNS)
     corrected = []
     for row in reviewed:
         other = rerun_by_key[key(row)]
@@ -122,6 +125,14 @@ def main(argv=None):
             * float(other["oracle_h_units"])
             / float(row["candidate_f_units"])
         )
+        f_units = float(merged["candidate_f_units"])
+        h_units = float(merged["oracle_h_units"])
+        queries = int(merged["query_count"])
+        merged["no_cancellation_units"] = audit.no_cancellation_units(f_units, queries)
+        merged["cancellation_specific_units"] = audit.cancellation_specific_units(f_units, h_units, queries)
+        if int(merged["cancelled_window_pairs"]) == 0 and merged["cancellation_specific_units"] != 0:
+            raise SystemExit(f"zero cancellation but non-zero cancellation-specific work at {key(row)}")
+
         residual = int(merged["residual_window_multiplicity"])
         expected = (
             int(merged["affected_old_starts"])
@@ -152,6 +163,9 @@ def main(argv=None):
         "oracle_h_us_est": (
             "reviewed candidate_f_query_us * corrected oracle_h_units / reviewed candidate_f_units"
         ),
+        "derived_columns": list(DERIVED_COLUMNS),
+        "no_cancellation_units": "(candidate_f_units + query_count) / 2, the matched no-cancellation reference",
+        "cancellation_specific_units": "no_cancellation_units - oracle_h_units; modelled, not measured",
         "rerun_timings_used": False,
         "reviewed_measurements_sha256": hashlib.sha256(
             (args.reviewed / "measurements.csv").read_bytes()

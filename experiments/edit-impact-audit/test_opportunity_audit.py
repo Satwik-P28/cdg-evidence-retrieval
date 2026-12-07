@@ -318,6 +318,50 @@ class AuditInstrument(unittest.TestCase):
         self.assertGreater(len(absent), 0)
 
 
+class ModelledDecomposition(unittest.TestCase):
+    """F - H is composite; only H0 - H is attributable to cancellation."""
+
+    QUERIES = 128
+
+    def test_no_cancellation_reference_matches_the_work_models(self):
+        # W_F = 2*sum m*A_m + Q  and  W_H0 = sum m*A_m + Q, so H0 is half the
+        # doubled mass plus the query term.
+        affected_m = 250.0
+        batch = 2 * affected_m + self.QUERIES
+        self.assertEqual(audit.no_cancellation_units(batch, self.QUERIES), affected_m + self.QUERIES)
+
+    def test_zero_cancellation_implies_zero_cancellation_specific_work(self):
+        affected_m = 187.25
+        units = affected_m + self.QUERIES
+        self.assertEqual(audit.cancellation_specific_units(2 * affected_m + self.QUERIES, units, self.QUERIES), 0)
+
+    def test_composite_difference_is_not_cancellation_when_nothing_cancels(self):
+        # The concrete defect the review found: the S1 append-only family cancels
+        # nothing, yet F - H is large.  Only the H0 - H reading is cancellation.
+        affected_m = 187.25
+        units = affected_m + self.QUERIES
+        batch = 2 * affected_m + self.QUERIES  # 502.5, the S1 mean
+        self.assertGreater(batch - units, 0.0)
+        self.assertEqual(audit.cancellation_specific_units(batch, units, self.QUERIES), 0)
+
+    def test_cancellation_specific_work_scales_with_paired_windows(self):
+        # One cancelled pair at length 1 removes 2 units of modelled work.
+        units = 300.0 + self.QUERIES
+        batch = 2 * 300.0 + self.QUERIES
+        self.assertEqual(
+            audit.cancellation_specific_units(batch, units - 2.0, self.QUERIES), 2.0
+        )
+
+    def test_append_only_family_has_zero_cancellation_specific_work(self):
+        rows = audit.run_family("S1_append_only", transitions=2, seed=2026)
+        for row in rows:
+            self.assertEqual(row["cancelled_window_pairs"], 0)
+            self.assertEqual(row["cancellation_specific_units"], 0)
+            self.assertEqual(
+                row["no_cancellation_units"], (row["candidate_f_units"] + row["query_count"]) / 2
+            )
+
+
 class RoundTripTypes(unittest.TestCase):
     """A float must never be narrowed by the CSV round-trip helper."""
 

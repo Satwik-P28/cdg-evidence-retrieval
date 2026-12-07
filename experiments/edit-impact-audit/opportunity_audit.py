@@ -204,6 +204,32 @@ def cancellation_stats(new, old):
     }
 
 
+def no_cancellation_units(batch_units, query_count):
+    """Matched hypothetical reference for the batch arm, with no cancellation.
+
+    The two work models are not directly comparable, which is why ``F - H`` is
+    only a *composite* modelled difference:
+
+        W_F = 2 * sum_m m*A_m + Q      (each affected window paid for twice,
+                                        once on the old side and once on the new)
+        W_H = sum_m m*(A_m - 2*K_m) + Q
+
+    Doubling the per-window mass once instead of paying it twice gives the
+    matched reference ``(W_F + Q) / 2 = sum_m m*A_m + Q``, and
+
+        W_H0 - W_H = 2 * sum_m m*K_m
+
+    which is cancellation alone.  With no cancelled windows ``K_m = 0`` for
+    every ``m`` and the two coincide exactly.
+    """
+    return (batch_units + query_count) / 2.0
+
+
+def cancellation_specific_units(batch_units, gold_units, query_count):
+    """Modelled work reduction attributable to cancellation alone."""
+    return no_cancellation_units(batch_units, query_count) - gold_units
+
+
 def modelled_edit_local_units(a_new, a_old, m, phrase_count):
     """Arm E: every affected window of both revisions is compared per phrase."""
     return (len(a_new) + len(a_old)) * m * phrase_count
@@ -401,6 +427,12 @@ def measure_transition(
         "F": spans["F"] + domains_us + tables_us,
     }
 
+    # Zero cancellation must leave zero cancellation-specific modelled work.
+    if cancelled == 0:
+        assert cancellation_specific_units(modelled["F"], modelled["H"], len(phrases)) == 0, (
+            "zero cancelled windows must imply zero cancellation-specific reduction"
+        )
+
     return {
         "counts": results,
         "spans": spans,
@@ -507,6 +539,10 @@ def run_family(family, transitions, seed):
             "candidate_e_units": outcome["modelled"]["E"],
             "candidate_f_units": outcome["modelled"]["F"],
             "oracle_h_units": outcome["modelled"]["H"],
+            "no_cancellation_units": no_cancellation_units(outcome["modelled"]["F"], len(phrases)),
+            "cancellation_specific_units": cancellation_specific_units(
+                outcome["modelled"]["F"], outcome["modelled"]["H"], len(phrases)
+            ),
             "metadata_bytes": outcome["distinct"] * 24,
             "decoded_bytes": len(rev_ids) * 8,
         }
@@ -640,6 +676,31 @@ def summarise(rows, family):
         ("headroom_h_pct", "mean_oracle_h_us"),
     ):
         summary[key] = 100.0 * (1.0 - summary[column] / summary["mean_incumbent_us"])
+    summary["mean_no_cancellation_units"] = statistics.mean(
+        row["no_cancellation_units"] for row in subset
+    )
+    summary["mean_cancellation_specific_units"] = statistics.mean(
+        row["cancellation_specific_units"] for row in subset
+    )
+    # The cancellation-specific opportunity is a *modelled* quantity on the same
+    # hypothetical conversion as H: it is not measured latency and not a bound.
+    summary["cancellation_specific_pct_of_query_incumbent"] = (
+        100.0
+        * statistics.mean(
+            row["candidate_f_query_us"]
+            * row["cancellation_specific_units"]
+            / max(1e-9, row["candidate_f_units"])
+            for row in subset
+        )
+        / summary["mean_query_incumbent_us"]
+    )
+    # ``F - H`` mixes a factor-of-two accounting difference with cancellation.
+    # It is retained for continuity and labelled a composite modelled difference.
+    summary["composite_modelled_difference_pct"] = (
+        100.0
+        * (summary["mean_query_candidate_f_us"] - summary["mean_oracle_h_us"])
+        / summary["mean_query_incumbent_us"]
+    )
     # The gold ceiling is a query-stage work estimate, so the like-for-like
     # comparison is against the query-stage incumbent, not the full cost.
     summary["headroom_h_query_pct"] = 100.0 * (

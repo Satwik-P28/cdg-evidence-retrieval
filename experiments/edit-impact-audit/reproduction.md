@@ -37,7 +37,8 @@ cd experiments/edit-impact-audit
     --out-dir reruns/2026-12-07-corrected-accounting --transitions 60
 
 # 4. Build the committed artifact set: reviewed timings + corrected deterministic
-#    accounting, after verifying the two runs agree on every other column
+#    accounting, after verifying the two runs agree on every other column.  Also
+#    derives the two modelled-decomposition columns; this needs no re-run.
 ../../.venv/bin/python apply_correction.py \
     --reviewed reviewed-heads/ad7f219 \
     --rerun reruns/2026-12-07-corrected-accounting \
@@ -55,11 +56,11 @@ invocations. `--skip-engine` omits the shipped-engine cross-check.
 
 | Step | Outcome |
 | --- | --- |
-| `unittest discover` | `Ran 57 tests — OK` (36 fixture/correctness, 21 audit-corruption) |
+| `unittest discover` | `Ran 68 tests — OK` (41 fixture/correctness, 27 audit-corruption) |
 | `opportunity_audit.py` (S1, S2) | 60 transitions each, 192 engine checks each, 94 s |
 | `opportunity_audit.py` (S3, S4) | 60 transitions each, 192 engine checks each, 106 s |
 | `opportunity_audit.py --merge` | 240 rows, four families, protocol digest unchanged |
-| `apply_correction.py` | 240 rows, 25 deterministic columns verified identical, exit 0 |
+| `apply_correction.py` | 240 rows, 25 deterministic columns verified identical, 2 derived columns written, exit 0 |
 | `audit_results.py .` | `violation_count: 0`, `verdict: PASS` |
 
 Timings are descriptive single-runner measurements on one machine; they are used
@@ -114,12 +115,12 @@ latency measurement, and `F − H` is not a causal decomposition of cancellation
 | `protocol.json` (unchanged, frozen) | `fc17014a600c39987bdcf6bea78a8ba17ea2a7bca36d51979e5e2c98d2484c93` |
 | `reviewed-heads/ad7f219/measurements.csv` (as reviewed) | `efa24ff2ddd0506969313a65e97d373f25b87b0a3aac6c75bbff22a7e69bb126` |
 | `reviewed-heads/ad7f219/results.json` (as reviewed) | `eb9986ba2feed4d5bfda6819a5d5cf8ea2cffb0dbdeb86aedb1c82d865a636ab` |
-| `measurements.csv` (corrected, 240 rows × 38 columns) | `44e69a8e48f293fd2e62e6d7b1724db7d1c4ddc63e90012c4fc011898e626663` |
-| `results.json` (corrected summary) | `ca152f85ec31368e89c8aa8b1e1d7cf15fab19312df63210db912c12a896fecc` |
+| `measurements.csv` (corrected, 240 rows × 40 columns) | `0c8d2c3d49e14f533aa1e25d5695193a9676015a5c9a69180eaf8ba09bebe83a` |
+| `results.json` (corrected summary) | `7f86ca976d11591e4d263c332e1717868b37f6f163623e81e43b7523da194acf` |
 | `reruns/2026-12-07-corrected-accounting/measurements.csv` | `9a39fa6717d1e44f13127c16295205bf866e23a53008fdc3b6965ac7af38802f` |
-| `opportunity_audit.py` | `96ffd784d3ff2e9722dddf27201af07e8f1c066d6a3395bfe07e379b14d9e3a2` |
+| `opportunity_audit.py` | `70690a88d28edefd4cd379c4dfe6daa1a31655b00205757e12396574bc23c48e` |
 | `apply_correction.py` | see `results.json` → `correction.code_sha256` |
-| `audit_results.py` | `f92e7f0108c823333e74d2874b06884ed46f66b013140325149e173195700f08` |
+| `audit_results.py` | `c8fbfa830e07131c5e55e977e724f373a4b65e878953ee77342e0117882725ad` |
 
 `results.json` records the digest of `protocol.json`, of the generator that
 produced the reviewed rows (`generator_code_sha256`), of `apply_correction.py`
@@ -139,6 +140,29 @@ except for the microsecond columns, which are host measurements. `step`,
 the affected-domain sizes, the residual and cancelled multiplicities, and every
 modelled unit are deterministic — the correction relies on exactly this, and
 verifies it on every row before transplanting.
+
+## The modelled decomposition (`H0`)
+
+The batch arm and the gold arm are charged on different scales, so their
+difference is not a cancellation measurement:
+
+```
+W_F  = 2 · Σ m·A_m + Q           W_H = Σ m·(A_m − 2·K_m) + Q
+W_H0 =     Σ m·A_m + Q           = (W_F + Q) / 2
+W_F − W_H  = Σ m·A_m  +  2·Σ m·K_m
+```
+
+`no_cancellation_units` is `W_H0` and `cancellation_specific_units` is
+`W_H0 − W_H`. Both are derived from `candidate_f_units`, `query_count` and
+`oracle_h_units` — committed columns only, so the second correction ran **no
+benchmark and no new measurement**. `audit_results.py` enforces both identities on
+every row and requires that zero cancelled windows imply zero cancellation-specific
+modelled work; `opportunity_audit.py` asserts the same inside the generator.
+
+`composite_modelled_difference_pct` retains the earlier `F − H` figures for
+continuity and is labelled composite, because it mixes the factor-of-two accounting
+difference with cancellation. These are modelled quantities under the declared
+hypothetical conversion, not latencies and not proven bounds.
 
 ## Protocol chronology
 

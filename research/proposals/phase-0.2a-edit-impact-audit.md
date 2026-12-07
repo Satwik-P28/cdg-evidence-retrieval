@@ -4,9 +4,10 @@
 The candidate construction is an elementary multiset identity plus exact n-gram
 maintenance under an edit log — established in the literature — applied to data
 whose affected-domain structure the repository's own shared-reference index
-already computes. Measured on 240 synthetic revision transitions, the deployable
-arms reach **5.00–8.72%** headroom against the strongest executable incumbent on
-the three families with real revision structure, below the fixed 15% threshold.
+already computes. Measured on 240 synthetic revision transitions, the measured
+arms reach **5.00–8.72%** synthetic diagnostic headroom against the strongest
+executable incumbent on the three families with real revision structure, below the
+fixed 15% threshold.
 The only family above threshold is the wholesale-rewrite control (66.58%), whose
 gain is a batching effect and not edit-impact cancellation.
 
@@ -35,6 +36,14 @@ this mechanism.
 > records exactly which columns were regenerated and which timings were left
 > untouched. **The disposition is unchanged**, and G1 does not depend on the
 > corrected numbers.
+>
+> **Second review (head `b9c2384`)** accepted that repair and found one remaining
+> interpretation problem: `F − H` mixes a factor-of-two difference between the two
+> work models with cancellation itself, so it cannot be read as the value of
+> perfect cancellation. §8.3 now separates the two using a matched hypothetical
+> no-cancellation reference `H0`, and the old `F − H` figures are retained only as
+> a *composite modelled difference*. The separation makes the hypothesis look
+> worse, not better.
 
 ---
 
@@ -363,7 +372,7 @@ it appears. It is a hypothetical work bound, never a latency measurement, and
 
 240 transitions (60 per family), 30,720 phrase-transitions, 768 engine checks,
 **0 mismatches** between every arm and the independent oracle. Raw rows:
-`measurements.csv` (240 rows, 38 columns). Full aggregates: `results.json`.
+`measurements.csv` (240 rows, 40 columns). Full aggregates: `results.json`.
 
 ### 8.1 Workload
 
@@ -391,10 +400,9 @@ plus occurrence-list construction), charged the same build time as every other a
 | S3 shift | 35,105 | 37,461 | 35,341 | 35,229 | **5.66%** | **5.96%** |
 | S4 rewrite (N1) | 24,325 | 80,351 | 48,058 | 26,852 | **40.19%** | **66.58%** |
 
-Threshold is 15% on **at least two** families. Only the negative control clears it,
-and it clears it precisely where much less cancels (§8.3). These are synthetic
-diagnostics against one timed diagnostic arm; they are not a production-engine
-speedup and they cannot satisfy G2 without authentic families.
+Threshold is 15% on **at least two** families. Only the rewrite control clears it.
+These are synthetic diagnostics against one timed diagnostic arm; they are not a
+production-engine speedup and they cannot satisfy G2 without authentic families.
 
 ### 8.3 The attribution test: no differentiated mechanism beyond F
 
@@ -431,16 +439,50 @@ and is not an Aho–Corasick implementation; it shares only the objective of bat
 matching. Nothing differentiated remains above it, and the hypothesis does not
 specify what the additional differentiated treatment would be.
 
-Two further facts point the same way. **F beats E on all four families**, so the
-marginal gain over *ordinary edit-local incremental counting* is itself the
-batching effect. And the most generous possible credit for perfect cancellation —
-`(F − H) / incumbent`, which assumes cancellation is free to locate — is worth
-**1.77%, 1.82%, 2.05%, 2.41%** of query cost, and that is an upper bound built on a
-hypothetical estimate, not a measured saving.
+**F beats E on all four families**, so the marginal gain over *ordinary edit-local
+incremental counting* is itself the batching effect.
 
-Note also that the rewrite control is **not** a zero-cancellation workload: 24% of
-its affected multiplicity cancels. Its large headroom comes from the incumbent
-being expensive there (its occurrence lists are long), not from cancellation.
+#### 8.3.1 Cancellation is not `F − H`
+
+The two work models are not on the same scale:
+
+```
+W_F  = 2 · Σ_m m·A_m + Q          (each affected window paid once per side)
+W_H  =     Σ_m m·(A_m − 2·K_m) + Q
+W_H0 =     Σ_m m·A_m + Q          (matched reference, computed as (W_F + Q)/2)
+
+W_F − W_H  = Σ_m m·A_m   +  2·Σ_m m·K_m
+             ^^^^^^^^^     ^^^^^^^^^^^
+             accounting    cancellation
+             difference
+```
+
+So `F − H` conflates a factor-of-two accounting difference with the cancellation
+term, and on the append-only family — where **no** window cancels — it is
+entirely accounting. The cancellation-specific quantity is `W_H0 − W_H`:
+
+| Family | H0 units | H units | Cancellation-specific units | Cancellation-specific, % of incumbent query cost |
+| --- | ---: | ---: | ---: | ---: |
+| S1 append-only | 315.25 | 315.25 | 0.00 | 0.000000% |
+| S2 localised | 631.55 | 630.62 | 0.93 | 0.002995% |
+| S3 shift | 358.00 | 357.53 | 0.47 | 0.004020% |
+| S4 rewrite (N1) | 36,107.57 | 33,478.13 | 2,629.43 | 0.163713% |
+
+Both columns are **modelled work units under the declared hypothetical
+conversion**, not measured latency and not a proven upper bound; the percentage
+column applies the same conversion as H and divides by the measured query-stage
+incumbent. Perfect cancellation, evaluated that way, is worth **at most 0.164%**
+of query cost, and on the two families with real revision structure **0.003–0.004%**.
+
+For continuity, the composite `F − H` figures remain **1.77%, 1.82%, 2.05%,
+2.41%** of query cost. They are reported as a *composite modelled difference* and
+must not be read as the mechanism-specific value of cancellation.
+
+The rewrite control is **not** a zero-cancellation workload: 24% of its affected
+multiplicity cancels, and it carries the largest modelled cancellation term
+(2,629 of 36,108 units). Its E/F headroom is also by far the largest. These
+measurements do not identify which of those facts drives which, and no causal
+attribution between them is made here.
 
 ### 8.4 Why the full cost stays low: build cost is the bottleneck
 
@@ -481,15 +523,20 @@ For comparison, the Phase 0.1 pilots served 191 queries over 60 QASPER articles
    windows. The engine does not build one signed change and apply it across every
    query, so this is not the whole candidate — but the remaining piece is the batch
    evaluation that control F already performs.
-3. **The deployable opportunity is 5.00–8.72%**, below the fixed 15% threshold, on
-   the three families that have revision structure.
-4. **The one family above threshold is the negative control**, and even there 24%
-   of the affected multiplicity cancels; its headroom is a property of an expensive
-   incumbent, not of cancellation.
-5. **Attribution cannot be established.** F is the straightforward executable form
-   of the proposed computation; F dominates E on every family; perfect cancellation
-   is worth at most 1.77–2.41% of query cost on top of F, on a hypothetical
-   estimate. The flat ratio is consistent with this and is not offered as proof.
+3. **The synthetic diagnostic headroom is 5.00–8.72%**, below the fixed 15%
+   threshold, on the three families that have revision structure. It is a property
+   of these synthetic families against one timed diagnostic arm, not a deployable
+   opportunity.
+4. **The one family above threshold is the negative control**, and it is not a
+   zero-cancellation workload: 24% of its affected multiplicity cancels. Which
+   property of that family drives its larger headroom is not identified by these
+   measurements.
+5. **Attribution cannot be established.** F is the straightforward executable
+   form of the proposed computation and dominates E on every family. Separated
+   from the accounting difference, perfect cancellation is worth **0.000–0.004%**
+   of query cost on S1–S3 and **0.164%** on S4 *in modelled units under the
+   declared conversion* — not a measured saving. The flat ratio is consistent with
+   this and is not offered as proof.
 6. **Build cost dominates**, so even a perfect counting improvement is capped at
    roughly 6–9% of per-revision cost on the structured families at 128 queries.
 7. **R126 already ran the same idea and lost**: 8.4× faster than the positional
@@ -527,7 +574,11 @@ contains no corpus that could supply them.
 is the proposed computation executed directly: enumerate affected windows,
 aggregate exact multiplicities, share across queries, subtract. Once F is taken
 seriously, no residual differentiated advantage remains to attribute, and the
-timing pattern is not offered as causal evidence.
+timing pattern is not offered as causal evidence. The rejection therefore rests on
+**the absence of a differentiated mechanism beyond F**, not on a causal
+decomposition of the timings — and the decomposed modelled figures in §8.3.1 make
+the cancellation-specific component smaller than the composite difference made it
+look.
 
 **G4 — Correctness: PASS for the E/F count contract only.** The identity is exact
 under the stated bijection condition (proposition in §5.1; exhaustive small
@@ -592,6 +643,10 @@ hypothesis as **REJECT**ed with its evidence, and do not build Phase 0.2B for it
   counts without paying to acquire them; the incumbent's query cache is cleared per
   generation, so its cross-generation reuse is not represented.
 - **Compression and decompression are not included** in any arm.
+- **The cancellation-specific figures are modelled, not measured.** `H0`, `H` and
+  `H0 − H` are work-unit counts under the declared hypothetical conversion; they
+  are not latencies and not proven bounds, and the conversion itself assumes the
+  batch arm's microsecond scale carries over to the residual work.
 - **Fixed execution order.** Each repetition runs the arms in the same order, so
   measurement-order effects are possible and were not controlled.
 - **Query volume is a declared assumption.** 128 cached phrases per revision is far
@@ -620,12 +675,12 @@ hypothesis as **REJECT**ed with its evidence, and do not build Phase 0.2B for it
 | Base tree | `c3f16190519a0f031ee42e2261f0ba52d3db4a0c` |
 | Protocol | `protocol.json`, SHA-256 `fc17014a600c39987bdcf6bea78a8ba17ea2a7bca36d51979e5e2c98d2484c93` (unchanged by the correction) |
 | Reviewed artifacts | `reviewed-heads/ad7f219/{protocol,measurements,results}.json*`, preserved byte-for-byte — measurements SHA-256 `efa24ff2ddd0506969313a65e97d373f25b87b0a3aac6c75bbff22a7e69bb126` |
-| Corrected measurements | `measurements.csv`, SHA-256 `44e69a8e48f293fd2e62e6d7b1724db7d1c4ddc63e90012c4fc011898e626663` (240 rows, 38 columns) |
-| Corrected summary | `results.json`, SHA-256 `ca152f85ec31368e89c8aa8b1e1d7cf15fab19312df63210db912c12a896fecc` |
+| Corrected measurements | `measurements.csv`, SHA-256 `0c8d2c3d49e14f533aa1e25d5695193a9676015a5c9a69180eaf8ba09bebe83a` (240 rows, 40 columns) |
+| Corrected summary | `results.json`, SHA-256 `7f86ca976d11591e4d263c332e1717868b37f6f163623e81e43b7523da194acf` |
 | Correction re-run | `reruns/2026-12-07-corrected-accounting/`, measurements SHA-256 `9a39fa6717d1e44f13127c16295205bf866e23a53008fdc3b6965ac7af38802f` |
 | Full commands | `experiments/edit-impact-audit/reproduction.md` |
 
-**What the correction changed, precisely.** All ten measured timing columns are
+**What the corrections changed, precisely.** All ten measured timing columns are
 carried through unchanged from the reviewed rows. Three deterministic columns were
 regenerated from the corrected generator: `cancelled_window_pairs`,
 `residual_window_multiplicity` and `oracle_h_units`. The gold ceiling
@@ -636,13 +691,21 @@ bit-for-bit between the reviewed run and the corrected re-run on all 240 rows, a
 it aborts otherwise. The re-run's own timings are **not** used; they are retained
 only as evidence that the histories reproduce.
 
+The second correction added two more columns, **derived from the committed rows
+with no measurement at all**: `no_cancellation_units = (candidate_f_units +
+query_count)/2` and `cancellation_specific_units = no_cancellation_units −
+oracle_h_units`. No benchmark was executed for it, and no reviewed timing value was
+touched. `audit_results.py` now enforces both identities per row, requires that
+zero cancelled windows imply zero cancellation-specific modelled work, and rejects
+missing or non-finite claimed summary metrics before comparing them.
+
 | Command | Result |
 | --- | --- |
-| `python -m unittest discover -s . -p 'test_*.py'` (audit dir) | **57 tests OK** (36 fixture/correctness incl. 8 signed-multiplicity regressions and 1 coercer regression, 21 audit-corruption) |
+| `python -m unittest discover -s . -p 'test_*.py'` (audit dir) | **68 tests OK** (41 fixture/correctness incl. 8 signed-multiplicity regressions, 5 modelled-decomposition regressions, 1 coercer regression; 27 audit-corruption) |
 | `opportunity_audit.py --families S1_append_only,S2_localised` | exit 0, 60 transitions each, 192 engine checks each, 94 s |
 | `opportunity_audit.py --families S3_shift,S4_rewrite` | exit 0, 60 transitions each, 192 engine checks each, 106 s |
-| `apply_correction.py --reviewed reviewed-heads/ad7f219 --rerun reruns/…` | exit 0, 240 rows, 25 deterministic columns verified |
-| `audit_results.py .` | exit 0, **0 violations**, 36 required columns, residual identity enforced |
+| `apply_correction.py --reviewed reviewed-heads/ad7f219 --rerun reruns/…` | exit 0, 240 rows, 25 deterministic columns verified, 2 derived columns written |
+| `audit_results.py .` | exit 0, **0 violations**, 38 required columns (40 in the file), residual identity and modelled decomposition enforced |
 
 Resource use: one CPU, single process, ~6 minutes of compute, no network, no paid
 service, no dataset download, no new dependency, no new storage beyond the 240-row
