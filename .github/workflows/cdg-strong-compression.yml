@@ -3,9 +3,17 @@ on:
   push:
     branches:
       - "research/round-60-*"
+    paths:
+      - 'experiments/round-60/**'
+      - 'experiments/round-61/**'
+      - '.github/workflows/cdg-strong-compression.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-60/**'
+      - 'experiments/round-61/**'
+      - '.github/workflows/cdg-strong-compression.yml'
   workflow_dispatch:
 jobs:
   strong-baselines:

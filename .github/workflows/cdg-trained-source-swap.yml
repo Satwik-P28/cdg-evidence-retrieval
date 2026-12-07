@@ -3,9 +3,15 @@ on:
   push:
     branches:
       - "research/round-79-*"
+    paths:
+      - 'experiments/round-79/**'
+      - '.github/workflows/cdg-trained-source-swap.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-79/**'
+      - '.github/workflows/cdg-trained-source-swap.yml'
   workflow_dispatch:
 jobs:
   trained-source-perturbation:

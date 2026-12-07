@@ -3,9 +3,17 @@ on:
   push:
     branches:
       - "research/round-64-*"
+    paths:
+      - 'experiments/round-64/**'
+      - 'experiments/round-65/**'
+      - '.github/workflows/cdg-migration.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-64/**'
+      - 'experiments/round-65/**'
+      - '.github/workflows/cdg-migration.yml'
   workflow_dispatch:
 jobs:
   retroactive-promotion:

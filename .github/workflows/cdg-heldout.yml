@@ -5,9 +5,29 @@ on:
       - "research/round-54-*"
       - "research/round-55-*"
       - "research/round-56-*"
+    paths:
+      - 'experiments/round-25/**'
+      - 'experiments/round-53/**'
+      - 'experiments/round-54/**'
+      - 'experiments/round-55/**'
+      - 'experiments/round-56/**'
+      - 'experiments/round-57/**'
+      - 'experiments/round-58/**'
+      - 'experiments/round-59/**'
+      - '.github/workflows/cdg-heldout.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-25/**'
+      - 'experiments/round-53/**'
+      - 'experiments/round-54/**'
+      - 'experiments/round-55/**'
+      - 'experiments/round-56/**'
+      - 'experiments/round-57/**'
+      - 'experiments/round-58/**'
+      - 'experiments/round-59/**'
+      - '.github/workflows/cdg-heldout.yml'
   workflow_dispatch:
 jobs:
   heldout-hotpot:

@@ -3,9 +3,15 @@ on:
   push:
     branches:
       - "research/round-73-*"
+    paths:
+      - 'experiments/round-73/**'
+      - '.github/workflows/cdg-byte-exact-nli.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-73/**'
+      - '.github/workflows/cdg-byte-exact-nli.yml'
   workflow_dispatch:
 jobs:
   byte-windows:

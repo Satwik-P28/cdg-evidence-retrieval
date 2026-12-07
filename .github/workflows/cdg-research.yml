@@ -3,9 +3,49 @@ on:
   push:
     branches:
       - "research/**"
+    paths:
+      - 'experiments/round-25/**'
+      - 'experiments/round-38/**'
+      - 'experiments/round-39/**'
+      - 'experiments/round-40/**'
+      - 'experiments/round-41/**'
+      - 'experiments/round-42/**'
+      - 'experiments/round-43/**'
+      - 'experiments/round-44/**'
+      - 'experiments/round-45/**'
+      - 'experiments/round-46/**'
+      - 'experiments/round-47/**'
+      - 'experiments/round-48/**'
+      - 'experiments/round-49/**'
+      - 'experiments/round-50/**'
+      - 'experiments/round-51/**'
+      - 'experiments/round-52/**'
+      - 'experiments/round-53/**'
+      - 'experiments/round-54/**'
+      - '.github/workflows/cdg-research.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-25/**'
+      - 'experiments/round-38/**'
+      - 'experiments/round-39/**'
+      - 'experiments/round-40/**'
+      - 'experiments/round-41/**'
+      - 'experiments/round-42/**'
+      - 'experiments/round-43/**'
+      - 'experiments/round-44/**'
+      - 'experiments/round-45/**'
+      - 'experiments/round-46/**'
+      - 'experiments/round-47/**'
+      - 'experiments/round-48/**'
+      - 'experiments/round-49/**'
+      - 'experiments/round-50/**'
+      - 'experiments/round-51/**'
+      - 'experiments/round-52/**'
+      - 'experiments/round-53/**'
+      - 'experiments/round-54/**'
+      - '.github/workflows/cdg-research.yml'
   workflow_dispatch:
 jobs:
   correctness-and-microbench:

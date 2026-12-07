@@ -3,9 +3,17 @@ on:
   push:
     branches:
       - "research/round-66-*"
+    paths:
+      - 'experiments/round-66/**'
+      - 'experiments/round-67/**'
+      - '.github/workflows/cdg-answer-qa.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-66/**'
+      - 'experiments/round-67/**'
+      - '.github/workflows/cdg-answer-qa.yml'
   workflow_dispatch:
 jobs:
   qa-answer:

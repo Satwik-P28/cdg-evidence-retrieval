@@ -3,9 +3,15 @@ on:
   push:
     branches:
       - "research/round-74-*"
+    paths:
+      - 'experiments/round-74/**'
+      - '.github/workflows/cdg-cross-task-nli.yml'
   pull_request:
     branches:
       - main
+    paths:
+      - 'experiments/round-74/**'
+      - '.github/workflows/cdg-cross-task-nli.yml'
   workflow_dispatch:
 permissions:
   contents: read
