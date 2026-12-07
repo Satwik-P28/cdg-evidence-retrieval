@@ -104,10 +104,27 @@ is not reviewable alongside a documentation diff.
 
 ### 3.3 Execution prerequisites
 
-The integrated suites require a compiled FTS5 extension (`scripts/build_fts_extension.sh` with
-`SQLITE3EXT_INCLUDE`). Without it, `tests/integrated` fails closed with two
-`NativeFts5Contract` failures, which is intended behaviour and must not be bypassed in CI.
-`CDG_ALLOW_MISSING_NATIVE=1` is a local convenience flag, not a CI setting.
+The integrated suites require a compiled FTS5 extension. Build it hermetically from a clean Linux
+checkout:
+
+```bash
+scripts/build_fts_extension.sh
+```
+
+The script pins SQLite 3.45.1 (`sqlite-amalgamation-3450100.zip`, SHA-256
+`5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4`), downloads and verifies it once
+under `.tools/sqlite/`, compiles `benchmarks/integrated/phrasecount.c`, and writes
+`.tools/fts5/phrasecount.so`. The integrated runner discovers that path automatically, so
+`PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py'`
+exercises the native path with no extra environment variables. `CDG_FTS_EXTENSION` reuses a
+prebuilt extension; `SQLITE3EXT_INCLUDE` or `SQLITE_AMALGAMATION` builds against local headers for
+offline machines. The `cdg-native-fts5.yml` workflow builds the extension and runs the suite with
+`CDG_REQUIRE_NATIVE=1`, so a missing extension fails CI instead of silently skipping.
+
+Without the extension, `tests/integrated` fails closed with two `NativeFts5Contract` failures.
+`CDG_ALLOW_MISSING_NATIVE=1` is the documented fallback for machines that cannot compile C (no
+gcc, or no network and no local SQLite headers); it skips only the two extension-backed tests and
+is not a substitute for the native run. CI covers both paths.
 
 ---
 
@@ -125,7 +142,7 @@ done.
 | **R4** | State the estimator explicitly wherever a headline appears | **P0** | Headline headroom is labelled mean-of-instance-ratios, with pooled ratio-of-sums reported separately (12.07% synthetic arm B, 18.23% QASPER). | Documentation-only and compatible with the Phase 0.1 freeze: no artifact is rewritten, the estimator is named. **Done for the archive claims** in `research/validation/integrated-archive/`; the Phase 0.1 write-up still needs the label. |
 | **R5** | Replace or clearly mark `MANIFEST.json` | P1 | The root manifest either lists current artifacts with hashes or is renamed to say it is a historical snapshot. | It is already described as historical in the README; the risk is that a reader treats it as current. |
 | **R6** | Add a dependency lock for CI | P1 | CI installs from a lock file; the lock is committed and updated deliberately. | Keep `zstandard==0.25.0` as the pin unless a change is tested. |
-| **R7** | Make the native-extension build hermetic | P1 | The SQLite amalgamation is pinned by version and checksum; the build fails with one actionable message when it is missing. | Do not weaken the fail-closed contract tests. |
+| **R7** | Make the native-extension build hermetic — **done** in `scripts/build_fts_extension.sh` (pinned 3.45.1 amalgamation, SHA-256 verified, auto-discovered by the runner) | P1 | The SQLite amalgamation is pinned by version and checksum; the build fails with one actionable message when it is missing. | Do not weaken the fail-closed contract tests. |
 | **R8** | Add a determinism test for scientific outputs | P1 | Re-running a recorded experiment reproduces the committed measurement fields exactly, with host metadata excluded per R2. | Start with one small round, not the archive rounds (which need corpora). |
 | **R9** | One-command archive regeneration | P2 | A documented command rebuilds a round's archive from pinned blobs and verifies its totals. | **Blocked on data authorization.** Do not implement against unpinned downloads. |
 | **R10** | Documentation checks in CI | P2 | Links in `docs/` resolve and a small allowlist catches re-introduced speedup claims. | Keep it cheap; do not add a docs framework. |
@@ -139,7 +156,7 @@ then R8, then R10, with R9 blocked on authorization.
 
 | Area | State | Next action |
 | --- | --- | --- |
-| Correctness suites | Default native-required suite: **177 tests, 2 failures, 1 skipped** (fail-closed without the extension). `CDG_ALLOW_MISSING_NATIVE=1` bypass: **177 tests, 0 failures, 3 skipped**. Full suite with the extension built: **not re-executed during consolidation** | Do not read the bypass as native readiness; R7 is the path to a certified native run |
+| Correctness suites | Native extension built by `scripts/build_fts_extension.sh` with `CDG_REQUIRE_NATIVE=1`: **177 tests, 0 failures, 18 skipped**, all three `NativeFts5Contract` tests pass. `CDG_ALLOW_MISSING_NATIVE=1` on a machine without the extension: **177 tests, 0 failures, 20 skipped** (the two extra skips are the extension-backed contract tests) | Keep `cdg-native-fts5.yml` green; do not read the fallback as native readiness |
 | Reproducibility | Partial: pinned corpora, arithmetic reconstruction, incomplete manifests and dependency declarations | R1–R8 |
 | Archives | No generated archive committed | R9, blocked on authorization |
 | Workflows | 135 files, 12 schedules, **10** recommended for pause of 12 | §3 |
