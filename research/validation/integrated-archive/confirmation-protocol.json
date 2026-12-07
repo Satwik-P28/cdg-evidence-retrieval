@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "kind": "prospective-confirmation-protocol",
+  "status": "PREPARED_NOT_EXECUTED",
+  "status_reason": "No authentic corpus data, no generated archive and no compiled FTS5 extension are available in the validation environment; executing this protocol is outside the authorized scope (no prospective confirmation campaign, no external dataset acquisition, no paid resources).",
+  "prepared_at_commit": "66642b93c674a4823bd8aff16134228c02399c85",
+  "prepared_by": "research/integrated-archive-claim-validation",
+  "objective": "Decide, with the smallest experiment that could falsify it, whether a versioned document archive reduces complete retained storage while preserving exact historical retrieval, original source reconstruction, revision-specific evidence and transactional correctness, relative to the strongest applicable matched controls.",
+
+  "freeze": {
+    "note": "These are frozen before any run. Changing any of them after observing a result invalidates the run.",
+    "code_commit": "66642b93c674a4823bd8aff16134228c02399c85",
+    "implementations": {
+      "integrated_quotient": "experiments/round-151/joint_archive.py",
+      "source_policies": "experiments/round-130/matched_archive.py",
+      "snapshot_control": "experiments/round-129/independent_archive.py",
+      "optimized_query_path": "experiments/round-153/fair_receipt.py",
+      "index_only_quotient": "experiments/round-152 (cdgfts.c + driver)",
+      "fragment_controls": "experiments/round-154, experiments/round-155/compact_fragments.py",
+      "extension_source": "experiments/round-155/cdgfts.c",
+      "regression_suite": "tests/integrated (177 tests)"
+    },
+    "runner": {
+      "python": "3.12.x, pinned in the run manifest",
+      "sqlite": "3.45.1 with extension loading enabled",
+      "extension_build": "SQLITE3EXT_INCLUDE set; cdgfts.c compiled once per run and its SHA-256 recorded",
+      "hardware": "one declared host; no cross-host aggregation; CPU model, RAM and filesystem recorded",
+      "concurrency": "sequential arms, one process at a time; no parallel builds"
+    },
+    "declared_modelling_choices": [
+      "Bounded decode depth IS part of the contract: depth <= 1 and 2*decoded <= 5*raw for every arm, including controls. Justification: without this the storage comparison rewards unbounded decode chains and no longer measures the same object. Consequence: prev8 is excluded as an incumbent and anchor8 becomes the strongest depth-1 incumbent. This choice must be declared before running; the opposite choice makes prev8 the incumbent, under which the claim already fails on committed evidence.",
+      "Whole-revision evidence binding is the contract; span-level binding is out of scope for both arms.",
+      "Corpus duplicate-content ratio is reported beside every storage figure and is part of the claim statement."
+    ]
+  },
+
+  "claim_under_test": {
+    "statement": "An integrated versioned archive that preserves exact source bytes, a native positional index, historical snapshot semantics and per-hit evidence receipts stores at least 20% fewer complete physical bytes than the strongest applicable matched storage incumbent, on at least two authentic corpus families, with zero exactness mismatches.",
+    "null_hypothesis": "The integrated archive is not at least 20% smaller than the strongest matched incumbent on at least two authentic families, or it fails a correctness obligation.",
+    "falsified_if": [
+      "On any family the integrated archive is not at least 20% smaller than the declared incumbent, or",
+      "Any exactness mismatch is observed in O1/O3/O6/O9, or",
+      "The advantage exists only against controls that omit contract obligations the integrated archive pays for."
+    ]
+  },
+
+  "corpora": [
+    {
+      "id": "cpython",
+      "family": "source-code documentation (authentic)",
+      "authentic": true,
+      "repo": "python/cpython",
+      "pin": "60403a5409ff2c3f3b07dd2ca91a7a3e096839c7",
+      "cohort_rule": "last 400 first-parent path-touch commits at pin; 80 baseline paths by salted SHA-256; paths deleted during the window excluded and reported",
+      "revisions": 355,
+      "documents": 80,
+      "raw_source_bytes": 15653966,
+      "manifest_sha256": "b385e695dd75995df21ee467c3c2bec67415a27300446c0bffdc24c3e76eac83",
+      "license": "PSF license; upstream LICENSE",
+      "present": false
+    },
+    {
+      "id": "bips",
+      "family": "specification documents (authentic)",
+      "authentic": true,
+      "repo": "bitcoin/bips",
+      "pin": "0d99ffd39fdaf75209c43b1f8ec3fbbc23f10814",
+      "cohort_rule": "identical rule to cpython, bip-*.mediawiki and bip-*.md",
+      "revisions": 395,
+      "documents": 80,
+      "raw_source_bytes": 10814604,
+      "manifest_sha256": "4108f00c68c7c62ca43e7d460f79ef137528eb2c956447e57354fb69a164239b",
+      "license": "per-BIP license declarations; source blobs not redistributed",
+      "present": false
+    },
+    {
+      "id": "ap-74364",
+      "family": "news text with synthetic chronology",
+      "authentic": false,
+      "exclusion_reason": "R151's own limitation list states 'synthetic AP chronology'. Authentic text, synthetic revision sequence; cannot satisfy the authentic-family requirement.",
+      "revisions": 74364,
+      "query_plan_sha256": "4ed2a6e36ba423178082ac2a24e32f1509188d359d34545b810ca01785dc1619",
+      "raw_source_bytes": 327838512,
+      "distinct_contents": 41282,
+      "duplicate_revision_ratio": 0.4449,
+      "manifest_sha256": "e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319",
+      "present": false
+    },
+    {
+      "id": "clark-1161",
+      "family": "low-redundancy documents",
+      "authentic": true,
+      "revisions": 1161,
+      "distinct_contents": 1157,
+      "manifest_sha256": "1567b6c765b7a648e1a2a6d4221bf22543a7011377fda94161c37c04a29b6e2f",
+      "present": false
+    }
+  ],
+
+  "eligibility": {
+    "family_count_required": 2,
+    "authenticity_rule": "Only families whose revision sequence reflects a real chronological history. Synthetic revision schedules may be reported as secondary evidence and never count toward the two-family requirement.",
+    "exclusion_of_synthetic": "The R152 variant cohort (11,753 revisions) and the R156 synthetic instances are excluded from every storage claim."
+  },
+
+  "matched_controls": [
+    {
+      "id": "A",
+      "name": "Independent compressed source snapshots + native positional FTS5",
+      "implementation": "experiments/round-129/independent_archive.py (snapshot)",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
+      "omits": ["O8"],
+      "note": "Depth 0. Weakest admissible control; reported for continuity, not used to accept the claim."
+    },
+    {
+      "id": "B1",
+      "name": "Immediate-predecessor budgeted delta + native positional FTS5",
+      "implementation": "experiments/round-130/matched_archive.py (prev_budget / prev1)",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
+      "omits": ["O8"],
+      "note": "Same gates as bounded_anchor, one-hop only. Byte-identical in total to prev1 on both committed corpora."
+    },
+    {
+      "id": "B2",
+      "name": "Anchor-8 delta + native positional FTS5",
+      "implementation": "experiments/round-130/matched_archive.py (anchor8)",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
+      "omits": ["O8"],
+      "note": "Depth 1, amplification 1.81. THE DECLARED INCUMBENT under the frozen decode-depth contract."
+    },
+    {
+      "id": "B3",
+      "name": "Depth-8 predecessor chain",
+      "implementation": "experiments/round-130/matched_archive.py (prev8)",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
+      "omits": ["O8"],
+      "note": "EXCLUDED as incumbent by the frozen depth<=1 contract (depth 8, amplification 4.03). Reported as a secondary storage-only reference: it is 1.11%/1.48% smaller than the integrated archive on the committed runs."
+    },
+    {
+      "id": "C",
+      "name": "Exact-source quotient indexing + independent compressed snapshots",
+      "implementation": "none — must be built for this protocol",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
+      "omits": ["O8"],
+      "note": "Gap. Isolates the index factor from the source-frame factor. Estimated at 182,760,207 B on AP 74,364 (see baseline-contract.md §6); must be measured, not estimated, before any claim is accepted."
+    },
+    {
+      "id": "D",
+      "name": "Integrated bounded source compression + exact-source quotient indexing",
+      "implementation": "experiments/round-151/joint_archive.py (marginal + quotient)",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
+      "omits": ["O8"],
+      "note": "The arm under test."
+    },
+    {
+      "id": "E",
+      "name": "Optimized revision query path",
+      "implementation": "experiments/round-153/fair_receipt.py (fast_revision)",
+      "satisfies": ["O1","O3","O6","O7","O9"],
+      "omits": ["O8"],
+      "note": "Required latency comparator. The legacy path is forbidden as an incumbent."
+    },
+    {
+      "id": "F",
+      "name": "Git pack depth-1 / depth-8 / depth-50",
+      "implementation": "experiments/round-142",
+      "satisfies": ["O1"],
+      "omits": ["O2","O3","O4","O5","O6","O7","O8","O9","O10"],
+      "note": "Storage-only reference. Must be reported as such; 2.47% smaller than the integrated archive on AP 74,364."
+    },
+    {
+      "id": "G",
+      "name": "PISA partitioned Elias-Fano / SIMD-BP128",
+      "implementation": "none in repository",
+      "satisfies": ["O4 partially","O6"],
+      "omits": ["O1","O2","O3","O5","O7","O8","O9","O10"],
+      "note": "Out of scope without a pinned build and an explicit charge for the machinery needed to reach O1–O10. Not required for this protocol."
+    }
+  ],
+
+  "storage_accounting": {
+    "basis": "complete on-disk archive after compaction: SQLite file (VACUUM, journal_mode=DELETE, wal_checkpoint(TRUNCATE)) plus the side frame pack where one exists",
+    "must_include": ["compressed source payload", "positional index and its mapping", "content/frame catalogs", "rank ledger", "revision and origin tables", "validity intervals and active statistics", "any receipt-sidecar bytes"],
+    "must_exclude": ["WAL file bytes (report separately, pre-checkpoint)", "editor or filesystem sparse-file effects", "unused sidecar temp files"],
+    "index_only_comparisons": "reported in a separate table; never summed with or compared against complete-archive totals",
+    "deterministic": true,
+    "statistical_note": "Complete-archive bytes are a deterministic function of the corpus and code. There is no sampling error to test; the two-family requirement is a replication requirement, not a significance test. No p-value may be attached to a storage difference."
+  },
+
+  "correctness_contract": {
+    "obligations": ["O1 exact source bytes","O2 identical retained revisions","O3 identical revision identities","O4 equivalent tokenizer and query semantics","O5 equivalent snapshot selection","O6 exact overlapping phrase counts","O7 equivalent ranking","O8 byte evidence spans (declared out of scope for all arms)","O9 equivalent receipts and provenance","O10 equivalent durability and recovery"],
+    "oracle": "independently rebuilt active oracle at every cutoff; brute-force native counts and scores; exact (g, score) list equality",
+    "coverage_required": {
+      "source_readbacks": "every retained revision, both arms",
+      "rank_checks": "every query at every cutoff, both arms, three interleaved repetitions",
+      "receipt_replays": "every issued receipt at pinned snapshot, final archive and after reopen",
+      "crash_stages": "all 10 writer stages per arm",
+      "integrity": "PRAGMA integrity_check and foreign_key_check on every final archive"
+    },
+    "failure_is_fatal": "Any mismatch in O1/O3/O6/O9 stops the run and yields DISPOSITION: BLOCKED (correctness), which cannot be overridden by a storage result."
+  },
+
+  "query_generation": {
+    "procedure": "reuse the existing baseline-selected plan generator over the first active snapshot (plan_queries / nr.plan); do not generate queries after seeing results",
+    "count": "80 phrases x {AND, OR} per corpus, as in every committed round",
+    "cutoffs": "all observed cohort cutoffs recorded in the manifest (4 per corpus)",
+    "freeze": "record the query-plan SHA-256 per corpus before the run and assert it in every arm",
+    "forbidden": "relevance tuning, per-arm query selection, dropping queries with empty result sets"
+  },
+
+  "timing_methodology": {
+    "path": "optimized revision path for the incumbent; never the legacy ledger-loading path",
+    "state": "warm, after VACUUM and reopen, with the same page-cache state for all arms",
+    "ordering": "randomized interleaving across arms within each repetition",
+    "repetitions": 3,
+    "reported": ["median", "p95", "sample count", "batch replay of 64 receipts", "append/ingest median", "peak RSS"],
+    "cold_cache": "optional secondary measurement, reported separately; never mixed with warm numbers",
+    "not_measured": ["device I/O", "power consumption", "multi-host variance"],
+    "interpretation_rule": "a storage advantage with a latency cost is a trade-off, never dominance"
+  },
+
+  "experimental_units": {
+    "storage": "one archive per (corpus, arm); unit of replication is the corpus family (n=2 required)",
+    "correctness": "one check per (revision) and per (query, cutoff, repetition); exhaustive, not sampled",
+    "latency": "one paired observation per (query, cutoff, repetition); bootstrap over queries within corpus",
+    "forbidden": "treating repeated timing samples as independent units for a storage claim; pooling corpora to raise n"
+  },
+
+  "effect_thresholds": {
+    "primary": "at least 20% lower complete physical archive bytes than the declared incumbent (B2 / D-vs-B2 comparison), on each of at least two authentic families",
+    "correctness": "zero observed exactness mismatches",
+    "accounting": "full accounting per storage_accounting; no omitted sidecar",
+    "latency": "reported against the optimized path (E) with tail latency, memory, decoded amplification and dependency depth",
+    "immutability": "these thresholds must not be changed after observing results; a protocol deviation must be published with the result",
+    "secondary_expected_observation": "on AP 74,364 the quotient factor alone is expected to reproduce about -28.6% versus a per-revision index; that is a replication target, not the acceptance criterion"
+  },
+
+  "analysis_plan": {
+    "storage": "report absolute bytes, the delta, and the percentage for every arm pair; the primary test is the sign and magnitude of D minus B2 per family against the 20% threshold",
+    "mechanism_attribution": "run the 2x2 factorial (source policy x index policy) so the quotient and source contributions are separated; require the interaction term to be reported even if zero",
+    "dedup_sensitivity": "regress or tabulate the measured reduction against the corpus duplicate-content ratio across all eligible corpora; a mechanism that is pure deduplication must show that dependence",
+    "latency": "paired bootstrap over queries (10,000 resamples) for median and p95 differences; report the ratio and its interval, not only the point estimate",
+    "multiplicity": "three confirmatory comparisons at most (storage, exactness, latency); no subgroup fishing; any additional comparison is labelled exploratory"
+  },
+
+  "failure_and_stopping_rules": {
+    "stop_immediately_and_report_blocked": [
+      "any required authentic corpus is unavailable or its manifest digest does not match",
+      "the FTS5 extension cannot be built, or its SHA-256 differs from the recorded build",
+      "any O1/O3/O6/O9 mismatch is observed",
+      "the incumbent arm cannot be given the optimized query path"
+    ],
+    "stop_and_narrow": [
+      "the primary threshold fails on any family (the broad claim is then not supported; report the narrowed result rather than re-running)",
+      "the advantage depends on the depth-8 arm being excluded from the incumbent set"
+    ],
+    "forbidden_after_seeing_results": [
+      "changing the incumbent, thresholds, corpora, cohort rule or query plan",
+      "adding arms to rescue a negative",
+      "reporting an unreconciled index-only number as an archive number",
+      "attributing a deduplication effect to a compression mechanism"
+    ]
+  },
+
+  "blocked": {
+    "is_blocked": true,
+    "reason": "No authentic corpus data, no generated archives and no compiled FTS5 extension are present in the validation environment; running this protocol would require acquiring data, which is not authorized.",
+    "required_artifacts": [
+      "CPython clone at pin 60403a5 (or the 355-revision blob set)",
+      "BIPs clone at pin 0d99ffd (or the 395-revision blob set)",
+      "compiled cdgfts extension matching experiments/round-155/cdgfts.c at the frozen commit",
+      "one declared runner host with extension-loading SQLite 3.45.x"
+    ],
+    "smallest_acquisition_request": {
+      "purpose": "run the two-family, two-arm confirmation only; no new mechanism, no new corpus family",
+      "cpython": {"how": "git clone --filter=blob:none --depth 401 https://github.com/python/cpython at pin 60403a5", "raw_bytes_needed": 15653966, "estimated_download_bytes": 50000000, "license": "PSF", "cost_usd": 0},
+      "bips": {"how": "git clone --filter=blob:none --depth 401 https://github.com/bitcoin/bips at pin 0d99ffd", "raw_bytes_needed": 10814604, "estimated_download_bytes": 15000000, "license": "per-BIP declarations", "cost_usd": 0},
+      "estimated_storage_bytes": 400000000,
+      "estimated_cpu_hours": 1,
+      "estimated_cost_usd": 0,
+      "external_services": "none",
+      "note": "Both are already-used public repositories at already-pinned commits. No paid resource, no new dataset, no storage purchase. The AP cohort is NOT requested: it cannot satisfy the authentic-family requirement."
+    }
+  },
+
+  "non_goals": [
+    "implementing any new retrieval or compression mechanism",
+    "publishing, deploying or archiving the repository",
+    "reopening Phase 0.2A",
+    "replacing the committed artifacts",
+    "acquiring external datasets, paid compute or additional storage"
+  ]
+}
