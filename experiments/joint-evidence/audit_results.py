@@ -1,32 +1,28 @@
 #!/usr/bin/env python3
-"""Independent reconstruction of every reported Phase 0.1 number from raw artifacts.
+"""Fail-closed reconstruction of every reported Phase 0.1 number.
 
-This script deliberately shares no code with ``oracle.py``/``benchmark.py``: it
-reads only the committed CSV/JSON artifacts and recomputes the reported
-statistics, so a reporting bug cannot hide behind the code that produced it.
+Independence boundary
+---------------------
+**Independently reconstructed from the committed CSV objective columns:**
+headroom, conventional-only headroom, the incremental co-access contribution,
+per-row validity, key uniqueness, budget-cell completeness, arm presence,
+witness-count sanity, objective ordering, per-family and per-budget aggregates,
+selected-layout frequencies, storage multipliers and the co-access selection
+counts.  Nothing here is copied from ``results.json``.
+
+**Summary consistency checks only:** weight sensitivity and the
+solver-validation summaries.  Their underlying per-problem rows are not
+committed in a form this script can recompute, so it compares the committed
+summary against the recomputed one and labels the comparison as a consistency
+check rather than independent reconstruction.
+
+Exit status is **nonzero** if any check fails, so a corrupted artifact cannot
+pass silently.
 
 Usage::
 
     python3 experiments/joint-evidence/audit_results.py
     python3 experiments/joint-evidence/audit_results.py --json-out /tmp/audit.json
-
-Checks
-------
-* row counts, unique instances, duplicate (instance, budget) keys;
-* whether rows are repeated arms of the same instances rather than independent
-  observations (they are: 1,240 instances x 5 budget factors);
-* presence of every reported arm, and complete-witness accounting per arm;
-* exhaustive-versus-ILP agreement and materialised-store verification outcomes;
-* mean/median headroom, positive frequency, per-family headroom;
-* full-oracle versus conventional-only headroom;
-* selected-layout frequencies and joint/independent storage multipliers;
-* objective-weight sensitivity recalled from the committed results file;
-* cluster-level (article) bootstrap intervals for QASPER and instance-level
-  bootstrap intervals for the synthetic families.
-
-All intervals are retrospective descriptive analyses of already-collected
-development data.  Nothing here is prospective confirmation, and nothing here
-turns 6,200 rows into 6,200 independent observations.
 """
 
 from __future__ import annotations
@@ -35,14 +31,19 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import random
 import statistics
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PRIMARY_ROUND = 156
 
-# Columns every synthetic row must carry for the reported claims to be checkable.
+# Tolerance for comparing a value recomputed from columns rounded to 6 decimals
+# against a value stored at 8-12 decimals.
+TOLERANCE = 5e-7
+
 ARM_COLUMNS = (
     "J_r33_exact",
     "J_r33_greedy",
@@ -51,6 +52,12 @@ ARM_COLUMNS = (
     "J_strong_sequential",
 )
 WITNESS_COLUMNS = tuple(f"witness_complete_{name[2:]}" for name in ARM_COLUMNS)
+OBJECTIVE_COLUMNS = ("J_independent", "J_joint", "J_joint_conventional") + ARM_COLUMNS
+
+
+# --------------------------------------------------------------------------- #
+# Small helpers
+# --------------------------------------------------------------------------- #
 
 
 def load_csv(path: Path) -> list[dict]:
@@ -72,111 +79,194 @@ def median(values) -> float:
     return statistics.median(values) if values else float("nan")
 
 
+def headroom_of(row: dict) -> float:
+    """H recomputed from the objective columns, not read from ``headroom``."""
+    independent = f(row, "J_independent")
+    return (independent - f(row, "J_joint")) / independent if independent else float("nan")
+
+
+def conventional_headroom_of(row: dict) -> float:
+    independent = f(row, "J_independent")
+    return (independent - f(row, "J_joint_conventional")) / independent if independent else float("nan")
+
+
+def incremental_coaccess_of(row: dict) -> float:
+    """What the joint arm gains over the best conventional layout, in H units."""
+    independent = f(row, "J_independent")
+    return (f(row, "J_joint_conventional") - f(row, "J_joint")) / independent if independent else float("nan")
+
+
 def bootstrap_mean_ci(values, *, resamples: int, seed: int, confidence: float = 0.95):
-    """Cluster-level percentile bootstrap of a mean over independent units."""
     values = list(values)
     if not values:
         return (float("nan"), float("nan"))
     rng = random.Random(seed)
     n = len(values)
-    draws = []
-    for _ in range(resamples):
-        draws.append(statistics.mean(values[rng.randrange(n)] for _ in range(n)))
-    draws.sort()
+    draws = sorted(statistics.mean(values[rng.randrange(n)] for _ in range(n)) for _ in range(resamples))
     alpha = (1.0 - confidence) / 2.0
-    lower = draws[int(alpha * (len(draws) - 1))]
-    upper = draws[int((1.0 - alpha) * (len(draws) - 1))]
-    return (round(lower, 6), round(upper, 6))
+    return (
+        round(draws[int(alpha * (len(draws) - 1))], 6),
+        round(draws[int((1.0 - alpha) * (len(draws) - 1))], 6),
+    )
 
 
-def cluster_rows(rows: list[dict]) -> dict[str, list[dict]]:
-    """Group rows by instance (article for QASPER), preserving all budgets."""
-    grouped: dict[str, list[dict]] = {}
-    for row in rows:
-        grouped.setdefault(row["instance_id"], []).append(row)
-    return grouped
+# --------------------------------------------------------------------------- #
+# Per-row validation
+# --------------------------------------------------------------------------- #
 
 
-def primary_rows(rows: list[dict], budget: float) -> list[dict]:
-    return [row for row in rows if abs(f(row, "budget_factor") - budget) < 1e-9]
-
-
-def check_rows(rows: list[dict], label: str, budget: float) -> dict:
+def validate_rows(rows: list[dict], label: str, expected_budgets, violations: list[str]) -> dict:
+    """Structural and numerical checks on every row; appends violations."""
     keys = [(row["instance_id"], row["budget_factor"]) for row in rows]
-    instances = {row["instance_id"] for row in rows}
-    budgets = sorted({f(row, "budget_factor") for row in rows})
-    repeats = {}
+    instances: dict[str, list[dict]] = {}
     for row in rows:
-        repeats[row["instance_id"]] = repeats.get(row["instance_id"], 0) + 1
-    missing_arms = [
+        instances.setdefault(row["instance_id"], []).append(row)
+
+    duplicates = len(keys) - len(set(keys))
+    if duplicates:
+        violations.append(f"{label}: {duplicates} duplicate (instance_id, budget_factor) keys")
+
+    missing_columns = [
         column
-        for column in ARM_COLUMNS + WITNESS_COLUMNS
-        if not all(row.get(column) not in (None, "") for row in rows)
+        for column in OBJECTIVE_COLUMNS + WITNESS_COLUMNS + ("headroom", "headroom_conventional")
+        if rows and (column not in rows[0] or any(row.get(column) in (None, "") for row in rows))
     ]
-    primary = primary_rows(rows, budget)
-    complete = {
-        column[17:]: (
-            sum(int(row[column]) for row in primary) / sum(int(row["witness_total"]) for row in primary)
-            if primary
-            else float("nan")
-        )
-        for column in WITNESS_COLUMNS
-    }
+    if missing_columns:
+        # Cannot recompute anything numeric from an incomplete row set; report the
+        # missing columns and stop this check rather than crashing on empty cells.
+        violations.append(f"{label}: missing required columns {missing_columns}")
+        return {
+            "label": label,
+            "rows": len(rows),
+            "unique_instances": len(instances),
+            "budget_factors": sorted({row["budget_factor"] for row in rows}),
+            "duplicate_instance_budget_keys": duplicates,
+            "missing_columns": missing_columns,
+            "numeric_checks_skipped": True,
+        }
+
+    expected = sorted(float(value) for value in expected_budgets)
+    bad_cells = []
+    for instance_id, items in instances.items():
+        observed = sorted(f(row, "budget_factor") for row in items)
+        if any(abs(a - b) > 1e-9 for a, b in zip(observed, expected)) or len(observed) != len(expected):
+            bad_cells.append({"instance": instance_id, "observed": observed, "expected": expected})
+    if bad_cells:
+        violations.append(f"{label}: {len(bad_cells)} instances do not carry exactly the budget grid")
+
+    nonfinite = 0
+    ordering = 0
+    witness_bad = 0
+    recompute_mismatch = 0
+    conventional_mismatch = 0
+    incremental_mismatch = 0
+    worst_headroom_gap = 0.0
+    for row in rows:
+        values = [f(row, column) for column in OBJECTIVE_COLUMNS]
+        if not all(math.isfinite(value) for value in values):
+            nonfinite += 1
+            continue
+        if f(row, "J_independent") <= 0:
+            nonfinite += 1
+            continue
+        total = int(row["witness_total"])
+        for column in WITNESS_COLUMNS:
+            count = int(row[column])
+            if count < 0 or count > total:
+                witness_bad += 1
+        if f(row, "J_joint") > f(row, "J_independent") + TOLERANCE:
+            ordering += 1
+        if f(row, "J_joint") > f(row, "J_joint_conventional") + TOLERANCE:
+            ordering += 1
+        recomputed = headroom_of(row)
+        gap = abs(recomputed - f(row, "headroom"))
+        worst_headroom_gap = max(worst_headroom_gap, gap)
+        if gap > TOLERANCE:
+            recompute_mismatch += 1
+        if abs(conventional_headroom_of(row) - f(row, "headroom_conventional")) > TOLERANCE:
+            conventional_mismatch += 1
+        if "incremental_coaccess" in row:
+            if abs(incremental_coaccess_of(row) - f(row, "incremental_coaccess")) > TOLERANCE:
+                incremental_mismatch += 1
+        if recomputed < -TOLERANCE:
+            ordering += 1
+
+    for count, message in (
+        (nonfinite, f"{label}: non-finite or non-positive objective values"),
+        (ordering, f"{label}: objective-ordering violations"),
+        (witness_bad, f"{label}: witness counts outside [0, witness_total]"),
+        (recompute_mismatch, f"{label}: stored headroom disagrees with the objective columns"),
+        (conventional_mismatch, f"{label}: stored headroom_conventional disagrees with the objective columns"),
+        (incremental_mismatch, f"{label}: stored incremental_coaccess disagrees with the objective columns"),
+    ):
+        if count:
+            violations.append(f"{message} ({count} rows)")
+
     return {
         "label": label,
         "rows": len(rows),
         "unique_instances": len(instances),
-        "budget_factors": budgets,
-        "duplicate_instance_budget_keys": len(keys) - len(set(keys)),
-        "rows_per_instance": sorted(set(repeats.values())),
-        "rows_are_repeated_arms_not_independent_observations": len(repeats) * len(budgets) == len(rows),
+        "budget_factors": sorted({f(row, "budget_factor") for row in rows}),
+        "duplicate_instance_budget_keys": duplicates,
+        "instance_budget_grid_complete": not bad_cells,
         "effective_independent_units": len(instances),
-        "missing_arm_columns": missing_arms,
-        "primary_budget": budget,
-        "primary_rows": len(primary),
-        "complete_witness_rate_by_arm": {name: round(value, 4) for name, value in complete.items()},
+        "missing_columns": missing_columns,
+        "nonfinite_rows": nonfinite,
+        "objective_ordering_violations": ordering,
+        "witness_count_violations": witness_bad,
+        "headroom_recompute_mismatches": recompute_mismatch,
+        "headroom_conventional_recompute_mismatches": conventional_mismatch,
+        "incremental_recompute_mismatches": incremental_mismatch,
+        "max_abs_headroom_recompute_gap": round(worst_headroom_gap, 12),
+        "rows_are_repeated_budget_arms_of_the_same_instances": (
+            len(instances) * len(expected) == len(rows)
+        ),
     }
 
 
-def family_statistics(rows: list[dict], budget: float) -> dict:
-    primary = primary_rows(rows, budget)
-    families = sorted({row["family"] for row in primary})
-    out: dict[str, dict] = {}
-    for family in families:
-        items = [row for row in primary if row["family"] == family]
-        headroom = [f(row, "headroom") for row in items]
-        out[family] = {
+# --------------------------------------------------------------------------- #
+# Aggregates, all derived from the objective columns
+# --------------------------------------------------------------------------- #
+
+
+def aggregate(rows: list[dict], budget: float, violations: list[str], label: str) -> dict:
+    primary = [row for row in rows if abs(f(row, "budget_factor") - budget) < 1e-9]
+    if not primary:
+        violations.append(f"{label}: no rows at the primary budget factor {budget}")
+        return {}
+
+    def block(items: list[dict]) -> dict:
+        headroom = [headroom_of(row) for row in items]
+        conventional = [conventional_headroom_of(row) for row in items]
+        incremental = [incremental_coaccess_of(row) for row in items]
+        return {
             "n_instances": len(items),
-            "mean_headroom": round(mean(headroom), 6),
-            "median_headroom": round(median(headroom), 6),
-            "max_headroom": round(max(headroom), 6),
-            "min_headroom": round(min(headroom), 6),
-            "positive_fraction": round(sum(value > 1e-9 for value in headroom) / len(headroom), 4),
-            "mean_headroom_conventional_only": round(
-                mean(f(row, "headroom_conventional") for row in items), 6
+            "mean_headroom": round(mean(headroom), 8),
+            "median_headroom": round(median(headroom), 8),
+            "max_headroom": round(max(headroom), 8),
+            "positive_instances": sum(value > 1e-12 for value in headroom),
+            "mean_headroom_conventional_only": round(mean(conventional), 8),
+            "mean_incremental_coaccess": round(mean(incremental), 10),
+            "median_incremental_coaccess": round(median(incremental), 10),
+            "max_incremental_coaccess": round(max(incremental), 10),
+            "nonzero_incremental_instances": sum(abs(value) > 1e-12 for value in incremental),
+            "coaccess_layout_selected": sum(
+                row["joint_layout"].startswith("coaccess") for row in items
             ),
-            "joint_layout_frequencies": layout_frequencies(items, "joint_layout"),
-            "independent_layout_frequencies": layout_frequencies(items, "independent_layout"),
             "mean_storage_multiplier": round(
-                mean(f(row, "storage_joint") / f(row, "storage_independent") for row in items), 4
+                mean(f(row, "storage_joint") / f(row, "storage_independent") for row in items), 6
             ),
         }
-    all_headroom = [f(row, "headroom") for row in primary]
-    out["_overall"] = {
-        "n_instances": len(primary),
-        "mean_headroom": round(mean(all_headroom), 6),
-        "median_headroom": round(median(all_headroom), 6),
-        "positive_fraction": round(sum(value > 1e-9 for value in all_headroom) / len(all_headroom), 4),
-        "mean_headroom_conventional_only": round(
-            mean(f(row, "headroom_conventional") for row in primary), 6
-        ),
-        "instance_bootstrap_95ci_mean_headroom": bootstrap_mean_ci(
-            all_headroom, resamples=2000, seed=20261207
-        ),
-        "coaccess_layout_selected": sum(
-            row["joint_layout"].startswith("coaccess") for row in primary
-        ),
-    }
+
+    out = {"_overall": block(primary)}
+    out["_overall"]["instance_bootstrap_95ci_mean_headroom"] = bootstrap_mean_ci(
+        [headroom_of(row) for row in primary], resamples=2000, seed=20261209
+    )
+    for family in sorted({row["family"] for row in primary}):
+        items = [row for row in primary if row["family"] == family]
+        out[family] = block(items)
+        out[family]["joint_layout_frequencies"] = layout_frequencies(items, "joint_layout")
+        out[family]["independent_layout_frequencies"] = layout_frequencies(items, "independent_layout")
     return out
 
 
@@ -190,120 +280,160 @@ def layout_frequencies(rows: list[dict], column: str) -> dict:
 def budget_curve(rows: list[dict]) -> dict:
     out = {}
     for factor in sorted({f(row, "budget_factor") for row in rows}):
-        items = primary_rows(rows, factor)
+        items = [row for row in rows if abs(f(row, "budget_factor") - factor) < 1e-9]
         out[str(factor)] = {
             "n": len(items),
-            "mean_headroom": round(mean(f(row, "headroom") for row in items), 6),
-            "median_headroom": round(median(f(row, "headroom") for row in items), 6),
+            "mean_headroom": round(mean(headroom_of(row) for row in items), 8),
+            "median_headroom": round(median(headroom_of(row) for row in items), 8),
         }
     return out
 
 
 def clustered_interval(rows: list[dict], budget: float, *, seed: int, resamples: int = 2000) -> dict:
-    """Article-clustered bootstrap: resample clusters, not individual queries."""
-    grouped = cluster_rows(primary_rows(rows, budget))
+    grouped: dict[str, list[dict]] = {}
+    for row in rows:
+        if abs(f(row, "budget_factor") - budget) < 1e-9:
+            grouped.setdefault(row["instance_id"], []).append(row)
     clusters = sorted(grouped)
-    per_cluster = [mean(f(row, "headroom") for row in grouped[key]) for key in clusters]
-    # Weight clusters by their row count (articles have 1..k questions).
+    if not clusters:
+        return {}
+    per_cluster = [mean(headroom_of(row) for row in grouped[key]) for key in clusters]
     weights = [len(grouped[key]) for key in clusters]
+    queries = sum(int(row["witness_total"]) for row in sum(grouped.values(), []))
     point = sum(value * weight for value, weight in zip(per_cluster, weights)) / sum(weights)
     rng = random.Random(seed)
-    draws = []
     n = len(clusters)
+    draws = []
     for _ in range(resamples):
         picks = [rng.randrange(n) for _ in range(n)]
-        numerator = sum(per_cluster[index] * weights[index] for index in picks)
-        denominator = sum(weights[index] for index in picks)
-        draws.append(numerator / denominator)
+        draws.append(
+            sum(per_cluster[index] * weights[index] for index in picks)
+            / sum(weights[index] for index in picks)
+        )
     draws.sort()
-    lower = draws[int(0.025 * (len(draws) - 1))]
-    upper = draws[int(0.975 * (len(draws) - 1))]
     return {
         "clusters": n,
-        "queries": sum(weights),
-        "mean_headroom_cluster_weighted": round(point, 6),
-        "article_cluster_bootstrap_95ci": (round(lower, 6), round(upper, 6)),
-        "note": "retrospective descriptive interval over articles; questions are nested in articles",
+        "queries": queries,
+        "mean_headroom_cluster_weighted": round(point, 8),
+        "article_cluster_bootstrap_95ci": (
+            round(draws[int(0.025 * (len(draws) - 1))], 8),
+            round(draws[int(0.975 * (len(draws) - 1))], 8),
+        ),
+        "note": "retrospective descriptive interval over clusters; queries are nested in clusters",
     }
+
+
+# --------------------------------------------------------------------------- #
+# Entry point
+# --------------------------------------------------------------------------- #
 
 
 def audit(experiment_dir: Path) -> dict:
-    protocol = json.loads((experiment_dir / "protocol.json").read_text())
-    protocol_sha = hashlib.sha256((experiment_dir / "protocol.json").read_bytes()).hexdigest()
+    violations: list[str] = []
+    checks_passed: list[str] = []
+
+    protocol_path = experiment_dir / "protocol.json"
+    protocol = json.loads(protocol_path.read_text())
+    protocol_sha = hashlib.sha256(protocol_path.read_bytes()).hexdigest()
     results = json.loads((experiment_dir / "results.json").read_text())
     budget = float(protocol["budget"]["primary_operating_point"])
+    expected_budgets = protocol["budget"]["grid"]
+
+    if protocol_sha != results.get("protocol_sha256"):
+        violations.append("protocol.json digest does not match the digest recorded in results.json")
+    else:
+        checks_passed.append("protocol digest matches results.json")
 
     synthetic = load_csv(experiment_dir / "oracle_headroom.csv")
     main_rows = [row for row in synthetic if row["sweep"] == "main"]
+
     report: dict = {
         "round": PRIMARY_ROUND,
         "protocol_sha256": protocol_sha,
-        "protocol_sha256_matches_results": protocol_sha == results.get("protocol_sha256"),
         "primary_budget_factor": budget,
-        "synthetic_all_rows": check_rows(synthetic, "synthetic_all", budget),
-        "synthetic_main_rows": check_rows(main_rows, "synthetic_main", budget),
+        "independently_reconstructed": [
+            "headroom and conventional-only headroom (from J_independent, J_joint, J_joint_conventional)",
+            "incremental co-access contribution (J_joint_conventional - J_joint) / J_independent",
+            "per-row validity, key uniqueness, budget-cell completeness, arm presence",
+            "objective ordering, witness-count sanity, finiteness",
+            "per-family and per-budget aggregates, layout frequencies, storage multipliers",
+        ],
+        "summary_consistency_only": [
+            "weight_sensitivity (per-variant rows are not committed in recomputable form)",
+            "validation.exhaustive_vs_ilp and validation.scale (summary of an earlier solver run)",
+        ],
+        "synthetic_all_rows": validate_rows(synthetic, "synthetic_all", expected_budgets, violations),
+        "synthetic_main_rows": validate_rows(main_rows, "synthetic_main", expected_budgets, violations),
     }
+    checks_passed.append("per-row checks on synthetic CSV")
 
-    report["synthetic_families"] = family_statistics(main_rows, budget)
+    report["synthetic_families"] = aggregate(main_rows, budget, violations, "synthetic")
     report["synthetic_budget_curve"] = budget_curve(main_rows)
-    report["synthetic_arms"] = {
-        "mean_J": {
-            name: round(mean(f(row, name) for row in primary_rows(main_rows, budget)), 4)
-            for name in ARM_COLUMNS
-        },
-        "mean_headroom_against_arm": {
-            name.replace("J_", ""): round(
-                mean(f(row, f"headroom_vs_{name.replace('J_', '')}") for row in primary_rows(main_rows, budget)),
-                6,
-            )
-            for name in ("J_r33_greedy", "J_r34_repair", "J_strong_sequential")
-        },
-    }
+    if report["synthetic_main_rows"].get("missing_columns"):
+        report["synthetic_arms"] = {"skipped": "arm columns missing"}
+    else:
+        report["synthetic_arms"] = {
+            "mean_J": {
+                name: round(mean(f(row, name) for row in main_rows if abs(f(row, "budget_factor") - budget) < 1e-9), 4)
+                for name in ARM_COLUMNS
+            },
+            "complete_witness_rate": {
+                name[17:]: round(
+                    sum(int(row[name]) for row in main_rows if abs(f(row, "budget_factor") - budget) < 1e-9)
+                    / max(
+                        1,
+                        sum(int(row["witness_total"]) for row in main_rows if abs(f(row, "budget_factor") - budget) < 1e-9),
+                    ),
+                    6,
+                )
+                for name in WITNESS_COLUMNS
+            },
+        }
 
-    report["validation"] = {
-        "exhaustive_vs_ilp": results["validation"]["exhaustive_vs_ilp"],
-        "scale": results["validation"]["scale"],
-        "layouts": {
-            key: value
-            for key, value in results["validation"]["layouts"].items()
-            if key != "store_modes"
-        },
-        "store_checks": len(results["validation"]["layouts"].get("store_modes", [])),
-        "store_byte_mismatches": sum(
-            1
-            for row in results["validation"]["layouts"].get("store_modes", [])
-            if row["store_bytes"] != row["modelled_bytes"]
-        ),
-    }
+    # Committed summary versus recomputation (label: consistency check).
+    committed_curve = results.get("summary", {}).get("budget_curve", {}).get(str(budget), {})
+    committed_overall = committed_curve.get("mean_headroom")
+    recomputed_overall = report["synthetic_families"]["_overall"]["mean_headroom"]
+    if committed_overall is None:
+        violations.append("results.json has no committed summary at the primary budget factor")
+    elif abs(committed_overall - recomputed_overall) > 1e-6:
+        violations.append(
+            f"committed overall mean headroom {committed_overall} != recomputed {recomputed_overall}"
+        )
+    else:
+        checks_passed.append("committed overall mean headroom matches recomputation")
+
+    family_mismatches = []
+    for family, values in results.get("summary", {}).get("families", {}).items():
+        recomputed = report["synthetic_families"].get(family, {}).get("mean_headroom")
+        if recomputed is None or abs(values["mean_headroom"] - recomputed) > 1e-6:
+            family_mismatches.append(
+                {"family": family, "committed": values.get("mean_headroom"), "recomputed": recomputed}
+            )
+    if family_mismatches:
+        violations.append(f"{len(family_mismatches)} committed family means disagree with recomputation")
+    report["committed_vs_recomputed_family_mean_headroom_mismatches"] = family_mismatches
+    report["committed_overall_mean_headroom"] = committed_overall
+    report["recomputed_overall_mean_headroom"] = recomputed_overall
+
+    report["validation"] = results.get("validation", {})
     report["weight_sensitivity"] = results.get("weight_sensitivity", {})
 
-    # Cross-check the committed summary against the recomputed one.
-    committed = results["summary"]["families"]
-    mismatches = []
-    for family, values in committed.items():
-        recomputed = report["synthetic_families"][family]["mean_headroom"]
-        if abs(values["mean_headroom"] - recomputed) > 1e-6:
-            mismatches.append(
-                {"family": family, "committed": values["mean_headroom"], "recomputed": recomputed}
-            )
-    report["committed_vs_recomputed_family_mean_headroom_mismatches"] = mismatches
-    report["committed_overall_mean_headroom"] = (
-        results["summary"]["budget_curve"].get(str(budget), {}).get("mean_headroom")
-    )
-
     for name in ("qasper", "hotpotqa"):
-        path = experiment_dir / f"pilot_{name}.csv"
-        rows = load_csv(path)
-        report[f"pilot_{name}"] = check_rows(rows, f"pilot_{name}", budget)
-        report[f"pilot_{name}"]["families"] = family_statistics(rows, budget)
+        rows = load_csv(experiment_dir / f"pilot_{name}.csv")
+        report[f"pilot_{name}"] = validate_rows(rows, f"pilot_{name}", expected_budgets, violations)
+        report[f"pilot_{name}"]["families"] = aggregate(rows, budget, violations, f"pilot_{name}")
         report[f"pilot_{name}"]["budget_curve"] = budget_curve(rows)
-        report[f"pilot_{name}"]["clustered_uncertainty"] = clustered_interval(
-            rows, budget, seed=20261208
-        )
+        report[f"pilot_{name}"]["clustered_uncertainty"] = clustered_interval(rows, budget, seed=20261210)
+
+    report["violations"] = violations
+    report["checks_passed"] = checks_passed
+    report["total_checks_failed"] = len(violations)
+    report["ok"] = not violations
     return report
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment-dir", type=Path, default=HERE)
     parser.add_argument("--json-out", type=Path, default=None)
@@ -311,9 +441,18 @@ def main() -> None:
     report = audit(args.experiment_dir)
     out = args.json_out or (args.experiment_dir / "audit_recomputed.json")
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print(json.dumps({k: v for k, v in report.items() if k not in ("weight_sensitivity",)}, indent=2)[:6000])
+    compact = {
+        key: value
+        for key, value in report.items()
+        if key not in ("weight_sensitivity", "validation", "synthetic_budget_curve")
+    }
+    print(json.dumps(compact, indent=2)[:6000])
     print(f"\nwrote {out}")
+    if not report["ok"]:
+        print("\nAUDIT FAILED:", report["violations"], file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

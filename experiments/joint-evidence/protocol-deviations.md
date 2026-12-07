@@ -1,8 +1,18 @@
 # Protocol deviations, Phase 0.1 (R156)
 
-This file records every departure from the frozen protocol in the order it happened, what information was available when the decision was made, and what it does to the reported numbers. It is written after the run, from the run log, the git history and the audit script; it is not a preregistration and is not presented as one.
+This file records every departure from the frozen protocol in the order it happened, what information was available when the decision was made, and what it does to the reported numbers. It is written after the run, from the run log, the git history and the audit script; **it is a retrospective reconstruction, not a preregistration, and is not presented as one.**
 
-**The frozen protocol was never edited.** `protocol.json` has SHA-256 `8ab08ef0317587f985ac2591abf954ad01fc5e7668adb56b7abbcce9b4ae9d2b` both in the tree and in `results.json` (`protocol_sha256`), so there is no revised protocol to sit beside it. Everything below is a deviation from that one document, not a version of it.
+## Provenance of this record (added after external review, issue B6)
+
+The repository can establish only the following:
+
+- `protocol.json` has exactly one committed version (added in commit `d5c9a65`) and its SHA-256 matches the digest recorded in `results.json`.
+- The committed protocol **contradicts itself** about the primary operating point: `budget.primary_operating_point` is `2.0`, while `falsification_gate.decision_inputs[0]` names `1.25` as primary.
+- There is **no timestamped earlier protocol version, no pre-run log and no preregistration artifact** in the repository.
+
+Therefore the statement below that "1.25 was declared first and changed to 2.0 before the frozen run" rests on the authors' recollection and on the surviving `decision_inputs` line. It is a retrospective reconstruction. Earlier drafts of this file asserted that the protocol "was never edited" as if that settled the chronology; it does not — it settles only that there is a single committed protocol file. Both operating points are now reported in full (`1.25x` → 10.51%, `2.0x` → 12.44% corrected), and `protocol-effective.json` records declared versus implemented settings.
+
+Also corrected: the protocol's claim that factor 2.0 is "unconstrained" is **false as written**. Measured on 15 seeded instances, 2.0 admits every one of the 15 enumerated layouts on only 7 of them. It is reported as the **2.0x capped budget**.
 
 ---
 
@@ -14,46 +24,55 @@ This file records every departure from the frozen protocol in the order it happe
 | **Information available** | A 50-instance probe at the original ~1 KB document scale, in which all 15 candidate layouts collapsed to a single whole-document frame. |
 | **What changed** | Synthetic documents raised to scientific-paper scale: 12 paragraphs, ~5-7 KB per document. |
 | **Recorded numbers from the probe** | `uniform` 0.32%, `clustered`/`redundant`/`mixed`/`paper_like` 0.00%, at budget factor 1.25. |
-| **Effect on the reported result** | The protocol's question is about choosing frame boundaries. At ~1 KB there were no boundaries to choose and H was 0.00-0.03% by degeneracy, which measures the generator, not the hypothesis. The scale change is what makes the experiment able to return either answer. It was made before any headline number existed. |
+| **Effect on the reported result** | The protocol's question is about choosing frame boundaries. At ~1 KB there were no boundaries to choose and H was 0.00-0.03% by degeneracy. The scale change is what makes the experiment able to return either answer, and was made before any headline number existed. |
 
 ## 2. HotpotQA candidate unit changed from context paragraph to annotated sentence
 
 | | |
 | --- | --- |
 | **When** | Before the pilot run; after the corpus was loaded and its structure inspected. |
-| **Information available** | Each HotpotQA context paragraph as one atomic candidate makes every one of the 15 layouts physically identical (the paragraph is the frame at every granularity), so H is 0.00% by construction and the pilot would have been vacuous. |
+| **Information available** | One context paragraph per atomic candidate makes all 15 layouts physically identical (the paragraph is the frame at every granularity), so H is 0.00% by construction. |
 | **What changed** | Candidates are annotated sentences, the unit HotpotQA itself labels. |
-| **Effect on the reported result** | This is why the HotpotQA arm can discriminate at all. It still returns exactly 0.00%, and that zero is now a measurement rather than an artefact of the candidate decomposition. **Consequence for interpretation:** the HotpotQA arm is an annotation-conditioned oracle mechanism experiment over a fixed ten-paragraph distractor pool. It is not full-corpus retrieval, and its zero does not describe retrieval over the HotpotQA corpus. |
+| **Effect on the reported result** | This is why the arm can discriminate at all. **Consequence for interpretation:** it is an annotation-conditioned oracle mechanism experiment over a fixed ten-paragraph distractor pool, not full-corpus retrieval. |
 
-## 3. Primary budget factor moved from 1.25x to the unconstrained 2.0x
+## 3. Primary budget factor moved from 1.25x to 2.0x
 
 | | |
 | --- | --- |
-| **When** | Declared as 1.25x in the protocol; changed before the frozen run. |
+| **When** | Per this record, declared as 1.25x and changed to 2.0x before the frozen run. The surviving evidence is `falsification_gate.decision_inputs[0]`, which still names 1.25; see "Provenance" above. |
 | **Information available** | `J` already charges stored bytes at `lambda_s = 1`. A binding storage cap can only remove layouts from the joint arm's feasible set and can only shrink H, so a capped primary budget reports an artefact of the cap alongside the mechanism. |
-| **What changed** | Primary budget factor 2.0x (unconstrained); `primary_budget_factor` in `results.json` is 2.0. |
-| **Effect on the reported result** | The full 1.0-2.0 curve is reported instead of one point, so the capped regime is still visible: mean H is 0.00% at 1.0x, 0.34% at 1.1x, 3.01% at 1.25x, 3.79% at 1.5x, 4.25% at 2.0x. A reader who prefers the originally declared 1.25x gets 3.01% and the same verdict. |
+| **What changed** | Primary budget factor 2.0x. **Not** "unconstrained": measured admission is 7/15 instances at 2.0. |
+| **Effect on the reported result** | The full curve is reported: 0.00 / 7.18 / 10.51 / 12.34 / 12.44% (corrected). A reader who prefers the gate's declared 1.25x gets 10.51% and the same verdict. |
 
 ---
 
 ## Post-run changes (not protocol deviations, disclosed for completeness)
 
-These happened after the frozen results existed. None of them changes a measurement; both are recorded because a reader comparing the committed tree to the run log would otherwise see unexplained differences.
+### 4. Instance identifiers made unique
 
-### 4. Instance identifiers made unique (artifact defect, fixed after the audit)
-
-The independent audit (`audit_results.py`) found that the 240 sweep instances shared an `instance_id` across the five `rho` cells: the tag was `{family}-{seed:05d}-rho`, which encodes the sweep kind but not the swept value, so 1,240 instances produced 1,060 distinct identifiers and 900 duplicated `(instance_id, budget)` keys in `oracle_headroom.csv`.
-
-- **Fix:** the tag now includes the swept value (`...-rho0.75`, `...-redundancy0.60`). `benchmark.py` was re-run with the same seed (156) and the same arguments.
-- **Effect on numbers:** none. Seeds, families, weights, layouts, budgets and the objective are untouched, only the identifier string differs; the regenerated `results.json` reports the same headline figures (synthetic mean 4.25%, median 0.00%, QASPER 14.21%, HotpotQA 0.00%). `audit_recomputed.json` now reports 1,240 unique instances, 6,200 rows, `rows_per_instance` exactly `[5]`, and 0 duplicate keys.
-- **Why it matters:** without unique identifiers the sweep rows cannot be joined back to their cell, and any per-instance aggregation silently mixes cells. The audit exists to catch exactly this class of defect.
+The first audit found that sweep instances shared an `instance_id` across the five `rho` cells (1,060 unique ids for 1,240 instances, 900 duplicate keys). The tag now includes the swept value. No measurement changed.
 
 ### 5. Local virtualenv renamed `.venv-joint` to `.venv`
 
-Environment only, to fall under the repository's existing `.gitignore` entry. No tracked file changed, and no dependency version changed (`zstandard 0.25.0`, `scipy 1.14.1`).
+Environment only; no tracked file and no dependency version changed.
+
+### 6. Corrections required by the PR #149 external review (B1-B8)
+
+Applied after the review of head `ad0effd`, on the same branch, with the pre-correction artifacts preserved byte-for-byte in `pre-correction/`. Full mapping in the report's "What the review changed" section. In summary:
+
+- **B1** symmetric co-access pair lookup (a real defect in the mechanism's own implementation);
+- **B2** content deduplication separated from grouping in `shared_para`;
+- **B3** blind arm and reference storage minimum restricted to conventional layouts;
+- **B4** hypothetical layouts charged their actual serialised bytes, including frame-relative offsets;
+- **B5** fail-closed independent audit replacing the aggregating one;
+- **B6** this file's provenance section plus `protocol-effective.json`;
+- **B7** provenance-checked pilot caches and precise pilot/deployable-arm labelling;
+- **B8** Phase 0.2 proposal rewritten around correctness-equivalent comparators.
+
+Seeds (`--seed 156`), weights, layout families, workload definitions and the 10% threshold were unchanged. The corrected headline is higher (mean 12.44% vs 4.25%); the mechanism-specific increment remains ≈ 0 (0.0042 pp). Both versions are preserved.
 
 ---
 
 ## What was *not* changed
 
-No weight (`lambda_s`, `lambda_u`, `token_weight`, `read_weight`), layout family, workload parameter, label-noise level, seed, budget set or falsification threshold was altered after any reported result was seen. The weight-sensitivity sweep was added to the protocol's declared arm list before the run as a disclosure, and is reported in full rather than selected on. The `paper_like` family, which is the least favourable to the hypothesis, was a predeclared family and is reported unmodified.
+No weight (`lambda_s`, `lambda_u`, `token_weight`, `read_weight`), layout family, workload parameter, label-noise level, seed, budget set or falsification threshold was altered after any reported result was seen, in either version. The weight-sensitivity sweep was a declared disclosure reported in full rather than selected on. The `paper_like` family, the least favourable to the hypothesis, is predeclared and reported unmodified.

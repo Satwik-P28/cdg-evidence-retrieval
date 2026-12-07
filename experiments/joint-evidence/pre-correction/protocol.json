@@ -1,0 +1,128 @@
+{
+  "protocol_id": "cdg-joint-evidence-oracle-v1",
+  "phase": "0.1",
+  "round": 156,
+  "created_utc": "2026-12-07",
+  "source_of_truth": "External planner document, section 3 Phase 0 item 0.1 and section 8. Implemented literally; no methodological substitution.",
+  "question": "Do independent (acquisition-blind) physical layout decisions leave measurable efficiency on the table relative to joint layout + evidence-acquisition selection, under the declared objective and exact evidence-coverage constraint?",
+
+  "objective": {
+    "definition": "J(G, pi) = lambda_s * S(G) + sum_q C(G, pi, q) + lambda_u * U(G)",
+    "weights": {
+      "lambda_s": 1.0,
+      "lambda_u": 3.0,
+      "token_weight": 0.25,
+      "read_weight": 1.0
+    },
+    "S_storage": "Persisted bytes of the whole layout: the compressed frame pack (magic + per-frame record headers + payloads) plus the canonical per-source index records, computed with exactly the byte formulas used by cdg/compressed_store.FrameSourceStore. Content-addressed duplicates are stored once.",
+    "C_acquisition": "For one query q, the union of frame read costs of the acquired candidates: C(G, pi, q) = sum over f in UNION_{a in A_pi(q)} F(a) of c_f, so a shared frame is charged once per query. c_f is the frame's compressed payload byte length, i.e. exactly what FrameSourceStore.last_bytes_read reports for that frame. Totals are summed over the workload's queries, not averaged, so acquisition is charged once per query.",
+    "U_update": "Expected update cost per workload: the declared number of expected source updates (lambda_u acts as the update count) times the mean over documents of the compressed payload bytes of the distinct frames that hold any byte of that document. A rewritable shared frame is charged to every document it holds.",
+    "not_modelled": [
+      "Cross-query caches: frame reuse between queries is not credited, so C is an upper bound on a caching system's read cost.",
+      "Decoded-byte amplification, wall-clock latency, CPU, and device I/O: reported as diagnostics at most, never inside J. R29 already showed read bytes are not latency.",
+      "Verifier/classifier cost for deployable policies beyond the declared label-noise model.",
+      "Semantic truth: facet coverage is annotated-evidence coverage, not answer correctness."
+    ],
+    "sensitivity_arm": "One-factor-at-a-time sweep over read_weight (0.5, 1, 2) and lambda_u (0, 3, 10), reported separately. The primary result is the predeclared weight set above; the sweep is disclosed, not selected on."
+  },
+
+  "headroom": {
+    "metric": "H = (J_independent - J_joint) / J_independent",
+    "J_joint": "min over admissible layouts G with S(G) <= budget of [J(G, exact acquisition)], where exact acquisition is the per-query optimum of the declared set-cover-with-frame-union-cost problem. This is the gold-informed joint oracle: it may use the workload's annotated evidence co-access structure when choosing the single workload-level layout.",
+    "J_independent": "min over the two acquisition-blind layout rules (storage_min: minimise S; storage_plus_update: minimise lambda_s*S + lambda_u*U) of [J(G, exact acquisition)]. The layout is committed without reference to the acquisition term, then the strongest available acquisition is applied. This is deliberately generous to the independent arm because it grants exact evidence selection on the frozen layout.",
+    "baseline_arms_reported_separately": "The three named baselines are reported as their own J values on the storage_min layout: R33 exhaustive evidence cover (identical to the exact acquisition on that layout), R34 repaired selection, and a strong gold-informed sequential optimizer. They instantiate weaker acquisition and are not the H denominator.",
+    "invariant": "J_joint <= J_independent by feasible-set inclusion; a violation is a defect, checked by test.",
+    "interpretation": "H measures achievable headroom under the declared objective with gold information. It is NOT a deployable improvement and NOT a claim that a deployable algorithm can reach it."
+  },
+
+  "gold_separation": {
+    "oracle_side": "oracle.py functions whose name starts with `gold_` or that take a GoldEvidence/GoldProblem argument may read the annotated facet-to-candidate map. benchmark.py, csv output, and the plot are oracle-side.",
+    "deployable_side": "candidate_layouts.DeployableObservation and oracle.deployable_* policies accept only observable data: candidate identifiers, candidate byte costs, physical frame sets and frame read costs, and predicted facet sets / predicted required set produced by the declared observation model. They never receive instance.candidates[*].facets or query.required.",
+    "enforcement": [
+      "DeployableObservation has no field holding true facets or the true required set.",
+      "test_oracle.py asserts the deployable dataclass fields and policy signatures contain no gold channel, and that two workloads with identical observable views but different gold labels produce identical deployable selections."
+    ],
+    "label_noise": 0.15,
+    "declared_observation_model": "Predicted required set = true required set with each facet dropped independently at rate `label_noise` plus spurious facets added at rate `label_noise` * |required|; predicted candidate covers = true covers with each facet-to-candidate relation flipped independently at rate `label_noise`. label_noise = 0.15 for all reported arms, matching R34's stress value."
+  },
+
+  "layout_families": {
+    "independent_zstd": "One independently compressed Zstandard (level 3, checksum) frame per document; content-addressed duplicates still stored once by the pack.",
+    "fixed_size": "Fixed-size byte chunks per document at 4096, 16384 and 65536 bytes.",
+    "content_defined": "Gear-hash content-defined frames via cdg.compressed_store.content_defined_chunks at average 1024, 4096 and 16384 bytes.",
+    "adjacent_paragraph_group": "Groups of 2, 4 and 8 consecutive paragraphs of the same document in one frame.",
+    "evidence_coaccess_group": "Paragraphs of one document clustered by annotated query co-access (pairs of paragraphs that occur in the same query's candidate access set) into frames of at most 2, 4 and 8 paragraphs. Oracle-grade input: co-access counts are computed from the workload's gold evidence structure, which is what makes this family joint-aware.",
+    "shared_content_addressed_dependency": "Cross-document content addressing: one frame per distinct paragraph text (shared_across_documents) and CDC chunks taken inside paragraph boundaries (shared_cdc_1024). Documents that contain the same paragraph activate the same physical frame.",
+    "count": 15,
+    "compression": "zstandard==0.25.0, level 3, write_checksum=True, identical settings for all families so families differ only in physical boundary and sharing decisions."
+  },
+
+  "workloads": {
+    "synthetic": {
+      "instances": 1000,
+      "seeds_per_family": 200,
+      "families": ["uniform", "clustered", "redundant", "mixed", "paper_like"],
+      "queries_per_instance": 6,
+      "documents_per_instance": 6,
+      "paragraphs_per_document": 12,
+      "paragraph_bytes": "4-7 sentences of 6-13 Zipf-weighted tokens, roughly 0.4-0.9 KB per paragraph and 5-10 KB per document, matching scientific-paper paragraph scale so that frame boundaries are a real physical choice rather than a whole-document frame",
+      "facets_per_instance": 10,
+      "required_facets_per_query": [3, 4, 5],
+      "text": "Seeded zipf-distributed vocabulary sentences from a shared sentence pool; `redundancy` controls exact and near-exact paragraph duplication across documents; `rho` controls whether a query's required facets are drawn from one hot facet cluster (co-access correlation 1) or uniformly (0).",
+      "family_presets": {
+        "uniform": {"rho": 0.0, "redundancy": 0.0, "carrier_spread": "uniform across documents"},
+        "clustered": {"rho": 0.9, "redundancy": 0.0, "carrier_spread": "2 hot documents, adjacent paragraphs"},
+        "redundant": {"rho": 0.25, "redundancy": 0.6, "carrier_spread": "3 documents, duplicated text"},
+        "mixed": {"rho": 0.5, "redundancy": 0.3, "carrier_spread": "mixed"},
+        "paper_like": {"rho": 0.7, "redundancy": 0.15, "carrier_spread": "section-local, skewed paragraph lengths as in scientific papers"}
+      },
+      "factor_sweep_for_plot": "One factor at a time from each family preset: rho in {0, 0.25, 0.5, 0.75, 1.0}, redundancy in {0, 0.3, 0.6}, budget factor in {1.0, 1.1, 1.25, 1.5, 2.0}; 6 seeds per swept cell."
+    },
+    "development_pilot": {
+      "datasets": ["QASPER 0.3 dev", "HotpotQA distractor dev"],
+      "provenance": "QASPER official tar SHA-256 a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a via the R96 loader; HotpotQA dev distractor JSON SHA-256 e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8 via the R54 loader. Both are downloaded transiently and never committed.",
+      "status": "Development-only. Both corpora have already been used by earlier CDG rounds (R54-R59, R96-R113); neither is an unseen benchmark and no confirmatory claim may be attached to these numbers.",
+      "qasper_instance": "One instance per dev article: the article's paragraphs form the document pool and the candidate pool; facets are the distinct annotated gold-evidence paragraphs of the article's questions; each question is one query.",
+      "hotpotqa_instance": "One instance per distractor-dev question: the 10 candidate paragraphs are the documents and the candidates; facets are the annotated supporting sentences; required = the question's supporting sentences. Questions whose annotations reference a missing paragraph or sentence are excluded and counted.",
+      "sample_size": 60
+    }
+  },
+
+  "budget": {
+    "definition": "An absolute ceiling on persisted bytes: S(G) <= budget_factor * S(storage_min layout). Layouts above the ceiling are inadmissible for both arms.",
+    "grid": [1.0, 1.1, 1.25, 1.5, 2.0],
+    "primary_operating_point": 2.0,
+    "rationale": "J already charges persisted storage directly at lambda_s = 1, so the budget ceiling is a secondary constraint and the primary operating point is the unconstrained one (factor 2.0 admits every enumerated layout). A binding cap can only remove layouts from the joint arm and therefore can only shrink H, which is why the whole curve is reported from 1.0 to 2.0 rather than a single tight point."
+  },
+
+  "exhaustive_and_ilp": {
+    "exhaustive": "experiments/round-33/selection_lab.exact over the per-query candidate subset (2^n subsets), reusing selection_lab.cost/covered directly.",
+    "ilp": "Binary program solved with scipy.optimize.milp (HiGHS): x_c in {0,1} select candidate c, y_f in {0,1} activate frame f; minimise read_weight * sum_f c_f y_f + token_weight * sum_c byte_c x_c subject to sum_{c covers j} x_c >= 1 for every required facet j and y_f >= x_c for every c, f in F(c). Same objective as selection_lab.cost, so the two must agree numerically.",
+    "exhaustive_limit": 14,
+    "validation": "20 small instances (3 documents x 3 paragraphs, 4 queries) x 16 layouts x 4 queries = 1920 exact selection problems solved by both methods; disagreement count and maximum absolute cost difference are recorded in results.json. A scale arm with 40 candidates runs ILP-only to show it is used beyond the exhaustive range.",
+    "candidate_restriction": "Candidates that cover no required facet are removed before either solver. All row costs are non-negative, so a zero-gain candidate can never improve the optimum; test_oracle.py asserts the restriction preserves the optimum."
+  },
+
+  "baselines": [
+    {"name": "r33_exact", "description": "R33 exhaustive evidence cover on the storage_min layout (gold facets, exact).", "gold_access": true},
+    {"name": "r33_greedy", "description": "R33 marginal-cost greedy on the storage_min layout, driven by the declared noisy prediction view.", "gold_access": false},
+    {"name": "r34_repair", "description": "R34 prune + bounded two-out/two-in local repair over the greedy result, on the storage_min layout, using the noisy prediction view.", "gold_access": false},
+    {"name": "strong_sequential", "description": "Gold-informed sequential optimizer: best-first marginal-gain-per-marginal-byte acquisition with true facets and true marginal frame costs, followed by R34 repair on the true problem. Gold access is what makes it strong; it is still sequential and not the exact optimum.", "gold_access": true}
+  ],
+
+  "falsification_gate": {
+    "rule": "If joint optimization yields less than 10% headroom on the realistic development workloads (QASPER and HotpotQA dev pilot), or only improves synthetic instances deliberately constructed to favour it, do not proceed with the full joint architecture.",
+    "decision_inputs": [
+      "Primary: H on the QASPER and HotpotQA pilot at the primary budget factor 1.25, exact acquisition both sides.",
+      "Secondary: per-family synthetic H, including the neutral `uniform` control family and the paper-like family.",
+      "Secondary: H restricted to conventional layout families (excluding the oracle-grade evidence_coaccess_group family), to test whether any gain depends only on workload-derived grouping."
+    ],
+    "reporting": "The verdict is written as a positive, negative or inconclusive result. A negative or inconclusive result is retained without tuning the protocol, the weights or the workload generator."
+  },
+
+  "reproduce": [
+    "python3 -m unittest discover -s experiments/joint-evidence -p 'test_*.py' -v",
+    "python3 experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --instances 1000",
+    "python3 experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --pilot"
+  ]
+}
