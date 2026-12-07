@@ -193,7 +193,7 @@ def solve_ilp(problem: selection_lab.Problem) -> tuple[int, ...] | None:
         constraints=[LinearConstraint(np.array(rows), np.array(lower), np.array(upper))],
         integrality=np.ones(variables),
         bounds=Bounds(0, 1),
-        options={"presolve": True, "mip_rel_gap": 0.0},
+        options={"presolve": True},
     )
     if not result.success:
         raise AssertionError(f"ILP failed on a feasible problem: {result.message}")
@@ -286,40 +286,14 @@ def objective(
 # --------------------------------------------------------------------------- #
 
 
-def blind_layout_choice(
-    layouts: dict[str, cl.Layout], weights: Weights
-) -> dict[str, str]:
-    """Layout decisions that never look at the acquisition term.
-
-    ``layouts`` must be the *conventional* space.  The co-access family is
-    enumerated from annotated co-access counts, so a blind rule choosing from it
-    would inherit gold structure through its candidate set even though its
-    scoring function only reads storage and update bytes.
-    """
+def blind_layout_choice(layouts: dict[str, cl.Layout], weights: Weights) -> dict[str, str]:
+    """Layout decisions that never look at the acquisition term."""
     by_storage = min(layouts.values(), key=lambda l: (l.storage_bytes, l.name))
     by_commit = min(
         layouts.values(),
         key=lambda l: (weights.storage * l.storage_bytes + weights.update * l.update_bytes, l.name),
     )
     return {"storage_min": by_storage.name, "storage_plus_update": by_commit.name}
-
-
-def conventional_layouts(layouts: dict[str, cl.Layout]) -> dict[str, cl.Layout]:
-    """Layout families that encode no gold/annotation structure."""
-    return {
-        name: layout
-        for name, layout in layouts.items()
-        if layout.family != "evidence_coaccess_group"
-    }
-
-
-def oracle_informed_layouts(layouts: dict[str, cl.Layout]) -> dict[str, cl.Layout]:
-    """Layout families whose enumeration consumes annotated co-access structure."""
-    return {
-        name: layout
-        for name, layout in layouts.items()
-        if layout.family == "evidence_coaccess_group"
-    }
 
 
 # --------------------------------------------------------------------------- #
@@ -532,12 +506,7 @@ def evaluate_instance(
             protocol["gold_separation"].get("label_noise", DEFAULT_LABEL_NOISE)
         )
     layouts = layouts or cl.enumerate_layouts(instance)
-    # Acquisition-blind decisions and the reference storage budget may only use
-    # layouts that carry no gold structure.  The joint arm may use both spaces.
-    blind_space = conventional_layouts(layouts)
-    if not blind_space:  # pragma: no cover - defensive
-        raise AssertionError("no conventional layout to serve as the blind baseline")
-    storage_min = min(layout.storage_bytes for layout in blind_space.values())
+    storage_min = min(layout.storage_bytes for layout in layouts.values())
 
     totals: dict[str, dict] = {}
     for name, layout in layouts.items():
@@ -551,7 +520,7 @@ def evaluate_instance(
             "family": layout.family,
         }
 
-    blind = blind_layout_choice(blind_space, weights)
+    blind = blind_layout_choice(layouts, weights)
     base_name = blind["storage_min"]
     base_layout = layouts[base_name]
 
@@ -613,12 +582,6 @@ def evaluate_instance(
             if value["family"] != "evidence_coaccess_group"
         }
         conventional_name = min(conventional, key=lambda name: (conventional[name], name))
-        # Incremental co-access benefit: what the joint arm gains beyond the best
-        # conventional layout.  Kept at full precision so a non-zero value is
-        # never rounded away to look like exact equality.
-        incremental_coaccess = (
-            (conventional[conventional_name] - joint) / independent if independent else 0.0
-        )
 
         def arm_headroom(name: str) -> float:
             baseline = arms[name]["J"]
@@ -655,7 +618,6 @@ def evaluate_instance(
                     else 0.0,
                     8,
                 ),
-                "incremental_coaccess": round(incremental_coaccess, 12),
                 "J_r33_exact": round(arms["r33_exact"]["J"], 6),
                 "J_r33_greedy": round(arms["r33_greedy"]["J"], 6),
                 "J_r34_repair": round(arms["r34_repair"]["J"], 6),

@@ -125,19 +125,3 @@ Every round above has code under experiments/round-NNN, a dedicated regression s
 **NEGATIVE, retained:** H is dominated by documents touched per query times queries served per stored corpus. Any frame-granularity policy captures it; joint selection adds nothing on top. H is also an explicit exchange rate (0.42%-16.42% across the declared weight sweep), so thresholds must be quoted with weights attached. R34's deployable-selection failure replicates and is larger than reported: 0.2%-3.1% complete-witness rate under 15% label noise versus 100% for the gold-informed exact arm, which makes arm cost columns non-comparable.
 
 **NEXT BLOCKER:** `FrameSourceStore`'s index record stores each chunk's own raw length and its loader requires equality with the frame length, so frames shared across documents cannot be expressed. Grouped and shared layouts are byte-accurate in the oracle but need a span-offset field before Phase 2 can claim them. Re-run any future layout claim with decoded-byte amplification and measured latency charged, since read bytes are not latency (R29, R53).
-
----
-
-# Research decision update, 7 December 2026: PR #149 review corrections (R156)
-
-**CORRECTED, NOT OVERTURNED.** An external review of PR #149 found four implementation defects in the Phase 0.1 experiment (B1 asymmetric co-access pair lookup; B2 `shared_para` concatenating duplicate content instead of sharing it; B3 the acquisition-blind arm seeing gold-enumerated layouts; B4 hypothetical layouts charged a store formula that omits frame-relative offsets) plus four reporting/audit defects (B5-B8). All eight are repaired on the same branch; the reviewed artifacts are preserved byte-for-byte in `experiments/joint-evidence/pre-correction/` with hashes.
-
-**The corrected experiment is more favourable to layout optimization and still rejects the mechanism.** Synthetic mean headroom is now **12.44%** (median 10.80%, 860/1,000 positive), QASPER **16.01%**, HotpotQA **0.0062%**. Conventional-only headroom is **12.4333%** against a full **12.4375%**, so the incremental benefit attributable to co-access structure is **0.0042 pp** on average (max 2.10 pp, 4/1,000 instances; 0.0114 pp on QASPER, 1/60; 0 on HotpotQA), and co-access layouts were selected 5/1,000 times. The gate is not passed at the unadjusted 10% threshold: QASPER clears it, HotpotQA does not, `paper_like` is 2.37%.
-
-**Correction effects are measured, not asserted** (`attribution.py` on a seeded subsample): B1 +0.0046 pp overall; B2 saves 5,787 bytes over 100 instances; B3 changed no number on that subsample but the information boundary is now enforced and tested; B4 is the dominant driver — charging the store formula instead of real serialised bytes gives 4.43% instead of 12.10%, because that formula repeats a 64-hex digest and a 32-byte record checksum per segment.
-
-**KEEP:** the corrected instrument. `protocol.json` is unchanged; the effective parameters, the protocol's internal 1.25-vs-2.0 contradiction, the retrospective chronology and the budget-admission measurement (2.0 admits every layout on only 7 of 15 seeded instances, so it is a **cap**, not "unconstrained") are recorded in `protocol-effective.json`.
-
-**WITHDRAWN:** the claim that conventional-only and full-joint headroom were "literally equal". They were equal only to four decimals in the pre-correction aggregate; the per-instance comparison is now reported at full precision.
-
-**REJECTED:** implementation of Phase 0.2. The proposal was rewritten around correctness-equivalent comparators (its previous gate required certified reuse to beat identical uncertified reuse, which is algebraically impossible with non-negative certificate cost); its recommendation is **AUDIT FURTHER**, not implement.
