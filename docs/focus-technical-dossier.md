@@ -21,7 +21,7 @@ The strongest implemented substrate, Round 32, consists of:
 | Claim suitable for the application | Primary committed evidence | Scope / qualification |
 |---|---|---|
 | 74.5% lower storage after 11 generations | `research/rounds/round-32/report.md`; `experiments/round-32/results.json`, `runs[0].history[-1]` | 5 internal reports, 10 sequential updates, all generations retained. Full rebuild is intentionally unoptimized. |
-| ~19.4x median replacement update speedup | Same Round 32 report and per-generation `build_ms` values | Warm Python/SQLite/libzstd local timings. Does not compare with WAL, incremental FTS5 or a production KV store. |
+| *Update-time observation — withdrawn as a claim* | Round 32 report and per-generation `build_ms` values | Warm Python/SQLite/libzstd timings against a deliberately rebuild-everything control. It does not compare with WAL, incremental FTS5 or a production KV store, so **no speedup is reported**; the 74.5% storage row above is the defensible result. |
 | Byte-identical frame reuse and generation-bound citation | `experiments/round-32/incremental_store.py`; `test_incremental.py` | Tested local behavior, no independently trusted signature. |
 | 32.3% storage reduction from FTS5 contentless schema | `research/rounds/round-30/report.md`; `experiments/round-30/contentless_all_results.json` | 5 local documents, 18 local query comparisons, existing SQLite feature. |
 | Improved complete support-document discovery | `research/rounds/round-25/report.md`; `experiments/round-25/results.json` | 100 curated HotpotQA-derived questions, closed-world candidate contexts, connected-data JS evaluation; Python full-data reproduction pending. |
@@ -62,6 +62,8 @@ The strongest implemented substrate, Round 32, consists of:
 9. **Authorship:** Some code, analyses and writing were developed with AI assistance. The safest presentation is to discuss the validated reasoning and contributions accurately, not imply wholly unaided development.
 
 ## 6. Most important next experiment
+
+**Status (December 2026):** the storage comparison this section asks for was carried out in R129/R130 and R147–R152. It did not establish a broad advantage — the depth-1 archive is 1.32%/1.44% below the strongest depth-1 control and larger than a depth-8 chain — and the discovery programme is now closed. See the [research index](consolidation/research-index.md). The retrieval/QA half of this plan was not completed, so this section remains a specification rather than a result.
 
 Before trying to publish a novel paper, compare **three** implementations under identical data and queries: (1) one global SQLite FTS5 database using proper incremental updates and WAL, (2) immutable per-source FTS5 segments plus frame CAS, and (3) an ordinary versioned object store with seekable Zstandard and an index. Use unseen longer documents, different update fan-outs, deletions, retention windows, concurrent readers and measured p50/p95. Then pass independently authored multihop questions through the actual source reader and evaluate complete supporting-sentence recall, answer/citation correctness and total cost.
 
