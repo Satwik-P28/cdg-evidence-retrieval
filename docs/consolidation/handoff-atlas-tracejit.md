@@ -4,7 +4,8 @@ For a reader taking CDG's results into **Atlas** or **TraceJIT**.
 
 **What this document is not.** It does not claim that any CDG algorithm will improve either project.
 CDG did not establish a superior compressor, a superior index, or an answer-quality gain, and its one
-integrated claim was narrowed to index deduplication on a high-redundancy corpus. What transfers is
+integrated claim was narrowed to a combined source-plus-index effect that is 99.35% attributable to
+index deduplication on a high-redundancy corpus. What transfers is
 mostly *engineering structure and evaluation discipline*; where a CDG component might fit, the
 transfer is stated as a hypothesis that the receiving project must test on its own data.
 
@@ -14,11 +15,11 @@ transfer is stated as a hypothesis that the receiving project must test on its o
 
 | Component | What it is | Transfers if… | Do not assume |
 | --- | --- | --- | --- |
-| **Generation-bound receipts** | A record binding `(generation, source digest, byte range, query, cutoff, k, ledger prefix)` so a returned span is traceable to one retained revision, and stale receipts are refused. | …the receiving system already has immutable generations or can impose them. The receipt is a consistency commitment, not a signature. | That a receipt proves truth, authorization or upstream freshness. |
-| **Exact source addressability** | Every retained byte reconstructs exactly from independently compressed frames plus descriptors; spans map to offsets in the original. | …consumers need byte-exact provenance rather than best-effort text. | That this is cheap: it costs a second copy unless the store is single-copy by design (CDG's own `docs.body` duplication was a measured overhead). |
+| **Evidence receipts (two separate forms)** | *Byte-span* receipts bind generation, source digest and original byte range (R32). *Whole-revision rank* receipts bind revision id, source digest, score, query, cutoff and ledger prefix (R119/R151). | …you must trace a returned item to a retained revision and can impose immutable generations. A reader pinned to the receipt's generation may legitimately replay it; only a different-generation reader refuses it. | That one receipt type carries both properties, or that a receipt proves truth, authorization or upstream freshness. |
+| **Exact source addressability** | Every retained byte reconstructs exactly from independently compressed frames plus descriptors; spans map to offsets in the original. | …consumers need byte-exact provenance rather than best-effort text. | That it inherently requires a second copy of the source. Duplicating indexed plaintext was a property of CDG's own schemas, not of exact reconstruction; R30 removed it with contentless FTS5. The lesson is to avoid unnecessary duplication, not to budget for it. |
 | **Content-addressed frame reuse** | Identical content stored once, referenced by digest, with descriptors preserving per-source identity. | …the workload has genuine exact-content repetition. Measured: 44.49% of revisions on AP, but only **1.29% (CPython)** and **0.16% (BIPs)** of bytes on the authentic histories. | That deduplication pays off generally. On CLARK it made the index **1.50% larger**. |
 | **Bounded decode by construction** | Anchor-bounded deltas with depth ≤ 1 and a reported maximum decode ratio (2.04–2.49 at depth 1). | …the system must bound worst-case work per read, not just mean cost. | That a logical byte bound is a latency bound; it is not. |
-| **Atomic generation publication** | A fault at any writer stage leaves the store fully at generation *n* or *n+1*, with no partial visibility. | …failures occur between writing payload and publishing metadata. | That this is crash-safe against power loss as tested: the faults are in-process hooks. |
+| **Atomic generation publication** | After an injected fault at any of five writer stages the store is fully at generation *n* or *n+1*, with no partial visibility. | …failures occur between writing payload and publishing metadata. | That this is crash-safe against power loss or external kills: the tested fault is an injected subprocess exit (`os._exit(77)`). |
 | **Complete-artifact accounting** | Report database + side pack + auxiliaries after compaction, with payload/overhead split and an exact identity. | …you need a number that cannot be moved by changing what is counted. | That index-only percentages can be added to archive percentages; CDG has 26,189,856 B of unallocated cross-build difference. |
 
 ## 2. Evaluation practices that transferred well
@@ -29,9 +30,10 @@ These are the parts of CDG most worth copying, and they cost nothing to adopt.
    error came from comparing an archive against a *bare Git pack* when the Git arm actually retained
    the full retrieval database. The same-round comparison inverted the conclusion (0.14% smaller, not
    larger).
-2. **Attribute by factor before claiming a mechanism.** The 2×2 factorial showed the 28.63% was
-   99.35% index deduplication with **exactly zero** interaction; a single-arm comparison would have
-   credited compression.
+2. **Attribute by factor before claiming a mechanism.** The 2×2 factorial showed the 28.63%
+   combined A→D change was 99.35% attributable to the index factor, with **exactly zero**
+   interaction; a single-arm comparison would have credited compression. The combined figure is not
+   an index-only result and must not be quoted as one.
 3. **Fix the accounting identity and check it exactly.** `79,261,696 + 26,189,856 + 51,804,679 =
    157,256,231` is checkable, and anything that does not close is named "unallocated" rather than
    assigned a story.
@@ -62,21 +64,25 @@ These are the parts of CDG most worth copying, and they cost nothing to adopt.
 If Atlas or TraceJIT needs versioned, byte-exact provenance for retrieved evidence, the plausible
 transfer is **structure**, not algorithm:
 
-- **H1 (Atlas, temporal/atlas-like indexing):** if its records are versioned and it must answer
-  as-of queries, generation-bound receipts plus atomic generation publication may reduce
-  reconciliation work — because the failure mode they address (partial publication) is structural,
-  not workload-specific. *Untested; needs its own before/after measurement.*
-- **H2 (TraceJIT, trace or execution-record storage):** trace records are repetitive across runs, so
-  exact-content deduplication is the one CDG mechanism with a plausible prior. The prior is only
-  credible if measured repetition is high; CDG's own authentic corpora were 0.16–1.29%, and the
-  mechanism lost 1.50% where repetition was absent. *Measure repetition first; do not assume.*
-- **H3 (both):** bounding decode amplification by construction may matter more than mean compression
-  when tail latency is contractual. CDG's depth-1 arms bound max decode at 2.04–2.49 while a depth-8
-  chain reached 9.43 — a real trade, at 1.1–1.5% more storage. *The trade-off is transferable; the
-  constants are not.*
+- **H1 (Atlas, temporal/atlas-like indexing).** *First evidence gate: identify an actual
+generation-consistency or partial-publication gap in Atlas's current indexing.* If such a gap
+exists, generation-bound receipts plus atomic publication may reduce reconciliation work, because
+the failure mode is structural rather than workload-specific. If no gap exists, there is nothing to
+transfer. *Untested; needs its own before/after measurement.*
+- **H2 (TraceJIT, trace or execution-record storage).** *First evidence gate: measure exact-content
+repetition across TraceJIT's stored traces and the current cost of that storage.* **Do not assume
+traces are repetitive.** Only if measured repetition is high does exact-content deduplication have a
+plausible prior — CDG's own authentic corpora were 0.16–1.29% repeated bytes, and the mechanism lost
+1.50% where repetition was absent.
+- **H3 (both).** *First evidence gate: establish that a real per-read work bound or tail-latency
+requirement exists.* If it does, bounding decode amplification by construction may matter more than
+mean compression: CDG's depth-1 arms bound max decode at 2.04–2.49 while a depth-8 chain reached
+9.43, at 1.1–1.5% more storage. *The trade-off is transferable; the constants are not.*
 
-None of H1–H3 is evidence that CDG would improve either project. Each is a testable claim about
-where to look first.
+None of H1–H3 is evidence that CDG would improve either project, and this document records no
+transfer observed in either system — including for the evaluation practices in §2, which were
+useful *within* CDG and have not been tried elsewhere. Each hypothesis is a testable claim about
+where to look first, gated on evidence the receiving project must supply.
 
 ## 5. If someone picks this up
 

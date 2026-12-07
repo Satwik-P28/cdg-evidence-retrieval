@@ -24,10 +24,17 @@ totals. Percentages name their comparator and their base.
 | Question | Answer | Where |
 | --- | --- | --- |
 | Does CDG establish ≥20% lower complete-archive storage than the strongest matched incumbent on ≥2 authentic families? | **Not established.** The authentic integrated experiment has never run, and a manifest screen makes a 20% result implausible on those cohorts. | ledger C1/C7/C12, report §3 |
-| Does any storage result survive? | **Yes, three, each narrowly scoped** — source compression vs compressed snapshots, a depth-1 Pareto position vs delta controls, and index deduplication on a high-redundancy corpus. | §2 below |
+| Does any storage result survive? | **Yes, three, each narrowly scoped** — source compression vs compressed snapshots, a depth-1 Pareto position vs delta controls, and a combined source-plus-index deduplication effect on a high-redundancy corpus (99.35% attributable to the index factor). | §2 below |
 | Was the integrated claim disproved? | **No.** R130 tests the source layer only. The correct statement is *unestablished*, not *experimentally refuted*. | ledger C7 |
 | Was anything independently reproduced? | **No.** All positive correctness and timing evidence is original-run evidence; the 47 reconstruction checks are arithmetic consistency, not reproduction. | §4 |
 | Is another campaign justified? | **No.** Discovery is stopped; maintenance and reproducibility continue. | §6 |
+
+**Approved interpretation, which this index must not paraphrase into something stronger:** *the broad
+integrated claim remains unestablished. Existing source-layer experiments showed only a narrow
+advantage over stronger controls, and the prospective integrated confirmation was retired before
+execution.* R130 measures the source layer. The integrated experiment never ran, so the claim is
+neither confirmed nor refuted, and no formulation is recorded as having "not reached" a threshold in
+a test that was executed.
 
 ---
 
@@ -57,14 +64,14 @@ Each row states the exact comparison, so the number cannot travel without it.
 | Artifact | `experiments/round-129/results-*.json`, `experiments/round-130/results-*.json` |
 | Bound | `prev8` is depth 8 with mean decoded amplification 4.03 against CDG's 1.86 and max decode 9.43, so it is a reported sensitivity, not an eligible arm under the contract's decode gate. The choice between them is a depth/amplification policy, not a storage win. |
 
-### 2.3 Exact-content index deduplication on a high-redundancy corpus
+### 2.3 Combined deduplication effect on a high-redundancy corpus (R151)
 
 | Field | Value |
 | --- | --- |
-| Finding | Replacing a per-revision positional index with an exact-content quotient index reduced the complete archive by 28.63%, with payload unchanged by that factor. |
+| Finding | Across the A→D 2×2 factorial, the complete archive fell **28.6285%**. **99.35% of that change is attributable to the index factor and 0.65% to the source-policy factor**, with zero interaction. This is a **combined source-plus-index effect dominated by deduplication**, not an index-only intervention — both the index policy and the source policy differ between A and D. |
 | Data | AP 74,364 revisions, 44.4866% of revisions repeat an earlier source. |
 | Comparator | Same code, frames, receipts and ledger; only index rows differ (2×2 factorial with source policy). |
-| Result | **220,334,630 → 157,256,231 B = −28.6285%**; index factor **99.35%** of the difference, source-policy factor **0.65%**, interaction **0 B**. |
+| Result | **220,334,630 → 157,256,231 B = −28.6285%** (combined A→D effect); index factor **99.35%**, source-policy factor **0.65%**, interaction **0 B**. |
 | Artifact | `experiments/round-151/results-74364.json` |
 | Bound | This is deduplication of repeated content, not compression. On the low-redundancy CLARK corpus the same factor is **+1.4970% (larger)**. |
 
@@ -83,8 +90,13 @@ Each row states the exact comparison, so the number cannot travel without it.
 | --- | --- | --- |
 | Byte-exact source reconstruction | R151/R129/R130 full readbacks, 0 mismatches reported | Original runs, exact bytes within a generation |
 | Historical snapshot selection and rank parity | R129/R130/R153/R156 cross-checks; `max_score_error = 0` | Same scorer and tokenizer required |
-| Generation-bound evidence receipts | Receipt binds `(generation, source digest, byte range)`; replay at pinned/fresh/reopened states | Consistency commitment, not a signature |
-| Recovery from interrupted writes | 10 injected writer stages per policy (R129/R130), 5 stages (R119/R120) | In-process fault hooks; not power loss |
+| Byte-span receipts (R32 form) | Binds `(generation, source digest, original byte range)`; replays at pinned/fresh/reopened states | Exact span reconstruction and generation consistency; a consistency commitment, not a signature |
+| Whole-revision rank receipts (R119/R151 form) | Binds `(revision id, source digest, score, query, cutoff, ledger prefix, origin commitments)`; same generation-mismatch refusal rule | Evidence binding at whole-revision granularity. Returns **no** original source byte range |
+| Recovery after injected subprocess termination | Five writer stages per policy (`source`, `index`, `ledger`, `meta`, `commit`): **10** stage cases in R129 (2 policies), **45** in R130 (9 policies); the child exits via `os._exit(77)` | Injected fault, not power loss or an external kill guarantee |
+
+The two receipt forms are **separate implementations**, not one integrated format; see
+[engineering-capabilities.md](engineering-capabilities.md) and the
+[stage-count erratum](claims-audit.md).
 
 ---
 
@@ -99,7 +111,7 @@ These are retained deliberately: they are the reason the positives are scoped as
 | Compact temporal layouts (R122) | Local adaptive TF-only 2,420,736 B (−48.02%) and shared16k 1,286,144 B (−72.38%) vs native 4,657,152 B, but common-term latency worse | Storage-only Pareto, not a replacement |
 | Native counts vs inversion (R118) | Native cutoff 57–82 µs vs inversion 135–142 µs | Prefer the native API; the ledger inversion is a reference control |
 | Fragment compaction (R154/R155) | cdc64 **+21.63%** on AP 74,364, **+28.17%** on AP 10,009, **+65.34%** on CLARK; the single positive (halo64 −4.89%) costs **2.20× median** and **4.44× p95** latency and reverses on the other two cohorts | Granularity did not generalise |
-| Co-access-aware layout (R156 / Phase 0.1) | Headline synthetic 12.44%, but the co-access mechanism contributes **0.0042 pp**; `paper_like` family 2.37%; HotpotQA 0.0062%; falsification gate not passed | The named mechanism is worth nothing measurable; layout grouping is prior art |
+| Co-access-aware layout (R156 / Phase 0.1) | **Matched-format arm B:** modeled headroom **10.0427%** (mean of per-instance ratios), of which co-access contributes **0.003203 pp**, nonzero on **2/1,000** instances. **Native-format arm C at budget 1.25:** **3.0114%** headroom and **exactly zero** incremental co-access. The unmatched-format diagnostic arm reports 12.44% and 0.0042 pp. Falsification gate not passed | The named mechanism is worth nothing measurable; layout grouping is prior art. Headroom is a **modeled reduction in the declared weighted objective**, not measured latency or storage |
 | Environment-relative dedup (R152) | CLARK **+1.50%** | Redundancy, not design, decides the sign |
 | Query latency (R153) | Quotient vs optimized revision path **+2.30% median**, −7.69% p95, −3.79% batch | Mixed trade-off, not a speedup |
 | Low read traffic ≠ low latency (R29) | Fewer compressed bytes read, worse warm latency | Read-amplification proxies are not performance |
@@ -114,7 +126,7 @@ A result is admissible only with the contract that produced it. These are the co
 | --- | --- | --- | --- | --- |
 | Source compression (2.1) | AP 74,364, manifest `e12f3c39…` | depth-0 compressed snapshots | complete archive after `VACUUM` + side pack | exact source bytes, 0 score error |
 | Depth-1 Pareto (2.2) | CPython `60403a5` / BIPs `0d99ffd`, manifests `b385e695…` / `4108f00c…` | nine matched arms, same schema | complete archive; depth and amplification reported per arm | 320 receipt checks per policy, 0 error |
-| Index deduplication (2.3) | AP 74,364 | same build, index factor only | complete archive; payload and overhead split | 256 rank checks per arm, 64 batch replays |
+| Combined deduplication (2.3) | AP 74,364 | 2×2 factorial: index factor × source policy; A→D combined effect reported with per-factor attribution | complete archive; payload and overhead split | 256 rank checks per arm, 64 batch replays |
 | Index-only compression (R152) | AP 74,364 / 10,009, CLARK 1,161 | per-revision index, same query path | **index-only** — never summed with archives | 960 checks per policy |
 | Latency (R153) | AP 74,364 | R153 `fast_revision` (optimized incumbent) | median, p95 and batch reported separately | identical bodies across policies |
 | Git incumbent (R142) | AP 74,364 | same-round CDG coalesced | pack + index + aux + **retained retrieval SQLite** (163,471,360 B) | finalized-retrieval equivalence only; **both arms read-only** |

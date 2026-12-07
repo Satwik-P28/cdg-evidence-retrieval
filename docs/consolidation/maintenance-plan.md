@@ -14,12 +14,13 @@ Baseline for the inventory: `main` at `acd3030` (merge of PR #153, tree `aee1773
 | # | Title | Recommendation | Reason |
 | --- | --- | --- | --- |
 | **#151** | Reproducibility debt: pin experiment dependencies (SciPy) and separate host metadata from measurements | **RETRIEVE — highest priority** | Directly in scope for consolidation; four concrete, verifiable items (§4). |
-| #114 | Research priority: matched compressed-index baselines and evidence-complete retrieval | **CLOSE as superseded** | The matched-baseline work it asks for was carried out in R129/R130/R147–R152 and adjudicated in PR #153; the final disposition and index now live in `docs/consolidation/`. Leave a closing comment pointing at the claim ledger. |
+| #114 | Research priority: matched compressed-index baselines and evidence-complete retrieval | **CLOSE as retired with unmet objectives** (owner decision) | Its matched-baseline work was partly carried out in R129/R130/R147–R152 and adjudicated in PR #153, but the issue's full scope was **not** completed: the **PISA comparison** and the **answer-level validation** remain unfinished. Close only on the recorded basis that the research line is retired — never on a claim that every requested comparison succeeded. |
 | #115 | Dec 3–4 CDG-only campaign: exact learned indexing and evidence retrieval | **CLOSE as completed window** | It is a coordination plan for a fixed window (Dec 3 19:10 – Dec 4 08:50 Eastern) that has passed. Its 107 comments contain the record; the issue is not a live plan. Do not delete the thread. |
 | #100 | [RQ-CDG-001] Algorithm Discovery Engineer: exact column interning and full-cost benchmark | **CLOSE as not pursued** | It defines a role inside the algorithm-discovery programme, which is now ended. Closing is a decision, not a judgement that the idea was wrong. |
 
-No issue was closed by this PR. If the owner wants these closed, that is four `gh issue close`
-actions, each with a one-line pointer; no code or artifact change is implied.
+No issue was closed by this PR. If the owner wants these closed, that is **three** `gh issue close`
+actions (the three above — **#151 stays open**), each with a one-line pointer; no code or artifact
+change is implied.
 
 ---
 
@@ -32,8 +33,12 @@ All are open and unmerged at the time of writing. None was modified or closed.
 | HECG line | #127 (non-draft), #128, #129, #139 (non-draft) | **Owner decision needed.** These are the only non-draft open PRs and may still be intended for review. Do not close as part of consolidation; either review them or close with a recorded reason. |
 | Rigor / scale passes | #133, #135, #136, #137, #138 | **CLOSE as campaign-ended**, after recording that their branches stay reachable. They are bench-scale follow-ups to a discovery programme that has stopped. |
 | Portfolio / codec / BM25 studies | #140, #141, #142, #143 | **CLOSE as campaign-ended**, same condition. |
-| Q-EPIC line | #144, #145, #146, #147 | **CLOSE as campaign-ended**, same condition. Note #147 is draft and describes "reconstructible proof indices", a distinct research line unrelated to the archive claim. |
+| Q-EPIC line | #144, #145, #146, #147 | **Owner review, not blanket closure.** This is a distinct research line ("reconstructible proof indices", #147 draft), and terminating the general CDG discovery programme does not authorize closing it here. |
 | NCRC | #148 (non-draft) | **Owner decision needed** — it proposes a twice-weekly schedule that would start new experimental work. Do not merge while discovery is stopped. |
+
+**Totals:** of the 18 open PRs, **9** are recommended for closure (5 rigor/scale + 4
+portfolio/codec/BM25) and **9** require an owner decision (HECG 4, Q-EPIC 4, NCRC 1). An earlier
+draft of this table said 14 closures; that overstated it.
 
 Rule applied: **branches are preserved, PRs are closed with a reason.** Closing a PR is reversible
 (reopen), deleting a branch is not; the recommendation is deliberately the reversible one.
@@ -65,15 +70,37 @@ per-round workflow set has outgrown the documentation that describes it.
 
 Pausing means disabling the schedule in the repository settings (or removing only the `schedule:`
 block). It does **not** mean deleting the workflow: `workflow_dispatch` should stay so any audit can
-be run on demand. Nine of twelve schedules recommend pause; three recommend retention.
+be run on demand. **Ten of the twelve** schedules recommend pause (nine acquisition/stopped-discovery
+entries plus `research-originality`); **two** recommend retention (`research-evidence-audit`,
+`research-claim-audit`).
 
-### 3.2 Push-triggered historical workflows (105)
+### 3.2 Automatic triggers on documentation-only changes
 
-Recommendation: for the 37 workflows covering rounds 120–156 and the older per-round set, keep the
-files and `workflow_dispatch`, but **drop the `push` trigger** where the workflow only re-runs a
-historical experiment. Rationale: they are reproducibility entry points, not regression tests, and
-re-running them on every push neither validates the change nor produces new admissible evidence.
-This is a cost and clarity change, not a scientific one — the artifacts and code stay untouched.
+Recommendation: **contain the triggers in a separate workflow PR**, not this one, and cover `push`,
+`pull_request` and `schedule` together.
+
+Observed attribution at this PR's head `3ba4e10`: **16 Actions runs** were associated with it and
+**all 16 were recorded as `pull_request` events** (13 completed, 3 in progress). An earlier draft of
+this plan attributed the runs to `push` triggers; that was wrong. It does not establish that no
+`push`-triggered run occurred at another time, but removing `push` triggers alone would not have
+prevented what was observed.
+
+The required behaviour, by category:
+
+| Category | Documentation push / PR | Code change | Manual dispatch |
+| --- | --- | --- | --- |
+| Essential correctness CI | retain required checks | run as appropriate | available |
+| Documentation validation | run | as appropriate | available |
+| Historical research experiments | do not run | only with explicit justification | retain |
+| Retired discovery experiments | do not run | no automatic run | restricted |
+| External data acquisition | do not run | no automatic run | requires authorization |
+
+Constraints for that follow-up: classify all 135 workflows by trigger; inspect branch protection and
+required check names **before** changing anything, because path-filtering a required check can leave
+a PR permanently blocked; do not delete workflow files or remove manual reproduction entry points
+when the goal is only to drop automatic runs; produce a before/after trigger inventory and verify
+that a docs-only change launches nothing. Why separate: trigger changes carry operational risk that
+is not reviewable alongside a documentation diff.
 
 ### 3.3 Execution prerequisites
 
@@ -112,11 +139,11 @@ then R8, then R10, with R9 blocked on authorization.
 
 | Area | State | Next action |
 | --- | --- | --- |
-| Correctness suites | Green with the native extension; 177 tests in `tests/integrated` | Keep as the regression gate |
+| Correctness suites | Default native-required suite: **177 tests, 2 failures, 1 skipped** (fail-closed without the extension). `CDG_ALLOW_MISSING_NATIVE=1` bypass: **177 tests, 0 failures, 3 skipped**. Full suite with the extension built: **not re-executed during consolidation** | Do not read the bypass as native readiness; R7 is the path to a certified native run |
 | Reproducibility | Partial: pinned corpora, arithmetic reconstruction, incomplete manifests and dependency declarations | R1–R8 |
 | Archives | No generated archive committed | R9, blocked on authorization |
-| Workflows | 135 files, 12 schedules, 9 recommended for pause | §3 |
-| Issues / PRs | 4 open issues, 18 open PRs, 14 recommended for closure with reasons | §1, §2 |
+| Workflows | 135 files, 12 schedules, **10** recommended for pause of 12 | §3 |
+| Issues / PRs | 4 open issues (3 closure recommendations, #151 open); 18 open PRs (**9** closure recommendations, **9** owner decisions) | §1, §2 |
 | Documentation | README claims now reconciled; consolidation set added | This PR |
 
 Explicitly **not** in this plan: new compression or retrieval hypotheses, new benchmark campaigns,
