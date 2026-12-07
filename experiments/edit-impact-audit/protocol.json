@@ -1,0 +1,177 @@
+{
+  "audit": "phase-0.2a-edit-impact",
+  "schema": 1,
+  "status": "frozen before measurement",
+  "declared_utc": "2026-12-07",
+  "base_commit": "001a7cc577141f4548b269cb29bc110dcf5e7398",
+  "base_tree": "c3f16190519a0f031ee42e2261f0ba52d3db4a0c",
+  "phase_0_1_reference": {
+    "pr": 150,
+    "merge_commit": "001a7cc577141f4548b269cb29bc110dcf5e7398",
+    "tree": "c3f16190519a0f031ee42e2261f0ba52d3db4a0c",
+    "state": "closed; must remain closed"
+  },
+
+  "question": "Can a compact representation of a revision's affected token windows determine exact changes to multiple cached phrase-count queries more efficiently than the strongest existing incremental, cached or compressed-index control?",
+
+  "candidate_mechanism": "signed edit-window equivalence: identify the old and new occurrence-start domains affected by a revision, aggregate equivalent windows by signed multiplicity, cancel matching contributions, and share the remaining work across queries",
+
+  "output_contract": {
+    "contract": "exact overlapping phrase occurrence counts over normalized token sequences, per (document, revision)",
+    "explicitly_not_claimed": [
+      "find_matches outputs or absolute token positions",
+      "original byte coordinates or source evidence spans",
+      "revision-bound receipts",
+      "BM25 scores or rankings",
+      "that equal counts imply equal occurrence locations"
+    ]
+  },
+
+  "identity_under_test": {
+    "statement": "C(T_new, q) - C(T_old, q) = matches(q, A_new(m)) - matches(q, A_old(m))",
+    "definitions": {
+      "A_new(m)": "revision starts whose length-m window is not fully contained in one equal region",
+      "A_old(m)": "reference starts whose length-m window is not fully contained in one equal region",
+      "equal_region": "maximal token-identical run mapping reference [a,b) to revision [a+d,b+d)"
+    },
+    "validity_condition": "the removed unaffected domains are in bijection preserving complete length-m windows; regions are disjoint and strictly ordered, and only regions with length >= m contribute any window, so the mapping is a bijection on window starts",
+    "note": "the identity is an elementary multiset identity and is not itself a contribution claim"
+  },
+
+  "cost_model": {
+    "primary_unit": "measured wall-clock microseconds per transition, all arms in one process, same interpreter, same data, 3 repetitions, median of per-arm totals",
+    "secondary_unit": "declared modelled work units, used only as a Pareto axis and never converted into microseconds",
+    "modelled_units": {
+      "token_comparison": 1,
+      "window_hash_of_length_m": "m",
+      "bisection_over_occurrence_list_of_size_O": "ceil(log2(O+1))",
+      "dictionary_lookup": 1,
+      "alignment_token_visit": 1
+    },
+    "exchange_rates": {
+      "between_units": "none declared; no combined scalar across modelled units and microseconds",
+      "alignment": "charged identically to every arm in the measured comparison because every arm consumes the same Alignment object"
+    },
+    "hypothetical_work": "the gold-informed ceiling is reported as an explicitly bounded optimistic work estimate and is never labelled a measured speedup"
+  },
+
+  "arms": {
+    "A_full_recompute": {
+      "role": "incumbent",
+      "implementation": "independent brute-force scan of every start in T_new for every phrase",
+      "executable": true
+    },
+    "B_cdg_positional": {
+      "role": "incumbent",
+      "implementation": "cdg.Engine.count_phrase(..., strategy='positional') on the shipped positional frame path",
+      "executable": true
+    },
+    "C_cdg_shared": {
+      "role": "incumbent",
+      "implementation": "cdg.Engine.count_phrase(..., strategy='shared') and cdg.temporal.SharedIndex.count on the shipped shared-reference path with its normal caches",
+      "executable": true
+    },
+    "D_prepared_endpoint": {
+      "role": "incumbent (inseparable)",
+      "implementation": "Engine._prepared_endpoints is internal to strategy='shared' and is not separately timeable without modifying the engine",
+      "executable": false,
+      "treatment": "included inside arm C; not timed separately; no engine modification made"
+    },
+    "E_edit_local_signed": {
+      "role": "candidate-adjacent comparator",
+      "implementation": "per phrase, verify the affected old and new windows exactly and add the signed difference to the retained previous count",
+      "executable": true
+    },
+    "F_batch_affected_windows": {
+      "role": "candidate-adjacent comparator; the disqualifying control under G1",
+      "implementation": "per phrase length, build an exact window-multiplicity table over the affected domains once and answer each phrase by lookup",
+      "executable": true
+    },
+    "G_fragment_multiplicity": {
+      "role": "candidate-adjacent comparator (R154/R155 lineage)",
+      "implementation": "compact fragment multiplicity maintenance with owned/boundary-crossing counts",
+      "executable": false,
+      "treatment": "requires the external SQLite FTS5 extension built by scripts/build_fts_extension.sh and the AP/Clark verse corpora, neither of which is present; documented as a missing control with its smallest faithful implementation proposed, not silently excluded"
+    },
+    "H_gold_oracle": {
+      "role": "diagnostic ceiling only, never an incumbent",
+      "implementation": "assume perfect cancellation and zero alignment, validation, grouping or storage cost; charge only distinct windows whose signed multiplicity is non-zero, plus one lookup per query",
+      "executable": true
+    }
+  },
+
+  "strongest_incumbent": "min over A, B, C of measured microsecond cost per transition; the denominator of every reported headroom",
+
+  "corpora": {
+    "authentic": {
+      "required": ["CPython history", "BIPs history", "AP/Clark verse collections", "R121/R125/R126 processed Versions corpus"],
+      "availability": "BLOCKED",
+      "evidence": "experiments/round-129 and round-130 contain only results JSON, not source histories; experiments/round-120/versioned_evidence.py (imported by R121/R125/R126) is not present in the tree; no corpus cache exists in the environment",
+      "consequence": "the realistic-workload criterion of G2 cannot be satisfied by this audit"
+    },
+    "synthetic": [
+      {"id": "S1_append_only", "edit_process": "append 8-16 fresh tokens per transition", "expectation": "favourable: deltas are additive"},
+      {"id": "S2_localised", "edit_process": "replace 1-3 spans of 2-6 tokens in place", "expectation": "the realistic case"},
+      {"id": "S3_shift", "edit_process": "insert 6 fresh tokens near position 40", "expectation": "position-shifting; stresses region structure"},
+      {"id": "S4_rewrite", "edit_process": "replace the middle 60 percent with fresh tokens", "expectation": "negative control N1: almost nothing cancels"}
+    ],
+    "labelling": "every synthetic row is labelled synthetic; no synthetic row is used to support a realistic-workload claim"
+  },
+
+  "workload_construction": {
+    "document_length_tokens": 2000,
+    "vocabulary_size": 80,
+    "query_lengths_tokens": [1, 2, 4, 8],
+    "phrases_per_length": 32,
+    "phrase_count": 128,
+    "phrase_selection": "fixed before observing any edit: most frequent initial unigrams, random initial windows, and absent token tuples that do not occur in the initial state",
+    "query_recurrence": "synthetic: the same cached query collection is re-issued at every generation",
+    "transitions_per_family": 60,
+    "repetitions_per_measurement": 3
+  },
+
+  "constants": {
+    "seed": 2026,
+    "note": "all randomness is seeded; the same seed reproduces every row"
+  },
+
+  "limits": {
+    "max_authentic_families": 2,
+    "max_transitions_per_family": 200,
+    "max_registered_phrases": 128,
+    "declared_transitions_per_family": 60
+  },
+
+  "acceptance_criteria": {
+    "correctness": "every arm must equal the independent brute-force oracle on every (transition, phrase) pair; zero mismatches required and zero mismatches is not proof of universal correctness",
+    "identity": "the signed identity holds exactly with the bijection condition and fails when fully-contained windows are dropped without bijection",
+    "provenance": "every row records corpus id, document id, old and new revision ids and source digests, and the code digest",
+    "honesty": "hypothetical work is labelled hypothetical; missing controls are named; no modelled unit is reported as a speedup"
+  },
+
+  "stop_conditions": [
+    "any oracle mismatch invalidates the affected correctness claim until resolved",
+    "if differentiation is not established, REJECT regardless of estimated savings",
+    "if the gold-informed ceiling is below 15 percent, terminate immediately",
+    "if authentic histories are unavailable, report BLOCKED for the realistic-workload gate"
+  ],
+
+  "gate": {
+    "G1_differentiation": "a concrete mechanism that is not merely existing CDG reference caching, ordinary edit-local matching, batch Aho-Corasick matching, incremental fragment-multiplicity maintenance, standard dependency-keyed memoization, or an elementary multiset identity",
+    "G2_opportunity": "at least 15 percent net modelled work reduction against the strongest correctness-equivalent incumbent on at least two meaningful development corpus families",
+    "G3_attribution": "the remaining opportunity comes from the shared compressed edit-impact computation, not from processing fewer documents, reusing unchanged results, an easier workload, batching repeated patterns, omitted alignment cost, or returning less information",
+    "G4_correctness": "identity, affected-domain construction and diagnostics satisfy the exact count contract, with unpreserved contracts named",
+    "G5_feasibility": "a plausible path to measured end-to-end improvement after native baseline performance, memory, metadata, dispatch, decompression, alignment and materialization",
+    "dispositions": ["REJECT", "BLOCKED", "AUDIT FURTHER", "REQUEST EXPERIMENTAL IMPLEMENTATION APPROVAL"]
+  },
+
+  "authorization": {
+    "paid_apis": false,
+    "paid_inference": false,
+    "rented_compute": false,
+    "dataset_acquisition": false,
+    "new_external_dependencies": false,
+    "candidate_algorithm_implementation": false,
+    "production_integration": false
+  }
+}
