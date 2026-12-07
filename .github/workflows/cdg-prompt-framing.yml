@@ -5,13 +5,11 @@ on:
       - "research/round-77-*"
     paths:
       - 'experiments/round-77/**'
-      - '.github/workflows/cdg-prompt-framing.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'experiments/round-77/**'
-      - '.github/workflows/cdg-prompt-framing.yml'
   workflow_dispatch:
 jobs:
   prompt-framing:

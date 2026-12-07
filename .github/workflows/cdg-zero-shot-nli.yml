@@ -5,13 +5,11 @@ on:
       - "research/round-72-*"
     paths:
       - 'experiments/round-72/**'
-      - '.github/workflows/cdg-zero-shot-nli.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'experiments/round-72/**'
-      - '.github/workflows/cdg-zero-shot-nli.yml'
   workflow_dispatch:
 jobs:
   zero-shot-nli:

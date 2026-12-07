@@ -5,13 +5,13 @@ on:
       - "research/round-75-*"
     paths:
       - 'experiments/round-75/**'
-      - '.github/workflows/cdg-source-swap.yml'
+      - '.github/scripts/cdg_nli_scope.py'
   pull_request:
     branches:
       - main
     paths:
       - 'experiments/round-75/**'
-      - '.github/workflows/cdg-source-swap.yml'
+      - '.github/scripts/cdg_nli_scope.py'
   workflow_dispatch:
 permissions:
   contents: read

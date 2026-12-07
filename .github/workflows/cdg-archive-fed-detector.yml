@@ -5,13 +5,11 @@ on:
       - "research/round-78-*"
     paths:
       - 'experiments/round-78/**'
-      - '.github/workflows/cdg-archive-fed-detector.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'experiments/round-78/**'
-      - '.github/workflows/cdg-archive-fed-detector.yml'
   workflow_dispatch:
 jobs:
   archive-fed-grounding:

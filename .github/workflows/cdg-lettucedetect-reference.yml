@@ -5,13 +5,11 @@ on:
       - "research/round-76-*"
     paths:
       - 'experiments/round-76/**'
-      - '.github/workflows/cdg-lettucedetect-reference.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'experiments/round-76/**'
-      - '.github/workflows/cdg-lettucedetect-reference.yml'
   workflow_dispatch:
 jobs:
   in-domain-trained-verifier:

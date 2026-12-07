@@ -6,14 +6,12 @@ on:
     paths:
       - 'experiments/round-66/**'
       - 'experiments/round-67/**'
-      - '.github/workflows/cdg-answer-model-probe.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'experiments/round-66/**'
       - 'experiments/round-67/**'
-      - '.github/workflows/cdg-answer-model-probe.yml'
   workflow_dispatch:
 jobs:
   model-probe:
