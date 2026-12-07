@@ -119,10 +119,10 @@ done.
 
 | ID | Work | Priority | Definition of done | Constraint |
 | --- | --- | --- | --- | --- |
-| **R1** | Declare experiment dependencies explicitly (`scipy` for the ILP path is undeclared) | **P0** | A clean environment installs the declared extra and passes `benchmark.py --validate` and the two affected unit tests with no manual install. | `pyproject.toml` currently declares `dependencies = []` with one optional extra (`zstandard==0.25.0`); the fix should add a separate optional group rather than making SciPy a default dependency. |
+| **R1** | Declare experiment dependencies explicitly (`scipy` for the ILP path is undeclared) | **P0** | A clean environment installs the declared extra and passes `benchmark.py --validate` and the two affected unit tests with no manual install. | **DONE.** `pyproject.toml` declares `experiments = ["zstandard==0.25.0", "scipy==1.18.1"]` as a separate optional group; `dependencies` stays empty, so SciPy is not a default dependency. `tests/test_experiment_dependencies.py` fails if either requirement is dropped, unpinned, or promoted to a default, and if the SciPy pin falls below the `scipy.optimize.milp` floor of 1.9. The SciPy pin is **prospective**: the archived run did not record the SciPy version that produced it. |
 | **R2** | Separate deterministic measurements from host-dependent run metadata | **P0** | Two runs on different hosts produce byte-identical measurement files; wall-clock, per-instance seconds and `cache_rebuilt` live in a clearly regenerable metadata file. | Applies to the Phase 0.1 harness (`experiments/joint-evidence/`), which the programme decision says must not be reopened without explicit authorization. Plan the pattern; apply only on authorization. |
 | **R3** | Regenerate the stale `matched_format_results.json` prose and its hash references | **P1** | Regenerated summary carries the corrected `pilot_audit.cache_authentication` wording and updated hash references; numerics and CSV unchanged. | Same Phase 0.1 constraint as R2. |
-| **R4** | State the estimator explicitly wherever a headline appears | **P0** | Headline headroom is labelled mean-of-instance-ratios, with pooled ratio-of-sums reported separately (12.07% synthetic arm B, 18.23% QASPER). | Documentation-only and compatible with the Phase 0.1 freeze: no artifact is rewritten, the estimator is named. **Done for the archive claims** in `research/validation/integrated-archive/`; the Phase 0.1 write-up still needs the label. |
+| **R4** | State the estimator explicitly wherever a headline appears | **P0** | Headline headroom is labelled mean-of-instance-ratios, with pooled ratio-of-sums reported separately (12.07% synthetic arm B, 18.23% QASPER). | Documentation-only and compatible with the Phase 0.1 freeze: no artifact is rewritten, the estimator is named. **Done for the archive claims** in `research/validation/integrated-archive/` and for the README's R156 section. **Blocked for the pooled half.** The pooled figures quoted above (12.07% / 18.23%) appear in no committed artifact, and a ratio-of-sums recomputation over `experiments/joint-evidence/matched_format_rows.csv` gives **0.0029%** (arm B, budget factor 2.0, synthetic) and **0.0202%** (QASPER) instead — see §4.1. Recording either figure needs the definition and the number written into the Phase 0.1 record, which is an evidence change. |
 | **R5** | Replace or clearly mark `MANIFEST.json` | P1 | The root manifest either lists current artifacts with hashes or is renamed to say it is a historical snapshot. | It is already described as historical in the README; the risk is that a reader treats it as current. |
 | **R6** | Add a dependency lock for CI | P1 | CI installs from a lock file; the lock is committed and updated deliberately. | Keep `zstandard==0.25.0` as the pin unless a change is tested. |
 | **R7** | Make the native-extension build hermetic | P1 | The SQLite amalgamation is pinned by version and checksum; the build fails with one actionable message when it is missing. | Do not weaken the fail-closed contract tests. |
@@ -133,6 +133,51 @@ done.
 Recommended order: **R1, R4, R2** (they unblock clean-environment reproduction), then R6/R7/R5,
 then R8, then R10, with R9 blocked on authorization.
 
+### 4.1 Status of the four items in issue #151
+
+Work below was done off `main` at `09a41f5` on `fix/151-declare-experiment-dependencies`.
+The rule applied: a change may touch source, metadata, tests or documentation; **no file under
+`experiments/**`, `research/**` or any results/artifact directory is modified**, and no recorded hash
+is regenerated. The standalone `tests/` suite is the one that runs without the native extension.
+
+| #151 item | Disposition | What was done, or what is needed |
+| --- | --- | --- |
+| 1. Declare and pin experiment dependencies (SciPy) | **IMPLEMENTED** | `[project.optional-dependencies] experiments = ["zstandard==0.25.0", "scipy==1.18.1"]` in `pyproject.toml`; `dependencies` stays empty. `tests/test_experiment_dependencies.py` guards the declaration: dropping either requirement, unpinning one, promoting SciPy to a default dependency, or pinning below the 1.9 `scipy.optimize.milp` floor all fail. The SciPy pin is prospective — the archived run recorded no SciPy version. |
+| 2. Separate deterministic measurements from host-dependent run metadata | **BLOCKED** | The wall-clock, per-instance seconds and `cache_rebuilt` fields live in `experiments/joint-evidence/benchmark.py` and its `results.json`. Splitting them changes the Phase 0.1 harness and rewrites a committed artifact, which the programme decision prohibits without explicit authorization. Needed to proceed: written authorization to reopen the Phase 0.1 write path, then the pattern in R2 applied to the harness *and* a re-recorded `results.json` whose measurement fields are proven byte-identical across two hosts. |
+| 3. Regenerate the stale `matched_format_results.json` prose | **BLOCKED** | The correction is a re-run of the matched-format pilot stage, which rewrites `matched_format_results.json` and its recorded hash references (`d2624267…`). That is an evidence-artifact edit with hash regeneration, and the numerics would need a re-run on the pinned stack to show they are unchanged. Needed: authorization plus the pinned corpus and a documented re-run; the summary prose cannot be corrected in place without invalidating the hash it is recorded under. |
+| 4. State the estimator explicitly wherever a headline appears | **PARTIALLY IMPLEMENTED** | The estimator is now named in the README R156 section and the matched-format bullet, and was already named in `research-index.md` §3; no artifact was rewritten. The **pooled-figure half is BLOCKED**: the pooled values quoted in the issue (12.07% synthetic arm B, 18.23% QASPER) exist in no committed artifact. A ratio-of-sums recomputation over the committed `matched_format_rows.csv` gives **0.0029%** (arm B, budget factor 2.0, synthetic, 2,000 rows) and **0.0202%** (QASPER pilot, arm B, budget factor 2.0, 120 rows), two orders of magnitude below the mean-of-instance-ratios and not matching the quoted values. Needed: the estimator definition the issue intends, written into the Phase 0.1 record with its computed value — an evidence change — before either number may be published. |
+
+Items 2, 3 and the pooled half of item 4 therefore keep issue #151 open. Nothing here claims they closed.
+
+**Local recomputation behind item 4** (read-only, from the committed CSV, not a recorded artifact
+figure). Filtering `experiments/joint-evidence/matched_format_rows.csv` to `arm == "B"`,
+`budget_factor == "2.0"` and `sweep == "main"` over `dataset == "synthetic"` gives
+mean-of-instance-ratios 10.0427% and `1 - sum(J_joint) / sum(J_conventional)` 0.0029%; the same
+filter on `dataset == "qasper"`, `sweep == "pilot"` gives 16.0159% and 0.0202%. The gap is the item
+itself: `H` is a per-instance ratio, so instances whose conventional objective is tiny can
+contribute a large percentage, while in the pooled ratio they contribute almost nothing.
+
+### 4.2 Verification of item 1 in a clean environment
+
+Linux x86_64, CPython 3.12.3, fresh `python3 -m venv`, no manual install of any harness
+requirement.
+
+| Command | Result |
+| --- | --- |
+| `pip install -e '.[experiments]'` | exit 0; `cdg-0.2.0`, `scipy-1.18.1`, `zstandard-0.25.0`, `numpy-2.5.5` |
+| `python -c "import cdg, scipy, zstandard; from scipy.optimize import milp"` | OK |
+| `CDG_ALLOW_MISSING_NATIVE=1 python -m unittest discover -s tests -p 'test_*.py'` | Ran **35** tests, **OK** (includes the 6 new dependency checks) |
+| `cd tests/integrated && CDG_ALLOW_MISSING_NATIVE=1 python -m unittest discover -s . -p 'test_*.py'` | Ran **177** tests, **OK (skipped=3)** |
+| `python -m unittest discover -s experiments/joint-evidence -p 'test_*.py'` | Ran **72** tests, **OK** |
+| `python experiments/joint-evidence/benchmark.py --validate --out-dir /tmp/cdg-smoke-out` | exit 0; validation block written to the temporary out-dir |
+| Baseline without the extra: `pip install -e '.[compressed]'`, then `python -m unittest test_oracle` | `Ran 20 tests — FAILED (errors=2)`; both ILP tests raise `SolverDependencyMissing` |
+
+No file under `experiments/**` or `research/**` changed: the SHA-256 of every JSON, CSV and SVG in
+`experiments/joint-evidence/` plus `research/rounds/round-156/report.md` was identical before and
+after the runs. `benchmark.py --validate` writes `results.json` in its out-dir by default, so it was
+pointed at a temporary directory. The native FTS5 extension is still not built here; the bypass flag
+is a local convenience, and the two fail-closed native contract tests are unaffected by this change.
+
 ---
 
 ## 5. Remaining engineering work, at a glance
@@ -140,7 +185,7 @@ then R8, then R10, with R9 blocked on authorization.
 | Area | State | Next action |
 | --- | --- | --- |
 | Correctness suites | Default native-required suite: **177 tests, 2 failures, 1 skipped** (fail-closed without the extension). `CDG_ALLOW_MISSING_NATIVE=1` bypass: **177 tests, 0 failures, 3 skipped**. Full suite with the extension built: **not re-executed during consolidation** | Do not read the bypass as native readiness; R7 is the path to a certified native run |
-| Reproducibility | Partial: pinned corpora, arithmetic reconstruction, incomplete manifests and dependency declarations | R1–R8 |
+| Reproducibility | Partial: pinned corpora, arithmetic reconstruction, incomplete manifests; experiment dependencies are now declared (R1) | R2, R4's pooled half and R3 (blocked, §4.1), R5–R8 |
 | Archives | No generated archive committed | R9, blocked on authorization |
 | Workflows | 135 files, 12 schedules, **10** recommended for pause of 12 | §3 |
 | Issues / PRs | 4 open issues (3 closure recommendations, #151 open); 18 open PRs (**9** closure recommendations, **9** owner decisions) | §1, §2 |

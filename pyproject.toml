@@ -11,6 +11,13 @@ dependencies = []
 
 [project.optional-dependencies]
 compressed = ["zstandard==0.25.0"]
+# Phase 0.1 joint-evidence harness (experiments/joint-evidence/):
+#   zstandard -- real Zstd frame bytes for the modelled storage term
+#   scipy     -- scipy.optimize.milp for the ILP validation path (needs >= 1.9)
+# The scipy pin is prospective. The archived Phase 0.1 run did not record which
+# scipy version produced it, so this declares the environment for future runs; it
+# is not evidence about the archived environment.
+experiments = ["zstandard==0.25.0", "scipy==1.18.1"]
 
 [project.scripts]
 cdg = "cdg.cli:main"
