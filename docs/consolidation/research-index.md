@@ -70,7 +70,7 @@ Each row states the exact comparison, so the number cannot travel without it.
 | --- | --- |
 | Finding | Across the A→D 2×2 factorial, the complete archive fell **28.6285%**. **99.35% of that change is attributable to the index factor and 0.65% to the source-policy factor**, with zero interaction. This is a **combined source-plus-index effect dominated by deduplication**, not an index-only intervention — both the index policy and the source policy differ between A and D. |
 | Data | AP 74,364 revisions, 44.4866% of revisions repeat an earlier source. |
-| Comparator | Same code, frames, receipts and ledger; only index rows differ (2×2 factorial with source policy). |
+| Comparator | Same archive implementation, corpus, retrieval contract and receipt format, with **both source and index policies varied in a 2×2 factorial**. |
 | Result | **220,334,630 → 157,256,231 B = −28.6285%** (combined A→D effect); index factor **99.35%**, source-policy factor **0.65%**, interaction **0 B**. |
 | Artifact | `experiments/round-151/results-74364.json` |
 | Bound | This is deduplication of repeated content, not compression. On the low-redundancy CLARK corpus the same factor is **+1.4970% (larger)**. |
@@ -90,12 +90,12 @@ Each row states the exact comparison, so the number cannot travel without it.
 | --- | --- | --- |
 | Byte-exact source reconstruction | R151/R129/R130 full readbacks, 0 mismatches reported | Original runs, exact bytes within a generation |
 | Historical snapshot selection and rank parity | R129/R130/R153/R156 cross-checks; `max_score_error = 0` | Same scorer and tokenizer required |
-| Byte-span receipts (R32 form) | Binds `(generation, source digest, original byte range)`; replays at pinned/fresh/reopened states | Exact span reconstruction and generation consistency; a consistency commitment, not a signature |
-| Whole-revision rank receipts (R119/R151 form) | Binds `(revision id, source digest, score, query, cutoff, ledger prefix, origin commitments)`; same generation-mismatch refusal rule | Evidence binding at whole-revision granularity. Returns **no** original source byte range |
+| Byte-span receipts (R32 form) | Binds `(generation, source digest, original byte range)`; **validation requires the reader's manifest generation to equal the receipt's generation**, plus source-digest and range checks; replays at pinned/fresh/reopened states | Exact span reconstruction and generation consistency; a consistency commitment, not a signature |
+| Whole-revision rank receipts (R119/R151 form) | Binds `(revision id, source digest, score, query, cutoff, ledger prefix, origin commitments)`; **an older cutoff may be replayed against a newer archive** when the retained state and the commitments and reconstruction checks validate | Evidence binding at whole-revision granularity. Returns **no** original source byte range, and does **not** use the byte-span generation-equality rule |
 | Recovery after injected subprocess termination | Five writer stages per policy (`source`, `index`, `ledger`, `meta`, `commit`): **10** stage cases in R129 (2 policies), **45** in R130 (9 policies); the child exits via `os._exit(77)` | Injected fault, not power loss or an external kill guarantee |
 
-The two receipt forms are **separate implementations**, not one integrated format; see
-[engineering-capabilities.md](engineering-capabilities.md) and the
+The two receipt forms are **separate implementations with different replay contracts**, not one
+integrated format; see [engineering-capabilities.md](engineering-capabilities.md) and the
 [stage-count erratum](claims-audit.md).
 
 ---
@@ -111,7 +111,7 @@ These are retained deliberately: they are the reason the positives are scoped as
 | Compact temporal layouts (R122) | Local adaptive TF-only 2,420,736 B (−48.02%) and shared16k 1,286,144 B (−72.38%) vs native 4,657,152 B, but common-term latency worse | Storage-only Pareto, not a replacement |
 | Native counts vs inversion (R118) | Native cutoff 57–82 µs vs inversion 135–142 µs | Prefer the native API; the ledger inversion is a reference control |
 | Fragment compaction (R154/R155) | cdc64 **+21.63%** on AP 74,364, **+28.17%** on AP 10,009, **+65.34%** on CLARK; the single positive (halo64 −4.89%) costs **2.20× median** and **4.44× p95** latency and reverses on the other two cohorts | Granularity did not generalise |
-| Co-access-aware layout (R156 / Phase 0.1) | **Matched-format arm B:** modeled headroom **10.0427%** (mean of per-instance ratios), of which co-access contributes **0.003203 pp**, nonzero on **2/1,000** instances. **Native-format arm C at budget 1.25:** **3.0114%** headroom and **exactly zero** incremental co-access. The unmatched-format diagnostic arm reports 12.44% and 0.0042 pp. Falsification gate not passed | The named mechanism is worth nothing measurable; layout grouping is prior art. Headroom is a **modeled reduction in the declared weighted objective**, not measured latency or storage |
+| Co-access-aware layout (R156 / Phase 0.1) | **Matched-format arm B, budget factor 2:** modeled headroom **10.042701%** (mean of per-instance ratios), of which co-access contributes **0.003203 pp**, nonzero on **2/1,000** instances. **Native-format arm C, budget factor 1.25** — the stronger *native-format* control, not a weaker one — reports **3.0114%** headroom and **exactly zero** incremental co-access. Arm B is therefore not presented as universally the strongest control. The unmatched-format diagnostic arm reports 12.44% and 0.0042 pp. Falsification gate not passed | The named mechanism is worth nothing measurable; layout grouping is prior art. Headroom is a **modeled reduction in the declared weighted objective**, not measured latency or storage |
 | Environment-relative dedup (R152) | CLARK **+1.50%** | Redundancy, not design, decides the sign |
 | Query latency (R153) | Quotient vs optimized revision path **+2.30% median**, −7.69% p95, −3.79% batch | Mixed trade-off, not a speedup |
 | Low read traffic ≠ low latency (R29) | Fewer compressed bytes read, worse warm latency | Read-amplification proxies are not performance |

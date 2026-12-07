@@ -60,7 +60,7 @@ reproducibility continue. Data acquisition remains unauthorized.
 
 | Direction | Decision |
 | --- | --- |
-| Phase 0.1 (joint-evidence oracle) | Closed — strongest matched-format arm shows co-access worth 0.003203 pp on 2/1,000 instances, gate not passed |
+| Phase 0.1 (joint-evidence oracle) | Closed — matched-format arm B (budget factor 2) puts co-access at 0.003203 pp on 2/1,000 instances; native-format arm C at 0. Gate not passed |
 | Phase 0.2A (signed edit-impact) | Rejected and archived |
 | Integrated archive research | Claim narrowed |
 | Authentic confirmation campaign | Cancelled before execution |
