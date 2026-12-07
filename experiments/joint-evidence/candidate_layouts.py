@@ -26,12 +26,24 @@ Boundaries
 ----------
 Frames are real compressed bytes; read cost is compressed payload bytes, which
 is exactly what the store reports for a frame read.  Nothing here measures
-wall-clock latency, decoded-byte amplification or device I/O, and nothing here
-claims that linked (shared/grouped) frames can be indexed by the current
-``FrameSourceStore`` record format: that format stores a chunk's own raw length,
-so a frame holding pieces of several documents needs a span-offset field it
-does not yet have.  ``Layout.store_expressible`` records which modes round-trip
-through the shipped format.
+wall-clock latency, decoded-byte amplification or device I/O.
+
+Two different storage limits are involved, and they are not the same limit.
+The shipped ``FrameSourceStore`` **can** deduplicate identical whole frames
+across documents (content addressing already does that).  It **cannot** express
+an arbitrary subrange of a grouped frame: its index record stores each chunk's
+own raw length and the loader requires that length to equal the frame's length,
+so a document that occupies bytes 100-300 of a frame shared with another
+document has nowhere to record the frame-relative start.  ``Layout.store_expressible``
+records which modes round-trip through the shipped format.
+
+Hypothetical (grouped/shared) layouts therefore carry their own experimental
+serialisation, ``serialize_linked_layout``: a pack plus per-source segment
+records that include the frame-relative offset.  Its **actual serialised bytes**
+are what those layouts are charged (``storage_bytes``); expressible layouts keep
+the real store formula.  Both values are retained on every layout
+(``storage_store_bytes``, ``storage_serialized_bytes``) so the two accounting
+bases can never be confused.
 """
 
 from __future__ import annotations
@@ -39,7 +51,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import zstandard as _zstd
@@ -49,7 +61,7 @@ if str(ROOT) not in sys.path:  # pragma: no cover - import-time path setup
     sys.path.insert(0, str(ROOT))
 
 from cdg.compressed_store import content_defined_chunks  # noqa: E402
-from cdg.postings import uvarint_bytes  # noqa: E402
+from cdg.postings import read_uvarint, uvarint_bytes  # noqa: E402
 
 ZSTD_LEVEL = 3
 PACK_MAGIC = b"CDGSF1\n"
@@ -172,6 +184,8 @@ class Layout:
     segments: tuple[tuple[Segment, ...], ...]  # aligned with instance.documents
     candidate_frames: dict[str, tuple[int, ...]]
     storage_bytes: int
+    storage_store_bytes: int
+    storage_serialized_bytes: int
     update_bytes: float
     store_expressible: bool
 
@@ -247,6 +261,7 @@ def _assemble(
     compressor,
     compress_cache: dict[str, bytes],
     store_expressible: bool,
+    dedupe_content: bool = False,
 ) -> Layout:
     """Build frames and per-document segments from grouped document pieces.
 
@@ -291,7 +306,29 @@ def _assemble(
     for key in ordered_keys:
         members = groups[key]
         parts = [instance.documents[d].text[s:e] for d, s, e, _ in members]
-        raw = b"".join(parts)
+        # Grouping and content deduplication are different decisions.  A group
+        # keyed by content digest holds identical bytes, so concatenating its
+        # members would store N copies of one paragraph and charge the layout
+        # for them.  With ``dedupe_content`` the frame holds each distinct
+        # payload once and every member records the same frame-relative start.
+        if dedupe_content:
+            starts_of: dict[bytes, int] = {}
+            unique: list[bytes] = []
+            cursor = 0
+            for part in parts:
+                if part not in starts_of:
+                    starts_of[part] = cursor
+                    unique.append(part)
+                    cursor += len(part)
+            raw = b"".join(unique)
+            starts = [starts_of[part] for part in parts]
+        else:
+            starts = []
+            cursor = 0
+            for part in parts:
+                starts.append(cursor)
+                cursor += len(part)
+            raw = b"".join(parts)
         digest = sha256_hex(raw)
         frame_id = by_digest.get(digest)
         if frame_id is None:
@@ -300,10 +337,8 @@ def _assemble(
             frames.append(Frame(frame_id, digest, raw, compress(raw), ()))
             document_ids_of.append(set())
         document_ids_of[frame_id].update(item[3] for item in members)
-        offset = 0
-        for doc_index, start, end, _ in members:
-            segments[doc_index].append(Segment(frame_id, offset, start, end))
-            offset += end - start
+        for (doc_index, start, end, _), frame_start in zip(members, starts):
+            segments[doc_index].append(Segment(frame_id, frame_start, start, end))
 
     frames = tuple(
         Frame(f.frame_id, f.digest, f.raw, f.compressed, tuple(sorted(document_ids_of[f.frame_id])))
@@ -353,14 +388,14 @@ def _assemble(
                 ],
             }
         )
-    storage = modelled_storage(frames, records)
+    storage_store = modelled_storage(frames, records)
     update_bytes = 0.0
     for index in range(len(instance.documents)):
         frame_ids = {segment.frame_id for segment in ordered_segments[index]}
         update_bytes += sum(frames[f].read_cost for f in sorted(frame_ids))
     update_bytes /= max(1, len(instance.documents))
 
-    return Layout(
+    layout = Layout(
         name=name,
         family=family,
         mode=mode,
@@ -368,15 +403,42 @@ def _assemble(
         frames=frames,
         segments=tuple(ordered_segments),
         candidate_frames=candidate_frames,
-        storage_bytes=storage,
+        storage_bytes=storage_store,
+        storage_store_bytes=storage_store,
+        storage_serialized_bytes=0,
         update_bytes=update_bytes,
         store_expressible=store_expressible,
+    )
+    serialized = serialize_linked_layout(layout, instance)
+    return replace(
+        layout,
+        storage_serialized_bytes=len(serialized),
+        # Charge the format the mode would actually be persisted in: the real
+        # store for expressible modes, the experimental linked pack otherwise.
+        storage_bytes=storage_store if store_expressible else len(serialized),
     )
 
 
 # --------------------------------------------------------------------------- #
 # Layout families
 # --------------------------------------------------------------------------- #
+
+
+def pair_key(left: str, right: str) -> tuple[str, str]:
+    """Canonical key for an unordered candidate pair.
+
+    Co-access is symmetric, so ``("p1", "p2")`` and ``("p2", "p1")`` are the
+    same fact.  Every store and every lookup must go through this helper:
+    storing canonical keys and then looking up raw argument order silently
+    loses every edge whose arguments arrive reversed, which is exactly the
+    structure the co-access layout family is supposed to exploit.
+    """
+    return (left, right) if left <= right else (right, left)
+
+
+def pair_count(counts: dict[tuple[str, str], int], left: str, right: str) -> int:
+    """Symmetric co-access count between two candidates."""
+    return counts.get(pair_key(left, right), 0)
 
 
 def coaccess_counts(instance: Instance) -> dict[tuple[str, str], int]:
@@ -390,7 +452,7 @@ def coaccess_counts(instance: Instance) -> dict[tuple[str, str], int]:
         )
         for left in range(len(access)):
             for right in range(left, len(access)):
-                key = (access[left], access[right])
+                key = pair_key(access[left], access[right])
                 counts[key] = counts.get(key, 0) + 1
     return counts
 
@@ -409,7 +471,7 @@ def _coaccess_clusters(
     while remaining:
         seed = max(
             remaining,
-            key=lambda cid: (sum(counts.get((cid, other), 0) for other in remaining), cid),
+            key=lambda cid: (sum(pair_count(counts, cid, other) for other in remaining), cid),
         )
         cluster = [seed]
         remaining.discard(seed)
@@ -417,7 +479,7 @@ def _coaccess_clusters(
             best = None
             best_weight = 0
             for candidate in sorted(remaining):
-                value = sum(counts.get((candidate, member), 0) for member in cluster)
+                value = sum(pair_count(counts, candidate, member) for member in cluster)
                 if value > best_weight:
                     best, best_weight = candidate, value
             if best is None:
@@ -565,6 +627,7 @@ def enumerate_layouts(instance: Instance) -> dict[str, Layout]:
             compressor=compressor,
             compress_cache=cache,
             store_expressible=False,
+            dedupe_content=True,
         )
     )
 
@@ -594,6 +657,149 @@ def enumerate_layouts(instance: Instance) -> dict[str, Layout]:
     )
 
     return layouts
+
+
+# --------------------------------------------------------------------------- #
+# Experimental serialisation for hypothetical (grouped / shared) layouts
+# --------------------------------------------------------------------------- #
+
+LINKED_MAGIC = b"CDGLK1\n"
+
+
+class LinkedLayoutFormatError(ValueError):
+    """Serialised layout is malformed, truncated or fails its checksum."""
+
+
+def _put_blob(out: bytearray, value: bytes) -> None:
+    out += uvarint_bytes(len(value))
+    out += value
+
+
+def serialize_linked_layout(layout: Layout, instance: Instance) -> bytes:
+    """Experimental linked pack: frames plus the per-source segment mapping.
+
+    The shipped store cannot express a subrange of a grouped frame, because its
+    index record has no frame-relative start field.  This format exists only so
+    hypothetical layouts can be charged for the metadata they genuinely need:
+    frame id, frame-relative start, segment length and source length are all
+    serialised, and the returned bytes are what the layout is charged.
+    """
+    if len(layout.segments) != len(instance.documents):
+        raise ValueError("layout does not cover every document")
+    out = bytearray(LINKED_MAGIC)
+    out += uvarint_bytes(len(layout.frames))
+    for frame in layout.frames:
+        out += uvarint_bytes(len(frame.raw))
+        out += uvarint_bytes(len(frame.compressed))
+        out += bytes.fromhex(frame.digest)
+        out += hashlib.sha256(frame.compressed).digest()
+        out += frame.compressed
+    out += uvarint_bytes(len(instance.documents))
+    for index, document in enumerate(instance.documents):
+        _put_blob(out, document.document_id.encode("utf-8"))
+        out += uvarint_bytes(len(document.text))
+        segments = layout.segments[index]
+        out += uvarint_bytes(len(segments))
+        for segment in segments:
+            out += uvarint_bytes(segment.frame_id)
+            out += uvarint_bytes(segment.frame_start)
+            out += uvarint_bytes(segment.length)
+    out += hashlib.sha256(bytes(out)).digest()
+    return bytes(out)
+
+
+def deserialize_linked_layout(blob: bytes) -> dict:
+    """Parse a linked pack, verifying its checksum and frame digests."""
+    if not blob.startswith(LINKED_MAGIC) or len(blob) <= len(LINKED_MAGIC) + 32:
+        raise LinkedLayoutFormatError("bad header")
+    body, trailer = blob[: -32], blob[-32:]
+    if hashlib.sha256(body).digest() != trailer:
+        raise LinkedLayoutFormatError("checksum mismatch")
+    offset = len(LINKED_MAGIC)
+    frame_count, offset = read_uvarint(body, offset)
+    frames: list[dict] = []
+    for _ in range(frame_count):
+        raw_len, offset = read_uvarint(body, offset)
+        compressed_len, offset = read_uvarint(body, offset)
+        raw_digest = body[offset : offset + 32]
+        offset += 32
+        compressed_digest = body[offset : offset + 32]
+        offset += 32
+        if offset + compressed_len > len(body):
+            raise LinkedLayoutFormatError("truncated frame payload")
+        payload = body[offset : offset + compressed_len]
+        offset += compressed_len
+        if hashlib.sha256(payload).digest() != compressed_digest:
+            raise LinkedLayoutFormatError("compressed frame digest mismatch")
+        frames.append({"raw_len": raw_len, "compressed": payload, "raw_digest": raw_digest})
+    source_count, offset = read_uvarint(body, offset)
+    sources: dict[str, dict] = {}
+    for _ in range(source_count):
+        name_len, offset = read_uvarint(body, offset)
+        if offset + name_len > len(body):
+            raise LinkedLayoutFormatError("truncated source name")
+        name = body[offset : offset + name_len].decode("utf-8")
+        offset += name_len
+        text_len, offset = read_uvarint(body, offset)
+        segment_count, offset = read_uvarint(body, offset)
+        segments: list[tuple[int, int, int]] = []
+        for _ in range(segment_count):
+            frame_id, offset = read_uvarint(body, offset)
+            frame_start, offset = read_uvarint(body, offset)
+            length, offset = read_uvarint(body, offset)
+            segments.append((frame_id, frame_start, length))
+        sources[name] = {"length": text_len, "segments": segments}
+    if offset != len(body):
+        raise LinkedLayoutFormatError("trailing bytes")
+    return {"frames": frames, "sources": sources}
+
+
+def reconstruct_from_serialized(blob: bytes) -> dict[str, bytes]:
+    """Rebuild every source from serialised bytes alone (no in-memory layout)."""
+    parsed = deserialize_linked_layout(blob)
+    decompressor = _zstd.ZstdDecompressor()
+    raw_frames: list[bytes] = []
+    for frame in parsed["frames"]:
+        raw = decompressor.decompress(frame["compressed"])
+        if len(raw) != frame["raw_len"] or hashlib.sha256(raw).digest() != frame["raw_digest"]:
+            raise LinkedLayoutFormatError("frame does not match its recorded digest")
+        raw_frames.append(raw)
+    out: dict[str, bytes] = {}
+    for name, source in parsed["sources"].items():
+        buffer = bytearray()
+        for frame_id, frame_start, length in source["segments"]:
+            if frame_id >= len(raw_frames):
+                raise LinkedLayoutFormatError("frame id out of range")
+            raw = raw_frames[frame_id]
+            if frame_start + length > len(raw):
+                raise LinkedLayoutFormatError("segment out of range")
+            buffer += raw[frame_start : frame_start + length]
+        if len(buffer) != source["length"]:
+            raise LinkedLayoutFormatError("source length mismatch")
+        out[name] = bytes(buffer)
+    return out
+
+
+def verify_serialized_roundtrip(layout: Layout, instance: Instance) -> dict:
+    """Serialize, drop the layout, reload and reconstruct from bytes only."""
+    blob = serialize_linked_layout(layout, instance)
+    if len(blob) != layout.storage_serialized_bytes:
+        raise AssertionError(
+            f"{layout.name}: charged {layout.storage_serialized_bytes} serialized bytes, got {len(blob)}"
+        )
+    texts = reconstruct_from_serialized(blob)
+    if set(texts) != {document.document_id for document in instance.documents}:
+        raise AssertionError(f"{layout.name}: serialized layout lost a source")
+    for document in instance.documents:
+        if texts[document.document_id] != document.text:
+            raise AssertionError(f"{layout.name}: serialized reconstruction mismatch")
+    return {
+        "layout": layout.name,
+        "serialized_bytes": len(blob),
+        "charged_serialized_bytes": layout.storage_serialized_bytes,
+        "frames": len(layout.frames),
+        "documents": len(instance.documents),
+    }
 
 
 # --------------------------------------------------------------------------- #

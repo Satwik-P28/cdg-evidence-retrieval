@@ -1,8 +1,10 @@
 # R156 / Phase 0.1: Joint evidence-selection and physical-layout oracle
 
-**Status: GATE NOT PASSED (split verdict).** Real annotated evidence is not uniformly favourable: QASPER dev shows **14.21%** mean headroom (median 14.95%) while HotpotQA distractor dev shows **exactly 0.00%** on all 60 questions and all budget factors. Synthetic families average **4.25%** mean headroom with a **0.0** median, and the largest synthetic gain appears in the neutral `uniform` control family, not in a family built to reward coupling. The measured headroom is a **compressed-frame granularity / read-amplification** trade-off, not evidence co-access structure: the oracle-grade co-access layout family was selected in **2 of 1,000** synthetic instances and never on the pilots.
+**Status: GATE NOT PASSED (split verdict).** After external review and repair of four implementation defects, the corrected experiment is *more* favourable to layout optimization than the pre-correction run — synthetic mean headroom **12.44%** (median **10.80%**), QASPER dev **16.01%**, HotpotQA distractor dev **0.0062%** — and it still shows that the proposed mechanism contributes essentially nothing: the incremental benefit attributable to **evidence co-access structure** is **0.0042 percentage points** on average (max 2.10 pp, non-zero on 4 of 1,000 instances), **0.0114 pp** on QASPER (1 of 60 articles) and **exactly 0** on HotpotQA. Co-access layouts were selected 5/1,000 times.
 
-This round implements the external planner's Phase 0.1 (`experiments/joint-evidence/`, protocol SHA-256 `8ab08ef0317587f985ac2591abf954ad01fc5e7668adb56b7abbcce9b4ae9d2b`). Nothing in the plan's methodology was substituted.
+Two versions of the evidence exist and both are preserved. The reviewed pre-correction artifacts are in [`experiments/joint-evidence/pre-correction/`](../../../experiments/joint-evidence/pre-correction/MANIFEST.md) with their SHA-256 hashes; every number in this report is from the corrected run, and §"What the review changed" maps each correction to its effect.
+
+The frozen protocol (`protocol.json`, SHA-256 `8ab08ef0317587f985ac2591abf954ad01fc5e7668adb56b7abbcce9b4ae9d2b`) was never edited. Its contradictions and the retrospective chronology are recorded in [`protocol-effective.json`](../../../experiments/joint-evidence/protocol-effective.json) and [`protocol-deviations.md`](../../../experiments/joint-evidence/protocol-deviations.md).
 
 ## Research question
 
@@ -12,132 +14,139 @@ Independent compression and evidence-selection decisions may leave measurable ef
 J(G, pi) = lambda_s * S(G) + sum_q C(G, pi, q) + lambda_u * U(G)
 ```
 
-relative to the best acquisition-blind layout decision? The metric is `H = (J_independent - J_joint) / J_independent`. It bounds what a deployable joint algorithm could reach; it is not a deployable gain.
+relative to the best acquisition-blind layout decision? The metric is `H = (J_independent - J_joint) / J_independent`.
 
-**H is an improvement under an explicitly chosen exchange rate, not a latency or end-to-end reduction.** It is the percent reduction of a weighted sum in which one stored byte is traded for `read_weight` read bytes and `lambda_u` update bytes. A value of 4.25% means "4.25% less of that weighted sum under these declared weights"; it does not mean 4.25% faster, 4.25% less I/O, or 4.25% cheaper to run. Nothing in this round measured wall-clock time, CPU, decoded bytes or device I/O, and R29/R53 already showed that compressed read bytes are not latency. Every percentage in this report carries the weight set with it.
+**H is an improvement under an explicitly chosen exchange rate, not a latency or end-to-end reduction.** It is the percent reduction of a weighted sum in which one stored byte trades against `read_weight` read bytes and `lambda_u` update bytes. A value of 12.44% means "12.44% less of that weighted sum under these declared weights"; it does not mean 12.44% faster or 12.44% less I/O. Nothing here measured wall-clock time, CPU, decoded bytes or device I/O, and R29/R53 already showed compressed read bytes are not latency.
+
+Two design facts bound every number below, and the review forced both into the open:
+
+- **The acquisition-blind arm may only choose among conventional layouts.** The co-access family is enumerated from annotated co-access counts, so letting the blind rule or the reference storage minimum see it would smuggle gold structure into the baseline.
+- **Factor 2.0 is a cap, not "unconstrained".** Measured: at 2.0, only 7 of 15 seeded instances admit all 15 enumerated layouts (10 layouts excluded in total). The protocol's phrase "unconstrained" is dropped; 2.0 is the *2.0x capped budget*.
+
+## Four quantities that must not be conflated
+
+| Quantity | What it is | Corrected value |
+| --- | --- | --- |
+| **1. Gold-informed oracle headroom** | Best reduction of `J` when the layout may read annotated co-access structure and each query gets the exact optimum. An upper bound, not a deployable gain. | Synthetic **12.44%** (median 10.80%), QASPER **16.01%**, HotpotQA **0.0062%** |
+| **2. Deployable acquisition performance** | What policies that run from observations achieve under the declared 15% label noise (simulated prediction policies, not real evidence predictors). | Complete-witness recovery **0.18%** (`r33_greedy`) and **0.23%** (`r34_repair`) synthetic, **3.14%** both on QASPER, **11.67%** / **10.00%** on HotpotQA, versus **100%** for the gold-informed arms |
+| **3. Conventional frame-granularity benefit** | What a fixed, evidence-blind layout policy obtains: group adjacent paragraphs, or pick 4/16 KiB CDC frames, with no workload information. | Conventional-only mean **12.4333%** vs full **12.4375%** — i.e. **all but 0.0042 pp** of the headroom |
+| **4. Incremental benefit attributable to co-access** | The part of the headroom that exists *because* the layout follows co-access structure — the plan's mechanism, isolated. | Mean **0.0042 pp**, median **0**, max **2.10 pp**, non-zero on **4 / 1,000** instances; **0.0114 pp** QASPER (1/60); **0** HotpotQA |
+
+Quantity 4 is the hypothesis, and it is ~0. Quantity 3 is where the corrected headroom grew: the pre-correction run under-charged grouped layouts and the comparison was miscalibrated in the mechanism's *favour* in one place (asymmetric co-access lookup) and *against* it in another (concatenated duplicate content, store-formula metadata). After repair the conventional benefit is much larger and the co-access increment is still negligible.
 
 ## What was built
 
-`experiments/joint-evidence/` contains the five files the plan names.
-
 | File | Contents |
 | --- | --- |
-| `protocol.json` | Frozen objective, weights, gold-information separation, 15 layout candidates in 6 families, workload and budget declarations, exhaustive/ILP contract, baselines, falsification gate. |
-| `candidate_layouts.py` | Evidence-set model and physical layout enumeration: independent Zstandard frames, fixed 4/16/64 KiB frames, content-defined frames (1/4/16 KiB average, via `cdg.compressed_store.content_defined_chunks`), adjacent paragraph groups of 2/4/8, evidence co-access groups of 2/4/8, and shared content-addressed dependencies (`shared_para`, `shared_cdc_1024`). |
-| `oracle.py` | Objective, exhaustive search on R33 `selection_lab.cost/covered/exact`, binary ILP on `scipy.optimize.milp` (HiGHS), acquisition-blind layout rules, the three named baselines plus R34 `acquire_with_observation`, and gold/deployable separation. |
-| `benchmark.py` | 1,000 seeded synthetic instances in five families, the factor sweep, the QASPER and HotpotQA development pilots, CSV, three-panel SVG, weight sensitivity. |
-| `test_oracle.py` | 20 tests: exact reconstruction of every layout, real `FrameSourceStore` byte and read accounting, exhaustive-versus-ILP agreement, `J_joint <= J_independent`, and enforcement of the gold/deployable split. |
+| `protocol.json` | Frozen objective, weights, gold separation, 15 layouts in 6 families, workloads, budget grid, solver contract, baselines, gate. **Unchanged.** |
+| `protocol-effective.json` | Effective parameters, the protocol's internal contradiction (2.0 vs 1.25), budget-admission measurement, retrospective chronology. |
+| `candidate_layouts.py` | Evidence/layout model, symmetric co-access pairing, content deduplication, the experimental linked-pack serialisation for hypothetical layouts. |
+| `oracle.py` | Objective, exhaustive search on R33 `selection_lab.cost/covered/exact`, binary ILP on `scipy.optimize.milp` (HiGHS, `mip_rel_gap=0.0`), blind rules restricted to conventional layouts, gold/deployable separation. |
+| `benchmark.py` | 1,000 seeded synthetic instances across five families, factor sweep, QASPER + HotpotQA development pilots with provenance-checked caches, CSV, three-panel SVG, weight sensitivity, budget-admission measurement. |
+| `audit_results.py` | Fail-closed independent reconstruction from raw artifacts; non-zero exit on any inconsistency. |
+| `attribution.py` | Diagnostic ablation of each correction on a seeded subsample (not part of the reported numbers). |
+| `test_oracle.py` (20) · `test_corrections.py` (16) · `test_audit.py` (13) | 49 tests total. |
 
-Storage `S` is not a model estimate: it uses the exact pack and index record byte formulas of `FrameSourceStore`, validated against a materialised store (`0` mismatches over 45 store builds). Read cost `c_f` is a frame's compressed payload length, which is exactly what the store reports per frame, so a shared frame is charged once per query by construction.
+Storage for whole/fixed/CDC layouts is the exact `FrameSourceStore` pack and index formula (validated against a materialised store). Storage for grouped/shared layouts is the **actual serialised size** of an experimental linked pack whose per-source records carry frame id, frame-relative start and length — the metadata the shipped store cannot express. Both bases are retained per layout (`storage_store_bytes`, `storage_serialized_bytes`) so they cannot be conflated.
 
 ## Correctness checks
 
 | Check | Result |
 | --- | --- |
-| Exhaustive search versus ILP on every small problem (20 instances x 15 layouts x queries) | **6,000** problems, **0** disagreements, maximum absolute cost difference **0.0** |
-| ILP beyond the exhaustive range (unrestricted candidate pools) | **1,200** problems with up to **40** candidates, all covered exactly |
+| Exhaustive search versus ILP, every small problem | **6,000** problems, **0** disagreements, max absolute cost difference **0.0** |
+| ILP beyond the exhaustive range | **1,200** problems, pools up to **40** candidates, all covered exactly |
 | Layout reconstruction of every candidate span | **225** layouts exact |
-| Modelled storage and per-span reads against a materialised `FrameSourceStore` (whole/fixed/CDC) | **45** store builds, **0** byte or read-accounting mismatches |
-| `J_joint <= J_independent`, and `headroom >= 0` | asserted per row; every row satisfies it |
-| Deployable policies invariant to gold labels, no gold channel in the observation type | 20/20 tests pass |
-
-## Four quantities that must not be conflated
-
-The round produces four different things, and the negative result depends on keeping them apart. Only the fourth is the plan's hypothesis.
-
-| Quantity | What it is | Value here |
-| --- | --- | --- |
-| **1. Gold-informed oracle headroom** | Best achievable reduction of `J` when the layout decision may read the workload's annotated evidence co-access structure and each query gets the exact optimum. An upper bound on any joint algorithm, not a gain anyone can deploy. | Synthetic mean **4.25%** (median 0.00%), QASPER **14.21%**, HotpotQA **0.00%** |
-| **2. Deployable acquisition performance** | What the policies that can actually run from observations achieve under the declared 15% label noise. Reported separately, never used as the H denominator. | Complete-witness recovery **0.2%** (synthetic), **3.1%** (QASPER), **10-12%** (HotpotQA) versus **100%** for the gold-informed arm |
-| **3. Conventional frame-granularity benefit** | What a *fixed*, evidence-blind frame-size policy obtains on the same objective: choose 4 KiB or 16 KiB CDC frames once, no workload information at all. | Equals the joint figure to four decimals in every family (`mean_headroom_conventional_layouts` = `mean_headroom`); i.e. effectively **all** of the measured headroom |
-| **4. Incremental benefit attributable to co-access** | The part of the headroom that exists *because* the layout follows evidence co-access structure — the plan's mechanism, isolated. | Co-access layouts selected **2 / 1,000** synthetic instances and **0 / 60** on both pilots; joint minus conventional = **0.00 pp**. Statistically indistinguishable from zero |
-
-The fourth quantity is the one the hypothesis is about, and it is the one that is zero. The 14.21% QASPER figure is quantity 1 reduced by quantity 3 — a storage/read exchange rate obtainable from quantity 3 alone. Note also that quantity 2's negative "headroom" against R33/R34 (-20.9% and -25.9% on `clustered`) is **under-acquisition**, not cost superiority: those arms recover a complete witness on under 4% of queries.
+| Modelled storage and per-span reads versus a materialised `FrameSourceStore` | **45** store builds, **0** mismatches |
+| Serialised round-trip: serialize → drop → reload → reconstruct | every layout, exact source bytes, charged bytes == `len(blob)` |
+| `J_joint <= J_independent`, `J_joint <= J_joint_conventional` | asserted per row, 0 violations in 6,200 rows |
+| Fail-closed audit over the committed artifacts | **0** violations; 12 deliberate-corruption tests all caught |
+| Deployable policies invariant to gold labels; blind arm never selects an oracle-informed layout | 16 correction tests |
 
 ## Synthetic workloads: 1,000 instances, 5 families
 
-200 seeds per family, 6 documents of 12 paragraphs (~5-7 KB per document), 6 queries, 10 facets, primary budget factor 2.0 (unconstrained), label noise 0.15. 240 additional instances form the one-factor-at-a-time sweep.
+200 seeds per family, 6 documents of 12 paragraphs (~5-7 KB per document), 6 queries, 10 facets, label noise 0.15, 2.0x capped budget. 240 additional instances form the one-factor-at-a-time sweep.
 
-| Family | mean H | median H | max H | share > 0 | H, conventional layouts only | joint storage / independent |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `uniform` (rho 0, no redundancy) | **16.21%** | 16.64% | 29.11% | 1.00 | 16.21% | 1.60x |
-| `clustered` (rho 0.9) | 2.55% | 0.92% | 14.36% | 0.62 | 2.55% | 1.12x |
-| `mixed` (rho 0.5, redundancy 0.3) | 1.76% | 0.00% | 12.62% | 0.42 | 1.76% | 1.10x |
-| `redundant` (redundancy 0.6) | 0.41% | 0.00% | 12.15% | 0.12 | 0.40% | 1.05x |
-| `paper_like` (rho 0.7, redundancy 0.15) | **0.32%** | 0.00% | 7.89% | 0.12 | 0.32% | 1.02x |
+| Family | mean H | median H | max H | share > 0 | H, conventional only | incremental co-access (mean / max) | joint storage / independent |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `uniform` (rho 0, no redundancy) | **28.48%** | 29.62% | 39.62% | 1.00 | 28.48% | 0 / 0 | 1.34x |
+| `clustered` (rho 0.9) | 9.80% | 10.54% | 21.60% | 0.96 | 9.80% | 0 / 0 | 1.20x |
+| `mixed` (rho 0.5, redundancy 0.3) | 10.62% | 10.55% | 24.76% | 0.94 | 10.61% | 0.0084 pp / 0.93 pp | 1.33x |
+| `redundant` (redundancy 0.6) | 10.92% | 10.89% | 30.91% | 0.86 | 10.91% | 0.0127 pp / 2.10 pp | 1.14x |
+| `paper_like` (rho 0.7, redundancy 0.15) | **2.37%** | 0.42% | 17.51% | 0.55 | 2.37% | 0 / 0 | 1.06x |
 
-Overall: mean **4.25%**, median **0.00%**, 45.7% of instances strictly positive. Budget curve (mean H): 1.0x **0.00%**, 1.1x **0.34%**, 1.25x **3.01%**, 1.5x **3.79%**, 2.0x **4.25%** — monotone in the admissible layout set, and exactly zero when only storage-minimal layouts fit, as the definition requires.
+Overall: mean **12.44%**, median **10.80%**, **860/1,000** strictly positive, instance bootstrap 95% CI **[11.76%, 13.11%]**. Budget curve: 1.0x **0.00%**, 1.1x **7.18%**, 1.25x **10.51%**, 1.5x **12.34%**, 2.0x **12.44%** — zero at the storage-minimum-only point, as the definition requires.
 
-**The headroom is not co-access headroom.** Jointly selected layouts are frame-granularity choices (`cdc_16384` 356, `fixed_16384` 231, `fixed_4096` 164, `cdc_4096` 130, `adjacent_para_2` 96, `shared_para` 9 instances). Co-access groups were selected **2 / 1,000** times, and `headroom_conventional` equals `headroom` to four decimals in every family: removing the oracle-grade co-access family from the joint arm changes nothing.
+Jointly selected layouts are frame-granularity choices: `adjacent_para_2` 194/200 in `uniform`, `shared_para` 178/200 in `redundant` and 115/200 in `mixed`, `adjacent_para_8` 77/200 in `paper_like`. Co-access groups were selected **5 / 1,000** (2 in `redundant`, 3 in `mixed`).
 
 ## Development pilots on real annotated evidence
 
-Both corpora are development data already used by earlier CDG rounds (R54-R59, R96-R113). Neither is a hold-out and no confirmatory claim attaches to these numbers.
+Both corpora are development data already used by earlier CDG rounds (R54-R59, R96-R113). Neither is a hold-out and no confirmatory claim attaches to these numbers. The corpus caches are now authenticated before use (pinned tar/member digest plus a recorded content digest); both were rebuilt from source for this run.
 
-| Pilot | Instances | Queries | Candidates | mean H | median H | share > 0 | joint layouts |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| QASPER 0.3 dev | 60 articles | 191 | 2,725 | **14.21%** | 14.95% | 0.92 | `fixed_4096` 22, `cdc_4096` 14, `fixed_16384` 6 |
-| HotpotQA distractor dev | 60 questions | 60 | 2,489 | **0.00%** | 0.00% | 0.00 | identical to the independent choice in 60/60 |
+| Pilot | Instances | Queries | mean H | median H | share > 0 | incremental co-access | joint storage |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| QASPER 0.3 dev | 60 articles | 191 | **16.01%** | 17.31% | 0.93 | 0.0114 pp (max 0.686 pp, 1/60) | 1.26x |
+| HotpotQA distractor dev | 60 questions | 60 | **0.0062%** | 0.00% | 0.02 | 0.0 | 1.001x |
 
-QASPER: the acquisition-blind arm picks coarse units (`cdc_16384` 31, `fixed_65536` 24) and the joint arm picks 4 KiB frames on **55 of 60** articles, spending **1.30x** the storage to cut summed compressed read bytes. Mean headroom by budget: 1.0x 0.00%, 1.1x 4.58%, 1.25x 10.06%, 1.5x 13.89%, 2.0x 14.21%.
+QASPER: article-clustered 95% CI **[13.54%, 18.38%]**; the joint arm differs from the blind layout on most articles; co-access layouts chosen on **1 of 60** articles. Headroom by budget: 1.0x 0.00%, 1.1x 4.89%, 1.25x 12.69%, 1.5x 15.90%, 2.0x 16.01%.
 
-HotpotQA: **exactly zero**, with the joint arm choosing the same layout as the independent arm on every question and at every budget.
+**QASPER witness construction.** The required set of each retained question is the **union of successfully matched annotated evidence across its answers** — 212 questions seen, 191 retained, 9 affected by unmatched evidence, 66 unmatched evidence strings out of 376 answers. This is a legitimate physical-cost construction, but it is *not* equivalent to recovering any one sufficient human-annotated witness.
 
-**Scope of the HotpotQA arm.** It is an *annotation-conditioned oracle mechanism experiment* over a fixed ten-paragraph distractor pool: candidate units are the annotated sentences, the pool is what the distractor setting supplies, and the oracle may read the gold supporting-fact annotations when choosing the layout. It is **not** full-corpus retrieval over HotpotQA, and its exact zero says nothing about retrieval over the full corpus — only that at one question per ~6 KB pool, with this candidate decomposition, joint layout selection has no room to help. Treat it as a mechanism probe that failed to fire, not as a benchmark score. Ten context paragraphs of ~0.4 KB serving a single question give coarse framing nothing to waste: the read amplification that joint optimization exploits does not exist at that query-per-corpus ratio.
+**HotpotQA scope.** This arm is an *annotation-conditioned oracle mechanism experiment* over a fixed ten-paragraph distractor pool with annotated-sentence candidates. It is not full-corpus retrieval, and its ~0.006% describes mechanism opportunity at one question per ~6 KB pool, not a benchmark score.
 
-## Why the QASPER headroom appears, and why it is not the plan's hypothesis
+## Why a gain appears, and why it is not the plan's hypothesis
 
-`J` charges stored bytes once and read bytes once per query. Coarse frames therefore hurt in proportion to *documents touched per query x queries served per stored corpus*. QASPER serves ~3.2 questions per paper from a ~8 KB storage-minimum article: whole-article reads per question are 3-6x the cost of reading the two or three paragraphs actually needed, and that repetition across questions pays for 30% more storage. HotpotQA serves one question per 6 KB pool, so the same mechanism yields nothing. The `uniform` synthetic family reproduces the QASPER regime (evidence spread across all six documents) and shows 16%; `paper_like`, where evidence concentrates in two hot documents, shows 0.3%.
+`J` charges stored bytes once and read bytes once per query, so coarse frames hurt in proportion to *documents touched per query x queries served per stored corpus*, and fine grouping wins when the same corpus is read many times. QASPER serves ~3.2 questions per ~8 KB paper, so whole-article reads cost several times the paragraphs actually needed and the repetition pays for extra storage. HotpotQA serves one question per ~6 KB pool: 0.006%. The neutral `uniform` synthetic family reproduces the QASPER regime (28.5%); `paper_like`, where evidence concentrates in two hot documents, shows 2.37%.
 
-In other words: the plan's specific joint hypothesis — that *evidence co-access structure* should shape the physical layout — is **not supported**. What this oracle measures is the already-known block-size / read-amplification trade-off (R38, R101, R103 in this repository), restated in a joint objective. Any frame-granularity policy captures it; joint selection adds nothing on top.
+That is the storage/read amplification trade-off (R38, R101, R103), restated inside a joint objective. **It is obtainable from a fixed, evidence-blind grouping policy**, which is exactly what the conventional-only column measures: 12.4333% of the 12.4375%. The plan's mechanism — co-access structure shaping the layout — adds **0.0042 pp** on average and never more than 2.10 pp, on 4 of 1,000 instances.
 
-## Declared weights are the exchange rate, and they matter
+## Declared weights are the exchange rate
 
-Predeclared weights are `lambda_s = 1`, `lambda_u = 3`, `token_weight = 0.25`, `read_weight = 1`. One-factor-at-a-time sweep (12 seeds per family, overall mean H):
+Predeclared: `lambda_s = 1`, `lambda_u = 3`, `token_weight = 0.25`, `read_weight = 1`. One-factor-at-a-time sweep (12 seeds per family, overall mean H, corrected run):
 
 | read_weight \ lambda_u | 0 | 3 | 10 |
 | --- | ---: | ---: | ---: |
-| 0.5 | 1.98% | 1.26% | 0.42% |
-| 1.0 | 6.19% | **4.64%** | 2.55% |
-| 2.0 | 16.42% | 13.07% | 7.91% |
+| 0.5 | 8.90% | 4.10% | 1.50% |
+| 1.0 | 20.31% | **12.63%** | 4.97% |
+| 2.0 | 33.74% | 26.35% | 14.78% |
 
-The family *ranking* is stable (uniform > clustered/mixed > redundant/paper_like at every setting) but the magnitude is a declared exchange rate between stored and read bytes, not a discovered constant. Any claim based on H must state these weights; a 10% threshold is meaningful only relative to them. This is the single largest interpretive limitation of the round.
+Family ranking is stable (uniform > redundant/mixed/clustered > paper_like at every setting); the magnitude is a declared exchange rate between stored and read bytes, not a discovered constant. This remains the single largest interpretive limitation.
 
 ## Falsification gate
 
-The declared rule: *if joint optimization produces less than 10% headroom on realistic development workloads, or only improves synthetic cases deliberately constructed to favour it, do not proceed with the full joint architecture.*
+Declared rule: *if joint optimization produces less than 10% headroom on realistic development workloads, or only improves synthetic cases deliberately constructed to favour it, do not proceed with the full joint architecture.* Threshold unadjusted at 10%.
 
-- QASPER clears 10% (14.21%); HotpotQA is exactly 0.00%. The gate therefore **does not pass uniformly**.
-- The synthetic gain is **not** confined to cases constructed to favour coupling — `uniform` is the neutral control — but the realistic `paper_like` family and the `redundant` family sit at 0.3-0.4%, i.e. below any practical threshold.
-- The gain that does exist is attributable to frame granularity, not to joint co-access reasoning, and would be obtained by a fixed small-block policy without any evidence-conditioned optimization.
+- QASPER clears 10% (**16.01%**); HotpotQA does not (**0.0062%**). The gate therefore **does not pass uniformly**, exactly as before the correction.
+- The realistic synthetic family `paper_like` sits at **2.37%**, below any practical threshold.
+- The gain that exists is attributable to frame granularity, not joint co-access reasoning: removing the oracle-informed family from the joint arm changes the mean by 0.0042 pp.
 
-**Verdict: negative for the stated hypothesis, and the gate is not passed.** The conclusion, stated in the form the outside reader should be able to quote without further qualification:
+**Verdict: negative for the stated hypothesis, and the gate is not passed.** The conclusion, in quotable form:
 
 > Within the evaluated layout families, workloads and objective definitions, the proposed co-access-aware joint layout mechanism did not demonstrate material incremental benefit beyond conventional frame-granularity selection. The remaining oracle headroom was workload-dependent and attributable to an established storage/read-amplification trade-off.
 
-This is a statement about *this mechanism, these layout families, these workloads and this objective*. It is **not** the claim that joint retrieval-storage optimization is universally ineffective, and it should not be cited as one. What is falsified is narrower and still useful: conditioning the physical layout on annotated evidence co-access structure, at this granularity, adds nothing over picking a small fixed frame size.
+This is **not** the claim that joint retrieval-storage optimization is universally ineffective, and must not be cited as one.
 
-**Recommendation: terminate the original mechanism.** Do not build Phase 1 on "co-access-aware joint design" as specified in the plan. If a successor phase proceeds at all, it must target the one thing that survives — the storage/read exchange rate at a given queries-per-corpus ratio — and must charge decoded-byte amplification and measured latency, which this oracle deliberately does not. Adding cross-document frame sharing to rescue the co-access hypothesis was explicitly considered and rejected: it changes the hypothesis rather than testing it, and quantity 4 above would still be the quantity of interest. A candidate successor *measurement* that does not attempt to rescue this hypothesis — dependency-certified reuse across revision boundaries — is prepared, and only prepared, as [the Phase 0.2 proposal](../../proposals/phase-0.2-dependency-certified-reuse.md).
+**Recommendation: terminate the original mechanism.** Do not build Phase 1 on "co-access-aware joint design" as specified. A candidate successor *measurement* that does not attempt to rescue this hypothesis is prepared, and only prepared, as [the Phase 0.2 proposal](../../proposals/phase-0.2-dependency-certified-reuse.md); it is not approved for implementation.
 
-## Secondary findings worth keeping
+## What the review changed (issues B1-B8)
 
-1. **R34 replicates and is worse than reported.** Under 15% label noise the deployable arms *under-acquire*: complete-witness rate is 0.2% (synthetic, 6,000 queries), 3.1% (QASPER, 191 queries) and 10-12% (HotpotQA) versus 100% for the gold-informed exact arm. Cost columns for those arms are therefore **not like-for-like** and must not be read as "baselines are cheaper": the apparent negative headroom of R34 repair against the joint oracle on HotpotQA (-2.97%) is under-acquisition, not superiority.
-2. **The shipped `FrameSourceStore` index record cannot express linked frames.** Its per-source frame list stores each chunk's own raw length and the loader requires it to equal the frame's length, so a frame holding pieces of several documents needs a span-offset field the format does not have. Only `whole`, `fixed` and `cdc` layouts round-trip through the real store; the grouped and shared layouts are therefore byte-accurate in this oracle but not yet deployable. This is a concrete Phase 2 blocker, found by implementing the layouts rather than by reading the code.
-3. **Per-frame overhead dominates on small documents.** At ~0.4 KB paragraphs a 69-byte frame record plus its index entry is a large fraction of the payload, which is the main reason fine framing never pays on HotpotQA. Charge it, as done here, before claiming a grouping gain.
+Every item below was raised against the reviewed head `ad0effd`. Both versions of the evidence are preserved; the gate was not adjusted in either direction.
 
-## Disclosed pre-execution design changes
+| # | Defect | Repair | Effect on the numbers |
+| --- | --- | --- | --- |
+| **B1** | `coaccess_counts` stored canonical `(a,b)` pairs but `_coaccess_clusters` looked them up in argument order, losing every reversed edge — it suppressed the very structure the hypothesis is about. | One `pair_key`/`pair_count` helper used for storage and both lookups; permutation and planted non-adjacent tests. | **+0.0046 pp** overall on the attribution subsample (12.0969% → 12.1015%); one `mixed` cell moves. Small in aggregate, but the mechanism is now measured correctly. |
+| **B2** | `shared_para` grouped paragraphs by content digest and then **concatenated** the members, storing N copies of one paragraph. | Content deduplication separated from grouping: the frame holds each distinct payload once and every member records the same frame-relative start. | Deduplication saves **5,787 bytes over 100 instances** (57.9 B/instance; 60/100 affected). Makes `shared_para` genuinely cheapest in `redundant` (178/200 selections). |
+| **B3** | The blind arm and the reference storage minimum chose from all layouts, including the gold-enumerated co-access family. | `conventional_layouts` / `oracle_informed_layouts` split; blind choice and `storage_min` computed on conventional only; joint arm keeps both. Adversarial fixture (oracle layout with storage = 1) and gold-annotation-invariance test. | No numeric change on the attribution subsample (0.12101537 both ways) because the co-access family never had the minimum storage there; the information boundary is now enforced and tested rather than incidental. |
+| **B4** | Hypothetical layouts were charged the store record formula, whose per-source mapping omits the frame-relative offset and repeats a 64-hex digest and 32-byte checksum per segment. | Experimental `CDGLK1` linked pack with frame-relative offsets; serialize → drop → reload → reconstruct verified for every layout; charged bytes are the real serialised bytes. Docs corrected: the store *can* deduplicate identical whole frames, it *cannot* map subranges into grouped frames. | **Dominant driver.** Charging the store formula instead gives **4.43%** overall vs **12.10%** corrected on the subsample. The store formula over-charges segment-heavy layouts, which understated conventional grouping headroom. |
+| **B5** | The audit read stored `headroom`/`headroom_conventional`, copied sensitivity and solver summaries, and did not fail on inconsistency. | Headroom and the co-access increment recomputed from objective columns per row; uniqueness, budget-cell completeness, finiteness, witness counts and objective ordering checked; non-zero exit on any violation; copied summaries labelled "consistency check only"; 12 corruption tests. | No change to reported values (they agreed), but the instrument now catches corruption. Audit exits 0 with **0 violations** on the corrected artifacts. |
+| **B6** | `protocol.json` says 2.0 in the budget section and 1.25 in the gate's decision inputs; the deviation record's chronology is unverifiable; 2.0 was described as unconstrained. | `protocol.json` preserved unchanged; new `protocol-effective.json` records declared vs implemented settings, the contradiction, the retrospective chronology, and both operating points. Budget admission measured; 2.0 renamed a **cap**. | Reporting only. Admission: 2.0 excludes ≥1 layout on **8 of 15** instances. Both 1.25x (10.51%) and 2.0x (12.44%) are reported. |
+| **B7** | Pilots were under-described and the cache was trusted blindly; "deployable" arms were gold-derived simulations. | Cache hits require pinned tar/member digest **and** a recorded content digest (both caches rebuilt); QASPER witness documented as a union with unmatched-evidence counts (9/212 questions, 66 strings); arms relabelled **simulated prediction policies**; `r34_observed` relabelled an **idealized oracle-verifier reference**. | No change to headroom. Provenance and labelling only. |
+| **B8** | Phase 0.2 required certified reuse to beat *identical* uncertified reuse — algebraically impossible with non-negative certificate overhead — and used recomputation as the only denominator. | Proposal rewritten: eight correctness-equivalent arms, gate measured against the strongest correctness-equivalent incumbent, certificate attribution via reduced validation cost / more safely reusable state / defined assurance gain; trust model, dependency-completeness assumptions, verification contract and failure conditions specified; unsupported prior-art claim withdrawn; negative controls corrected. | None (proposal only). Recommendation is **AUDIT FURTHER**, not implement. |
 
-Made before the frozen 1,000-instance run and the pilot, each for a stated structural reason, and the first one after a probe whose numbers are shown here rather than hidden:
+Nothing was tuned toward a passing or failing result. Seeds (`--seed 156`), weights, workload definitions, layout families and the 10% threshold are identical to the reviewed run; the corrected result happens to be more favourable to headroom overall and still fails the gate on HotpotQA and `paper_like`.
 
-1. **Document scale.** The first generator produced ~1 KB documents; a probe over 50 instances showed every one of the 15 layouts collapsing to a single whole-document frame, so H was 0.00-0.03% by degeneracy. Document scale was raised to scientific-paper scale (12 paragraphs, ~5-7 KB) so frame boundaries are a real choice. The degenerate probe measured `uniform` 0.32%, `clustered`/`redundant`/`mixed`/`paper_like` 0.00% at budget 1.25.
-2. **HotpotQA candidate unit.** Each context paragraph was initially one atomic candidate, which makes every layout physically identical (0.00% by construction). Candidates were changed to the annotated sentence, the unit HotpotQA actually labels.
-3. **Primary budget factor.** Declared as 1.25x, changed to the unconstrained 2.0x before the run because `J` already charges storage at `lambda_s = 1`; a binding cap can only remove layouts from the joint arm and can only shrink H. The full 1.0-2.0 curve is reported instead of a single point.
+## Protocol deviations and provenance
 
-No parameter, weight, family or threshold was changed after seeing the reported results, and the sensitivity sweep was added rather than selected on.
-
-## Boundaries
-
-Annotation coverage only; no semantic entailment, no generated answers, no latency, CPU, decoded-byte or device-I/O measurement. No cross-query frame caching is credited, so `C` is an upper bound on a caching system's read cost. The co-access layout family consumes the workload's annotated co-access counts, which is an oracle-grade input declared in the protocol; the conventional-only columns quantify what that privilege is worth (nothing, here). The pilots are development corpora already used by this project.
+`protocol.json` was never edited; its digest matches `results.json`. The three pre-run design changes are recorded, with the information available at the time, in [protocol-deviations.md](../../../experiments/joint-evidence/protocol-deviations.md). **The chronology is a retrospective reconstruction**: the repository contains no timestamped earlier protocol version, no pre-run log and no preregistration record, and none has been manufactured. The only in-artifact trace of 1.25 as a primary point is the gate's `decision_inputs` field. Both operating points are reported.
 
 ## Environment and test record
 
@@ -145,50 +154,65 @@ Annotation coverage only; no semantic entailment, no generated answers, no laten
 | --- | --- |
 | Platform | Linux x86_64, Python 3.12.3 |
 | `zstandard` | 0.25.0 (libzstd 1.5.7) |
-| `scipy` | 1.14.1 (HiGHS via `scipy.optimize.milp`) |
-| `numpy` | 2.2.6 |
+| `scipy` | 1.14.1 (HiGHS), `numpy` 2.2.6 |
 | SQLite | 3.45.1 (Python `sqlite3` module) |
-
-Commands and their actual outcomes on this tree:
 
 | Command | Result |
 | --- | --- |
-| `.venv/bin/python -m unittest discover -s experiments/joint-evidence -p 'test_*.py'` | **20 tests, OK** |
-| `SQLITE3EXT_INCLUDE=/tmp/sqlite-headers .venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'` | **177 tests, OK** (1 skipped) |
-| same, without `SQLITE3EXT_INCLUDE` | **2 failures**, both `tests.integrated.test_baseline_contract.NativeFts5Contract` |
-| `.venv/bin/python experiments/joint-evidence/benchmark.py --instances 1000 --validate --seed 156` | exit 0, 134 s |
-| `.venv/bin/python experiments/joint-evidence/benchmark.py --pilot --pilot-sample 60` | exit 0, 5 s |
-| `.venv/bin/python experiments/joint-evidence/benchmark.py --sensitivity` | exit 0, 58 s |
-| `.venv/bin/python experiments/joint-evidence/audit_results.py` | exit 0, recomputation agrees with `results.json` |
+| `.venv/bin/python -m unittest discover -s experiments/joint-evidence -p 'test_*.py'` | **Ran 49 tests — OK** |
+| `SQLITE3EXT_INCLUDE=/tmp/sqlite-headers .venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'` | **Ran 177 tests — OK (skipped=1)** |
+| same without `SQLITE3EXT_INCLUDE` | **2 failures**, `test_baseline_contract.NativeFts5Contract` |
+| `benchmark.py --instances 1000 --validate --seed 156` | exit 0, 175 s |
+| `benchmark.py --pilot --pilot-sample 60` | exit 0 (caches rebuilt from source) |
+| `benchmark.py --sensitivity` | exit 0 |
+| `audit_results.py` | exit 0, **0 violations** |
+| `attribution.py --seeds 20` | exit 0 |
 
-The two native-baseline failures are **environmental, and demonstrated rather than asserted**: a detached worktree at the unchanged parent commit `b402ef9` runs the same baseline-contract module and fails the same 2 tests without the header (`FAILED (failures=2)`), and passes with it (`OK`). The image has no root-installed SQLite extension development headers, so `sqlite3ext.h` is absent; the file was fetched from the SQLite amalgamation into `/tmp/sqlite-headers` and passed via `SQLITE3EXT_INCLUDE`. **No baseline test was skipped, weakened, removed or marked expected-failure.**
+The two native-baseline failures are **environmental and demonstrated**: a detached worktree at the unchanged parent `b402ef9` fails the same 2 tests without the header and passes with it in this same image. No baseline test was skipped, weakened or removed.
 
-`experiments/joint-evidence/audit_results.py` is an independent recomputation, written against the raw CSV and JSON only: it re-derives rows, independent units, duplicate keys, arm completeness, per-family means and positives, conventional-only means, layout frequencies, storage multipliers, sensitivity range, witness rates and an article-clustered bootstrap for QASPER, then compares against the committed summary. Its first run found a real defect — sweep instances shared `instance_id` across `rho` cells, giving 1,060 unique ids for 1,240 instances and 900 duplicate `(id, budget)` keys — which was fixed and re-run; see [protocol-deviations.md](../../../experiments/joint-evidence/protocol-deviations.md). The audit now reports 1,240 unique instances, 6,200 rows, `rows_per_instance` `[5]`, 0 duplicate keys and 0 family-mean mismatches.
+## Limitations
+
+- **H is an exchange rate, not latency.** The sweep spans 1.50%-33.74%; every threshold must be quoted with its weights.
+- **The budget cap interacts with the storage basis.** The cap is `factor * storage_min`, so the accounting used for grouped layouts shifts which layouts are feasible. This is why B4 changes the headline so much, and it is a modelling dependency, not a physical fact.
+- Factor 2.0 is a cap: on 8 of 15 seeded instances at least one enumerated layout exceeds it.
+- Annotation coverage only: no semantic entailment, no answer correctness, no decoded-byte amplification, no CPU or device I/O.
+- **No cross-query frame reuse is credited**, so `C` is an upper bound on a caching system's read cost.
+- The co-access family consumes oracle-grade annotated co-access counts; the conventional-only column prices that privilege (at 0.0042 pp).
+- Deployable arms are **simulated prediction policies** derived from gold labels under a declared noise model; they establish an information boundary, not an end-to-end evidence predictor. `r34_observed` is an idealized oracle-verifier reference.
+- Both pilots are development corpora already used by this project.
+- Grouped/shared layouts are byte-accurate and serialisation-verified but **not deployable** through the shipped `FrameSourceStore`; that format cannot map a document onto a subrange of a shared frame.
+
+## Secondary findings
+
+1. **R34 replicates and is worse than reported.** Complete-witness rates are 0.18% (`r33_greedy`) and 0.23% (`r34_repair`) synthetic, 3.14% on QASPER, 11.67% / 10.00% on HotpotQA, versus 100% for the gold-informed arms. Cost columns for those arms are **not like-for-like**; their apparent advantage is under-acquisition, not superiority.
+2. **Under-charging metadata can change a conclusion.** The store record formula repeats a 64-hex digest and a 32-byte checksum per segment; a linked pack stores one digest per frame and uvarint offsets. The difference is enough to move measured headroom from 4.43% to 12.10% on the same instances.
+3. **A control that cannot fail is not a control.** The co-access family lost 995/1,000 times; before the B1 repair it was being compared with a lookup that could not see reversed pairs. Correctness of the mechanism's own implementation is a precondition for rejecting it.
 
 ## Reproduction
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install "zstandard==0.25.0" "scipy==1.14.1"
 .venv/bin/python -m unittest discover -s experiments/joint-evidence -p 'test_*.py' -v
-.venv/bin/python experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --instances 1000 --validate
+.venv/bin/python experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --instances 1000 --validate --seed 156
 .venv/bin/python experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --pilot --pilot-sample 60
 .venv/bin/python experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --sensitivity
+.venv/bin/python experiments/joint-evidence/audit_results.py
+.venv/bin/python experiments/joint-evidence/attribution.py --seeds 20
 ```
 
-Local wall time: 134 s for the 1,240-instance synthetic run with validation, 5 s for both pilots (cached corpus downloads), 58 s for the sensitivity sweep, 0.6 s for the test suite.
-
-Artifacts (SHA-256):
+Artifacts (SHA-256, corrected run):
 
 | File | SHA-256 |
 | --- | --- |
-| `protocol.json` | `8ab08ef0317587f985ac2591abf954ad01fc5e7668adb56b7abbcce9b4ae9d2b` |
-| `oracle_headroom.csv` | `6dc88b43520c22292b372a14cac13239e6936255d13a97e8e34a72f35aaac027` |
-| `headroom_vs_factors.svg` | `dbff1272057b68a3ce01eecc4944b1e671c4aa45ce66858e0667c36907932591` |
-| `results.json` | `d140f095f465861621bba68c51356b9c713c61bd9bb9efc91f76d8a546b05eaf` |
-| `pilot_qasper.csv` | `ef07b7845f0e8ef9a4d4d31eb0bdfb167dcecded482c5c5b1a428a6030bdfe5e` |
-| `pilot_hotpotqa.csv` | `3c35b56bf4fc4302a95663301ff8d4ac8a8b78f82b6aeef0a0df2e53c94c4b7f` |
-| `audit_recomputed.json` | `f38c8c1512f81cd266eb4916ae54e447c0cb26c66761aa1808c628cd6d36073b` |
+| `protocol.json` (unchanged) | `8ab08ef0317587f985ac2591abf954ad01fc5e7668adb56b7abbcce9b4ae9d2b` |
+| `oracle_headroom.csv` (6,200 rows) | `5ce8c79f242ecad6fd045ff9810f4cb216b306f86dd72b9138538a8d709fe04f` |
+| `headroom_vs_factors.svg` | `e8c1b79f4685d6b68ecc5727aca0cc82921bd65336062445065d494bb2533098` |
+| `results.json` | `8e3b4801e5267b8a38043dfebc3a9cbd4cb9e822dae69d2ea794502a2436655a` |
+| `pilot_qasper.csv` | `76be0d07427afa5bafaff514f5ab9f6f57e64f2cc3538b94fa499547f7fc7c76` |
+| `pilot_hotpotqa.csv` | `8d1e8d4a0b82eafd7508e7b6baec0835870906f4b41e642b6c3de3727b3a4364` |
+| `audit_recomputed.json` | `197165e75db4fc0fd833ab5c57d891a2a33e1c4e3bfa61b7206e64b5c9581ff3` |
+| `attribution.json` | `bd443bf4af95207dc53df85d2bd4d2f284027a5d05b36d99985b53a04c8d394d` |
 
-[protocol](../../../experiments/joint-evidence/protocol.json) · [oracle_headroom.csv](../../../experiments/joint-evidence/oracle_headroom.csv) (6,200 rows) · [audit script](../../../experiments/joint-evidence/audit_results.py) · [audit output](../../../experiments/joint-evidence/audit_recomputed.json) · [protocol deviations](../../../experiments/joint-evidence/protocol-deviations.md) · [headroom vs factors plot](../../../experiments/joint-evidence/headroom_vs_factors.svg) · [results.json](../../../experiments/joint-evidence/results.json) · [QASPER pilot](../../../experiments/joint-evidence/pilot_qasper.csv) · [HotpotQA pilot](../../../experiments/joint-evidence/pilot_hotpotqa.csv) · [oracle](../../../experiments/joint-evidence/oracle.py) · [layout enumeration](../../../experiments/joint-evidence/candidate_layouts.py) · [driver](../../../experiments/joint-evidence/benchmark.py) · [tests](../../../experiments/joint-evidence/test_oracle.py)
+Pre-correction artifacts and hashes: [`pre-correction/MANIFEST.md`](../../../experiments/joint-evidence/pre-correction/MANIFEST.md).
 
-Corpus provenance: QASPER 0.3 tar SHA-256 `a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a` (dev member `2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93`); HotpotQA distractor dev JSON SHA-256 `e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8`. Both fetched transiently and never committed.
+Corpus provenance: QASPER 0.3 tar SHA-256 `a28fdf966db827bcee3d873107d6b6669864fb7ca8fbf73a192f5e39191bdb5a`, dev member `2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93`, content digest `8dd6860aeb57f2d10148e73963beb3d3a3d970d13cd949f52eff8cb75534d555`; HotpotQA distractor dev JSON SHA-256 `e3da074df24e8369009918aa5cdbdd254dadcde4c63f7569d36afd6f2268caa8`. Both fetched transiently and never committed.

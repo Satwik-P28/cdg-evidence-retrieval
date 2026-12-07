@@ -92,6 +92,7 @@ CSV_FIELDS = [
     "J_joint_conventional",
     "joint_conventional_layout",
     "headroom_conventional",
+    "incremental_coaccess",
     "J_r33_exact",
     "J_r33_greedy",
     "J_r34_repair",
@@ -288,6 +289,16 @@ def _cache_path(name: str) -> Path:
     return directory / name
 
 
+QASPER_DEV_MEMBER_SHA256 = "2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93"
+
+
+def _canonical_digest(payload) -> str:
+    """Digest of a cached corpus payload, so a cache hit is verifiable."""
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+
+
 def _hash_sample(rows, salt: str, size: int, key) -> list:
     order = sorted(rows, key=lambda row: hashlib.sha256(f"{salt}|{key(row)}".encode()).hexdigest())
     return order[:size]
@@ -298,15 +309,52 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
     from qasper_source_probe import EXPECTED_SHA, article_paragraphs, answer_evidences, fetch, normalize, questions
 
     cache = _cache_path("qasper-dev.json")
+    audit: dict = {
+        "articles_seen": 0,
+        "articles_used": 0,
+        "questions_seen": 0,
+        "questions_used": 0,
+        "questions_with_unmatched_evidence": 0,
+        "answers_seen": 0,
+        "unmatched_evidence_strings": 0,
+        "witness_definition": (
+            "union of matched annotated evidence across the retained answers of each "
+            "question; this is not equivalent to one sufficient human-annotated witness"
+        ),
+        "cache_authentication": (
+            "a cached payload is used only if the pinned tar digest, the pinned dev-member "
+            "digest and the payload's own recorded content digest all match; the tar itself "
+            "is not re-downloaded on a verified cache hit"
+        ),
+        "cache_rebuilt": False,
+    }
+    payload = None
     if cache.exists():
-        payload = json.loads(cache.read_text())
-    else:
+        try:
+            cached = json.loads(cache.read_text())
+        except json.JSONDecodeError:
+            cached = None
+        if (
+            isinstance(cached, dict)
+            and cached.get("sha256") == EXPECTED_SHA
+            and cached.get("member") == QASPER_DEV_MEMBER_SHA256
+            and cached.get("content_sha256") == _canonical_digest(cached.get("dev"))
+        ):
+            payload = cached
+    if payload is None:
+        audit["cache_rebuilt"] = True
         members = fetch()
-        if members["dev"]["sha256"] is None:  # pragma: no cover - defensive
+        member_sha = members["dev"]["sha256"]
+        if member_sha is None:  # pragma: no cover - defensive
             raise AssertionError("QASPER dev member digest missing")
+        if member_sha != QASPER_DEV_MEMBER_SHA256:
+            raise AssertionError(
+                f"QASPER dev member {member_sha} does not match the pinned {QASPER_DEV_MEMBER_SHA256}"
+            )
         payload = {
             "sha256": EXPECTED_SHA,
-            "member": members["dev"]["sha256"],
+            "member": member_sha,
+            "content_sha256": _canonical_digest(members["dev"]["data"]),
             "dev": members["dev"]["data"],
         }
         cache.write_text(json.dumps(payload))
@@ -315,7 +363,6 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
     salt = "CDG-R156-JOINT-EVIDENCE-QASPER-v1"
     ordered = _hash_sample(sorted(articles), salt, len(articles), key=lambda pid: pid)
     instances: list[cl.Instance] = []
-    audit = {"articles_seen": 0, "articles_used": 0, "questions_used": 0, "unmatched_evidence_strings": 0}
     for pid in ordered:
         if len(instances) >= sample:
             break
@@ -329,8 +376,11 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
             index_of.setdefault(normalize(paragraph["text"]), position)
         gold_per_question: list[tuple[str, set[int]]] = []
         for item in questions(article):
+            audit["questions_seen"] += 1
             matched: set[int] = set()
+            unmatched_here = 0
             for answer in item["answers"]:
+                audit["answers_seen"] += 1
                 for texts in answer_evidences(answer):
                     for text in texts:
                         key = normalize(text)
@@ -339,8 +389,11 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
                         position = index_of.get(key)
                         if position is None:
                             audit["unmatched_evidence_strings"] += 1
+                            unmatched_here += 1
                         else:
                             matched.add(position)
+            if unmatched_here:
+                audit["questions_with_unmatched_evidence"] += 1
             if matched:
                 gold_per_question.append((item["question_id"], matched))
         if not gold_per_question:
@@ -391,6 +444,7 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
         audit["questions_used"] += len(gold_per_question)
     audit["source_sha256"] = payload["sha256"]
     audit["dev_member_sha256"] = payload["member"]
+    audit["content_sha256"] = payload.get("content_sha256")
     return instances, audit
 
 
@@ -399,9 +453,21 @@ def hotpotqa_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
     from heldout_dev import EXPECTED_SIZE, SHA256
 
     cache = _cache_path("hotpotqa-dev.json")
+    rows = None
+    cache_rebuilt = False
     if cache.exists():
-        rows = json.loads(cache.read_text())
-    else:
+        try:
+            cached = json.loads(cache.read_text())
+        except json.JSONDecodeError:
+            cached = None
+        if (
+            isinstance(cached, dict)
+            and cached.get("source_sha256") == SHA256
+            and cached.get("content_sha256") == _canonical_digest(cached.get("rows"))
+        ):
+            rows = cached["rows"]
+    if rows is None:
+        cache_rebuilt = True
         from urllib.request import Request, urlopen
 
         from heldout_dev import URL
@@ -411,12 +477,29 @@ def hotpotqa_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
         if len(blob) != EXPECTED_SIZE or hashlib.sha256(blob).hexdigest() != SHA256:
             raise ValueError("HotpotQA dev SHA-256 lock failed; refusing to evaluate")
         rows = json.loads(blob)
-        cache.write_text(json.dumps(rows))
+        cache.write_text(
+            json.dumps(
+                {
+                    "source_sha256": SHA256,
+                    "content_sha256": _canonical_digest(rows),
+                    "rows": rows,
+                }
+            )
+        )
 
     salt = "CDG-R156-JOINT-EVIDENCE-HOTPOT-v1"
     ordered = _hash_sample(sorted(rows, key=lambda r: str(r["_id"])), salt, len(rows), key=lambda r: str(r["_id"]))
     instances: list[cl.Instance] = []
-    audit = {"rows_seen": 0, "rows_used": 0, "excluded_missing_support": 0}
+    audit = {
+        "rows_seen": 0,
+        "rows_used": 0,
+        "excluded_missing_support": 0,
+        "cache_rebuilt": cache_rebuilt,
+        "cache_authentication": (
+            "a cached payload is used only if the pinned source SHA-256 and the payload's "
+            "own recorded content digest both match"
+        ),
+    }
     for row in ordered:
         if len(instances) >= sample:
             break
@@ -788,6 +871,42 @@ def validate_scale(seeds: int = 4) -> dict:
     }
 
 
+def budget_admission(seeds: int = 3) -> dict:
+    """Does each budget factor really admit every enumerated layout?
+
+    The protocol calls factor 2.0 the unconstrained operating point.  That is a
+    claim about the enumerated set, so it is measured rather than asserted: if
+    any layout exceeds ``factor * conventional storage_min`` the factor is a cap.
+    """
+    out: dict[str, dict] = {}
+    for factor in DEFAULT_BUDGETS:
+        instances = 0
+        admitting = 0
+        excluded = 0
+        for family in FAMILIES:
+            for seed in range(seeds):
+                instance = build_instance(seed, family)
+                layouts = cl.enumerate_layouts(instance)
+                conventional = [
+                    layout for layout in layouts.values()
+                    if layout.family != "evidence_coaccess_group"
+                ]
+                cap = factor * min(layout.storage_bytes for layout in conventional)
+                missing = [
+                    name for name, layout in layouts.items() if layout.storage_bytes > cap + 1e-9
+                ]
+                instances += 1
+                excluded += len(missing)
+                admitting += int(not missing)
+        out[str(factor)] = {
+            "instances": instances,
+            "instances_admitting_every_layout": admitting,
+            "layouts_excluded_total": excluded,
+            "admits_every_enumerated_layout": admitting == instances,
+        }
+    return out
+
+
 def validate_layouts(seeds: int = 3) -> dict:
     """Reconstruction plus real FrameSourceStore byte and read accounting."""
     report: dict = {"reconstruction": 0, "store_modes": []}
@@ -909,6 +1028,7 @@ def main() -> None:
             "exhaustive_vs_ilp": validate_exhaustive_vs_ilp(2 if args.quick else 20),
             "scale": validate_scale(1 if args.quick else 4),
             "layouts": validate_layouts(1 if args.quick else 3),
+            "budget_admission": budget_admission(1 if args.quick else 3),
         }
 
     if args.plot_only:
