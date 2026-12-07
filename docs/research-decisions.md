@@ -112,3 +112,16 @@ Every round above has code under experiments/round-NNN, a dedicated regression s
 **DATA LIMITATION:** QASPER has NO actual timestamped read or edit history. The SHA split is a reproducible transductive pseudo-history: fit and heldout queries can share papers. The 60 revisions are synthetically generated, not observed corrections. This round is not proof that a learned hot/cold layout performs better or worse in a future deployment. Count source read amplification, FTS index bytes and WAL as distinct resources, rather than exaggerating a scalar best case.
 
 **NEXT: Strong retrieval controls, model storage, and semantic factuality.** R107 compares independently pinned public pretrained MiniLM and BGE retrieval, conventional BM25 and fixed RRF on original QASPER expert evidence under known article scope. Charge 384-d float32 embeddings, model checkpoint bytes, source+FTS index and CPU; dense evidence improvements, if any, are not a free byproduct of compression. Then evaluate actual human-annotated generated answer attribution, as the corpus storage experiments do NOT demonstrate reduced hallucination.
+
+
+---
+
+# Research decision update, 7 December 2026: Phase 0.1 joint-optimization oracle (R156)
+
+**MEASURED: headroom exists only as a frame-granularity / read-amplification trade-off, not as evidence co-access coupling.** The joint oracle in `experiments/joint-evidence/` compares the best acquisition-blind layout plus exact evidence selection against the jointly optimal layout/selection pair under `J = lambda_s*S + sum_q C + lambda_u*U`. Over 1,000 synthetic instances mean headroom is **4.25%** (median 0.00%); QASPER dev is **14.21%** while HotpotQA distractor dev is **exactly 0.00%**. The oracle-grade co-access layout family was selected 2/1,000 times and never on the pilots, and headroom restricted to conventional layout families equals the full headroom. The falsification gate is therefore **not passed**; Phase 1 should not be built on co-access-aware joint design as specified.
+
+**KEEP:** the oracle as a reusable instrument (exhaustive and ILP selection verified on 6,000 problems with zero disagreement; storage and per-span reads verified byte-for-byte against a materialised `FrameSourceStore`). It is the cheapest way to test future joint claims before implementing them.
+
+**NEGATIVE, retained:** H is dominated by documents touched per query times queries served per stored corpus. Any frame-granularity policy captures it; joint selection adds nothing on top. H is also an explicit exchange rate (0.42%-16.42% across the declared weight sweep), so thresholds must be quoted with weights attached. R34's deployable-selection failure replicates and is larger than reported: 0.2%-3.1% complete-witness rate under 15% label noise versus 100% for the gold-informed exact arm, which makes arm cost columns non-comparable.
+
+**NEXT BLOCKER:** `FrameSourceStore`'s index record stores each chunk's own raw length and its loader requires equality with the frame length, so frames shared across documents cannot be expressed. Grouped and shared layouts are byte-accurate in the oracle but need a span-offset field before Phase 2 can claim them. Re-run any future layout claim with decoded-byte amplification and measured latency charged, since read bytes are not latency (R29, R53).
