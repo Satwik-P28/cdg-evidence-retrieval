@@ -1,0 +1,22 @@
+# Fully pinned reproduction environment for CDG (Linux, CPython 3.12).
+#
+# These are the only third-party packages any check in scripts/reproduce.py
+# imports.  The arithmetic checks (integrated archive, claim arithmetic,
+# strict-integrity and Phase 0.2A suites) run on the standard library alone;
+# these pins cover the two suites that re-execute committed inputs.
+#
+#   zstandard  experiments/round-32 (versioned store, R32 benchmark)
+#   numpy      transitive requirement of scipy
+#   scipy      experiments/joint-evidence/oracle.py ILP path (R156)
+#
+# Versions were resolved once on a clean CPython 3.12 Linux virtual
+# environment and frozen with `pip freeze`; install with:
+#
+#   python3 -m venv .venv-repro
+#   .venv-repro/bin/pip install -r requirements-repro.lock
+#
+# or simply run ./scripts/reproduce.sh, which does both.  Keep
+# zstandard==0.25.0 in step with the `compressed` extra in pyproject.toml.
+numpy==2.5.5
+scipy==1.18.1
+zstandard==0.25.0
