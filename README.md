@@ -6,11 +6,23 @@ CDG began with a question about retrieval-augmented generation: *why can a syste
 
 The central engineering problem is a constrained trade-off between **evidence coverage, read amplification, write amplification, index size, historical retention and source consistency**. The prototype is not a production RAG model and has not demonstrated end-to-end answer-quality superiority.
 
+## Consolidated status (December 2026)
+
+CDG's speculative algorithm-discovery programme is **closed**. The integrated archive claim is recorded as **`CLAIM NARROWED`**. In the approved wording: *the broad integrated claim remains unestablished. Existing source-layer experiments showed only a narrow advantage over stronger controls, and the prospective integrated confirmation was retired before execution.* Three bounded results survive — source compression against compressed snapshots, a narrow depth-1 Pareto position, and a combined index-and-source deduplication effect on a high-redundancy corpus — each with its own comparator and its own limits.
+
+- **[Research index](docs/consolidation/research-index.md):** positive findings, negative findings, the exact contract behind each, and known limitations.
+- **[Engineering capabilities](docs/consolidation/engineering-capabilities.md):** what the code actually guarantees, and what it does not.
+- **[Maintenance plan](docs/consolidation/maintenance-plan.md):** open issues, open pull requests, workflow triage and the remaining reproducibility work.
+- **[Research handoff](docs/consolidation/handoff-atlas-tracejit.md):** reusable components and evaluation lessons, without claiming that transfer would help.
+- **[Claim ledger](research/validation/integrated-archive/claim-ledger.md):** the authoritative per-claim record (merged as PR #153).
+
+Discovery is stopped; maintenance and reproducibility continue. No new compression or retrieval hypothesis, benchmark campaign or dataset acquisition is planned.
+
 ## Selected results, with the comparison boundaries
 
 | Experiment | Observed result | What it does and does not establish |
 | --- | --- | --- |
-| **Incremental historical storage, R32** | **1,174,447 B** retained vs. **4,602,314 B** for full rebuilds across 11 versions (**74.5% less**); **24.5 ms** vs. **475.6 ms** median update time (~**19.4x** speedup) in the replacement regime | Actual local SQLite/Zstd results, 5 reports and 10 source updates. Control deliberately rebuilds all segments. **Not** an optimized incremental SQLite comparison, robust latency study or large-scale result. [Report](research/rounds/round-32/report.md) · [results](experiments/round-32/results.json) |
+| **Incremental historical storage, R32** | **1,174,447 B** retained vs. **4,602,314 B** for full rebuilds across 11 versions (**74.5% less**) | Actual local SQLite/Zstd results, 5 reports and 10 source updates. The control deliberately rebuilds every segment, so this is a storage result against a weak baseline, **not** an incremental-database comparison. The round also recorded update times; they are **not reported here as a speedup** (see the [claims audit](docs/consolidation/claims-audit.md)). [Report](research/rounds/round-32/report.md) · [results](experiments/round-32/results.json) |
 | **Avoiding duplicated indexed plaintext, R30** | At 512-byte frames, source-store footprint fell from **291,755 B to 197,547 B (32.3%)** | Measured on 5 internal reports using SQLite's existing contentless FTS5 feature. Retrieval outputs matched across 18 local queries. **Not** novel indexing. [Report](research/rounds/round-30/report.md) · [results](experiments/round-30/contentless_all_results.json) |
 | **Multihop evidence discovery, R25** | Complete annotated supporting-document recovery at top 2: **46/100** with exact title-mention expansion vs. **33/100** with BM25; at top 5: **84/100 vs. 62/100** | 100 curated HotpotQA-derived questions, each with supplied candidate documents; independent JavaScript analysis. The Python full-corpus reproducer has **not** been independently run. Conventional iterative retrieval, **not** original algorithmic novelty. [Report](research/rounds/round-25/report.md) |
 | **True byte reconstruction and version checks, R28–R32** | Regression-tested exact UTF-8 reconstruction, corrupted-frame rejection, stale-receipt refusal and old-reader snapshot pinning | Local correctness under defined trust assumptions. **Not** proof of origin authenticity, crash-safety across all failures, or source entailment. [Snapshot implementation](experiments/round-31/snapshot_store.py) · [CAS implementation](experiments/round-32/incremental_store.py) |
@@ -37,6 +49,7 @@ A receipt binds `(generation, source digest, byte start, byte end)`. A new reade
 
 ## Where to start
 
+- **[Consolidated research index](docs/consolidation/research-index.md):** the current state of the evidence, the final disposition and the limitations.
 - **[Jane Street FOCUS project brief](docs/focus-project-description.md):** short and long application-ready descriptions, validated accomplishments and interview explanation.
 - **[Technical evidence dossier](docs/focus-technical-dossier.md):** design choices, measurement contracts, failure modes and source-specific proof map.
 - **[Round 32 implementation](experiments/round-32/incremental_store.py)** and **[tests](experiments/round-32/test_incremental.py):** most mature versioned-storage prototype. [Benchmark](experiments/round-32/benchmark.py), [results](experiments/round-32/results.json).
@@ -57,7 +70,7 @@ A full Round 32 numerical reproduction also needs the five historical Round 24�
 
 ## What I learned
 
-The most promising gains came from questioning system boundaries, not piling on retrieval heuristics. I rejected diversity-only search as a bridge solution; distinguished source consistency from semantic truth; found that the original SQLite schema stored redundant plaintext; and discovered that straightforward immutable snapshots incurred full-rebuild write amplification. The next fair comparison is **custom content-addressed segments against a strong incremental SQLite/FTS5 baseline**, followed by an end-to-end source-grounded QA evaluation on independently held-out questions. If the simpler design matches CDG on quality and total cost, it should replace it.
+The most promising gains came from questioning system boundaries, not piling on retrieval heuristics. I rejected diversity-only search as a bridge solution; distinguished source consistency from semantic truth; found that the original SQLite schema stored redundant plaintext; and discovered that straightforward immutable snapshots incurred full-rebuild write amplification. Part of that fair comparison was later run: R129/R130 pitted the source layer against stronger matched delta controls, where the storage advantage narrowed to 1.3–1.4% on two authentic histories. That is not the whole original experiment — the strong incremental-SQLite comparison and the end-to-end source-grounded QA evaluation were never completed, and the prospective integrated confirmation was retired unexecuted. The programme is therefore closed rather than scaled — see the [research index](docs/consolidation/research-index.md).
 
 **Status:** independent research and iterative prototyping with model-assisted tooling and analyses, including separately executed connected-data studies. No peer-reviewed publication or claimed state-of-the-art result. For a statement-by-statement provenance audit, see the technical dossier and individual round reports.
 
