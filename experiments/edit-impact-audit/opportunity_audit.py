@@ -162,6 +162,48 @@ def positional_index(tokens):
 # ------------------------------------------------------------- cost models
 
 
+def signed_difference(new, old):
+    """True signed multiset difference, keeping zeros and negatives.
+
+    ``Counter.__sub__`` is *not* this operation: it silently drops every
+    non-positive result, so ``Counter({"a": 1}) - Counter({"a": 3})`` is empty
+    rather than ``{"a": -2}``.  ``subtract`` keeps the sign, which is what the
+    signed edit-window hypothesis requires and what the residual-multiplicity
+    accounting depends on.
+    """
+    signed = Counter(new)
+    signed.subtract(old)
+    return signed
+
+
+def cancellation_stats(new, old):
+    """Exact cancellation accounting for one phrase length.
+
+    ``residual`` is the total absolute signed multiplicity,
+    ``sum_w |new_w - old_w|``.  It obeys the identity
+    ``residual = affected_new + affected_old - 2 * cancelled`` exactly, where
+    ``cancelled = sum_w min(new_w, old_w)`` counts paired windows.  The identity
+    is asserted here rather than assumed.
+    """
+    signed = signed_difference(new, old)
+    residual = sum(abs(value) for value in signed.values())
+    cancelled = sum(min(new[key], old[key]) for key in new.keys() & old.keys())
+    affected_new = sum(new.values())
+    affected_old = sum(old.values())
+    if residual != affected_new + affected_old - 2 * cancelled:
+        raise AssertionError(
+            "residual multiplicity violates residual = affected_new + affected_old - 2*cancelled"
+        )
+    return {
+        "cancelled": cancelled,
+        "residual": residual,
+        "affected_new": affected_new,
+        "affected_old": affected_old,
+        "distinct": len(new) + len(old),
+        "nonzero_signed": sum(1 for value in signed.values() if value),
+    }
+
+
 def modelled_edit_local_units(a_new, a_old, m, phrase_count):
     """Arm E: every affected window of both revisions is compared per phrase."""
     return (len(a_new) + len(a_old)) * m * phrase_count
@@ -291,6 +333,7 @@ def measure_transition(
     occurrences, occurrences_us = timed(build_occurrences)
     domains, domains_us = timed(build_domains)
     tables, tables_us = timed(lambda: build_tables(domains))
+    per_length = {m: cancellation_stats(tables[m][0], tables[m][1]) for m in tables}
 
     def run_a():
         return {phrase: brute_count(rev_words, phrase) for phrase in phrases}
@@ -320,12 +363,11 @@ def measure_transition(
         }
 
     def run_h():
-        # Gold ceiling: only windows whose signed multiplicity is non-zero are
-        # materialised; alignment, validation, grouping and storage are free.
-        work = 0
-        for m, (a_new, a_old) in domains.items():
-            signed = tables[m][0] - tables[m][1]
-            work += sum(abs(value) for value in signed.values()) * m
+        # Gold ceiling: only the residual (uncancelled) signed multiplicity is
+        # materialised; alignment, validation, grouping, storage and the work
+        # of *finding* which windows cancel are all free.  This is a
+        # hypothetical work estimate, not a latency measurement.
+        work = sum(per_length[m]["residual"] * m for m in per_length)
         return work + len(phrases)
 
     arms = (("A", run_a), ("C", run_c), ("E", run_e), ("F", run_f))
@@ -340,14 +382,9 @@ def measure_transition(
 
     spans = {name: statistics.median(values) for name, values in samples.items()}
 
-    cancelled = 0
-    uncancelled = 0
-    distinct = 0
-    for m, (table_new, table_old) in tables.items():
-        signed = table_new - table_old
-        cancelled += sum(min(table_new[key], table_old[key]) for key in table_new.keys() & table_old.keys())
-        uncancelled += sum(abs(value) for value in signed.values())
-        distinct += len(table_new) + len(table_old)
+    cancelled = sum(value["cancelled"] for value in per_length.values())
+    uncancelled = sum(value["residual"] for value in per_length.values())
+    distinct = sum(value["distinct"] for value in per_length.values())
 
     modelled = {
         "A": sum(modelled_recompute_units(len(rev_words), phrase) for phrase in phrases),
@@ -429,6 +466,10 @@ def run_family(family, transitions, seed):
             if len(old_starts) == len(new_starts) and old_starts != new_starts:
                 moved += 1
 
+        assert outcome["uncancelled"] == (
+            outcome["affected_old"] + outcome["affected_new"] - 2 * outcome["cancelled"]
+        ), (family, step, "residual multiplicity invariant")
+
         row = {
             "corpus_id": family,
             "family_kind": "synthetic",
@@ -446,8 +487,8 @@ def run_family(family, transitions, seed):
             "affected_old_starts": outcome["affected_old"],
             "affected_new_starts": outcome["affected_new"],
             "distinct_affected_windows": outcome["distinct"],
-            "exact_canceled_window_multiplicity": outcome["cancelled"],
-            "uncanceled_window_multiplicity": outcome["uncancelled"],
+            "cancelled_window_pairs": outcome["cancelled"],
+            "residual_window_multiplicity": outcome["uncancelled"],
             "query_count": len(phrases),
             "queries_with_changed_counts": changed,
             "queries_with_unchanged_counts": len(phrases) - changed,
@@ -571,12 +612,27 @@ def summarise(rows, family):
         ),
         "mean_changed_token_count": statistics.mean(row["changed_token_count"] for row in subset),
         "mean_equal_region_count": statistics.mean(row["equal_region_count"] for row in subset),
+        "residual_window_multiplicity": statistics.mean(
+            row["residual_window_multiplicity"] for row in subset
+        ),
+        "cancelled_window_pairs": statistics.mean(row["cancelled_window_pairs"] for row in subset),
+        "cancelled_share_of_affected": statistics.mean(
+            row["cancelled_window_pairs"]
+            / max(1e-9, 0.5 * (row["affected_new_starts"] + row["affected_old_starts"]))
+            for row in subset
+        ),
+        "mean_affected_new_starts": statistics.mean(row["affected_new_starts"] for row in subset),
+        "mean_affected_old_starts": statistics.mean(row["affected_old_starts"] for row in subset),
         "queries_with_changed_counts": sum(row["queries_with_changed_counts"] for row in subset),
         "queries_with_unchanged_counts": sum(row["queries_with_unchanged_counts"] for row in subset),
         "phrases_with_unchanged_counts_but_moved_positions": sum(
             row["queries_with_changed_occurrence_positions"] for row in subset
         ),
         "query_transitions": len(subset) * 128,
+        "mean_build_share_of_incumbent": statistics.mean(
+            row["alignment_us"] / max(1e-9, min(row["baseline_a_us"], row["baseline_c_us"]))
+            for row in subset
+        ),
     }
     for key, column in (
         ("headroom_e_pct", "mean_candidate_e_us"),
@@ -584,6 +640,11 @@ def summarise(rows, family):
         ("headroom_h_pct", "mean_oracle_h_us"),
     ):
         summary[key] = 100.0 * (1.0 - summary[column] / summary["mean_incumbent_us"])
+    # The gold ceiling is a query-stage work estimate, so the like-for-like
+    # comparison is against the query-stage incumbent, not the full cost.
+    summary["headroom_h_query_pct"] = 100.0 * (
+        1.0 - summary["mean_oracle_h_us"] / summary["mean_query_incumbent_us"]
+    )
     return summary
 
 
@@ -593,10 +654,18 @@ def read_rows(directory):
 
 
 def coerce(row):
-    """CSV round-trip types: ints stay ints, floats stay floats."""
+    """CSV round-trip types: ints stay ints, floats stay floats.
+
+    Native numeric values keep their own type.  ``int(value)`` must not be
+    tried first on a float: it truncates rather than failing, which silently
+    destroyed fractional gold-ceiling estimates.
+    """
     out = {}
     for key, value in row.items():
         if key is None:
+            continue
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            out[key] = value
             continue
         try:
             out[key] = int(value)

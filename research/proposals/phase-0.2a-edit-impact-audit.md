@@ -1,30 +1,40 @@
 # Phase 0.2A: exact edit-impact analysis — opportunity and prior-art audit
 
-**Status: REJECT.** No defensible differentiated mechanism survives the audit.
+**Status: REJECT.** No defensible differentiated mechanism emerges from the audit.
 The candidate construction is an elementary multiset identity plus exact n-gram
-maintenance under an edit log, which the literature already establishes, applied
-to data whose affected-domain structure the repository's own shared-reference
-index already computes. Measured on 240 synthetic revision transitions, the
-deployable arms reach **5.00–8.72%** headroom against the strongest executable
-incumbent on the three families with real revision structure — below the fixed
-15% threshold — and on the wholesale-rewrite control, where **66.58%** appears,
-the gain is a batch-matching effect that is statistically indistinguishable from
-the append-only family, where almost nothing cancels.
+maintenance under an edit log — established in the literature — applied to data
+whose affected-domain structure the repository's own shared-reference index
+already computes. Measured on 240 synthetic revision transitions, the deployable
+arms reach **5.00–8.72%** headroom against the strongest executable incumbent on
+the three families with real revision structure, below the fixed 15% threshold.
+The only family above threshold is the wholesale-rewrite control (66.58%), whose
+gain is a batching effect and not edit-impact cancellation.
 
-Phase 0.2 stays at **AUDIT FURTHER** as a *programme*; this specific hypothesis
-is **REJECT**ed. No candidate implementation is proposed, and none was written.
+Phase 0.2 stays at **AUDIT FURTHER** as a *programme*; this specific hypothesis is
+**REJECT**ed. No candidate implementation is proposed, and none was written.
 
 | Gate | Result | One-line evidence |
 | --- | --- | --- |
-| **G1 Differentiation** | **FAIL** | Every sub-mechanism is published prior art or already in `cdg/temporal.py`; §5 and §3 |
-| **G2 Opportunity (≥15%, two families)** | **FAIL** on deployable arms; **BLOCKED** on authentic workloads | 5.00–8.72% on S1–S3; 66.58% only on the N1 rewrite control; §8.2 |
-| **G3 Mechanism attribution** | **FAIL** | The query-stage ratio is 4.2–5.2% on *every* family while cancellation volume ranges 0 → 3,604; §8.3 |
-| **G4 Correctness** | **PASS** (counts only) | Identity exact on 30,720 phrase-transitions and 0 mismatches; other contracts explicitly not preserved; §5.4 |
-| **G5 Practical feasibility** | **FAIL** | Alignment is 92–94% of per-revision cost; break-even needs 1,335–2,234 cached queries per revision; §8.4 |
+| **G1 Differentiation** | **FAIL** | No mechanism distinct from established multiset update algebra, exact local-pattern maintenance, or the shipped affected-domain construction has been identified; §3, §2 | 
+| **G2 Opportunity (≥15%, two families)** | **BLOCKED** | 5.00–8.72% on S1–S3 and 66.58% on the N1 rewrite control are synthetic diagnostics; no authentic family exists here, so the gate is not satisfied and not passed; §8.2 |
+| **G3 Mechanism attribution** | **FAIL to establish an advantage beyond F** | No differentiated mechanism remains once control F — straightforward batched frequency-table maintenance — is taken seriously; §8.3 |
+| **G4 Correctness** | **PASS** (E/F counts only) | Identity exact on 30,720 phrase-transitions, 0 mismatches; other contracts explicitly not preserved; §5.4 |
+| **G5 Practical feasibility** | **NOT DEMONSTRATED** under the measured accounting | Build cost is 30.27–94.32% of per-revision cost; break-even extrapolates to 1,335–2,234 cached queries per revision; §8.4 |
 
 **Required next action: stop this line.** The negative result is the deliverable.
 §11 says what evidence would reopen it, and none of it is another measurement of
 this mechanism.
+
+> **Corrections applied after independent review of head `ad7f219`.** The first
+> version of this report computed the signed multiset difference with
+> `Counter.__sub__`, which discards zero and negative multiplicities. Residual
+> multiplicities and the gold ceiling were wrong for 180 of 240 rows, one
+> attribution argument rested on those figures, the primary timed arm was
+> described as the strongest shipped incumbent when it is a narrower diagnostic,
+> and one citation named the wrong third author. Those are corrected here; §13
+> records exactly which columns were regenerated and which timings were left
+> untouched. **The disposition is unchanged**, and G1 does not depend on the
+> corrected numbers.
 
 ---
 
@@ -56,10 +66,10 @@ equivalence claim, and put a number on the opportunity.
 
 ## 2. Existing mechanism inventory (Phase A)
 
-### 2.1 The shared-reference index: the incumbent *is* edit-impact analysis
+### 2.1 The shared-reference index and edit-impact analysis
 
-`cdg/temporal.py` already implements the construction this hypothesis proposes,
-under a different name. The mapping is direct:
+`cdg/temporal.py` already implements most of what this hypothesis proposes, under
+different names. The mapping is direct:
 
 | Proposed element | Existing implementation | What it already does |
 | --- | --- | --- |
@@ -73,20 +83,23 @@ under a different name. The mapping is direct:
 | sharing across revisions | `SharedIndex` per revision against a stored reference; `Engine._shared` cache | alignment is computed once at ingest, not per query |
 | absolute occurrence sets | `SharedIndex.match_starts` | full start set, not just counts |
 
-Two consequences follow immediately, and they decide the audit.
+Two consequences matter, and the first version of this report overstated the
+second.
 
-**The cancellation is already the cheaper form.** A signed window multiset must
-enumerate the affected windows of both revisions and hash them. `count_anchor`
-never enumerates the *unaffected* windows at all: it sums reference occurrences
-inside each region's valid interval with two bisections per region. For a
-document of 2,000 tokens with one equal region and a 1-token phrase, the
-unaffected contribution is obtained in a handful of operations, whereas the
-signed formulation materialises every window of the affected domain. The
-measured cost of the two is in §8.
+**The cancellation arithmetic is already available in a cheaper form.** A signed
+window multiset must enumerate the affected windows of both revisions and hash
+them. `count_anchor` never enumerates the *unaffected* windows at all: it sums
+reference occurrences inside each region's valid interval with two bisections per
+region.
 
-**The affected-domain construction is the same object.** `candidate_starts` and
-`audit.affected_old` in the audit instrument are complementary views of the same
-interval arithmetic. There is no second structure to invent.
+**But this is arithmetic equivalence, not an implementation of the hypothesis.**
+What the engine does *not* do is construct one signed change representation and
+apply it across every registered query; its reference and endpoint caches are
+related to that operation but not the same operation. The defensible statement is
+that the affected-domain construction is the same object and the cancellation is
+already exact and cheap — not that the complete candidate algorithm is already
+shipped. Withdrawing the stronger claim does not rescue the hypothesis: it removes
+one argument for novelty without supplying any argument for it.
 
 ### 2.2 Capability matrix
 
@@ -113,12 +126,20 @@ both are negative.
 
 ### 2.3 Material unresolved bottleneck
 
-The audit measured one, and it is not the one the hypothesis targets: **alignment
-construction dominates**. `Alignment.from_tokens` (difflib) costs 24.3–35.1 ms per
-2,000-token revision, while the entire query stage costs 0.095–2.5 ms for 128
-phrases. That is 92–94% of per-revision cost at the declared query volume.
-Anything that reduces counting cost by 20× buys at most 6–9% of the total. A
-mechanism that instead made *alignment* cheaper, or reused it across a chain of
+The audit measured one, and it is not the one the hypothesis targets: **shared-index
+build dominates**. `SharedIndex.build` costs 24.3–35.1 ms per 2,000-token revision,
+while the entire query stage costs 0.095–2.5 ms for 128 phrases. That is
+**30.27–94.32%** of per-revision cost at the declared query volume (the four
+family figures are in §8.4). Anything that reduces counting cost by 20× buys at
+most 6–9% of the total on the structured families.
+
+This is a *build* cost, not an isolated alignment cost. `SharedIndex.build` calls
+`Alignment.from_tokens`, materialises the covered bitmap, extracts local positions
+and runs the token-identity assertion loop, so the share above attributes nothing
+precisely to difflib. Conversely, arm A in this audit is charged the same build
+time even though brute-force recomputation needs no alignment at all — an
+asymmetry that *understates* A and therefore understates the candidate's failure.
+A mechanism that made alignment itself cheaper, or reused it across a chain of
 revisions rather than against a single stored reference, would attack the real
 bottleneck — but that is a different hypothesis and it is not this one.
 
@@ -130,11 +151,11 @@ Primary sources only; where a paper does not establish a claim, that is said.
 
 | Prior art | What it actually establishes | Same information? | Stronger/weaker input model | Multi-pattern? | Reuses across revisions? | Compressed? | Exact counts? | Could the candidate be composed from it? |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Augsten, Böhlen, Dyreson**, *An Incrementally Maintainable Index for Approximate Lookups in Hierarchical Data*, VLDB 2006 ([PDF](https://www.vldb.org/conf/2006/p247-augsten.pdf)) | Index is an explicit **bag (multiset) of label tuples**. Eq. 11–12 define invariant and new/old pq-grams; **Lemma 2** states `I_n = I_0 ⊎ λ(Δ⁺_n) ∖ λ(Δ⁻_n)`; **Theorem 1** makes detlas additive over an edit log; abstract: "we prove the correctness of the incremental maintenance for sequences of edit operations" | **Yes — this is the identity, with a proof** | edit log over versions (same shape) | n/a: all pq-grams, i.e. all windows | **yes**, explicitly over a version history | no | **yes**, exact bag counts per version | **The candidate is this, specialised from trees to a token string** |
+| **Augsten, Böhlen, Gamper**, *An Incrementally Maintainable Index for Approximate Lookups in Hierarchical Data*, VLDB 2006 ([PDF](https://www.vldb.org/conf/2006/p247-augsten.pdf)) | Index is an explicit **bag (multiset) of label tuples** maintained under a log of tree edit operations. **Lemma 2**: the updated index is obtained from the old one by removing the obsolete pattern tuples and inserting the new ones, `I_n = I_0 ⊎ λ(Δ⁺_n) ∖ λ(Δ⁻_n)`. **Theorem 1**: the new affected pq-grams can be computed on the resulting tree `T_n` together with the log of *inverse* edits, `Δ⁺_n = ⋃_{k≤n} δ(T_n, ē_k)`, without reconstructing every intermediate tree | **the multiset update algebra, with a correctness proof** | edit log over versions (same shape) | n/a: all pq-grams, i.e. all windows | **yes**, explicitly over a version history | no | **yes**, exact bag counts per version | The count-update algebra transfers directly; the pq-gram pattern family and the approximate-lookup objective do not |
 | **Gupta, Mumick, Subrahmanian**, *Maintaining views incrementally*, SIGMOD 1993 ([DOI](https://doi.org/10.1145/170035.170066)) | counting algorithm tracking derivation counts; "optimal … computes exactly those view tuples that are inserted or deleted"; stores counts, not derivations; handles duplicates | same *algebra* (signed multiplicity with zero-deletion) | relational tuples | yes (query set) | yes | no | yes (COUNT) | yes — signed multiplicity is standard |
 | **DBSP** (Budiu et al., PVLDB 2023, [DOI](https://doi.org/10.14778/3587136.3587137)) / differential dataflow (CIDR 2013) | **Z-sets**: finite functions `A → Z`; COUNT = sum of weights; a group structure makes any query incrementally computable | same algebra, with axioms | abstract collections | yes | yes, over a partial order of versions | no | yes | yes — the representation is textbook |
 | **Amir, Landau, Lewenstein, Sokol**, *Dynamic Text and Static Pattern Matching*, TALG 2007 ([DOI](https://doi.org/10.1145/1240233.1240242)) | after a **substitution**, "deletes all prior occurrences of the pattern that no longer match, and reports all new occurrences … in O(log log m)"; explicitly not proportional to the number of occurrences | the *delta of the occurrence set* | single text, **single** pattern, substitutions only | **no** | yes, per edit | no | **reports a set, never a count** | partially |
-| **Aho & Corasick** 1975 ([DOI](https://doi.org/10.1145/360825.360855)) | single pass over text, all keywords, time proportional to total keyword length | batch matching of many patterns | static | **yes** | no | no | occurrence set | yes — this is exactly control F |
+| **Aho & Corasick** 1975 ([DOI](https://doi.org/10.1145/360825.360855)) | one pass over the text, all keywords, by a pattern-matching **automaton** | batch matching of many patterns | static | **yes** | no | no | occurrence set | shares only the *objective* of batch matching with arm F; F builds no automaton |
 | Dynamic **dictionary** matching (Amir et al., JCSS 1994; I&C 1995; Hendrian et al., TCS 2019) | maintains the **automaton** under pattern insert/delete; failure and output functions repaired in `O(u_f + u_o)` | **no** — the *dictionary* is dynamic, the text is rescanned | pattern set dynamic | yes | no | no | reports `occ` | no |
 | **Pissis**, *Text Indexing and Pattern Matching with Ephemeral Edits*, [arXiv:2508.05124](https://arxiv.org/abs/2508.05124) | edits are immediately **reverted**; reports all `Occ` in `O(log log n + Occ)`; replaces the `km` term by `k` | reuses work between an edit and its undo, not across distinct revisions | single text, single pattern | no | **no** persistent history | no | reporting only | no |
 | **Navarro & Pacheco**, *Counting on General Run-Length Grammars*, CPM 2025 ([DOI](https://doi.org/10.4230/LIPIcs.CPM.2025.3)), **Theorem 12** | index of size `O(g_rl)` counting occurrences of `P` in `O(m log n + m log^{2+ε} g_rl)` | exact counts over compressed text | **static** text | one query at a time | no | **yes** | **yes, exact** | no (edits absent) |
@@ -146,28 +167,32 @@ Primary sources only; where a paper does not establish a claim, that is said.
 
 ### 3.1 Verdict of the literature pass
 
-Every constituent of "signed edit-window equivalence" is published:
+Four distinct layers must be kept apart, because the first two are established and
+the last is not:
 
-1. **generate the ±(m−1) affected windows from an edit** — rsync/LBFS rolling
-   signatures; textually the same ±(m−1) argument used by R126;
-2. **aggregate them as a signed multiset and cancel** — Augsten Lemma 2 (with
-   proof), DRed's counting algorithm, DBSP Z-sets;
-3. **maintain exact per-version multiplicity vectors over an edit log** —
-   Augsten Theorem 1, in the exact form the hypothesis needs (differences
-   additive over the log);
-4. **reuse cached answers with cutoff** — Build Systems à la Carte;
-5. **batch the surviving patterns** — Aho–Corasick.
+1. **Established multiset update algebra.** Signed multiplicities, zero-deletion,
+   additive deltas over a log: DRed (1993), DBSP Z-sets, and Augsten's Lemma 2, which
+   states exactly the remove-and-insert maintenance with a proof. This layer is not
+   a contribution claim in any form.
+2. **Exact local-pattern maintenance.** Augsten's Theorem 1 shows the new affected
+   pq-grams can be computed from the resulting tree plus the inverse edit log rather
+   than by rebuilding; R126 does the string analogue for phrase counting across a
+   boundary. This is also established, in the local-pattern setting.
+3. **CDG's existing affected-domain construction.** `Alignment` + `candidate_starts`
+   + `count_anchor`'s copied-interval sum. Already shipped, and its cancellation is
+   cheaper than window enumeration (§2.1).
+4. **The unestablished layer.** A compressed-domain batch evaluation of the signed
+   change that is cheaper than straightforward batched frequency maintenance over the
+   same affected windows (control F). **No such mechanism has been identified.**
 
-The only cell the literature does not fill is *exact string-domain window-count
-maintenance across a persistent revision history with shared work across many
-cached pattern queries*, and the two nearest neighbours bracket it: He & Suel do
-the storage-level version reuse, Hadjieleftheriou et al. do the update
-propagation for n-gram lists (approximately). A conjunction is not a new
-algorithm, and the directive is explicit: a straightforward composition may be
-useful engineering, but must not be presented as novel.
+The conclusion that follows is precise and limited: a routine composition of layers
+1–3 is what this hypothesis specifies, and no differentiated mechanism at layer 4
+was found. It is **not** a claim that every conceivable compressed edit-impact
+algorithm is already published, and it is **not** a proof that no future variant
+could be novel.
 
-**Early termination gate: the candidate reduces to established exact incremental
-matching plus existing CDG fragment-multiplicity maintenance. REJECT.**
+**Early termination gate: no differentiated mechanism identified above the
+existing composition. REJECT**, independently of any estimated saving.
 
 ---
 
@@ -232,15 +257,16 @@ Two facts matter for implementation, and both are already encoded in
 from Augsten's Lemma 2 in its tree form. As the directive states, this elementary
 identity is not itself novel; the audit's question is whether *constructing,
 representing or evaluating* the signed change is substantially cheaper than the
-incumbent. §8 answers with a number.
+incumbent. §8 answers with a number, and §8.3 explains why that number cannot
+carry the attribution.
 
 ### 5.3 Counterexamples the audit checks
 
-The audit's fixtures (`test_opportunity_audit.py`, 27 tests) include each required
-shape: no-op revision, insertion, deletion, equal- and different-length
-replacement, repeated tokens with overlaps, multiple disjoint edits, adjacent
-edits with overlapping domains, a phrase crossing several boundaries, a phrase
-that disappears and reappears elsewhere with an unchanged count, whole-document
+The audit's fixtures (`test_opportunity_audit.py`) include each required shape:
+no-op revision, insertion, deletion, equal- and different-length replacement,
+repeated tokens with overlaps, multiple disjoint edits, adjacent edits with
+overlapping domains, a phrase crossing several boundaries, a phrase that
+disappears and reappears elsewhere with an unchanged count, whole-document
 replacement, empty documents, missing vocabulary terms, document deletion and
 recreation via generations, and deliberately corrupted metadata.
 
@@ -280,11 +306,11 @@ equal counts, unequal spans.
 | --- | --- | --- |
 | **A** independent full recomputation | incumbent | **executed**; brute-force scan, never the cheapest arm |
 | **B** CDG positional count execution | incumbent | **executed** through `Engine.count_phrase(strategy="positional")`; 192 checks per family, 0 mismatches |
-| **C** CDG shared-reference count with normal caches | incumbent | **executed** through `Engine.count_phrase(strategy="shared")` and `SharedIndex.count`; this is the denominator |
-| **D** prepared-reference and endpoint reuse | incumbent, inseparable | **not separately timeable**: `_prepared_endpoints` is internal to `strategy="shared"` and its product is unused by the copied-interval loop in `count_anchor`. Charged inside C. No engine modification was made to expose it — that would be a production change, which is out of scope. |
+| **C** CDG shared-reference count | incumbent candidate | **executed**, but the timed arm is `SharedIndex.count` — the *measured in-memory shared-count diagnostic*, not the complete `Engine._count_revision` / `count_anchor` path (§8.2) |
+| **D** prepared-reference and endpoint reuse | incumbent, inseparable | **not separately timeable**: `_prepared_endpoints` is internal to `strategy="shared"` and its product is unused by the copied-interval loop in `count_anchor`. Charged inside C. No engine modification was made to expose it — that would be a production change, out of scope |
 | **E** ordinary edit-local exact incremental counting | comparator | **executed**; verify the affected old and new windows per phrase, add the signed difference to a retained count |
-| **F** batch exact matching over affected windows | comparator | **executed**; one exact window-multiplicity table per phrase length, then lookups |
-| **G** existing fragment multiplicities / boundary context (R154/R155) | comparator | **not executable here**: needs the external SQLite FTS5 extension from `scripts/build_fts_extension.sh` and the AP/Clark verse corpora, neither of which is present. Its smallest faithful implementation is a `cdg`-native fragment multiplicity table with owned/boundary-crossing counts — a real change to the engine, so it is *proposed for later approval*, not improvised. Its published measurements (§2.2) already show it losing. |
+| **F** batch exact counting over affected windows | comparator | **executed**; one exact window-multiplicity table per phrase length, then lookups by subtraction |
+| **G** existing fragment multiplicities / boundary context (R154/R155) | comparator | **not executable here**: needs the external SQLite FTS5 extension from `scripts/build_fts_extension.sh` and the AP/Clark verse corpora, neither of which is present. Its smallest faithful implementation is a `cdg`-native fragment multiplicity table with owned/boundary-crossing counts — a real engine change, so it is *proposed for later approval*, not improvised. Its published measurements (§2.2) already show it losing |
 | **H** gold-informed opportunity oracle | **ceiling only** | **computed**, labelled hypothetical; never a denominator and never called a speedup |
 
 Arm A is never the denominator: C is cheaper than A on all four families
@@ -294,7 +320,7 @@ Arm A is never the denominator: C is cheaper than A on all four families
 
 ## 7. Cost-accounting contract
 
-Declared before the run in `protocol.json`.
+Declared in `protocol.json`.
 
 **Primary unit:** measured microseconds for one revision transition in one process
 on one machine, `REPEATS = 3`, median of per-arm totals.
@@ -304,17 +330,19 @@ on one machine, `REPEATS = 3`, median of per-arm totals.
 | Arm | What is charged |
 | --- | --- |
 | A | the full brute-force scan of the new revision for all 128 phrases |
-| C | reference occurrence-list construction *plus* `SharedIndex.count` for all 128 phrases (C recomputes `candidate_starts` per phrase, as the shipped code does) |
+| C | reference occurrence-list construction *plus* `SharedIndex.count` for all 128 phrases (C recomputes `candidate_starts` per phrase, as that call does) |
 | E | affected-domain construction once per phrase length, plus per-phrase verification of both revisions' affected windows |
 | F | affected-domain construction **plus** window-table construction **plus** lookups |
-| all | the same `Alignment`, and the same measured alignment time |
+| all | the same `Alignment`, and the same measured build time |
 
 **Not charged to any arm, and why that is stated as a limitation:** compression
 and decompression of the source, storage of the alignment, query dispatch, and the
 retention of the previous generation's 128 counts (which E and F consume for free
-and which materially favours them). The incumbent's `_query_cache` is cleared by
-`commit_generation`, so cross-generation answer reuse is *not* credited to C; that
-asymmetry also favours the candidate.
+and which materially favours them). Full recomputation does not inherently need an
+alignment at all, yet arm A is charged one. `SharedIndex.build` is charged to every
+arm as though it were isolated alignment cost, which it is not. The incumbent's
+`_query_cache` is cleared by `commit_generation`, so cross-generation answer reuse
+is *not* credited to C; that asymmetry also favours the candidate.
 
 **Secondary unit:** modelled work units (`protocol.json` defines token
 comparison = 1, window hash of length m = m, bisection = ⌈log₂(O+1)⌉, dictionary
@@ -322,9 +350,12 @@ lookup = 1). **No exchange rate between units and microseconds is declared**, no
 scalar combines them, and the comparison is reported as a Pareto pair.
 
 **Hypothetical work:** arm H is rescaled onto microseconds by
-`F_us × (H_units / F_units)`. That is an extrapolation from the measured batch
-arm, it omits the cost of *finding* which windows cancel (the very work F pays),
-and it is labelled an estimate everywhere it appears.
+`F_query_us × (H_units / F_units)`, where H charges only the residual
+(uncancelled) signed multiplicity, window by window, at length `m`. It is an
+extrapolation from the measured batch arm, it omits the cost of *finding* which
+windows cancel — the very work F pays — and it is labelled an estimate everywhere
+it appears. It is a hypothetical work bound, never a latency measurement, and
+`F − H` is **not** a causal decomposition of cancellation.
 
 ---
 
@@ -332,7 +363,7 @@ and it is labelled an estimate everywhere it appears.
 
 240 transitions (60 per family), 30,720 phrase-transitions, 768 engine checks,
 **0 mismatches** between every arm and the independent oracle. Raw rows:
-`measurements.csv` (240 rows, 36 columns). Full aggregates: `results.json`.
+`measurements.csv` (240 rows, 38 columns). Full aggregates: `results.json`.
 
 ### 8.1 Workload
 
@@ -348,86 +379,119 @@ sampled windows, and deliberately absent tuples), lengths 1/2/4/8, the same
 | S3 shift | insert 6 tokens near position 40 | 6.0 | 2.0 | position-shifting |
 | S4 rewrite | replace middle 60% | 2,232.7 | 46.0 | **negative control N1** |
 
-### 8.2 Headroom against the strongest incumbent (full per-revision cost)
+### 8.2 Headroom against the measured incumbent (full per-revision cost)
 
-| Family | Alignment | Incumbent (C) | Arm E | Arm F | H (ceiling, est.) | **H_E** | **H_F** |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| S1 append-only | 33,146 µs | 35,140 µs | 33,384 | 33,241 | — | **5.00%** | **5.40%** |
-| S2 localised | 34,183 | 37,603 | 34,612 | 34,326 | — | **7.96%** | **8.72%** |
-| S3 shift | 35,105 | 37,461 | 35,341 | 35,229 | — | **5.66%** | **5.96%** |
-| S4 rewrite (N1) | 24,325 | 80,351 | 48,058 | 26,852 | — | **40.19%** | **66.58%** |
+The denominator is the measured in-memory shared-count diagnostic (`SharedIndex.count`
+plus occurrence-list construction), charged the same build time as every other arm.
+
+| Family | Build | Incumbent (C) | Arm E | Arm F | **H_E** | **H_F** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| S1 append-only | 33,146 µs | 35,140 µs | 33,384 | 33,241 | **5.00%** | **5.40%** |
+| S2 localised | 34,183 | 37,603 | 34,612 | 34,326 | **7.96%** | **8.72%** |
+| S3 shift | 35,105 | 37,461 | 35,341 | 35,229 | **5.66%** | **5.96%** |
+| S4 rewrite (N1) | 24,325 | 80,351 | 48,058 | 26,852 | **40.19%** | **66.58%** |
 
 Threshold is 15% on **at least two** families. Only the negative control clears it,
-and it clears it precisely where nothing cancels.
+and it clears it precisely where much less cancels (§8.3). These are synthetic
+diagnostics against one timed diagnostic arm; they are not a production-engine
+speedup and they cannot satisfy G2 without authentic families.
 
-### 8.3 The attribution test: the query stage is flat across edit shapes
+### 8.3 The attribution test: no differentiated mechanism beyond F
 
-The full-cost ratio is dominated by alignment, so the informative comparison strips
-it (alignment is charged identically to all arms and cancels).
+The full-cost ratio is dominated by build cost, so the informative comparison
+strips it (the same build time is charged to every arm and cancels).
 
-| Family | Incumbent query | E query | F query | H estimate | **F / incumbent** | H / incumbent | Cancellation volume (uncancelled windows, mean) |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| S1 append-only | 1,994 µs | 238 | 95 | 60 | **4.8%** | 3.0% | 49.9 |
-| S2 localised | 3,420 | 429 | 142 | 49 | **4.2%** | 1.4% | 51.7 |
-| S3 shift | 2,355 | 235 | 123 | 60 | **5.2%** | 2.6% | 35.0 |
-| S4 rewrite (N1) | 56,026 | 23,733 | 2,527 | 589 | **4.5%** | 1.1% | 3,604.0 |
+| Family | Incumbent query | E query | F query | H estimate | **F / incumbent** | H / incumbent | Residual multiplicity (mean) | Cancelled pairs (mean) | Cancelled share |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| S1 append-only | 1,994 µs | 238 | 95 | 60 | **4.78%** | 3.01% | 49.93 | 0.00 | 0.00% |
+| S2 localised | 3,420 | 429 | 142 | 80 | **4.16%** | 2.34% | 103.10 | 0.40 | 0.57% |
+| S3 shift | 2,355 | 235 | 123 | 75 | **5.23%** | 3.18% | 45.90 | 0.05 | 0.22% |
+| S4 rewrite (N1) | 56,026 | 23,733 | 2,527 | 1,174 | **4.51%** | 2.10% | 7,208.00 | 1,139.23 | 24.02% |
 
-This is the audit's central negative result.
+*Residual multiplicity* is `Σ_w |new_w − old_w|`, the uncancelled absolute signed
+mass; *cancelled pairs* is `Σ_w min(new_w, old_w)`; the two are related exactly by
+`residual = affected_new + affected_old − 2 · cancelled`, which every row satisfies
+and the audit enforces. These are two different quantities and the first version of
+this report used residual mass while calling it cancellation volume.
 
-**If signed edit-impact cancellation produced the gain, the ratio would move with
-cancellation. It does not.** Cancellation volume varies by **72×** (50 → 3,604
-uncancelled window-multiplicities) and equal-region count varies 46× (1 → 46),
-while `F / incumbent` stays inside a 4.2–5.2% band. What produces the ratio is that
-**one window enumeration serves 128 queries** — i.e. control F, ordinary batch
-matching over the affected domain, which G1 names as a disqualifier.
+The observation is descriptive only: **`F / incumbent` sits in a 4.16–5.23% band
+across four workloads whose cancellation behaviour differs sharply**, from zero
+paired windows in the append-only family to 1,139 pairs per transition — about
+24% of combined affected multiplicity — in the rewrite control. Similar ratios do
+not establish causation: numerator and denominator can both scale with workload
+size, and no statistical test of indistinguishability was performed or is claimed.
 
-The same conclusion follows from the ordering inside each row: **F beats E on all
-four families.** F differs from E only by replacing per-phrase verification with a
-shared window table, so the marginal gain over *ordinary edit-local incremental
-counting* is itself a batching effect. And the marginal gain attributable to
-cancellation specifically — `(F − H) / incumbent`, the most generous possible
-credit for perfect cancellation — is **1.8%, 2.7%, 2.7%, 3.5%** of query cost.
+**The reason to reject the mechanism is stronger than the flat ratio.** Look at
+what F actually does: it enumerates the affected windows, aggregates exact
+multiplicities per length, shares that aggregation across all 128 registered
+queries, and subtracts old from new. That is the proposed signed-window
+computation in its straightforward executable form — ordinary batched n-gram
+frequency-table maintenance shared across a query set. F constructs no automaton
+and is not an Aho–Corasick implementation; it shares only the objective of batch
+matching. Nothing differentiated remains above it, and the hypothesis does not
+specify what the additional differentiated treatment would be.
 
-### 8.4 Why the full cost stays low: alignment is the bottleneck
+Two further facts point the same way. **F beats E on all four families**, so the
+marginal gain over *ordinary edit-local incremental counting* is itself the
+batching effect. And the most generous possible credit for perfect cancellation —
+`(F − H) / incumbent`, which assumes cancellation is free to locate — is worth
+**1.77%, 1.82%, 2.05%, 2.41%** of query cost, and that is an upper bound built on a
+hypothetical estimate, not a measured saving.
 
-Alignment is 92–94% of per-revision cost at 128 cached queries:
+Note also that the rewrite control is **not** a zero-cancellation workload: 24% of
+its affected multiplicity cancels. Its large headroom comes from the incumbent
+being expensive there (its occurrence lists are long), not from cancellation.
+
+### 8.4 Why the full cost stays low: build cost is the bottleneck
+
+Shared-index build is 30.27–94.32% of per-revision cost at 128 cached queries:
 
 ```
-S1: 33,146 / 35,140 = 94.3%     S2: 34,183 / 37,603 = 90.9%
-S3: 35,105 / 37,461 = 93.7%     S4: 24,325 / 80,351 = 30.3%
+S1: 33,146 / 35,140 = 94.32%     S2: 34,183 / 37,603 = 90.91%
+S3: 35,105 / 37,461 = 93.71%     S4: 24,325 / 80,351 = 30.27%
 ```
 
-Break-even — the query volume at which the query-stage saving repays alignment —
-is **2,234** cached queries per revision (S1), **1,335** (S2), **2,013** (S3), and
-**58** (S4, where the incumbent is expensive because almost nothing cancels). For
-comparison, the Phase 0.1 pilots served 191 queries over 60 QASPER articles
-(~3.2 per article). A mechanism that needs four figures of cached queries per
-revision before it repays its own alignment is not a plausible path to
-end-to-end improvement on the workloads this repository actually has.
+As §2.3 states, that build includes alignment, the covered bitmap, local-position
+extraction and the token-identity assertion, so it is not an isolated alignment
+measurement.
+
+Break-even — the query volume at which the query-stage saving repays the build
+cost — extrapolates linearly to **2,234** cached queries per revision (S1),
+**1,335** (S2), **2,013** (S3), and **58** (S4, where the incumbent is expensive
+because its occurrence lists are long). This is a **conditional linear
+extrapolation from the recorded numbers under the measured accounting**, not an
+observed deployment threshold. If alignment were already maintained at ingestion,
+the treatment would not have to repay it at all, and the break-even figure would
+not apply.
+
+For comparison, the Phase 0.1 pilots served 191 queries over 60 QASPER articles
+(~3.2 per article).
 
 ---
 
 ## 9. Negative findings
 
-1. **The mechanism is not differentiated.** It is the elementary multiset
-   identity (conceded by the directive) composed with exact n-gram count-vector
-   maintenance under an edit log (Augsten Lemma 2, Theorem 1), signed delta
-   representation (DRed 1993; DBSP Z-sets), and batch matching (Aho–Corasick).
-2. **The repository already implements it.** `Alignment` + `candidate_starts` +
-   `count_anchor`'s copied-interval sum + `_prepared_endpoints` +
-   `_reference_occurrences` are the same four sub-mechanisms, and the copied
-   term is computed *without enumerating windows*, which is strictly stronger
-   than the signed-window form.
+1. **No differentiated mechanism was identified.** The hypothesis as specified is a
+   routine composition of established multiset update algebra (Augsten Lemma 2,
+   DRed, DBSP), exact local-pattern maintenance (Augsten Theorem 1, R126), and the
+   shipped affected-domain construction — not a new algorithm.
+2. **The repository already supplies the hard parts.** `Alignment` +
+   `candidate_starts` + `count_anchor`'s copied-interval sum compute the affected
+   domain and cancel the unaffected contribution exactly, without enumerating
+   windows. The engine does not build one signed change and apply it across every
+   query, so this is not the whole candidate — but the remaining piece is the batch
+   evaluation that control F already performs.
 3. **The deployable opportunity is 5.00–8.72%**, below the fixed 15% threshold, on
    the three families that have revision structure.
-4. **The one family above threshold is the negative control.** S4 (66.58%) is
-   where nothing cancels; the gain there cannot come from edit-impact analysis by
-   construction.
-5. **Attribution fails quantitatively.** The query-stage ratio is flat at 4.2–5.2%
-   while cancellation varies 72×; F dominates E on every family; perfect
-   cancellation is worth 1.8–3.5% of query cost on top of batch matching.
-6. **Alignment dominates**, so even a perfect counting improvement is capped at
-   6–9% of per-revision cost at 128 queries.
+4. **The one family above threshold is the negative control**, and even there 24%
+   of the affected multiplicity cancels; its headroom is a property of an expensive
+   incumbent, not of cancellation.
+5. **Attribution cannot be established.** F is the straightforward executable form
+   of the proposed computation; F dominates E on every family; perfect cancellation
+   is worth at most 1.77–2.41% of query cost on top of F, on a hypothetical
+   estimate. The flat ratio is consistent with this and is not offered as proof.
+6. **Build cost dominates**, so even a perfect counting improvement is capped at
+   roughly 6–9% of per-revision cost on the structured families at 128 queries.
 7. **R126 already ran the same idea and lost**: 8.4× faster than the positional
    baseline, still 1.75× slower than native history, with phrases limited to three
    tokens.
@@ -436,47 +500,51 @@ end-to-end improvement on the workloads this repository actually has.
 9. **Counts are not evidence**: 4,860 of 30,720 phrase-transitions kept their count
    while moving their occurrence positions. Any reuse rule keyed on count equality
    would have returned stale spans at scale.
-10. **Authentic workloads are unavailable**, so even a favourable synthetic number
-    could not have satisfied the realistic-workload criterion. Reported as
-    BLOCKED, not as a pass.
+10. **Authentic workloads are unavailable**, so no realistic-workload criterion can
+    be evaluated here at all. Reported as BLOCKED, not as a fail and not as a pass.
 
 ---
 
 ## 10. Gate disposition
 
-**G1 — Differentiation: FAIL.** The closest external prior art is Augsten,
-Böhlen and Dyreson (VLDB 2006), whose Lemma 2 is this identity with a correctness
-proof and whose Theorem 1 is the additivity over an edit log the hypothesis needs;
-the closest CDG mechanism is the shared-reference index, whose `candidate_starts`
-is the affected domain and whose `count_anchor` copied-interval sum is the
-cancellation. Every element is either published or already shipped. Per the
-directive's early-termination gate, this is REJECT regardless of estimated savings.
+**G1 — Differentiation: FAIL.** The multiset algebra and its correctness proof are
+Augsten, Böhlen and Gamper (VLDB 2006), Lemma 2 and Theorem 1; the signed-delta
+representation is DRed and DBSP; exact boundary-local counting is R126; the
+affected-domain construction is `candidate_starts`. What is missing is a mechanism
+at the compressed-domain batch-evaluation layer that beats straightforward batched
+frequency maintenance over the same windows, and the hypothesis does not specify
+one. This is a rejection of *this specification*, not a claim that every conceivable
+variant is already published.
 
-**G2 — Quantitative opportunity: FAIL on deployable arms; BLOCKED on authentic
-data.** 5.00–8.72% against the strongest correctness-equivalent incumbent on
-three families; 40.19%/66.58% on the N1 rewrite control only. Even the optimistic
-oracle does not rescue it as a *deployable* claim: H's 99%+ figure rests on
-knowing which windows cancel without paying to find out, which is the work F
-performs. Two authentic families were required and none is present; that half of G2
-is BLOCKED, and it cannot be repaired without a corpus that this environment does
-not contain.
+**G2 — Quantitative opportunity: BLOCKED.** No authentic chronological family is
+present, so the gate's realistic-workload requirement cannot be evaluated. The
+synthetic diagnostics — 5.00–8.72% on S1–S3 and 40.19%/66.58% on the rewrite
+control — are insufficient to satisfy it and are not reported as a pass or as a
+decisive fail. Two authentic families would be required, and this environment
+contains no corpus that could supply them.
 
-**G3 — Mechanism attribution: FAIL.** §8.3. The measured gain survives the removal
-of cancellation entirely (S4) and is flat while cancellation varies 72×; it is
-batch matching, which G1 excludes.
+**G3 — Mechanism attribution: FAIL to establish an advantage beyond F.** Control F
+is the proposed computation executed directly: enumerate affected windows,
+aggregate exact multiplicities, share across queries, subtract. Once F is taken
+seriously, no residual differentiated advantage remains to attribute, and the
+timing pattern is not offered as causal evidence.
 
-**G4 — Correctness: PASS for the count contract only.** The identity is exact under
-the stated bijection condition (proposition in §5.1; 40,000+ exhaustive small
-comparisons, 1,200 seeded random ones, 30,720 transition-level comparisons, 0
-mismatches, 768 shipped-engine checks, 0 mismatches). Zero observed mismatches is
-evidence of consistency, not proof of universal correctness. The contracts that are
-*not* preserved are named in §5.4 and measured: occurrence locations move for
-4,860 phrase-transitions whose counts did not change.
+**G4 — Correctness: PASS for the E/F count contract only.** The identity is exact
+under the stated bijection condition (proposition in §5.1; exhaustive small
+comparisons, seeded random ones, 30,720 transition-level comparisons, 0 mismatches,
+768 shipped-engine checks, 0 mismatches). Zero observed mismatches is evidence of
+consistency, not proof of universal correctness. The contracts that are *not*
+preserved are named in §5.4 and measured: occurrence locations move for 4,860
+phrase-transitions whose counts did not change.
 
-**G5 — Practical feasibility: FAIL.** Alignment dominates (92–94%); break-even is
-1,335–2,234 cached queries per revision; the arms that would deploy are pure-Python
-prototypes and every comparable structure in this repository (R125, R126, R152,
-R154, R155) measured *slower* than native despite smaller indexes.
+**G5 — Practical feasibility: NOT DEMONSTRATED under the measured accounting.**
+Build cost is 30.27–94.32% of per-revision cost; the break-even figure is a
+conditional linear extrapolation to 1,335–2,234 cached queries per revision, and it
+disappears if alignment is maintained at ingestion. Every comparable structure in
+this repository (R125, R126, R152, R154, R155) measured *slower* than native
+despite smaller indexes, which is the strongest available indication — but this
+audit did not establish a general infeasibility result, only that feasibility is
+not demonstrated here.
 
 **Disposition: REJECT.** No request for implementation approval is made.
 
@@ -487,16 +555,15 @@ R154, R155) measured *slower* than native despite smaller indexes.
 Not another measurement of this mechanism. The three things that could reopen the
 line are different hypotheses, and none is authorized here:
 
-1. **Attack alignment, not counting.** Alignment is 92–94% of per-revision cost.
-   A mechanism that reuses alignment across a *chain* of revisions instead of
+1. **Attack the build cost, not counting.** Build is 30–94% of per-revision cost. A
+   mechanism that reuses alignment across a *chain* of revisions instead of
    re-aligning each against one stored reference would attack the measured
    bottleneck. This is a different claim and would need its own protocol; the
    audit's numbers are the motivation, not evidence for it.
 2. **A comparison at realistic query volume.** If a deployment genuinely issues
-   thousands of cached queries per revision, the query-stage ratio (4.2–5.2% of
-   incumbent, for F) becomes the relevant one. Even then the attribution problem
-   stands: F is batch matching, and E — ordinary edit-local incremental counting —
-   already captures most of it.
+   thousands of cached queries per revision, the query-stage figures become the
+   relevant ones. The attribution problem survives that change: F is batched
+   frequency maintenance, and E already captures most of the gain at low volume.
 3. **A genuinely new contract.** The one place CDG has no answer is reusing
    *evidence* (spans, positions, receipts) across revisions after a count-preserving
    move. 4,860 measured phrase-transitions show that gap is real. It is a
@@ -512,19 +579,34 @@ hypothesis as **REJECT**ed with its evidence, and do not build Phase 0.2B for it
 
 - **Synthetic only.** No authentic chronological corpus is present. Every number is
   a property of these four synthetic families and cannot be read as a corpus claim.
+- **The denominator is a diagnostic, not the full shipped path.** The timed incumbent
+  is `SharedIndex.count` with occurrence-list construction. The complete
+  `Engine._count_revision` / `count_anchor` path — reference caching, anchor
+  selection, local postings — is not the primary denominator; the shipped engine was
+  cross-checked for correctness separately (192 checks per family, 0 mismatches),
+  and those checks are not a latency comparison.
+- **The build charge is not isolated alignment.** `SharedIndex.build` includes more
+  than `Alignment.from_tokens`, and full recomputation does not inherently require
+  alignment at all, yet every arm is charged the same build time.
+- **Asymmetries favour the treatment.** E and F retain the previous generation's
+  counts without paying to acquire them; the incumbent's query cache is cleared per
+  generation, so its cross-generation reuse is not represented.
+- **Compression and decompression are not included** in any arm.
+- **Fixed execution order.** Each repetition runs the arms in the same order, so
+  measurement-order effects are possible and were not controlled.
 - **Query volume is a declared assumption.** 128 cached phrases per revision is far
   below the break-even point; the audit reports that dependence explicitly rather
   than choosing a volume that flatters either arm.
-- **The incumbent is charged alignment; the candidate retains counts for free.**
-  Both asymmetries favour the candidate and are declared.
 - **Arm D was not separable** without modifying the engine, and arm G was not
   executable without the external FTS5 extension and corpora. Both are named
   missing controls, not silently excluded baselines.
-- **Python microbenchmarks.** All arms run in CPython in one process. The engine
-  arms include SQLite-free in-memory structures for C; the shipped engine's own
-  query times are 42–51 µs per phrase per revision at the same sizes, consistent
-  with the audit's C figures once occurrence retrieval is included. No claim is
-  made about native or device-level cost.
+- **Python microbenchmarks.** All arms run in CPython in one process, with in-memory
+  structures. No claim is made about native or device-level cost.
+- **Protocol chronology is not established.** The protocol and the results were
+  submitted in one commit. That shows they are consistent; it does not by itself
+  show the protocol was frozen before the measurements, and no timestamp evidence is
+  manufactured here to suggest otherwise. The protocol's own `status` field is a
+  declaration, not proof.
 - **Zero mismatches is not proof.** It is a consistency result on the tested
   distributions.
 
@@ -536,19 +618,33 @@ hypothesis as **REJECT**ed with its evidence, and do not build Phase 0.2B for it
 | --- | --- |
 | Base commit | `001a7cc577141f4548b269cb29bc110dcf5e7398` |
 | Base tree | `c3f16190519a0f031ee42e2261f0ba52d3db4a0c` |
-| Protocol | `experiments/edit-impact-audit/protocol.json`, SHA-256 `fc17014a600c39987bdcf6bea78a8ba17ea2a7bca36d51979e5e2c98d2484c93` |
-| Measurements | `measurements.csv`, SHA-256 `efa24ff2ddd0506969313a65e97d373f25b87b0a3aac6c75bbff22a7e69bb126` (240 rows) |
+| Protocol | `protocol.json`, SHA-256 `fc17014a600c39987bdcf6bea78a8ba17ea2a7bca36d51979e5e2c98d2484c93` (unchanged by the correction) |
+| Reviewed artifacts | `reviewed-heads/ad7f219/{protocol,measurements,results}.json*`, preserved byte-for-byte — measurements SHA-256 `efa24ff2ddd0506969313a65e97d373f25b87b0a3aac6c75bbff22a7e69bb126` |
+| Corrected measurements | `measurements.csv`, SHA-256 `44e69a8e48f293fd2e62e6d7b1724db7d1c4ddc63e90012c4fc011898e626663` (240 rows, 38 columns) |
+| Corrected summary | `results.json`, SHA-256 `ca152f85ec31368e89c8aa8b1e1d7cf15fab19312df63210db912c12a896fecc` |
+| Correction re-run | `reruns/2026-12-07-corrected-accounting/`, measurements SHA-256 `9a39fa6717d1e44f13127c16295205bf866e23a53008fdc3b6965ac7af38802f` |
 | Full commands | `experiments/edit-impact-audit/reproduction.md` |
+
+**What the correction changed, precisely.** All ten measured timing columns are
+carried through unchanged from the reviewed rows. Three deterministic columns were
+regenerated from the corrected generator: `cancelled_window_pairs`,
+`residual_window_multiplicity` and `oracle_h_units`. The gold ceiling
+`oracle_h_us_est` was recomputed on the reviewed clock as
+`candidate_f_query_us × oracle_h_units / candidate_f_units`. Before transplanting
+anything, `apply_correction.py` verified that 25 deterministic columns agree
+bit-for-bit between the reviewed run and the corrected re-run on all 240 rows, and
+it aborts otherwise. The re-run's own timings are **not** used; they are retained
+only as evidence that the histories reproduce.
 
 | Command | Result |
 | --- | --- |
-| `python -m unittest discover -s . -p 'test_*.py'` (audit dir) | **38 tests OK** (27 fixture/correctness, 11 audit-corruption) |
-| `opportunity_audit.py --families S1_append_only,S2_localised` | exit 0, 60 transitions each, 192 engine checks each, 104 s |
-| `opportunity_audit.py --families S3_shift,S4_rewrite` | exit 0, 60 transitions each, 192 engine checks each, 107 s |
-| `opportunity_audit.py --merge …` | exit 0, 240 rows, deterministic columns reproduced |
-| `audit_results.py .` | exit 0, **0 violations** |
+| `python -m unittest discover -s . -p 'test_*.py'` (audit dir) | **57 tests OK** (36 fixture/correctness incl. 8 signed-multiplicity regressions and 1 coercer regression, 21 audit-corruption) |
+| `opportunity_audit.py --families S1_append_only,S2_localised` | exit 0, 60 transitions each, 192 engine checks each, 94 s |
+| `opportunity_audit.py --families S3_shift,S4_rewrite` | exit 0, 60 transitions each, 192 engine checks each, 106 s |
+| `apply_correction.py --reviewed reviewed-heads/ad7f219 --rerun reruns/…` | exit 0, 240 rows, 25 deterministic columns verified |
+| `audit_results.py .` | exit 0, **0 violations**, 36 required columns, residual identity enforced |
 
-Resource use: one CPU, single process, ~4 minutes of compute, no network, no paid
+Resource use: one CPU, single process, ~6 minutes of compute, no network, no paid
 service, no dataset download, no new dependency, no new storage beyond the 240-row
-CSV. Phase 0.1 artifacts and the archive branch were not touched; no `cdg/` file
-was modified; no production semantics changed.
+CSV and its preserved copies. Phase 0.1 artifacts and the archive branch were not
+touched; no `cdg/` file was modified; no production semantics changed.

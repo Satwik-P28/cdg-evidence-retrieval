@@ -15,6 +15,7 @@ from __future__ import annotations
 import itertools
 import random
 import unittest
+from collections import Counter
 from pathlib import Path
 
 from cdg.errors import CorruptionError
@@ -315,6 +316,110 @@ class AuditInstrument(unittest.TestCase):
         # Absent phrases are genuinely absent from the initial state.
         absent = [phrase for phrase in chosen if audit.brute_count(tokens, phrase) == 0]
         self.assertGreater(len(absent), 0)
+
+
+class RoundTripTypes(unittest.TestCase):
+    """A float must never be narrowed by the CSV round-trip helper."""
+
+    def test_native_floats_are_not_truncated(self):
+        out = audit.coerce({"h": 59.961675930914204, "u": 128, "s": "128", "f": "1.5"})
+        self.assertEqual(out["h"], 59.961675930914204)
+        self.assertIsInstance(out["h"], float)
+        self.assertIsInstance(out["u"], int)
+        self.assertIsInstance(out["s"], int)
+        self.assertEqual(out["f"], 1.5)
+        self.assertIsInstance(out["f"], float)
+
+
+class SignedMultiplicity(unittest.TestCase):
+    """Regression tests for the signed multiset and cancellation accounting.
+
+    ``Counter.__sub__`` discards zeros and negatives, so it is not the signed
+    difference the hypothesis needs.  These cases pin the corrected behaviour
+    and the residual identity that the audit now enforces.
+    """
+
+    def test_counter_subtraction_is_the_wrong_operation(self):
+        # Documents *why* signed_difference exists: the obvious operator loses
+        # the negative multiplicity entirely.
+        wrong = Counter({"alpha": 1}) - Counter({"alpha": 3})
+        self.assertEqual(dict(wrong), {})
+        right = audit.signed_difference(Counter({"alpha": 1}), Counter({"alpha": 3}))
+        self.assertEqual(dict(right), {"alpha": -2})
+
+    def test_deletion_only_windows_stay_signed(self):
+        new, old = Counter(), Counter({"ab": 3, "bc": 1})
+        stats = audit.cancellation_stats(new, old)
+        self.assertEqual(stats["residual"], 4)
+        self.assertEqual(stats["cancelled"], 0)
+        self.assertEqual(stats["affected_new"], 0)
+        self.assertEqual(stats["affected_old"], 4)
+        signed = audit.signed_difference(new, old)
+        self.assertEqual(sorted(signed.values()), [-3, -1])
+
+    def test_negative_multiplicities_are_retained(self):
+        new, old = Counter({"ab": 2, "cd": 5}), Counter({"ab": 4, "ef": 1})
+        signed = audit.signed_difference(new, old)
+        self.assertEqual(signed["ab"], -2)
+        self.assertEqual(signed["cd"], 5)
+        self.assertEqual(signed["ef"], -1)
+        self.assertEqual(sorted(signed.values()), [-2, -1, 5])
+
+    def test_equal_positive_and_negative_residuals_do_not_cancel(self):
+        # +2 and -2 are equal in magnitude but opposite in sign: the absolute
+        # residual is 4, not 0, and a signed sum of 0 must not be reported as
+        # the residual.
+        new, old = Counter({"ab": 3, "cd": 1}), Counter({"ab": 1, "cd": 3})
+        signed = audit.signed_difference(new, old)
+        self.assertEqual(sum(signed.values()), 0)
+        stats = audit.cancellation_stats(new, old)
+        self.assertEqual(stats["residual"], 4)
+        self.assertEqual(stats["cancelled"], 2)
+        self.assertEqual(stats["affected_new"], stats["affected_old"], 4)
+
+    def test_exact_cancellation_leaves_no_residual(self):
+        new = Counter({"ab": 3, "cd": 2})
+        stats = audit.cancellation_stats(new, Counter({"ab": 3, "cd": 2}))
+        self.assertEqual(stats["residual"], 0)
+        self.assertEqual(stats["cancelled"], 5)
+        self.assertEqual(stats["nonzero_signed"], 0)
+        self.assertEqual(dict(audit.signed_difference(new, Counter({"ab": 3, "cd": 2}))),
+                         {"ab": 0, "cd": 0})
+
+    def test_replacement_with_equal_affected_domain_sizes(self):
+        # Same domain sizes on both sides, entirely disjoint windows: nothing
+        # cancels and the residual is the full combined multiplicity.
+        new, old = Counter({"ab": 5}), Counter({"cd": 5})
+        stats = audit.cancellation_stats(new, old)
+        self.assertEqual(stats["affected_new"], stats["affected_old"], 5)
+        self.assertEqual(stats["cancelled"], 0)
+        self.assertEqual(stats["residual"], 10)
+
+    def test_residual_identity_holds_on_random_multisets(self):
+        rng = random.Random(11)
+        alphabet = ["a", "b", "c", "d"]
+        for _ in range(200):
+            new = Counter({token: rng.randrange(0, 4) for token in alphabet})
+            old = Counter({token: rng.randrange(0, 4) for token in alphabet})
+            stats = audit.cancellation_stats(new, old)
+            self.assertEqual(
+                stats["residual"],
+                stats["affected_new"] + stats["affected_old"] - 2 * stats["cancelled"],
+            )
+            self.assertGreaterEqual(stats["residual"], 0)
+            self.assertLessEqual(stats["cancelled"], min(stats["affected_new"], stats["affected_old"]))
+
+    def test_residual_identity_survives_the_measured_families(self):
+        # A short real run of the generator, not a synthetic multiset.
+        rows = audit.run_family("S2_localised", transitions=3, seed=2026)
+        self.assertEqual(len(rows), 3)
+        for row in rows:
+            self.assertEqual(
+                row["residual_window_multiplicity"],
+                row["affected_old_starts"] + row["affected_new_starts"] - 2 * row["cancelled_window_pairs"],
+            )
+            self.assertGreaterEqual(row["cancelled_window_pairs"], 0)
+            self.assertGreaterEqual(row["residual_window_multiplicity"], 0)
 
 
 if __name__ == "__main__":

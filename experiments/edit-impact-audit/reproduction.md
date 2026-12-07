@@ -21,7 +21,7 @@ virtual environment with the project installed (`pip install -e .`); `scipy` is
 not needed by this audit.
 
 ```bash
-# 1. Correctness fixtures and audit corruption tests (38 tests)
+# 1. Correctness fixtures, signed-multiplicity regressions and audit corruption tests
 cd experiments/edit-impact-audit
 ../../.venv/bin/python -m unittest discover -s . -p 'test_*.py'
 
@@ -31,11 +31,19 @@ cd experiments/edit-impact-audit
 ../../.venv/bin/python opportunity_audit.py \
     --families S3_shift,S4_rewrite --out-dir /tmp/eia-b
 
-# 3. Merge into the committed artifact set, recomputing every summary
+# 3. Merge the corrected generator's partial runs (timings from this re-run are
+#    retained as a check only; they are NOT the committed measurements)
 ../../.venv/bin/python opportunity_audit.py --merge /tmp/eia-a /tmp/eia-b \
-    --out-dir . --transitions 60
+    --out-dir reruns/2026-12-07-corrected-accounting --transitions 60
 
-# 4. Fail-closed audit of the committed artifacts
+# 4. Build the committed artifact set: reviewed timings + corrected deterministic
+#    accounting, after verifying the two runs agree on every other column
+../../.venv/bin/python apply_correction.py \
+    --reviewed reviewed-heads/ad7f219 \
+    --rerun reruns/2026-12-07-corrected-accounting \
+    --out .
+
+# 5. Fail-closed audit of the committed artifacts
 ../../.venv/bin/python audit_results.py .
 ```
 
@@ -47,34 +55,98 @@ invocations. `--skip-engine` omits the shipped-engine cross-check.
 
 | Step | Outcome |
 | --- | --- |
-| `unittest discover` | `Ran 38 tests — OK` |
-| `opportunity_audit.py` (S1, S2) | 60 transitions each, 192 engine checks each, 104 s |
-| `opportunity_audit.py` (S3, S4) | 60 transitions each, 192 engine checks each, 107 s |
+| `unittest discover` | `Ran 57 tests — OK` (36 fixture/correctness, 21 audit-corruption) |
+| `opportunity_audit.py` (S1, S2) | 60 transitions each, 192 engine checks each, 94 s |
+| `opportunity_audit.py` (S3, S4) | 60 transitions each, 192 engine checks each, 106 s |
 | `opportunity_audit.py --merge` | 240 rows, four families, protocol digest unchanged |
+| `apply_correction.py` | 240 rows, 25 deterministic columns verified identical, exit 0 |
 | `audit_results.py .` | `violation_count: 0`, `verdict: PASS` |
 
 Timings are descriptive single-runner measurements on one machine; they are used
 only to compare arms measured inside the same process on the same data.
 
+## The correction, and why timings were not replaced
+
+Independent review of head `ad7f219` found that the signed multiset difference was
+computed with `Counter.__sub__`, which discards zero and negative multiplicities.
+`Counter({"alpha": 1}) - Counter({"alpha": 3})` is empty, not `{"alpha": -2}`. The
+correct operation is `signed = new.copy(); signed.subtract(old)`.
+
+That defect made the residual multiplicity and the gold ceiling wrong for 180 of
+240 rows. It is fixed in `signed_difference()` / `cancellation_stats()`, and the
+identity is now enforced rather than assumed, per row:
+
+```
+residual_window_multiplicity
+    = affected_old_starts + affected_new_starts - 2 * cancelled_window_pairs
+```
+
+where `residual = Σ_w |new_w − old_w|` is the uncancelled absolute signed mass and
+`cancelled = Σ_w min(new_w, old_w)` counts paired windows. These are different
+quantities; the first version of the report used the second as though it were the
+first.
+
+Corrected family means: **49.9333** (S1), **103.1000** (S2), **45.9000** (S3),
+**7208.0000** (S4), against the previously reported 49.93 / 51.72 / 34.95 / 3,604.
+The rewrite control cancels a mean of **1,139.23** paired windows per transition,
+about **24%** of combined affected multiplicity — it is not a zero-cancellation
+workload.
+
+The corrected generator re-run reproduces every deterministic column bit-for-bit
+but re-measures the clock columns, and those differ from the reviewed run on this
+host by up to ~11% (mean `SharedIndex.build`: 33,146 → 31,966 µs on S1, 34,183 →
+30,458 µs on S2, 35,105 → 31,735 µs on S3, 24,325 → 22,993 µs on S4). Substituting
+those readings would silently replace the reviewed measurements, so the committed
+artifact set keeps **all ten timing columns exactly as reviewed** and takes only
+the corrected deterministic columns from the re-run. `apply_correction.py` aborts
+if any of the other 25 deterministic columns disagrees, which is what licenses
+mixing the two sources.
+
+The gold ceiling stays on the reviewed clock:
+`oracle_h_us_est = candidate_f_query_us × oracle_h_units / candidate_f_units`, with
+the corrected `oracle_h_units`. It remains a **hypothetical work estimate**, not a
+latency measurement, and `F − H` is not a causal decomposition of cancellation.
+
 ## Artifacts and hashes
 
 | File | SHA-256 |
 | --- | --- |
-| `protocol.json` | `fc17014a600c39987bdcf6bea78a8ba17ea2a7bca36d51979e5e2c98d2484c93` |
-| `measurements.csv` | `efa24ff2ddd0506969313a65e97d373f25b87b0a3aac6c75bbff22a7e69bb126` |
-| `results.json` | recorded inside the file as `protocol_sha256` and `code_sha256` |
-| `opportunity_audit.py` | `7d3affbb366b7ea87613a14a0db398aa010814872e04230d3c31891d494995b2` |
+| `protocol.json` (unchanged, frozen) | `fc17014a600c39987bdcf6bea78a8ba17ea2a7bca36d51979e5e2c98d2484c93` |
+| `reviewed-heads/ad7f219/measurements.csv` (as reviewed) | `efa24ff2ddd0506969313a65e97d373f25b87b0a3aac6c75bbff22a7e69bb126` |
+| `reviewed-heads/ad7f219/results.json` (as reviewed) | `eb9986ba2feed4d5bfda6819a5d5cf8ea2cffb0dbdeb86aedb1c82d865a636ab` |
+| `measurements.csv` (corrected, 240 rows × 38 columns) | `44e69a8e48f293fd2e62e6d7b1724db7d1c4ddc63e90012c4fc011898e626663` |
+| `results.json` (corrected summary) | `ca152f85ec31368e89c8aa8b1e1d7cf15fab19312df63210db912c12a896fecc` |
+| `reruns/2026-12-07-corrected-accounting/measurements.csv` | `9a39fa6717d1e44f13127c16295205bf866e23a53008fdc3b6965ac7af38802f` |
+| `opportunity_audit.py` | `96ffd784d3ff2e9722dddf27201af07e8f1c066d6a3395bfe07e379b14d9e3a2` |
+| `apply_correction.py` | see `results.json` → `correction.code_sha256` |
+| `audit_results.py` | `f92e7f0108c823333e74d2874b06884ed46f66b013140325149e173195700f08` |
 
-`results.json` records the digest of `protocol.json` and of
-`opportunity_audit.py` as it produced them; `audit_results.py` re-checks the
-protocol digest and refuses to pass if it changed.
+`results.json` records the digest of `protocol.json`, of the generator that
+produced the reviewed rows (`generator_code_sha256`), of `apply_correction.py`
+(`correction.code_sha256`), and the digests of both measurement files it was built
+from. `audit_results.py` re-checks the protocol digest and refuses to pass if it
+changed.
+
+The reviewed head is preserved because the review's findings refer to it. Nothing
+in `reviewed-heads/` is used as a reportable measurement; it is the input the
+correction is defined against.
 
 ## Determinism
 
 The screen is fully seeded (`--seed 2026`). Re-running reproduces the same rows
 except for the microsecond columns, which are host measurements. `step`,
 `old_source_sha256`, `new_source_sha256`, the token counts, the region counts,
-the affected-domain sizes and every modelled unit are deterministic.
+the affected-domain sizes, the residual and cancelled multiplicities, and every
+modelled unit are deterministic — the correction relies on exactly this, and
+verifies it on every row before transplanting.
+
+## Protocol chronology
+
+`protocol.json` and the results are submitted in one commit. That establishes they
+are internally consistent; it does **not** independently establish that the
+protocol was frozen before the measurements were taken, and no timestamp evidence
+is manufactured here to suggest otherwise. `audit_results.py` reports
+`chronology: "not established by this script"` for the same reason.
 
 ## Authentic corpora
 
