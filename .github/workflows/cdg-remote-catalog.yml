@@ -1,14 +1,11 @@
 name: CDG remote dataset catalog
 on:
-  # Scheduled acquisition disabled 2026-12-07: data acquisition is unauthorized and the
-  # merged maintenance plan recommends pausing it (docs/consolidation/maintenance-plan.md §3.1).
-  # Manual workflow_dispatch remains available.
+  # Automatic triggers removed 2026-12-07: this workflow fetches or publishes research
+  # data outside the runner (remote histories, corpora or model weights), so no automatic
+  # event may start it. Data acquisition is unauthorized, and the merged maintenance plan
+  # (docs/consolidation/maintenance-plan.md section 3.1-3.2) allows no automatic run for it.
+  # Manual reproduction stays available through workflow_dispatch, subject to authorization.
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scripts/catalog_remote_history_shards.py'
-      - '.github/workflows/cdg-remote-catalog.yml'
-      - 'research/remote-history-protocol.json'
 permissions:
   contents: read
 concurrency:
