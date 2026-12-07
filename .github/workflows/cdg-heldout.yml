@@ -1,31 +1,10 @@
 name: CDG held-out evidence evaluation
 on:
-  push:
-    branches:
-      - "research/round-54-*"
-      - "research/round-55-*"
-      - "research/round-56-*"
-    paths:
-      - 'experiments/round-25/**'
-      - 'experiments/round-53/**'
-      - 'experiments/round-54/**'
-      - 'experiments/round-55/**'
-      - 'experiments/round-56/**'
-      - 'experiments/round-57/**'
-      - 'experiments/round-58/**'
-      - 'experiments/round-59/**'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'experiments/round-25/**'
-      - 'experiments/round-53/**'
-      - 'experiments/round-54/**'
-      - 'experiments/round-55/**'
-      - 'experiments/round-56/**'
-      - 'experiments/round-57/**'
-      - 'experiments/round-58/**'
-      - 'experiments/round-59/**'
+  # Automatic triggers removed 2026-12-07: this workflow reproduces an experiment from the
+  # retired discovery or historical round programme rather than providing required
+  # correctness CI for the current codebase (maintenance-plan.md section 3.2). Automatic
+  # execution stopped it from being a deliberate, authorized act. Manual reproduction stays
+  # available through workflow_dispatch, subject to authorization.
   workflow_dispatch:
 jobs:
   heldout-hotpot:
