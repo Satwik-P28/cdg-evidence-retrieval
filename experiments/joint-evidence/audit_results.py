@@ -6,9 +6,15 @@ Independence boundary
 **Independently reconstructed from the committed CSV objective columns:**
 headroom, conventional-only headroom, the incremental co-access contribution,
 per-row validity, key uniqueness, budget-cell completeness, arm presence,
-witness-count sanity, objective ordering, per-family and per-budget aggregates,
+witness-count sanity, objective ordering, derived-metric finiteness, storage
+positivity and cap feasibility, per-family and per-budget aggregates,
 selected-layout frequencies, storage multipliers and the co-access selection
 counts.  Nothing here is copied from ``results.json``.
+
+**Coverage against the committed run configuration:** the number of instances
+and the per-family instance counts are compared with ``run.instances`` and the
+committed ``summary.families`` counts, so a dropped instance or family fails the
+audit even though every surviving row is internally consistent.
 
 **Summary consistency checks only:** weight sensitivity and the
 solver-validation summaries.  Their underlying per-problem rows are not
@@ -128,7 +134,9 @@ def validate_rows(rows: list[dict], label: str, expected_budgets, violations: li
 
     missing_columns = [
         column
-        for column in OBJECTIVE_COLUMNS + WITNESS_COLUMNS + ("headroom", "headroom_conventional")
+        for column in OBJECTIVE_COLUMNS
+        + WITNESS_COLUMNS
+        + ("headroom", "headroom_conventional", "incremental_coaccess")
         if rows and (column not in rows[0] or any(row.get(column) in (None, "") for row in rows))
     ]
     if missing_columns:
@@ -155,13 +163,26 @@ def validate_rows(rows: list[dict], label: str, expected_budgets, violations: li
         violations.append(f"{label}: {len(bad_cells)} instances do not carry exactly the budget grid")
 
     nonfinite = 0
+    nonfinite_derived = 0
+    nonfinite_budget = 0
     ordering = 0
     witness_bad = 0
     recompute_mismatch = 0
     conventional_mismatch = 0
     incremental_mismatch = 0
+    storage_bad = 0
+    cap_bad = 0
     worst_headroom_gap = 0.0
+    has_storage = all(
+        column in rows[0] and any(row.get(column) not in (None, "") for row in rows)
+        for column in ("storage_min_bytes", "storage_joint", "storage_independent")
+    )
     for row in rows:
+        # A non-finite budget factor breaks the grid comparison and every derived
+        # comparison below, so it is rejected before anything else.
+        if not math.isfinite(f(row, "budget_factor")):
+            nonfinite_budget += 1
+            continue
         values = [f(row, column) for column in OBJECTIVE_COLUMNS]
         if not all(math.isfinite(value) for value in values):
             nonfinite += 1
@@ -174,27 +195,59 @@ def validate_rows(rows: list[dict], label: str, expected_budgets, violations: li
             count = int(row[column])
             if count < 0 or count > total:
                 witness_bad += 1
-        if f(row, "J_joint") > f(row, "J_independent") + TOLERANCE:
+        # Joint must never exceed the conventional optimum, which must never
+        # exceed the acquisition-blind arm: both are minima over supersets.
+        if not (
+            f(row, "J_joint") <= f(row, "J_joint_conventional") + TOLERANCE
+            and f(row, "J_joint_conventional") <= f(row, "J_independent") + TOLERANCE
+        ):
             ordering += 1
-        if f(row, "J_joint") > f(row, "J_joint_conventional") + TOLERANCE:
+        # Every derived metric is checked for finiteness *before* being compared:
+        # `nan > tolerance` is False, so comparing first would let NaN through.
+        derived = {
+            "headroom": headroom_of(row),
+            "headroom_conventional": conventional_headroom_of(row),
+            "incremental_coaccess": incremental_coaccess_of(row),
+        }
+        if not all(math.isfinite(value) for value in derived.values()):
+            nonfinite_derived += 1
+            continue
+        for column, recomputed in derived.items():
+            stored = f(row, column)
+            if not math.isfinite(stored):
+                nonfinite_derived += 1
+                break
+            gap = abs(recomputed - stored)
+            if column == "headroom":
+                worst_headroom_gap = max(worst_headroom_gap, gap)
+            if gap > TOLERANCE:
+                if column == "headroom":
+                    recompute_mismatch += 1
+                elif column == "headroom_conventional":
+                    conventional_mismatch += 1
+                else:
+                    incremental_mismatch += 1
+        if derived["headroom"] < -TOLERANCE or derived["incremental_coaccess"] < -TOLERANCE:
             ordering += 1
-        recomputed = headroom_of(row)
-        gap = abs(recomputed - f(row, "headroom"))
-        worst_headroom_gap = max(worst_headroom_gap, gap)
-        if gap > TOLERANCE:
-            recompute_mismatch += 1
-        if abs(conventional_headroom_of(row) - f(row, "headroom_conventional")) > TOLERANCE:
-            conventional_mismatch += 1
-        if "incremental_coaccess" in row:
-            if abs(incremental_coaccess_of(row) - f(row, "incremental_coaccess")) > TOLERANCE:
-                incremental_mismatch += 1
-        if recomputed < -TOLERANCE:
-            ordering += 1
+        if has_storage:
+            storage_min = f(row, "storage_min_bytes")
+            cap = f(row, "budget_factor") * storage_min
+            for column in ("storage_min_bytes", "storage_joint", "storage_independent"):
+                if not (f(row, column) > 0):
+                    storage_bad += 1
+            if storage_min > 0:
+                for column in ("storage_joint", "storage_independent"):
+                    if f(row, column) > cap + max(1e-6, TOLERANCE * cap):
+                        cap_bad += 1
 
     for count, message in (
+        (nonfinite_budget, f"{label}: non-finite budget factors"),
         (nonfinite, f"{label}: non-finite or non-positive objective values"),
+        (nonfinite_derived, f"{label}: non-finite or unparseable derived metrics"),
         (ordering, f"{label}: objective-ordering violations"),
         (witness_bad, f"{label}: witness counts outside [0, witness_total]"),
+        (storage_bad, f"{label}: non-positive storage sizes"),
+        (cap_bad, f"{label}: selected layout exceeds its recorded storage cap"),
         (recompute_mismatch, f"{label}: stored headroom disagrees with the objective columns"),
         (conventional_mismatch, f"{label}: stored headroom_conventional disagrees with the objective columns"),
         (incremental_mismatch, f"{label}: stored incremental_coaccess disagrees with the objective columns"),
@@ -212,6 +265,11 @@ def validate_rows(rows: list[dict], label: str, expected_budgets, violations: li
         "effective_independent_units": len(instances),
         "missing_columns": missing_columns,
         "nonfinite_rows": nonfinite,
+        "nonfinite_derived_rows": nonfinite_derived,
+        "nonfinite_budget_factors": nonfinite_budget,
+        "storage_size_violations": storage_bad,
+        "storage_cap_violations": cap_bad,
+        "storage_fields_validated": has_storage,
         "objective_ordering_violations": ordering,
         "witness_count_violations": witness_bad,
         "headroom_recompute_mismatches": recompute_mismatch,
@@ -227,6 +285,59 @@ def validate_rows(rows: list[dict], label: str, expected_budgets, violations: li
 # --------------------------------------------------------------------------- #
 # Aggregates, all derived from the objective columns
 # --------------------------------------------------------------------------- #
+
+
+def validate_expected_coverage(
+    rows: list[dict], results: dict, violations: list[str], label: str
+) -> dict:
+    """Instance and per-family coverage against the committed run configuration.
+
+    Key uniqueness and a complete budget grid are not enough: a whole instance
+    (or a whole family) can be dropped and every remaining row still passes.
+    """
+    run = results.get("run", {}) or {}
+    # The committed run configuration: ``instances`` counts sweep instances too, so
+    # the expected main-instance count comes from seeds-per-family x families.
+    families_run = run.get("families") or []
+    seeds_per_family = run.get("seeds_per_family")
+    expected_instances = (
+        seeds_per_family * len(families_run)
+        if seeds_per_family and families_run
+        else run.get("instances")
+    )
+    observed_instances = len({row["instance_id"] for row in rows})
+    families: dict[str, set] = {}
+    for row in rows:
+        families.setdefault(row["family"], set()).add(row["instance_id"])
+    mismatches: list[dict] = []
+    committed = (results.get("summary", {}) or {}).get("families", {}) or {}
+    for family, block in committed.items():
+        expected = block.get("n_instances")
+        if expected is None and seeds_per_family:
+            expected = seeds_per_family
+        observed = len(families.get(family, ()))
+        if expected is None or observed != expected:
+            mismatches.append({"family": family, "expected": expected, "observed": observed})
+    unexpected = sorted(set(families) - set(committed))
+    if expected_instances is None:
+        violations.append(f"{label}: results.json records no run.instances to validate coverage")
+    elif observed_instances != expected_instances:
+        violations.append(
+            f"{label}: {observed_instances} instances present, run configuration records {expected_instances}"
+        )
+    if not committed:
+        violations.append(f"{label}: results.json records no per-family instance counts")
+    if mismatches:
+        violations.append(f"{label}: per-family instance counts disagree with the run configuration: {mismatches}")
+    if unexpected:
+        violations.append(f"{label}: families absent from the run configuration: {unexpected}")
+    return {
+        "expected_instances": expected_instances,
+        "observed_instances": observed_instances,
+        "expected_families": sorted(families_run) or sorted(committed),
+        "per_family_mismatches": mismatches,
+        "unexpected_families": unexpected,
+    }
 
 
 def aggregate(rows: list[dict], budget: float, violations: list[str], label: str) -> dict:
@@ -367,6 +478,9 @@ def audit(experiment_dir: Path) -> dict:
     }
     checks_passed.append("per-row checks on synthetic CSV")
 
+    report["synthetic_coverage"] = validate_expected_coverage(
+        main_rows, results, violations, "synthetic_main"
+    )
     report["synthetic_families"] = aggregate(main_rows, budget, violations, "synthetic")
     report["synthetic_budget_curve"] = budget_curve(main_rows)
     if report["synthetic_main_rows"].get("missing_columns"):

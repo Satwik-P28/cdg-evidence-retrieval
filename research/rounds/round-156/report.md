@@ -59,7 +59,9 @@ Storage for whole/fixed/CDC layouts is the exact `FrameSourceStore` pack and ind
 | Modelled storage and per-span reads versus a materialised `FrameSourceStore` | **45** store builds, **0** mismatches |
 | Serialised round-trip: serialize → drop → reload → reconstruct | every layout, exact source bytes, charged bytes == `len(blob)` |
 | `J_joint <= J_independent`, `J_joint <= J_joint_conventional` | asserted per row, 0 violations in 6,200 rows |
-| Fail-closed audit over the committed artifacts | **0** violations; 12 deliberate-corruption tests all caught |
+| Fail-closed audit over the committed artifacts | **0** violations; 21 deliberate-corruption tests all caught (including NaN derived metrics, non-finite budget factors, dropped instances/families, ordering inversions and over-cap layouts) |
+| Matched-format ablation: every layout charged its own `CDGLK1` length | asserted in `test_matched_format.py`, including whole/fixed/CDC modes; arms A/B/C and both cap modes produced |
+| Pilot cache authentication against independently pinned digests | `test_pilot_provenance.py`: a payload re-digested by its own scheme is still rejected |
 | Deployable policies invariant to gold labels; blind arm never selects an oracle-informed layout | 16 correction tests |
 
 ## Synthetic workloads: 1,000 instances, 5 families
@@ -80,7 +82,7 @@ Jointly selected layouts are frame-granularity choices: `adjacent_para_2` 194/20
 
 ## Development pilots on real annotated evidence
 
-Both corpora are development data already used by earlier CDG rounds (R54-R59, R96-R113). Neither is a hold-out and no confirmatory claim attaches to these numbers. The corpus caches are now authenticated before use (pinned tar/member digest plus a recorded content digest); both were rebuilt from source for this run.
+Both corpora are development data already used by earlier CDG rounds (R54-R59, R96-R113). Neither is a hold-out and no confirmatory claim attaches to these numbers. The corpus caches are authenticated before use against pinned archive digests and, since C3, against parsed-content digests pinned in version control rather than a digest stored beside the payload; both caches authenticated on this run without a rebuild.
 
 | Pilot | Instances | Queries | mean H | median H | share > 0 | incremental co-access | joint storage |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -98,6 +100,8 @@ QASPER: article-clustered 95% CI **[13.54%, 18.38%]**; the joint arm differs fro
 `J` charges stored bytes once and read bytes once per query, so coarse frames hurt in proportion to *documents touched per query x queries served per stored corpus*, and fine grouping wins when the same corpus is read many times. QASPER serves ~3.2 questions per ~8 KB paper, so whole-article reads cost several times the paragraphs actually needed and the repetition pays for extra storage. HotpotQA serves one question per ~6 KB pool: 0.006%. The neutral `uniform` synthetic family reproduces the QASPER regime (28.5%); `paper_like`, where evidence concentrates in two hot documents, shows 2.37%.
 
 That is the storage/read amplification trade-off (R38, R101, R103), restated inside a joint objective. **It is obtainable from a fixed, evidence-blind grouping policy**, which is exactly what the conventional-only column measures: 12.4333% of the 12.4375%. The plan's mechanism — co-access structure shaping the layout — adds **0.0042 pp** on average and never more than 2.10 pp, on 4 of 1,000 instances.
+
+That conclusion survives the matched-format ablation (§C1 below): when every layout is charged the same linked-pack encoding the headline falls to **10.04%**, the co-access increment falls to **0.0032 pp** (2/1,000 instances), and the store-only reference remains far below at **3.85%**. Encoding is worth about **2.4 pp** of the reported 12.44 pp; physical grouping is worth the rest.
 
 ## Declared weights are the exchange rate
 
@@ -139,10 +143,56 @@ Every item below was raised against the reviewed head `ad0effd`. Both versions o
 | **B4** | Hypothetical layouts were charged the store record formula, whose per-source mapping omits the frame-relative offset and repeats a 64-hex digest and 32-byte checksum per segment. | Experimental `CDGLK1` linked pack with frame-relative offsets; serialize → drop → reload → reconstruct verified for every layout; charged bytes are the real serialised bytes. Docs corrected: the store *can* deduplicate identical whole frames, it *cannot* map subranges into grouped frames. | **Dominant driver.** Charging the store formula instead gives **4.43%** overall vs **12.10%** corrected on the subsample. The store formula over-charges segment-heavy layouts, which understated conventional grouping headroom. |
 | **B5** | The audit read stored `headroom`/`headroom_conventional`, copied sensitivity and solver summaries, and did not fail on inconsistency. | Headroom and the co-access increment recomputed from objective columns per row; uniqueness, budget-cell completeness, finiteness, witness counts and objective ordering checked; non-zero exit on any violation; copied summaries labelled "consistency check only"; 12 corruption tests. | No change to reported values (they agreed), but the instrument now catches corruption. Audit exits 0 with **0 violations** on the corrected artifacts. |
 | **B6** | `protocol.json` says 2.0 in the budget section and 1.25 in the gate's decision inputs; the deviation record's chronology is unverifiable; 2.0 was described as unconstrained. | `protocol.json` preserved unchanged; new `protocol-effective.json` records declared vs implemented settings, the contradiction, the retrospective chronology, and both operating points. Budget admission measured; 2.0 renamed a **cap**. | Reporting only. Admission: 2.0 excludes ≥1 layout on **8 of 15** instances. Both 1.25x (10.51%) and 2.0x (12.44%) are reported. |
-| **B7** | Pilots were under-described and the cache was trusted blindly; "deployable" arms were gold-derived simulations. | Cache hits require pinned tar/member digest **and** a recorded content digest (both caches rebuilt); QASPER witness documented as a union with unmatched-evidence counts (9/212 questions, 66 strings); arms relabelled **simulated prediction policies**; `r34_observed` relabelled an **idealized oracle-verifier reference**. | No change to headroom. Provenance and labelling only. |
+| **B7** | Pilots were under-described and the cache was trusted blindly; "deployable" arms were gold-derived simulations. | Cache hits require pinned archive digests **and** a recorded content digest (both caches rebuilt at this correction; since C3 the content digest is pinned in version control instead); QASPER witness documented as a union with unmatched-evidence counts (9/212 questions, 66 strings); arms relabelled **simulated prediction policies**; `r34_observed` relabelled an **idealized oracle-verifier reference**. | No change to headroom. Provenance and labelling only. |
 | **B8** | Phase 0.2 required certified reuse to beat *identical* uncertified reuse — algebraically impossible with non-negative certificate overhead — and used recomputation as the only denominator. | Proposal rewritten: eight correctness-equivalent arms, gate measured against the strongest correctness-equivalent incumbent, certificate attribution via reduced validation cost / more safely reusable state / defined assurance gain; trust model, dependency-completeness assumptions, verification contract and failure conditions specified; unsupported prior-art claim withdrawn; negative controls corrected. | None (proposal only). Recommendation is **AUDIT FURTHER**, not implement. |
 
 Nothing was tuned toward a passing or failing result. Seeds (`--seed 156`), weights, workload definitions, layout families and the 10% threshold are identical to the reviewed run; the corrected result happens to be more favourable to headroom overall and still fails the gate on HotpotQA and `paper_like`.
+
+## Review 2 corrections (C1-C4)
+
+Review 2 accepted B1, B2, B3 and B6, accepted B8 as an unimplemented proposal, and independently recomputed the corrected objective values. It required four further corrections. All four are implemented. No workload, instance set, seed, weight, layout family or budget factor changed, and no reviewed artifact was rewritten: the corrected heterogeneous-format results remain preserved at `014228b` with recorded digests in [`reviewed-heads/014228b/MANIFEST.md`](../../../experiments/joint-evidence/reviewed-heads/014228b/MANIFEST.md).
+
+### C1 — matched-format storage ablation
+
+The reported experiment charges whole/fixed/CDC layouts by the shipped `FrameSourceStore` record formula and grouped/shared layouts by the experimental `CDGLK1` linked pack, so a physical-layout decision and a metadata-encoding decision are priced by the same objective. [`matched_format.py`](../../../experiments/joint-evidence/matched_format.py) holds the encoding fixed:
+
+| Arm | Representation space | Accounting |
+| --- | --- | --- |
+| **A** | all 15 layouts | heterogeneous — store formula for store-expressible layouts, `CDGLK1` for hypothetical ones. **The reported experiment.** |
+| **B** | all 15 layouts | matched — every layout charged its actual `CDGLK1` serialised length (`dataclasses.replace(layout, storage_bytes=layout.storage_serialized_bytes)`) |
+| **C** | the 6 store-expressible layouts | real store formula — a restricted representation-space reference, **not** a matched test |
+
+Same 1,000 main instances, 240 sweep instances, 60 QASPER and 60 HotpotQA instances, same weights, prediction seed, layout definitions and budget factors. Each arm is also evaluated against **its own** conventional storage minimum (relative budget), and A and B additionally against a **common absolute byte cap**, so a change in feasible-layout admission is separated from a change in accounting. Per instance and per budget the diagnostic records blind / conventional / joint best layout, `J` for each, headroom, incremental co-access, storage minimum and cap, and the storage, acquisition and update components.
+
+| Instance set | factor | A (heterogeneous) | B (matched `CDGLK1`) | C (store-only reference) |
+| --- | ---: | ---: | ---: | ---: |
+| synthetic main, 1,000 | 2.0 relative | **12.4375%** | **10.0427%** | 3.8462% |
+| synthetic main, 1,000 | 2.0 common absolute | 12.4375% | 10.0427% | — |
+| synthetic main, 1,000 | 1.25 relative | 10.5055% | 5.4125% | 3.0114% |
+| synthetic main, 1,000 | 1.25 common absolute | 10.5055% | 8.4096% | — |
+| synthetic sweep, 240 | 2.0 relative | 12.3919% | 10.8580% | 3.9312% |
+| QASPER dev, 60 articles | 2.0 relative | 16.0100% | 16.0159% | 13.9510% |
+| HotpotQA dev, 60 questions | 2.0 relative | 0.0062% | 0.0300% | 0.0000% |
+
+Per family, matched arm B at 2.0 on main instances: `uniform` 26.93%, `clustered` 7.16%, `mixed` 7.23%, `redundant` 7.99%, `paper_like` 0.90%; overall median 7.40%, 755/1,000 strictly positive. (Heterogeneous arm A: 28.48%, 9.80%, 10.62%, 10.92%, 2.37%; store-only arm C: 14.39%, 2.55%, 1.74%, 0.22%, 0.32%.)
+
+**Attribution of format effects versus layout effects.** At an equal byte cap and factor 2.0 the encoding mix is worth **2.39 pp** of the 12.44 pp headline (≈19% of it); the remaining **10.04 pp** survives when every layout is charged the same linked-pack encoding. At factor 1.25 the equal-bytes difference is **2.09 pp** (10.51% → 8.41%); the rest of the larger relative-budget gap (5.41%) is an *admission* effect, not a layout effect: arm B's conventional storage minimum is 7,753 B against 9,004 B, so a factor-of-1.25 cap admits fewer grouped layouts. The store-only reference stays far below both (3.85%), so what A and B both measure is physical grouping, not the ability to name a layout the deployed format cannot express.
+
+**The mechanism conclusion is unchanged and the conventional-layout headroom is real.** Under matched accounting the co-access family contributes **0.0032 pp** mean, **2.23 pp** maximum, on 2 of 1,000 instances (heterogeneous: 0.0042 pp, 2.10 pp, 4/1,000); QASPER 0.0115 pp on 1/60; HotpotQA exactly 0. A co-access layout is selected on 3/1,000 matched versus 5/1,000 heterogeneous. Neither the negative result nor the grouping gain depends on the mixed encodings.
+
+**What this changes in the claims.** The B4 diagnostic (4.43% store formula vs 12.10% corrected) conflated two effects: real encoding cost and cap/admission shifts, because the cap is a multiple of the storage minimum. Measured at equal bytes, encoding is worth about **2.4 pp, not 7.7 pp**. The headline numbers above remain the heterogeneous-accounting experiment that was actually run; every statement about layout headroom is now given in both accountings.
+
+### C2 — audit gaps closed
+
+`audit_results.py` now treats `incremental_coaccess` as mandatory, rejects non-finite budget factors, checks every derived metric (headroom, conventional headroom, co-access increment) for finiteness **before** comparing — `nan > tolerance` is false, so a NaN previously passed — and requires `J_joint <= J_joint_conventional <= J_independent` within tolerance. It also verifies that the expected instance count and every per-family count match the committed run configuration, and (where the fields exist) that storage sizes are positive and the selected layout fits its recorded cap. Nine new corruption tests cover a NaN in each derived metric, a missing `incremental_coaccess` column, removal of all five budget rows for one instance, a conventional oracle worse than the independent arm, non-finite budget factors, an over-cap selected layout, zero storage size and a dropped family; each makes the audit exit nonzero. The audit still makes no claim to validate raw solver or sensitivity measurements: those remain labelled summary consistency checks.
+
+### C3 — pilot caches authenticated against independent digests
+
+Previously the parsed-content digest was stored in the same mutable cache as the payload, which detects corruption but not origin. Both corpora are now authenticated against digests pinned in version-controlled [`corpus-provenance.json`](../../../experiments/joint-evidence/corpus-provenance.json) (archives: QASPER tar `a28fdf…`, dev member `2ae7ee…`, parsed content `8dd686…`; HotpotQA source `e3da07…`, parsed content `a05598…`), and the payload's self-recorded digest is no longer trusted. `test_pilot_provenance.py` shows that a payload modified and re-digested by its own scheme is still rejected. Both caches authenticated on the rerun (`cache_rebuilt: false`); the pilot sample, witness definitions and exclusion rules are unchanged, and the pilot numbers are identical.
+
+### C4 — Phase 0.2 denominator corrected
+
+Section 6.1 of the [Phase 0.2 proposal](../../proposals/phase-0.2-dependency-certified-reuse.md) now defines `W_incumbent` as the minimum over **all** applicable correctness-equivalent incumbents — full recompute, CDG cached/shared, prepared/temporal, conventional exact incremental maintenance and conservative validation — with eligibility defined by equivalent output semantics, correctness, resource accounting and trust model, and an explicit rule that a cheaper valid incumbent is not excluded for lacking the certificate format. The proposal additionally charges rebuild-on-verification-failure and any other work needed to return a correct result. The 15% threshold, the two-family requirement and the **AUDIT FURTHER** disposition are unchanged, and no Phase 0.2 code was written.
 
 ## Protocol deviations and provenance
 
@@ -159,11 +209,15 @@ Nothing was tuned toward a passing or failing result. Seeds (`--seed 156`), weig
 
 | Command | Result |
 | --- | --- |
-| `.venv/bin/python -m unittest discover -s experiments/joint-evidence -p 'test_*.py'` | **Ran 49 tests — OK** |
+| `.venv/bin/python -m unittest discover -s experiments/joint-evidence -p 'test_*.py'` | **Ran 72 tests — OK** |
 | `SQLITE3EXT_INCLUDE=/tmp/sqlite-headers .venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'` | **Ran 177 tests — OK (skipped=1)** |
 | same without `SQLITE3EXT_INCLUDE` | **2 failures**, `test_baseline_contract.NativeFts5Contract` |
 | `benchmark.py --instances 1000 --validate --seed 156` | exit 0, 175 s |
-| `benchmark.py --pilot --pilot-sample 60` | exit 0 (caches rebuilt from source) |
+| `benchmark.py --pilot --pilot-sample 60` | exit 0, 8 s (cache authenticated against the pinned digests: `cache_rebuilt: false` for both corpora) |
+| `matched_format.py --stage synthetic --families uniform,clustered` | exit 0, 44 s, 12,400 rows |
+| `matched_format.py --stage synthetic --families redundant,mixed,paper_like` | exit 0, 67 s, 18,600 rows |
+| `matched_format.py --stage pilot` | exit 0, 9 s, 3,000 rows |
+| `matched_format.py --stage summarize` | exit 0, 34,000 rows aggregated |
 | `benchmark.py --sensitivity` | exit 0 |
 | `audit_results.py` | exit 0, **0 violations** |
 | `attribution.py --seeds 20` | exit 0 |
@@ -173,7 +227,8 @@ The two native-baseline failures are **environmental and demonstrated**: a detac
 ## Limitations
 
 - **H is an exchange rate, not latency.** The sweep spans 1.50%-33.74%; every threshold must be quoted with its weights.
-- **The budget cap interacts with the storage basis.** The cap is `factor * storage_min`, so the accounting used for grouped layouts shifts which layouts are feasible. This is why B4 changes the headline so much, and it is a modelling dependency, not a physical fact.
+- **The budget cap interacts with the storage basis.** The cap is `factor * storage_min`, so the accounting used for grouped layouts shifts which layouts are feasible. This is why B4 appeared to change the headline so much: at equal bytes the encoding mix is worth about 2.4 pp, and the rest of that 7.7 pp gap was admission. It remains a modelling dependency, not a physical fact.
+- **The headline is reported under heterogeneous accounting**, because that is the experiment that was run (real store bytes for deployable layouts). The matched-format arm charges every layout its linked-pack length, which no shipped format can serve for the store-expressible layouts either; it is the comparable measurement, not the deployable one.
 - Factor 2.0 is a cap: on 8 of 15 seeded instances at least one enumerated layout exceeds it.
 - Annotation coverage only: no semantic entailment, no answer correctness, no decoded-byte amplification, no CPU or device I/O.
 - **No cross-query frame reuse is credited**, so `C` is an upper bound on a caching system's read cost.
@@ -197,6 +252,10 @@ python3 -m venv .venv && .venv/bin/pip install "zstandard==0.25.0" "scipy==1.14.
 .venv/bin/python experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --pilot --pilot-sample 60
 .venv/bin/python experiments/joint-evidence/benchmark.py --out-dir experiments/joint-evidence --sensitivity
 .venv/bin/python experiments/joint-evidence/audit_results.py
+.venv/bin/python experiments/joint-evidence/matched_format.py --stage synthetic --families uniform,clustered
+.venv/bin/python experiments/joint-evidence/matched_format.py --stage synthetic --families redundant,mixed,paper_like
+.venv/bin/python experiments/joint-evidence/matched_format.py --stage pilot
+.venv/bin/python experiments/joint-evidence/matched_format.py --stage summarize
 .venv/bin/python experiments/joint-evidence/attribution.py --seeds 20
 ```
 
