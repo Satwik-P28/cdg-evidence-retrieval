@@ -2,7 +2,8 @@
   "version": 1,
   "kind": "prospective-confirmation-protocol",
   "status": "PREPARED_NOT_EXECUTED",
-  "status_reason": "No authentic corpus data, no generated archive and no compiled FTS5 extension are available in the validation environment; executing this protocol is outside the authorized scope (no prospective confirmation campaign, no external dataset acquisition, no paid resources).",
+  "status_reason": "No authentic corpus data, no generated archive and no compiled FTS5 extension are available in the validation environment; executing this protocol is outside the authorized scope (no prospective confirmation campaign, no external dataset acquisition, no paid resources). The review of this validation refused the recorded ~65 MB acquisition outright, so the smallest_acquisition_request below is retained as a record of a design, not as a live request.",
+  "not_executed_reason_note": "Corrected in the second review cycle: the eligibility gates, the missing-control estimate and the control-F description below were materially wrong in the first version and are fixed here. Nothing in this protocol depends on the acquired data having been authorized.",
   "prepared_at_commit": "66642b93c674a4823bd8aff16134228c02399c85",
   "prepared_by": "research/integrated-archive-claim-validation",
   "objective": "Decide, with the smallest experiment that could falsify it, whether a versioned document archive reduces complete retained storage while preserving exact historical retrieval, original source reconstruction, revision-specific evidence and transactional correctness, relative to the strongest applicable matched controls.",
@@ -40,8 +41,10 @@
     "falsified_if": [
       "On any family the integrated archive is not at least 20% smaller than the declared incumbent, or",
       "Any exactness mismatch is observed in O1/O3/O6/O9, or",
-      "The advantage exists only against controls that omit contract obligations the integrated archive pays for."
-    ]
+      "The advantage exists only against controls that omit contract obligations the integrated archive pays for, or",
+      "The incumbent is denied either exact-content index deduplication or a single stored copy of the source, in which case the run re-measures a known deduplication effect rather than this design."
+    ],
+    "incumbent": "The Git-sourced archive of experiments/round-142 (depth-1 pack + index + aux + the retained historical retrieval SQLite), 214,888,975 B at the same-round CDG comparator of 215,190,054 B (Git 0.1399% smaller). It satisfies O1-O7 and O9 in substance, does not exercise O8 (neither side binds at span granularity) and does not exercise O10 (read-only after construction). It is the strongest applicable storage incumbent, not a full correctness-equivalent one."
   },
 
   "corpora": [
@@ -100,7 +103,11 @@
   "eligibility": {
     "family_count_required": 2,
     "authenticity_rule": "Only families whose revision sequence reflects a real chronological history. Synthetic revision schedules may be reported as secondary evidence and never count toward the two-family requirement.",
-    "exclusion_of_synthetic": "The R152 variant cohort (11,753 revisions) and the R156 synthetic instances are excluded from every storage claim."
+    "exclusion_of_synthetic": "The R152 variant cohort (11,753 revisions) and the R156 synthetic instances are excluded from every storage claim.",
+    "decode_depth_gate": "Depth <= 1 for both arms unless the claim explicitly includes deeper chains.",
+    "amplification_gate": "Maximum decode ratio <= 2.5 for both arms. bounded/bounded_anchor meet it (2.036047-2.487654); anchor8 on BIPs (2.299215) meets it; prev8 (9.425780) does not and is a reported sensitivity, not an eligible arm.",
+    "activation_rule": "Maximum activation ratio is REPORTED for every arm and gates nothing, because it does not affect storage. The first version's 1.5 activation gate was unsatisfiable by anchor8 on BIPs (1.652967) while CDG's own arm passed (1.207702), so it guaranteed the incumbent was inadmissible; it is withdrawn.",
+    "opportunity_screen": "Before any run, the manifest screen must be satisfied: CPython 1.2899606% and BIPs 0.1637600% of retained source bytes are exact repeats (>4 and 1 duplicate revisions). This is a prior, not a bound, and it does not forbid running."
   },
 
   "matched_controls": [
@@ -126,7 +133,7 @@
       "implementation": "experiments/round-130/matched_archive.py (anchor8)",
       "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
       "omits": ["O8"],
-      "note": "Depth 1, amplification 1.81. THE DECLARED INCUMBENT under the frozen decode-depth contract."
+      "note": "Depth 1, amplification 1.81, max decode 2.036047/2.299215, max activation 1.152332/1.652967. It is the strongest depth-1 SOURCE control, not the storage incumbent: the integrated archive is 1.32%/1.44% smaller than it."
     },
     {
       "id": "B3",
@@ -134,7 +141,7 @@
       "implementation": "experiments/round-130/matched_archive.py (prev8)",
       "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
       "omits": ["O8"],
-      "note": "EXCLUDED as incumbent by the frozen depth<=1 contract (depth 8, amplification 4.03). Reported as a secondary storage-only reference: it is 1.11%/1.48% smaller than the integrated archive on the committed runs."
+      "note": "Not an eligible arm: depth 8, mean amplification 4.03, max decode 9.425780 exceeds the 2.5 amplification gate. Reported as a storage sensitivity: it is 1.11%/1.48% smaller than the integrated archive on the committed runs, so the source layer's advantage over decodable alternatives is a depth/amplification trade, not a win."
     },
     {
       "id": "C",
@@ -142,7 +149,7 @@
       "implementation": "none — must be built for this protocol",
       "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9","O10"],
       "omits": ["O8"],
-      "note": "Gap. Isolates the index factor from the source-frame factor. Estimated at 182,760,207 B on AP 74,364 (see baseline-contract.md §6); must be measured, not estimated, before any claim is accepted."
+      "note": "Gap. Isolates the index factor from the source-frame factor. TWO incompatible counterfactuals, neither measured: 182,743,823 B (the -62,668,800 B quotient saving transfers unchanged in bytes to R148's 245,412,623 B snapshot archive) and 182,760,207 B (snapshot payload 77,308,655 B plus arm D's measured 105,451,552 B overhead), differing by 16,384 B. Neither may be reported as the result. The harness already supports the arm: joint_archive.py accepts policy='snapshot' with quotient=True and only run()'s four-element arm list omits it, so the arm is a one-line change plus its assertion."
     },
     {
       "id": "D",
@@ -162,11 +169,11 @@
     },
     {
       "id": "F",
-      "name": "Git pack depth-1 / depth-8 / depth-50",
-      "implementation": "experiments/round-142",
-      "satisfies": ["O1"],
-      "omits": ["O2","O3","O4","O5","O6","O7","O8","O9","O10"],
-      "note": "Storage-only reference. Must be reported as such; 2.47% smaller than the integrated archive on AP 74,364."
+      "name": "Git-sourced archive: depth-1 pack + index + aux + retained retrieval SQLite (also depth-8/50)",
+      "implementation": "experiments/round-142 (news_native_pack.py, pack_archive.py); git version 2.56.1",
+      "satisfies": ["O1","O2","O3","O4","O5","O6","O7","O9"],
+      "omits": ["O8","O10"],
+      "note": "CORRECTED. This is a retrieval-equivalent archive, not a bare pack: 214,888,975 B = 50,095,467 pack + 1,156,968 index + 165,180 aux + 163,471,360 retrieval SQLite (76.07%). Against the same-round CDG coalesced archive (215,190,054 B) it is 0.1399% SMALLER, not 2.47% smaller. Max decode 32.589655 (CDG 2.487654), max activation 19.108179 (CDG 1.5). O8 unsatisfied by both sides; O10 not exercised because the arm is read-only."
     },
     {
       "id": "G",
@@ -183,6 +190,7 @@
     "must_include": ["compressed source payload", "positional index and its mapping", "content/frame catalogs", "rank ledger", "revision and origin tables", "validity intervals and active statistics", "any receipt-sidecar bytes"],
     "must_exclude": ["WAL file bytes (report separately, pre-checkpoint)", "editor or filesystem sparse-file effects", "unused sidecar temp files"],
     "index_only_comparisons": "reported in a separate table; never summed with or compared against complete-archive totals",
+    "cross_build_unallocated": "The gap between R151 arm D's overhead (105,451,552 B) and R152's index-only total (79,261,696 B) is 26,189,856 B (352.1846 B/revision) of UNALLOCATED cross-build overhead: provenance tables, frame/content catalogs, the rank ledger, mapping differences and page allocation cannot be separated, because R151 has no per-table breakdown. The identity 79,261,696 + 26,189,856 + 51,804,679 = 157,256,231 is exact. The 184,320 B A/B overhead difference (168,304,672 - 168,120,352) belongs to the source factor and is not a residual in that identity.",
     "deterministic": true,
     "statistical_note": "Complete-archive bytes are a deterministic function of the corpus and code. There is no sampling error to test; the two-family requirement is a replication requirement, not a significance test. No p-value may be attached to a storage difference."
   },
@@ -264,17 +272,21 @@
 
   "blocked": {
     "is_blocked": true,
-    "reason": "No authentic corpus data, no generated archives and no compiled FTS5 extension are present in the validation environment; running this protocol would require acquiring data, which is not authorized.",
+    "reason": "No authentic corpus data, no generated archives and no compiled FTS5 extension are present in the validation environment; running this protocol would require acquiring data, which the review of this validation explicitly refused. Combined with the manifest screen (1.2899606%/0.1637600% exact-repeat bytes) and the source layer's 1.32%/1.44% margin over the strongest depth-1 control, no confirmation experiment is justified now.",
     "required_artifacts": [
       "CPython clone at pin 60403a5 (or the 355-revision blob set)",
       "BIPs clone at pin 0d99ffd (or the 395-revision blob set)",
       "compiled cdgfts extension matching experiments/round-155/cdgfts.c at the frozen commit",
       "one declared runner host with extension-loading SQLite 3.45.x"
     ],
-    "smallest_acquisition_request": {
-      "purpose": "run the two-family, two-arm confirmation only; no new mechanism, no new corpus family",
-      "cpython": {"how": "git clone --filter=blob:none --depth 401 https://github.com/python/cpython at pin 60403a5", "raw_bytes_needed": 15653966, "estimated_download_bytes": 50000000, "license": "PSF", "cost_usd": 0},
-      "bips": {"how": "git clone --filter=blob:none --depth 401 https://github.com/bitcoin/bips at pin 0d99ffd", "raw_bytes_needed": 10814604, "estimated_download_bytes": 15000000, "license": "per-BIP declarations", "cost_usd": 0},
+        "smallest_acquisition_request": {
+      "status": "WITHDRAWN_NOT_AUTHORIZED",
+      "defect_in_original_how": "A --filter=blob:none --depth 401 clone is not guaranteed to contain 400 path-touch first-parent commits, so it is not a sufficiency argument for the declared cohort. A future request must name and retrieve the exact pinned blob set instead.",
+      "purpose": "run the two-family, two-arm confirmation only; no new mechanism, no new corpus family (retained as a design record, not a live request)",
+      "cpython": {
+        "how": "retrieve the exact pinned blob set named in manifest b385e695 (355 revisions, 15,653,966 B raw) rather than a shallow clone", "raw_bytes_needed": 15653966, "estimated_download_bytes": 50000000, "license": "PSF", "cost_usd": 0},
+            "bips": {
+        "how": "retrieve the exact pinned blob set named in manifest 4108f00c (395 revisions, 10,814,604 B raw) rather than a shallow clone", "raw_bytes_needed": 10814604, "estimated_download_bytes": 15000000, "license": "per-BIP declarations", "cost_usd": 0},
       "estimated_storage_bytes": 400000000,
       "estimated_cpu_hours": 1,
       "estimated_cost_usd": 0,

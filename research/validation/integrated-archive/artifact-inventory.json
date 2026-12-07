@@ -38,12 +38,15 @@
     "note": "All round implementations entered the repository in e420d47 and are unmodified at the base commit.",
     "r129": "experiments/round-129/independent_archive.py",
     "r130": "experiments/round-130/matched_archive.py",
+    "r142": "experiments/round-142/ (news_native_pack.py, pack_archive.py)",
     "r147": "experiments/round-147/integrated_pack.py (+ transactional_pack.py, active_rank.py)",
     "r151": "experiments/round-151/joint_archive.py",
     "r152": "experiments/round-152/ (cdgfts.c, token_equivalence.py, tests)",
     "r153": "experiments/round-153/fair_receipt.py",
     "r154": "experiments/round-154/",
     "r155": "experiments/round-155/ (compact_fragments.py, cdgfts.c)",
+    "r156": "experiments/round-156/",
+    "git": "git version 2.56.1 (recorded in experiments/round-142/results-74364.json as git_version)",
     "engine": "benchmarks/integrated/ (gap_cursor.py, engine, stores)",
     "tests": "tests/integrated/ (177 tests)"
   },
@@ -59,6 +62,17 @@
       {"id": "ap-10009", "manifest_sha256": "2788f97b57da9dabb24ace843b8f4b9b0993fc1041c9dfcca228ab6e26a79857", "revisions": 10009, "present_in_workspace": false},
       {"id": "synthetic-variants-11753", "manifest_sha256": "see r152_variants_11753 artifact", "revisions": 11753, "present_in_workspace": false, "excluded_from_claims": true}
     ]
+  },
+
+  "manifest_redundancy": {
+    "note": "Exact-content repetition computed from committed manifests only. The R129/R130 manifests carry source_sha256, blob_sha1 and byte counts per retained origin, so this screen reads no corpus. Grouping was run independently on both digest columns.",
+    "definition": "repeated_source_bytes / total_source_bytes, where a revision is repeated when an earlier retained revision carries the same exact source digest",
+    "computed_by": "research/validation/integrated-archive/reconstruct.py (manifest_redundancy, 5 checks)",
+    "cpython": {"revisions": 355, "distinct_source_digests": 351, "duplicate_revisions": 4, "repeated_source_bytes": 201930, "total_source_bytes": 15653966, "repeated_share_pct": 1.2899606, "sha1_sha256_agree": true},
+    "bips": {"revisions": 395, "distinct_source_digests": 394, "duplicate_revisions": 1, "repeated_source_bytes": 17710, "total_source_bytes": 10814604, "repeated_share_pct": 0.16376, "sha1_sha256_agree": true},
+    "ap_74364": {"revisions": 74364, "distinct_source_digests": 41282, "repeated_share_pct": 44.4866, "source": "R152 raw index row count (index-only round)"},
+    "clark_1161": {"revisions": 1161, "distinct_source_digests": 1157, "repeated_share_pct": 0.3445, "source": "R152 raw index row count (index-only round)"},
+    "interpretation_limit": "Repeated source bytes are not a bound on physical index saving: posting-list size and page layout need not scale with source bytes, and a low-token-change rewrite can still move many postings. This screens opportunity; it does not measure the mechanism."
   },
 
   "archives": {
@@ -83,15 +97,19 @@
     {"artifact": "R129/R130 per-document byte layouts", "detail": "The artifacts carry manifests with per-origin blob SHA-1 and byte counts, but not the archive's per-frame offsets or page layout."},
     {"artifact": "summary-consistency provenance", "detail": "max_score_error, rank_checks and crash-stage counts are run-time counters reported as scalars; nothing in the artifacts lets a third party re-derive them."},
     {"artifact": "GitHub Actions artifacts and job logs", "detail": "Rounds reference Actions runs (e.g. R152 run 45881355795). Retained artifacts are not reachable from this workspace and were not downloaded; doing so was outside the authorized resource envelope."},
-    {"artifact": "R142 Git pack construction", "detail": "git_pack_depth1/8/50 totals are recorded, but the repository does not carry the pack files or the exact git command/version used for the recorded bytes, so the 214,888,975 B reference cannot be re-derived."}
+    {"artifact": "R142 Git pack files", "detail": "The recorded bytes and the git version (2.56.1) are committed, and the construction path is experiments/round-142/pack_archive.py driven by news_native_pack.py, so the composition of the 214,888,975 B is fully reconstructible; what is absent is the generated pack/idx/aux files themselves, so the total cannot be re-derived byte-for-byte without re-running the pack step."}
   ],
 
   "acquisition_request": {
     "authorized": false,
+    "withdrawn": true,
+    "status": "WITHDRAWN_NOT_AUTHORIZED",
+    "status_note": "The recorded ~65 MB request is withdrawn as a live request and is not authorized at this stage. Nothing in this round acquired, downloaded or executed anything. The block is retained as a record of what a future request would have to look like, including the defect corrected below.",
+    "defect_in_original_request": "A --filter=blob:none --depth 401 clone is not guaranteed to contain 400 path-touch first-parent commits, so it is not a valid sufficiency argument for the declared cohort. Any future request must retrieve the exact already-pinned objects named in the manifests (raw_source_bytes below) or otherwise demonstrate sufficiency before downloading.",
     "purpose": "Execute the frozen confirmation protocol on two authentic families only.",
     "items": [
-      {"what": "CPython at pin 60403a5, first-parent Doc/library window 400", "how": "git clone --filter=blob:none --depth 401", "download_estimate_bytes": 50000000, "raw_bytes_required": 15653966, "license": "PSF", "cost_usd": 0},
-      {"what": "BIPs at pin 0d99ffd, same cohort rule", "how": "git clone --filter=blob:none --depth 401", "download_estimate_bytes": 15000000, "raw_bytes_required": 10814604, "license": "per-BIP declarations", "cost_usd": 0},
+      {"what": "CPython at pin 60403a5, first-parent Doc/library window 400", "how": "retrieve the exact pinned blob set named in manifest b385e695 rather than a shallow clone", "download_estimate_bytes": 50000000, "raw_bytes_required": 15653966, "license": "PSF", "cost_usd": 0},
+      {"what": "BIPs at pin 0d99ffd, same cohort rule", "how": "retrieve the exact pinned blob set named in manifest 4108f00c rather than a shallow clone", "download_estimate_bytes": 15000000, "raw_bytes_required": 10814604, "license": "per-BIP declarations", "cost_usd": 0},
       {"what": "compiled cdgfts extension", "how": "scripts/build_fts_extension.sh with SQLITE3EXT_INCLUDE", "download_estimate_bytes": 0, "cost_usd": 0}
     ],
     "storage_estimate_bytes": 400000000,
@@ -104,7 +122,9 @@
   "verification_performed": [
     {"command": ".venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'", "result": "177 tests, 2 failures, 1 skipped, exit 1 — both failures are NativeFts5Contract, raised because no compiled extension is available"},
     {"command": "CDG_ALLOW_MISSING_NATIVE=1 .venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'", "result": "177 tests, OK (skipped=3), exit 0"},
-    {"command": ".venv/bin/python research/validation/integrated-archive/reconstruct.py --out ... --summary", "result": "26 checks, 26 passed, 0 failed, 0 unavailable"}
+    {"command": ".venv/bin/python research/validation/integrated-archive/reconstruct.py --out ... --summary", "result": "45 checks, 45 passed, 0 failed, 0 unavailable (26 storage/correctness plus 19 Git, accounting, counterfactual, manifest and Phase 0.2A checks added in the correction cycle)"},
+    {"command": "manifest grouping of every retained origin by source_sha256 and by blob_sha1, both R129/R130 corpora", "result": "CPython 355 revisions / 351 digests / 4 duplicates / 201,930 repeated bytes of 15,653,966 (1.2899606%); BIPs 395 / 394 / 1 / 17,710 of 10,814,604 (0.1637600%); the two digest columns produce identical partitions and byte counts are stable within a digest"},
+    {"command": "snapshot+quotient arm availability in experiments/round-151/joint_archive.py", "result": "the writer already accepts policy='snapshot' with quotient=True and append() branches to a full compressed frame for it; only the four-element arm list in run() omits the combination, so a measured control C needs a one-line harness change and no new algorithm"}
   ],
 
   "what_this_inventory_does_not_prove": "Presence of an artifact is not evidence that its numbers are correct, and absence of a corpus is not evidence that a round was wrong. The inventory establishes only what can and cannot be re-derived in this workspace."

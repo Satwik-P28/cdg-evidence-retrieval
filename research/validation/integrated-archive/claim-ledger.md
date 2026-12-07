@@ -1,39 +1,27 @@
 # Claim–evidence ledger: integrated versioned evidence archive
 
-Scope: the integrated archive claim family — complete archive storage reduction, exact source
-reconstruction, historical rank and count parity, evidence-receipt correctness, recovery after
-interrupted writes, bounded decode and dependency amplification, and query/ingestion performance.
-Every entry below is derived from committed artifacts or from the implementation that produced them;
-no experiment was executed for this ledger except the repository's own regression suite (see
-`report.md` §5).
+Second review cycle. The first version's C1 (over-generalised attribution), C2 (conflated source
+compression with marginal selection), C5 (latency only) and C10 (Git baseline misdescribed) are
+corrected here; C3 and C12 are new. Every entry derives from committed artifacts or the
+implementation that produced them. Nothing in this cycle was executed except the repository's own
+regression suite and read-only arithmetic.
 
-**Reconstruction status legend**
+**Evidence grades**
 
 | Code | Meaning |
 | --- | --- |
-| **R** | Recomputed here from committed raw byte counts by `reconstruct.py`; result is arithmetic on the artifact. |
-| **C** | Cross-checked against an independently produced artifact from another round (build identity). |
-| **A** | Asserted by the original run and recorded as a count; **not** re-executed and not independently verifiable from the committed JSON. |
+| **R** | Recomputed here from committed raw counts by `reconstruct.py` (45 checks, all passing). |
+| **C** | Cross-checked against an independently produced artifact from another round. |
+| **A** | Asserted by the original run and recorded as a count; not re-executed, not independently verifiable from committed JSON. |
 | **–** | Not available in this environment. |
 
-Base commit for this ledger: `66642b93c674a4823bd8aff16134228c02399c85`
-(main tree `c14ee065451b22a0d936b1fda98e72ff8386ee38`). All round artifacts and their
-implementations entered the repository in `e420d47`. Rounds that name their own run head are
-recorded in the table below; R152's own report names run `a933b49e` (Actions run 45881355795).
+Base commit: `66642b93c674a4823bd8aff16134228c02399c85` (tree `c14ee065451b22a0d936b1fda98e72ff8386ee38`).
+All round artifacts and implementations entered the repository in `e420d47`; R152 names its own run
+head `a933b49e` (Actions run 45881355795) and R142 records `git version 2.56.1`.
 
-| Round | Artifact | Artifact commit | Run head named by the round |
-| --- | --- | --- | --- |
-| R129 / R130 | `experiments/round-129|130/results-*.json` | `e420d47` | not recorded |
-| R142 (Git pack reference) | `experiments/round-142/results-74364.json` | `e420d47` | not recorded |
-| R147 / R148 / R149 | `experiments/round-147|148|149/results-*.json` | `e420d47` | not recorded |
-| R151 / R152 / R153 | `experiments/round-151|152|153/*` | `e420d47` | R152: `a933b49e` |
-| R154 / R155 | `experiments/round-154|155/*` | `e420d47` | not recorded |
-| R156 (Phase 0.1) | `research/rounds/round-156/report.md` | `66642b93` | not recorded |
-
-Reading rule used throughout: **"archive" means the complete committed on-disk artifact**
-(SQLite database after `VACUUM` plus the side frame pack where one exists). "Index-only" results
-(R152, R154, R155) are always labelled as such and are never added to or compared with complete-archive
-totals. Percentages are relative to the named comparator, not to raw source bytes.
+Reading rule: **"archive" = the complete committed on-disk artifact** (SQLite after `VACUUM` plus
+the side frame pack). "Index-only" results (R152, R154, R155) are always labelled and never summed
+with complete-archive totals. Percentages are relative to the named comparator.
 
 ---
 
@@ -41,24 +29,24 @@ totals. Percentages are relative to the named comparator, not to raw source byte
 
 | # | Claim | Verdict | Grade |
 | --- | --- | --- | --- |
-| C1 | Integrated archive is 28.63% smaller than the same archive with a per-revision index (AP 74,364) | Sound as stated, but **99.35% of it is index deduplication** | R, C |
-| C2 | Source-frame selection contributes materially to that result | **Rejected** — it contributes 0.65% of the effect | R, C |
-| C3 | Exact source reconstruction and receipt checks pass with zero mismatches | Supported as *observed counts*; not re-executed | A |
-| C4 | Quotient indexing is the faster query path | **Rejected** — it is 2.3% slower at the median than the optimized revision path | R |
-| C5 | Complete archive is 43.16% / 37.02% smaller on CPython / BIPs | True **against the snapshot control only** | R |
-| C6 | CDG wins storage against matched controls on authentic corpora | **Rejected as dominance** — survives only as a Pareto position | R |
-| C7 | Quotient index generalises across corpora | **Rejected** — +45.11% on AP, **−1.50% (larger) on CLARK** | R |
-| C8 | Fragment/posting compaction lowers archive storage | **Rejected** — 3 of 4 arms larger; the one positive costs 2.2× latency | R |
-| C9 | Co-access-aware joint layout improves the objective | Already **rejected** by R156 (0.0042 pp) | – |
-| C10 | The archive beats generic version control on storage | **Rejected** — a Git depth-1 pack is 2.47% smaller | R |
-| C11 | Recovery after interrupted writes is exercised | Supported as 10 fault stages per policy; not re-executed | A |
+| C1 | Integrated archive is 28.63% smaller than the same archive with a per-revision index (AP 74,364) | Sound; **index factor is the dominant incremental cause** | R, C |
+| C2 | Choosing among four anchors (marginal) contributes materially to that result | **Rejected** — 0.65% of the A→D reduction | R, C |
+| C3 | Bounded-anchor source compression reduces the compressed source payload vs compressed snapshots | **Supported** — 32.6984% on AP 74,364 | R |
+| C4 | Exact source reconstruction and receipts pass with zero mismatches | Supported as observed counts | A |
+| C5 | Quotient indexing is the faster query path | **Rejected** (+2.30% median); ingestion is 17.10% cheaper | R |
+| C6 | Complete archive is 43.16% / 37.02% smaller on CPython / BIPs | True **against the snapshot control only** | R |
+| C7 | CDG wins storage against matched controls on authentic corpora | **Rejected as dominance**; survives as Pareto | R |
+| C8 | Quotient index generalises across corpora | **Rejected** — −45.11% AP, **+1.50% CLARK** | R |
+| C9 | Fragment/posting compaction lowers storage | **Rejected** — 3 of 4 arms larger | R |
+| C10 | CDG's archive beats the Git-sourced archive on storage | **Rejected** — Git is 0.1399% smaller at near-identical size, with 13.1× worse decode | R |
+| C11 | Recovery after interrupted writes is exercised | Supported as 10 stages per policy | A |
+| C12 | The authentic confirmation cohorts offer credible redundancy for the dominant mechanism | **Rejected** — 1.29% / 0.16% duplicate bytes | R |
 
-**Consequence.** No formulation of the claim meets the §10 criterion (≥20% lower complete archive
-storage against the strongest applicable matched storage incumbent on ≥2 authentic corpus families).
-C1 is real but is a deduplication result on one corpus with 44.5% repeated content; C5's magnitudes
-come from a depth-0 snapshot comparator that is not the strongest matched control; C6–C8 and C10 are
-negative. The defensible residue is C1 scoped to its corpus and mechanism, plus the Pareto statement
-in C6. See `report.md` for the disposition.
+**Consequence.** No formulation meets the §10 criterion. C1 is real but is the incremental effect of
+deduplication on a corpus with 44.49% repeated content; C3 is a genuine source-compression result
+against a compressed-snapshot comparator; C6's magnitudes come from a depth-0 control; C7–C10 are
+narrow or negative; C12 removes the credible motivation for a two-family confirmation on the only
+authentic cohorts available. Disposition: **CLAIM NARROWED, no further experiment justified**.
 
 ---
 
@@ -66,200 +54,207 @@ in C6. See `report.md` for the disposition.
 
 | Field | Value |
 | --- | --- |
-| Exact claim | An integrated versioned archive that keeps exact source bytes, a native positional index, revision identities and provenance receipts stores **28.63%** fewer bytes than the same archive indexing every revision. |
-| Source commit | `e420d47` (implementation `experiments/round-151/joint_archive.py`, artifact `results-74364.json`) |
-| Experiment / artifact | R151 four-arm 2×2 factorial: source-frame policy {bounded_anchor, marginal} × index policy {per-revision, quotient}. One build per arm, one runner, sequential. |
-| Dataset manifest | AP cohort, 74,364 revisions, manifest `e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319`. 41,282 distinct source contents (44.49% of revisions repeat an earlier blob). Small cohort 10,009 revisions, manifest `2788f97b…`. |
-| Comparator | Arm A = bounded_anchor source frames + per-revision positional FTS5 (`docs` rowid = generation). **The comparator is the same code with one factor changed**, so tokenizer, query semantics, receipt format, ledger and durability assumptions are identical by construction. |
-| Output contract | Exact original source bytes per revision; identical revision identities and generations; identical `cdg_token_count`/`cdg_count` tokenizer; exact overlapping phrase counts; equivalent historical snapshot selection (`active_stats`, `validity`); identical receipt format (`pv.FORMAT`) and chained rank ledger. |
-| Measured effect | A = 220,334,630 B → D = 157,256,231 B. Δ = **−63,078,399 B = −28.6285%** (recomputed). Cohort 10,009: 30,525,461 → 21,829,535 = **−28.4875%**. |
-| Independently reconstructed? | **Yes.** Every byte figure restated from committed totals; the 2×2 interaction is **exactly zero** (factors additive), and the quotient saving is **identical to the byte** under both source policies (−62,668,800 B). Cross-round: R151 arm A equals R148 `bounded_anchor` exactly (220,334,630) and R151 arm B payload equals R149 `marginal` payload exactly (51,804,679). |
-| Independently reproduced? | **No.** Corpus, generated archives and the `cdgfts` extension are absent from this workspace; no archive was rebuilt. |
-| Known confounders | (1) **Attribution**: 99.35% of the effect is the index factor, 0.65% the source-frame factor (see C2). (2) **Corpus**: AP chronology is synthetic (R151's own limitation list) and 44.49% of revisions are exact repeats — the saving is a function of that redundancy. (3) **Double storage**: all arms store the source twice, compressed in the frame pack and uncompressed as the FTS5 `docs.body`; the index factor removes the second copy for repeated revisions, so the headline partly measures an artefact of storing text in the index at all. (4) **Accounting**: R151 records only totals, payload and row counts — no per-table breakdown (`physical_table_bytes`), no query plans, unlike R152/R154/R155. (5) Single runner, arms built sequentially, no randomization. (6) 256 rank checks over 4 cutoffs, not a workload. |
-| Relevant negative results | CLARK 1,161 revisions: quotient index is **1.50% larger** (R152). AP small cohort: same sign and similar magnitude, so the effect is stable across cohort size — but only on AP. On authentic corpora the source-frame layer is beaten by a depth-8 chain (C6) and by a Git pack (C10). |
-| Closest prior art | Content-addressed deduplication (Git packfiles, CAS); index compression (Suel et al., WSDM 2006); repetitive-collection indexing (He, Zobel & Vines; universal indexes); native positional FTS5 itself. The quotient schema is a textbook content-addressed index over a versioned collection, not a new mechanism. CDG's own R150/R152 already measured the same factor at index-only scope. |
-| Maximum defensible wording | "On an AP news corpus of 74,364 revisions in which 44.5% of revisions repeat an earlier source blob, replacing a per-revision positional index with an exact-content quotient index reduced the complete archive from 220,334,630 B to 157,256,231 B (−28.63%). Source payload was unchanged by the factor (52,029,958 B in both arms). The reduction is index deduplication of repeated content, not source compression, and it reversed sign on the one low-redundancy corpus tested." |
-
----
-
-## C2 — Source-frame selection as a contributor
-
-| Field | Value |
-| --- | --- |
-| Exact claim | Local marginal source-frame selection (`choose_marginal`) accounts for a material part of the integrated reduction. |
-| Source commit | `e420d47` — `choose_marginal`, `append` in `experiments/round-151/joint_archive.py` |
-| Experiment / artifact | R151 factor 2; R149 `marginal` vs `baseline` source-only; R148 `bounded_anchor` vs `snapshot`. |
-| Dataset manifest | AP 74,364 (`e12f3c39…`); AP 10,009 (`2788f97b…`). |
-| Comparator | `bounded_anchor` = the R147/R148 policy: choose among at most 4 prior anchors under the same gates; both arms share `frame_catalog` content-addressed frame reuse. |
-| Output contract | Identical (same writer, same frames, same receipts); depth ≤ 1 and `2·activated ≤ 3·full`, `2·decoded ≤ 5·raw` are asserted for both arms. |
-| Measured effect | Payload 52,029,958 → 51,804,679 (**−0.43%**); frames 45,715 → 41,535 (−4,180); archive 220,334,630 → 219,925,031 (**−0.186% of arm A**). Main effect **−409,599 B = −0.2167%**, i.e. **0.6493% of the headline effect**. Mean decode ratio 1.642834 → 1.337043; max decode ratio unchanged at 2.487654. |
-| Independently reconstructed? | **Yes** (arithmetic; payload equality with R149 confirmed byte-for-byte). |
+| Exact claim | On a 74,364-revision corpus in which 44.49% of revisions repeat an earlier source blob, replacing a per-revision positional index with an exact-content quotient index reduced the complete archive by 28.63%, with the source payload unchanged by that factor. |
+| Source commit | `e420d47` — `experiments/round-151/joint_archive.py`, `results-74364.json` |
+| Experiment / artifact | R151 2×2 factorial, one build per arm, one runner, sequential. |
+| Dataset manifest | AP 74,364, `e12f3c397333e78a5ab3394dbb119bbab95985161e53dadf9eef71b6b5508319`; 41,282 distinct contents. Small cohort 10,009, `2788f97b…`. AP chronology is synthetic (R151's own limitation list). |
+| Comparator | Arm A: same code, same frames, same receipts — only the index rows differ. |
+| Output contract | Identical source bytes, revisions, identities, tokenizer, snapshot semantics, receipt format and ledger. |
+| Measured effect | A 220,334,630 → D 157,256,231 B: **−63,078,399 B = −28.6285%**. Index factor **−62,668,800 B (99.35% of this reduction)**; source factor **−409,599 B (0.65%)**; interaction **0 B**. Cohort 10,009: −28.4875%, index factor 99.62%. |
+| Independently reconstructed? | **Yes.** Exact additivity; identical quotient saving under both source policies; cross-round identities (R151 A ≡ R148; R151 B payload ≡ R149; quotient rows ≡ R152). |
 | Independently reproduced? | **No.** |
-| Known confounders | Candidates are restricted to the last 4 literal anchors of the same article (no cross-article or cross-revision recipe search), so the measured effect bounds a *weaker* policy than the name "marginal selection" suggests. Four compressibility gates suppress candidates; the score function prefers catalog hits over size. |
-| Relevant negative results | R130: on authentic Git histories a depth-8 predecessor chain is **1.11% (CPython) / 1.48% (BIPs) smaller** than bounded_anchor, and anchor8 is only 1.32%/1.44% larger. R142: a Git depth-1 pack is 2.47% smaller than the R147 archive on AP. R155: all fragment arms larger. |
-| Closest prior art | Delta/patch chains in version control (Git pack deltas, xdelta/zstd patch-from); anchor-delta compression in R115; the R130 `prev*`/`anchor*` families are the project's own matched controls. |
-| Maximum defensible wording | "Local marginal frame selection over at most four prior anchors reduced the compressed source payload by 0.43% and the complete archive by 0.19% relative to the bounded-anchor policy, while lowering mean decoded amplification from 1.643 to 1.337. It did not exceed a depth-8 predecessor chain or a standard Git pack on storage." |
+| Known confounders | (1) **Attribution scope**: 99.35%/0.65% describe the A→D difference only, not CDG's storage results in general — see C3. (2) The **1,894.35 B per removed row** is a net average (62,668,800 / 33,082 removed rows), bundling FTS storage, catalogs, mappings and page allocation; it is not a measured posting-row size. (3) **Double storage**: every arm keeps the source compressed in the pack and uncompressed in `docs.body`; the index factor removes the second copy for repeated revisions. (4) **No per-table breakdown** in R151 (unlike R152/R154/R155), so the overhead cannot be decomposed. (5) Single runner, sequential arms, 256 rank checks. |
+| Relevant negative results | CLARK +1.50% (C8); authentic cohorts 1.29%/0.16% redundant (C12); fragment arms larger (C9). |
+| Closest prior art | Anick & Flynn 1992; He/Yan/Suel 2009; He/Zeng/Suel 2010; He & Suel 2012; Bille et al. 2016 (see §"Prior art"). |
+| Maximum defensible wording | "On a 74,364-revision corpus with 44.49% exact-content duplication, deduplicating the positional index by source content reduced the complete archive from 220,334,630 B to 157,256,231 B (−28.63%) with payload unchanged. The reduction is index deduplication of repeated content; the source-frame policy contributed 0.65% of it, and the effect reversed sign on the one low-redundancy corpus tested." |
 
 ---
 
-## C3 — Exact reconstruction, rank parity and receipt correctness
+## C2 — Marginal anchor selection as a contributor
 
 | Field | Value |
 | --- | --- |
-| Exact claim | The archive reconstructs every retained source byte exactly and replays rank/count receipts exactly, with bounded decode amplification and dependency depth. |
+| Exact claim | Local marginal frame selection (`choose_marginal`) contributes materially to the integrated reduction. |
+| Source commit | `e420d47` — `choose_marginal`, `append` |
+| Experiment / artifact | R151 factor 2; R149 `marginal` vs `baseline`. |
+| Dataset manifest | AP 74,364 / 10,009. |
+| Comparator | `bounded_anchor` (at most four prior anchors, same gates); both share `frame_catalog` reuse. |
+| Output contract | Identical writer, frames, receipts, depth ≤ 1 and the same activation/decode assertions. |
+| Measured effect | Payload 52,029,958 → 51,804,679 (−0.43%); frames 45,715 → 41,535; archive −409,599 B (**−0.186% of arm A**, 0.6493% of the A→D effect); mean decode 1.642834 → 1.337043. |
+| Independently reconstructed? | **Yes** (payload equality with R149 confirmed). |
+| Independently reproduced? | **No.** |
+| Known confounders | Candidates restricted to the last four literal anchors of the same article; no cross-article or cross-revision recipe search. Four compressibility gates suppress candidates. |
+| Relevant negative results | On authentic corpora a depth-8 chain is 1.11%/1.48% smaller (C7); R155 fragment arms larger; R142 Git representation 32.59× decode but 0.14% smaller (C10). |
+| Closest prior art | Git pack delta chains; anchor-delta work in R115; the R130 `prev*`/`anchor*` family. |
+| Maximum defensible wording | "Marginal selection over at most four prior anchors improved the archive by 0.19% relative to the bounded-anchor policy and lowered mean decoded amplification from 1.643 to 1.337. It is not the source-compression result, and it does not beat stronger delta controls." |
+
+---
+
+## C3 — Source compression against compressed snapshots (**new; restores the result the first version buried**)
+
+| Field | Value |
+| --- | --- |
+| Exact claim | Bounded-anchor delta compression reduces compressed source payload substantially relative to independent compressed snapshots. |
+| Source commit | `e420d47` — R148 `matched_final.py`, `results-74364.json`; policy implemented in R130 `choose` |
+| Experiment / artifact | R148 on AP 74,364: `snapshot` (full compressed frame per revision, content-addressed reuse of identical blobs) vs `bounded_anchor`. |
+| Dataset manifest | AP 74,364, `e12f3c39…` (asserted equal across R142/R147/R148/R151). |
+| Comparator | Independent compressed snapshots — the depth-0 control, which is the correct comparator *for this claim* even though it is the weakest comparator for the archive claim. |
+| Output contract | Identical full positional index, ledger, provenance and receipts; only the source representation differs. |
+| Measured effect | Payload 77,308,655 → 52,029,958 B = **−32.6984%**; complete archive 245,412,623 → 220,334,630 B = **−10.2187%**. |
+| Independently reconstructed? | **Yes.** |
+| Independently reproduced? | **No.** |
+| Known confounders | The snapshot arm already deduplicates identical blobs, so this is delta compression, not dedup. AP chronology is synthetic. Complete-archive effect (10.22%) is much smaller than payload effect (32.70%) because the index dominates the archive. |
+| Relevant negative results | Against stronger controls the same layer is 1.32%/1.44% (C7) and loses to `prev8`. |
+| Closest prior art | Git delta chains; He et al. versioned index compression. |
+| Maximum defensible wording | "Against independent compressed snapshots with an identical index and receipt schema, bounded-anchor source compression reduced compressed source payload by 32.70% and the complete AP archive by 10.22%. Against stronger delta controls the same layer's advantage falls to 1.3–1.4%." |
+
+**Why this claim is separate.** R151's 0.65% measures *marginal selection on top of* bounded-anchor
+compression. It says nothing about bounded-anchor compression itself. The first version's phrasing
+("source compression contributes 0.65%") conflated the two and has been withdrawn.
+
+---
+
+## C4 — Exact reconstruction, rank parity and receipts
+
+| Field | Value |
+| --- | --- |
+| Exact claim | The archive reconstructs every retained source byte exactly and replays rank/count receipts exactly, within bounded decode amplification and dependency depth. |
 | Source commit | `e420d47` |
-| Experiment / artifact | R151 `audit_frames`/`audit`/`issue`/`batch`; R129 `append_policy`/`assert_origin`/`replay`; R130 `crash_audit`; R153 `fair_receipt.py`. |
-| Dataset manifest | As C1; R129/R130 CPython pin `60403a5409ff2c3f3b07dd2ca91a7a3e096839c7`, BIPs pin `0d99ffd39fdaf75209c43b1f8ec3fbbc23f10814`. |
-| Comparator | None needed — these are internal-consistency obligations of the archive contract. |
-| Output contract | Byte-exact source; exact overlapping phrase counts; rank parity against an independently rebuilt native oracle at every cutoff; receipt digest stability across pinned snapshot, final archive, `VACUUM` and reopen; origin rows audited against the pinned manifest. |
-| Measured effect | R151: **74,364** source readbacks per arm, **256** rank checks, **64** batch receipts, **16** pinned checks, `max_score_error = 0` in all four arms. R129: 355 (CPython) / 395 (BIPs) readbacks per policy, **320** receipt checks, `max_score_error = 0`. R130: nine policies, `max_score_error = 0`, depth asserted ≤ policy depth. R153: **768** rank checks, 0 error. R152: **960** rank checks per policy at 74,364; **11,520** native comparisons reported across four configurations. |
-| Independently reconstructed? | Counts read from the artifacts and arithmetically consistent; **the checks themselves were not re-executed** (grade A). |
-| Independently reproduced? | **No.** The only executed evidence here is the repository regression suite (177 tests; see `report.md` §5), which exercises the engine's contracts, not these archives. |
-| Known confounders | `max_score_error` is reported as a single scalar per arm, so a single failing query is indistinguishable from many; receipt bodies are asserted byte-identical to a reference list but were not persisted. `audit` for the quotient arm validates the content catalog against `docs` and the ledger chain, which is strong but is not an independent oracle — the oracle is `h.native` over a separately built `active_oracle`. |
-| Relevant negative results | None against correctness. No round reports an exactness mismatch. This is the strongest part of the evidence base and the part least affected by the storage argument. |
-| Closest prior art | Standard reproducibility/durability contracts (SQLite integrity check, Git object digests, signed receipts); nothing novel is claimed. |
-| Maximum defensible wording | "Across the recorded runs, zero exactness mismatches were observed in 74,364 source reconstructions, 256 rank checks and 64 receipt replays per R151 arm, and in 320 receipt checks per R129 policy, with decoded amplification bounded by the asserted gates. These are counts reported by the original runs and were not re-executed for this validation." |
-
----
-
-## C4 — Latency: R151 versus the stronger R153 baseline (**required reconciliation**)
-
-| Field | Value |
-| --- | --- |
-| Exact claim (as sometimes stated) | Quotient indexing makes historical rank-receipt retrieval ~19–28× faster than a revision index. |
-| Source commit | `e420d47` — `results-74364.json` (R151), `experiments/round-153/fair_receipt.py`, `results-74364.json` (R153) |
-| Experiment / artifact | R151 per-arm `rank_receipt` medians; R153 three policies — `legacy`, `fast_revision`, `quotient` — on the same manifest and query plan, three warm interleaved repetitions. |
-| Dataset manifest | AP 74,364, `e12f3c39…` (identical in R151/R152/R153/R154/R155 — verified). |
-| Comparator | R153 `fast_revision` is the **strongest optimized revision query path**, built specifically because R151's non-quotient arm still loaded the full rank ledger. |
-| Output contract | Same receipts, same `k = 10`, same scorer and cutoff set; all three R153 policies return identical bodies and digests. |
-| Measured effect | R151: A `rank_receipt` median **43,127.7 µs**, D **1,558.7 µs** → 27.67×. R153: `legacy` **21,710.8 µs**, `fast_revision` **1,103.0 µs**, `quotient` **1,128.3 µs**. Quotient vs optimized revision: **+2.30% median**, **−7.69% p95** (5,841.2 vs 6,328.0 µs), **−3.79% batch** (435,356 vs 452,519 µs, 64 receipts). |
-| Independently reconstructed? | **Yes.** Ratios restated from committed distributions; R153 has 768 checks with zero error. |
+| Experiment / artifact | R151 `audit_frames`/`audit`/`issue`/`batch`; R129 `append_policy`/`replay`; R130 `crash_audit`; R153 `fair_receipt.py`. |
+| Dataset manifest | As C1; R129/R130 pins `60403a5…` (CPython), `0d99ffd…` (BIPs). |
+| Comparator | None; internal contract obligation. |
+| Output contract | Byte-exact source, exact overlapping counts, rank parity vs an independently rebuilt oracle, receipt stability across pinned/final/reopened states, origin audit vs manifest. |
+| Measured effect | R151: 74,364 readbacks per arm, 256 rank checks, 64 batch replays, 16 pinned checks, `max_score_error = 0` in all arms. R129: 355/395 readbacks, 320 receipt checks, 0 error. R130: nine policies, 0 error. R153: 768 checks, 0 error. R152: 960 per policy; 11,520 comparisons across four configurations. |
+| Independently reconstructed? | Counts read and consistent; **not re-executed** (grade A). |
 | Independently reproduced? | **No.** |
-| Known confounders | **The 27.67× and 19.24× figures compare a legacy path with an optimized one.** R151's non-quotient arm calls `tp.issue`, which loads the full ledger; the quotient arm's `quotient_rank` does not decode per hit. R152's own report already flags the 27.67× as confounded by ledger loading. Timing is single-runner, warm, after reopen; no cold-cache or device-I/O measurement; p95 has few samples. |
-| Relevant negative results | The quotient path's **median is worse** than the optimized revision path. Its advantage is confined to p95 and batch replay. |
-| Closest prior art | Standard practice in IR systems evaluation: compare against the optimized incumbent, not a strawman. |
-| Maximum defensible wording | "Quotient indexing is not a faster query path. Against the strongest optimized revision path on the same corpus and query plan, median rank-receipt latency is 2.3% higher (1.128 ms vs 1.103 ms), p95 is 7.7% lower and batch replay of 64 receipts is 3.8% faster. The previously reported 19×–28× speedups compare a legacy ledger-loading path with an optimized one and must not be attributed to quotient indexing." |
+| Known confounders | `max_score_error` is a scalar per arm; receipt bodies were not persisted; the quotient audit checks the catalog against `docs` and the chain, which is strong but not an independent oracle. |
+| Relevant negative results | None against correctness. |
+| Closest prior art | Standard integrity/durability contracts; nothing novel claimed. |
+| Maximum defensible wording | "In the recorded runs, zero exactness mismatches were observed across 74,364 source reconstructions, 256 rank checks and 64 receipt replays per R151 arm, and 320 receipt checks per R129 policy, with amplification inside the asserted gates. These are counters reported by the original runs and were not re-executed here." |
 
 ---
 
-## C5 — Complete-archive reduction on authentic Git histories (R129)
+## C5 — Latency and ingestion (**corrected: ingestion added**)
 
 | Field | Value |
 | --- | --- |
-| Exact claim | Bounded-anchor source compression reduces the complete archive by 43.16% (CPython) and 37.02% (BIPs). |
+| Exact claim (as often stated) | Quotient indexing makes historical retrieval 19–28× faster. |
+| Source commit | `e420d47` — R151 `results-74364.json`; R153 `fair_receipt.py` |
+| Experiment / artifact | R151 per-arm `rank_receipt`/`append`; R153 three policies, three warm interleaved repetitions. |
+| Dataset manifest | AP 74,364, `e12f3c39…` (identical across R151–R155). |
+| Comparator | R153 `fast_revision` — the strongest optimized revision path. |
+| Output contract | Identical receipts, `k = 10`, scorer, cutoffs; all three R153 policies return identical bodies. |
+| Measured effect | Query: quotient vs `fast_revision` **+2.2959% median** (1,128.311 vs 1,102.988 µs), **−7.6928% p95** (5,841.181 vs 6,327.981), **−3.7929% batch** (435,355.909 vs 452,519.388). **Ingestion** (R151 median append): 1,287.011 → 1,066.911 µs under bounded_anchor and 1,330.963 → 1,103.355 µs under marginal, i.e. **−17.10% under either matched source policy** (74,364 samples). |
+| Independently reconstructed? | **Yes.** Legacy ratios (27.67×, 19.24×) confirmed but withdrawn as evidence. |
+| Independently reproduced? | **No.** |
+| Known confounders | Single runner, warm, after reopen; arms sequential in R151 (append), interleaved and randomized in R153 (query); p95 has few samples; no cold-cache or device-I/O measurement. |
+| Relevant negative results | The quotient path is **slower at the median**; only p95 and batch replay improve. |
+| Closest prior art | Standard practice: compare against the optimized incumbent. |
+| Maximum defensible wording | "Quotient indexing is not a faster query path: +2.30% median, −7.69% p95, −3.79% batch against the optimized revision path. It is, descriptively, 17.10% cheaper to ingest under either matched source policy. The 19–28× figures compare a legacy ledger-loading path with an optimized one and are withdrawn as evidence of a quotient advantage." |
+
+---
+
+## C6 — Complete archive reduction on authentic Git histories vs snapshots
+
+| Field | Value |
+| --- | --- |
+| Exact claim | Bounded-anchor source compression reduces the complete archive by 43.16% (CPython) and 37.02% (BIPs) relative to compressed snapshots. |
 | Source commit | `e420d47` — `experiments/round-129/independent_archive.py` |
-| Experiment / artifact | Two corpora, two policies (`snapshot`, `bounded_anchor`), identical R120 schema, identical full positional FTS5, identical ledger/validity/origin tables, after `VACUUM` and `integrity_check`. |
-| Dataset manifest | CPython `60403a5…`, `Doc/library` first-parent window 400, 80 baseline paths, 355 revisions, `b385e695…`; BIPs `0d99ffd…`, 395 revisions. Both manifests carry repo, pin, salt, cohort rule, excluded deleted paths, commit rows with timestamps, and per-origin blob SHA-1 + source SHA-256. |
-| Comparator | **Independent compressed source snapshots** — the depth-0 control: every revision stored as a full compressed frame, with content-addressed reuse of identical blobs. |
-| Output contract | Exact source, exact counts, receipts, crash-recovery stages; both arms identical except the source-frame policy. |
-| Measured effect | CPython 9,166,848 → 5,210,112 (**−43.16%**); payload 4,406,056 → 745,283. BIPs 7,589,888 → 4,780,032 (**−37.02%**); payload 3,051,292 → 568,414. Decode amplification 1.0 → 1.8557 / 1.8559; depth 0 → 1. |
-| Independently reconstructed? | **Yes** (both percentages restated from committed `sqlite_bytes`). |
+| Experiment / artifact | Two corpora, two policies, identical schema/index/ledger; after `VACUUM` and `integrity_check`. |
+| Dataset manifest | CPython `60403a5…` `b385e695…` (355 revisions); BIPs `0d99ffd…` `4108f00c…` (395). Both carry per-origin blob SHA-1, source SHA-256 and byte counts. |
+| Comparator | Independent compressed snapshots (depth 0). |
+| Output contract | Exact source, exact counts, receipts, 10 crash stages; identical except the source policy. |
+| Measured effect | CPython 9,166,848 → 5,210,112 (**−43.16%**); BIPs 7,589,888 → 4,780,032 (**−37.02%**); amplification 1.0 → 1.8557/1.8559. |
+| Independently reconstructed? | **Yes.** |
 | Independently reproduced? | **No.** |
-| Known confounders | **The snapshot comparator is the weakest control in the family**, and §10 forbids treating a weak control as the incumbent. R130 re-ran the same two corpora with seven matched controls and the picture changes (C6). Both corpora are 80-path cohorts from a 400-commit window — small (355/395 revisions) and unrepresentative of a full history. |
-| Relevant negative results | R130: the same archives are 1.3%/1.4% from `anchor8` and **larger** than `prev8`. |
-| Closest prior art | Versioned delta storage (Git), snapshot-vs-delta archive comparison. |
-| Maximum defensible wording | "Against independent compressed snapshots with an identical positional index schema, bounded-anchor source compression reduced two complete authentic archives by 43.16% (CPython) and 37.02% (BIPs). This comparator stores no deltas; it is not the strongest matched control, and the advantage over the strongest depth-1 control is 1.3%–1.4%." |
+| Known confounders | The snapshot comparator stores no deltas, so this is not the strongest matched control — see C7. Cohorts are small (355/395 revisions, 80 paths) and unrepresentative of full histories. |
+| Relevant negative results | C7: the same archives are 1.3%/1.4% from `anchor8` and larger than `prev8`. |
+| Closest prior art | Git delta storage; versioned index compression. |
+| Maximum defensible wording | "Against independent compressed snapshots under an identical index and receipt schema, bounded-anchor source compression reduced two complete authentic archives by 43.16% and 37.02%. That comparator stores no deltas; against the strongest depth-1 control the same layer's advantage is 1.3–1.4%." |
 
 ---
 
-## C6 — Matched-control comparison on authentic corpora (R130)
+## C7 — Matched controls on authentic corpora
 
 | Field | Value |
 | --- | --- |
 | Exact claim | CDG's bounded-anchor archive is the storage winner among matched controls. |
 | Source commit | `e420d47` — `experiments/round-130/matched_archive.py` |
-| Experiment / artifact | Nine arms on the frozen R129 manifests: `snapshot`, `prev1`, `prev2`, `prev4`, `prev8`, `anchor4`, `anchor8`, `prev_budget`, `bounded_anchor`; `VACUUM` + `integrity_check`; same receipts and oracle; `r129_manifest_and_query_plan_match: true` on both corpora. |
-| Dataset manifest | Same pins and manifests as C5, verified equal to R129 by the round itself. |
-| Comparator | `prev8` (best storage, depth 8), `anchor8` (best depth-1 anchor control), `prev_budget` (same gates, immediate predecessor). |
-| Output contract | All arms carry the identical schema, index, ledger and receipts. |
-| Measured effect | CPython: bounded_anchor 5,210,112; anchor8 5,279,744 (**−1.32%** vs CDG); prev8 5,152,768 (**CDG +1.11%**); prev_budget 6,881,280 (**−24.29%**). BIPs: 4,780,032; anchor8 4,849,664 (**−1.44%**); prev8 4,710,400 (**CDG +1.48%**); prev_budget 5,943,296 (**−19.57%**). Amplification: CDG 1.8557/1.8559 at depth 1; prev8 4.0278/4.0162 at depth 8; anchor8 1.8148/1.8119 at depth 1. `pareto_policies` includes bounded_anchor on both corpora; `bounded_anchor_dominated_by` is empty. |
-| Independently reconstructed? | **Yes.** All six comparisons and the depth/amplification pairs restated from committed bytes; this also corrected an error in the working summary, which had the anchor8 sign reversed. |
+| Experiment / artifact | Nine arms on the frozen R129 manifests, `VACUUM` + `integrity_check`, same receipts and oracle; `r129_manifest_and_query_plan_match: true`. |
+| Dataset manifest | As C6. |
+| Comparator | `prev8` (smallest, depth 8), `anchor8` (best depth-1 anchor), `prev_budget` (same gates, immediate predecessor). |
+| Output contract | Identical schema, index, ledger and receipts across arms. |
+| Measured effect | CPython: bounded_anchor 5,210,112; anchor8 5,279,744 (**−1.32%**); prev8 5,152,768 (**CDG +1.11%**); prev_budget 6,881,280 (**−24.29%**). BIPs: 4,780,032; anchor8 4,849,664 (**−1.44%**); prev8 4,710,400 (**CDG +1.48%**); prev_budget 5,943,296 (**−19.57%**). Decode: CDG 1.8557/1.8559 at depth 1; prev8 4.0278/4.0162 at depth 8; anchor8 1.8148/1.8119. `bounded_anchor_dominated_by` empty on both. |
+| Independently reconstructed? | **Yes.** This also corrected a sign error in the first version's working summary (anchor8). |
 | Independently reproduced? | **No.** |
-| Known confounders | **`prev8` is smaller and is a legitimate matched storage control**: it satisfies the same source-exactness contract, at depth 8 and ~2.2× the decoded amplification. Whether that trade-off disqualifies it depends on whether bounded decode is part of the contract — a modelling choice, not a measurement. `prev_budget` is byte-identical in total to `prev1` on both corpora (6,881,280 and 5,943,296), so the "matched budget" arm does not identify a distinct operating point by size in these runs. |
-| Relevant negative results | CDG is **larger** than `prev8` on both corpora; `anchor8` is within 1.3%–1.4%; the 43%/37% figures from C5 evaporate against matched controls. |
-| Closest prior art | Git delta depth tuning; the project's own R115/R129 arms. |
-| Maximum defensible wording | "Among the nine matched arms on two authentic Git histories, bounded-anchor is the smallest **depth-1** archive: 1.32% smaller than the best depth-1 anchor control on CPython and 1.44% on BIPs, and 24.29% / 19.57% smaller than an immediate-predecessor delta. A depth-8 predecessor chain is 1.11% / 1.48% smaller at 2.2× the decoded amplification. This is a Pareto position, not storage dominance." |
+| Known confounders | **R130 tests the source layer only** — the integrated source-plus-quotient mechanism has never run on these corpora. `prev8` satisfies the same source-exactness contract at depth 8 and ~2.2× decoded amplification, so whether it is admissible depends on whether bounded depth is part of the contract. `prev_budget` is byte-identical in total to `prev1` on both corpora, so it does not identify a distinct operating point by size. |
+| Relevant negative results | CDG is larger than `prev8`; `anchor8` is within 1.4%; the 43%/37% figures collapse against matched controls. R156 (Phase 0.1) independently found co-access-aware joint layout worth 0.0042 pp, a negative for the adjacent layout direction. |
+| Closest prior art | Git delta-depth tuning; R115/R129 arms. |
+| Maximum defensible wording | "Among nine matched arms on two authentic Git histories, bounded-anchor is the smallest **depth-1** archive: 1.32%/1.44% below the best depth-1 anchor control and 24.29%/19.57% below an immediate-predecessor delta, while a depth-8 chain is 1.11%/1.48% smaller at 2.2× decoded amplification. This is a Pareto position, not dominance, and it concerns the source layer only." |
 
 ---
 
-## C7 — Generality of the quotient index (R152)
+## C8 — Generality of the quotient index
 
 | Field | Value |
 | --- | --- |
 | Exact claim | Exact-content quotient indexing reduces index storage across corpora. |
-| Source commit | `e420d47`; run head named by the round: `a933b49e` |
-| Experiment / artifact | Index-only, three arms (`revision`, `raw` quotient, `token` quotient), same active-statistics/mapping schema, same materialized phrase-match SQL, same expanded BM25 scorer; three shuffled repetitions. |
-| Dataset manifest | AP 74,364 and 10,009 (`e12f3c39…`, `2788f97b…`), CLARK 1,161, synthetic variant cohort 11,753. |
-| Comparator | Per-revision index with identical schema and query path. |
-| Output contract | Exact native ranks, scores and `df` against the native oracle; complete SQLite bytes. **Index-only** — no source archive, no receipts, no transactional integration. |
-| Measured effect | AP 74,364: 144,404,480 → 79,261,696 (**−45.11%**); token quotient 78,897,152 (−45.36%, a further 0.46%). AP 10,009: 19,660,800 → 11,153,408 (−43.27%). **CLARK 1,161: 2,736,128 → 2,777,088 (+1.50%, larger)**; 1,161 revisions, 1,157 distinct contents. Query medians AP: 947.2 / 557.7 / 533.0 µs; CLARK 218.9 / 223.3 µs (quotient slower). 960 checks per policy at 74,364, zero error. |
-| Independently reconstructed? | **Yes**; and R151's quotient `index_rows` (41,282) equals R152's `raw` `index_rows`, confirming the two rounds deduplicate identically. |
+| Source commit | `e420d47`; run head `a933b49e` |
+| Experiment / artifact | R152 index-only, three arms, same schema and query path, three shuffled repetitions. |
+| Dataset manifest | AP 74,364 / 10,009; CLARK 1,161; synthetic variants 11,753 (**excluded**). |
+| Comparator | Per-revision index, identical schema and query path. |
+| Output contract | Exact ranks, scores and `df` vs native oracle; complete SQLite bytes; **index-only**. |
+| Measured effect | AP 74,364: 144,404,480 → 79,261,696 (**−45.1113%**); token quotient −45.36%. AP 10,009: 19,660,800 → 11,153,408 (−43.27%). **CLARK: 2,736,128 → 2,777,088 (+1.4970%, larger)**. 960 checks per policy, zero error. |
+| Independently reconstructed? | **Yes**; R151 quotient rows equal R152 `raw` rows (41,282). |
 | Independently reproduced? | **No.** |
-| Known confounders | The saving is exactly the duplicate-content ratio. The synthetic variant cohort (11,753 revisions, −50.3% token-vs-revision in committed bytes) is labelled by R152 as not representative of a real corpus and is **excluded** from every claim here. |
-| Relevant negative results | **CLARK is the decisive negative**: with near-zero duplicate content the quotient index is larger, because the catalog is pure overhead. |
-| Closest prior art | Content-addressed index deduplication; cited above in C1. |
-| Maximum defensible wording | "At index-only scope, exact-content quotient indexing was 45.11% smaller than a per-revision index on AP (41,282 distinct contents among 74,364 revisions) and 1.50% **larger** on CLARK (1,157 distinct contents among 1,161 revisions). The mechanism's benefit is a function of corpus redundancy, not of the archive design." |
+| Known confounders | Saving equals the duplicate-content ratio; index-only basis excludes the source archive and receipts (see F8 in the report). |
+| Relevant negative results | CLARK is decisive: near-zero redundancy makes the catalog pure overhead. |
+| Closest prior art | Anick & Flynn; He et al.; the quotient schema is content-addressed indexing over a versioned collection. |
+| Maximum defensible wording | "At index-only scope, quotient indexing was 45.11% smaller on AP (41,282 distinct contents among 74,364 revisions) and 1.50% **larger** on CLARK (1,157 among 1,161). The benefit is a function of corpus redundancy." |
 
 ---
 
-## C8 — Fragment and posting compaction (R154, R155)
+## C9 — Fragment and posting compaction
 
 | Field | Value |
 | --- | --- |
 | Exact claim | Fragment-level posting compaction lowers the index. |
-| Source commit | `e420d47` — `experiments/round-154/…`, `experiments/round-155/compact_fragments.py` |
-| Experiment / artifact | R154: `raw`, `fixed32`, `cdc32`, `cdc64`; R155: same base plus `halo64`, `bridge64`, `bridge128` with a page-packing compaction stage. |
-| Dataset manifest | AP 74,364 / 10,009, CLARK 1,161; AP query plan `0e02b656…` (R154/R155 identical). |
+| Source commit | `e420d47` — R154, R155 |
+| Experiment / artifact | R154 `raw`/`fixed32`/`cdc32`/`cdc64`; R155 adds `halo64`/`bridge64`/`bridge128` plus page packing. |
+| Dataset manifest | AP 74,364 / 10,009, CLARK 1,161; AP plan `0e02b656…`. |
 | Comparator | `raw` exact-content quotient index, same schema and query path. |
-| Output contract | Exact ranks/scores vs native oracle; 832 checks per arm, zero error; complete SQLite bytes; R155 additionally records `physical_table_bytes` and `packed_posting_bytes`. |
-| Measured effect | R154 AP 74,364: cdc64 **+21.63%**, cdc32 **+58.41%**, fixed32 **+136.85%** (all larger). CLARK: cdc64 +65.34%. AP 10,009: cdc64 +28.17%. R155 AP 74,364: `halo64` **−4.89%** (73,670,656 vs 77,455,360) but **+0.79%** on AP 10,009 and **+32.53%** on CLARK; `bridge128` −0.88%; `bridge64` +10.52%. Query median 378.4 µs (raw) vs 831.6 µs (halo64) = **2.20×**; p95 3,094.9 vs 13,737.1 µs = **4.44×**; prepare cost +2.0%. |
-| Independently reconstructed? | **Yes**; R152/R154/R155 raw builds are byte-identical (79,261,696), so the three rounds share one index build. |
+| Output contract | Exact ranks vs oracle, 832 checks per arm, zero error, complete bytes. |
+| Measured effect | R154 AP: cdc64 +21.63%, cdc32 +58.41%, fixed32 +136.85%; CLARK cdc64 +65.34%; AP 10,009 cdc64 +28.17%. R155 AP 74,364: halo64 **−4.89%** but +0.79% (10,009) and +32.53% (CLARK); bridge128 −0.88%; bridge64 +10.52%. halo64 query 831.6 vs 378.4 µs = **2.20×**; p95 13,737.1 vs 3,094.9 = **4.44×**. |
+| Independently reconstructed? | **Yes**; R152/R154/R155 raw builds byte-identical (79,261,696 pre-packing). |
 | Independently reproduced? | **No.** |
-| Known confounders | R155 applies a page-packing step to *all* arms, so its `raw` is 77,455,360 while R152/R154's `raw` is 79,261,696 — the arm is not the same artifact across rounds. `halo64`'s corpus also differs. The single positive is corpus- and cohort-specific. |
-| Relevant negative results | 3 of 4 R154 arms larger on every cohort; R155's positive reverses sign on the small AP cohort and on CLARK. |
-| Closest prior art | Posting-list compression, Elias-Fano/PForDelta, block packing; PISA as the established external control (not run here). |
-| Maximum defensible wording | "Fragment-granularity posting compaction did not yield a storage result that survives cohorts. The single positive, `halo64` at 4.89% below the compacted raw index on AP 74,364, cost 2.2× median and 4.4× p95 query latency and was 0.79% worse on the small AP cohort and 32.53% worse on CLARK." |
+| Known confounders | R155 packs pages for all arms, so its `raw` (77,455,360) is not R152/R154's `raw` (79,261,696); the arm is not the same artifact across rounds. |
+| Relevant negative results | 3 of 4 arms larger everywhere; the positive reverses sign on two cohorts. |
+| Closest prior art | Posting-list compression, Elias-Fano/PForDelta, block packing; PISA is the established external control (not run). |
+| Maximum defensible wording | "Fragment-granularity compaction did not survive cohorts: the one positive (halo64, −4.89% on AP 74,364) cost 2.2× median and 4.4× p95 query latency and was worse on the small AP and CLARK cohorts." |
 
 ---
 
-## C9 — Joint co-access layout (R156, Phase 0.1)
+## C10 — The Git-sourced archive (**corrected: it is not a bare pack**)
 
 | Field | Value |
 | --- | --- |
-| Exact claim | Co-access-aware joint layout selection reduces the declared objective beyond conventional frame granularity. |
-| Source commit | `66642b93` (`research/rounds/round-156/report.md`) |
-| Experiment / artifact | 1,000 seeded synthetic instances across five families, 60 QASPER dev articles, 60 HotpotQA dev questions; exhaustive-vs-ILP agreement on 6,000 problems; fail-closed audit. |
-| Dataset manifest | QASPER 0.3 tar `a28fdf96…`, dev member `2ae7ee62…`, content `8dd6860a…`; HotpotQA `e3da074d…`. Both fetched transiently and **not committed**. |
-| Comparator | Best acquisition-blind (conventional-layout) decision, and the matched-format ablation. |
-| Output contract | Weighted objective `J`; H is an exchange rate, not a latency or I/O measure. |
-| Measured effect | Incremental co-access benefit **0.0042 pp** mean (0.0032 pp matched-format), non-zero on 4 of 1,000 instances; QASPER 0.0114 pp; HotpotQA exactly 0. Conventional-only arm captures 12.4333% of the 12.4375% headline; encoding is worth 2.39 pp. |
-| Independently reconstructed? | Not recomputed here (its artifacts and corpora are not in this workspace). |
+| Exact claim (first version, wrong) | "A plain Git pack with no positional index is 2.47% smaller than the archive." |
+| Source commit | `e420d47` — `experiments/round-142/results-74364.json`, `news_native_pack.py`, `pack_archive.py` |
+| Experiment / artifact | R142: the finalized archive is copied, the source representation is replaced with Git SHA-1 pointers, `pack_state` is dropped, and pack + idx + aux are charged. Git version **2.56.1**. |
+| Dataset manifest | AP 74,364, `e12f3c39…`; query plan `d458e822…`. |
+| Comparator | **Same-round only**: `bounded_anchor_coalesced` (read-only coalesced frames, identical retrieval DB). |
+| Output contract | **Finalized retrieval equivalence** (same index, ledger, receipts, origin rows) — *not* transactional append equivalence, which neither read-only arm claims. |
+| Measured effect | Total **214,888,975 B** = Git pack 50,095,467 + index 1,156,968 + aux 165,180 + **retrieval SQLite 163,471,360** (76.07%). vs CDG coalesced 215,190,054 → Git **−0.1399%** (301,079 B). Max decode **32.589655** (CDG 2.487654); max activation **19.108179** (CDG 1.5); mean decode 1.397566 (CDG 1.642834). |
+| Independently reconstructed? | **Yes** — component sum equals the recorded total exactly; percentages restated. |
 | Independently reproduced? | **No.** |
-| Known confounders | Weights are the exchange rate; the 2.0 factor is a cap, not "unconstrained"; deployable arms are simulated predictors. |
-| Relevant negative results | The mechanism itself: the co-access family loses 995/1,000 times. |
-| Closest prior art | Prior CDG rounds R38/R101/R103 (storage/read amplification); IRCoT, PGM, PISA as adjacent literature. |
-| Maximum defensible wording | R156's own quotable form is adopted verbatim: within the evaluated layout families, workloads and objective definitions, co-access-aware joint layout did not demonstrate material incremental benefit beyond conventional frame-granularity selection. |
-| Why it is in this ledger | Two reasons. It is the closest *negative* evidence that evidence-structure-aware physical layout is not where the value is, which is exactly the direction the integrated archive would otherwise be extended. And its B4/C1 correction is a direct warning for C1 here: changing the accounting basis for metadata moved the headline from 4.43% to 12.10%, and the matched-format ablation then reduced it to 10.04%. |
+| Known confounders | Cross-round comparison with R151's 220,334,630 B is invalid (transactional build). The Git arm permits offline cross-document and future-object delta selection that CDG's same-article anchors cannot use; CDG retains per-revision parent metadata. |
+| Relevant negative results | CDG is 0.14% larger on storage in the same-round comparison; Git decodes up to **13.1×** further (32.589655 / 2.487654). |
+| Closest prior art | Git packfiles — this *is* the prior art. |
+| Maximum defensible wording | "Against a finalized retrieval archive whose source representation is a Git depth-1 pack, CDG's coalesced frame archive is 0.1399% larger (215,190,054 vs 214,888,975 B) and decodes at most 2.49× against the Git arm's 32.59×. Git additionally allows cross-document and future-object deltas offline; CDG alone supports transactional append. At near-identical size this is a decode/append trade-off, not a storage defeat, and 0.14% is irrelevant to the 20% threshold either way." |
 
----
-
-## C10 — Storage against generic version control (R142 reference, used by R147)
-
-| Field | Value |
-| --- | --- |
-| Exact claim | The integrated archive is smaller than a standard Git pack of the same revisions. |
-| Source commit | `e420d47` — `experiments/round-142/results-74364.json`, referenced by `experiments/round-147/integrated_pack.py:82` |
-| Experiment / artifact | Same 74,364-revision AP corpus; `git_pack_depth1`, `git_pack_depth8`, `git_pack_depth50` totals recorded beside CDG arms. |
-| Dataset manifest | `e12f3c39…` (asserted equal across R142/R147). |
-| Comparator | `git gc`-style packs at delta depths 1, 8 and 50. |
-| Output contract | **Not contract-equivalent**: a Git pack carries no positional index, no rank ledger, no receipts and no snapshot-selection metadata. It is a storage-only reference. |
-| Measured effect | git_pack_depth1 **214,888,975 B**; depth8 215,040,168; depth50 214,965,895. R142 `bounded_anchor_coalesced` 215,190,054; R147/R151 bounded_anchor **220,334,630**; snapshot 312,521,715. The Git depth-1 pack is **2.47% smaller** than the integrated archive and 0.14% smaller than the coalesced arm. |
-| Independently reconstructed? | **Yes** (values read from the committed R142 artifact and compared with R147/R151). |
-| Independently reproduced? | **No.** No corpus, so no pack could be rebuilt. |
-| Known confounders | Cross-round reference (R142 → R147), recorded by R147's own limitations as "prior-run v2 and Git size references, no cross-run latency comparison". Git's pack is not queryable for the same outputs and does not carry the index, so the comparison is storage-only and must not be presented as an archive-vs-archive result. |
-| Relevant negative results | On the dimension Git does compete on — storing the same revision bytes — the integrated archive is **larger**. |
-| Closest prior art | Git packfiles and delta chains; this *is* the prior art. |
-| Maximum defensible wording | "The source-compression layer alone does not beat generic version control: on the same 74,364 revisions a Git depth-1 pack occupies 214,888,975 B, 2.47% less than the integrated archive's 220,334,630 B. The storage comparison is only meaningful for archives that must also carry a positional index, provenance receipts and snapshot metadata." |
+**Withdrawn statements.** "The Git baseline carries no positional index", "the Git version was not
+recorded", "the archive is 2.47% larger than generic version control", and "the pack construction
+details are unavailable" are all incorrect and are removed from every file in this directory.
 
 ---
 
@@ -267,48 +262,75 @@ in C6. See `report.md` for the disposition.
 
 | Field | Value |
 | --- | --- |
-| Exact claim | The archive recovers to a consistent state after a fault at any writer stage, with no torn index/source/ledger state. |
-| Source commit | `e420d47` — `die()` fault injection in `append` |
-| Experiment / artifact | R129/R130 `crash_audit`: 10 stages × each policy (reuse, before_write, partial_write, written, synced, source, index, ledger, meta, commit), each in a subprocess that exits 77 after injecting the fault; then generation, `audit`, origin count, partial index visibility and source readability are checked. |
-| Dataset manifest | Fixture-based (`old word`/`new word`), not corpus-derived. |
+| Exact claim | The archive recovers to a consistent state after a fault at any writer stage. |
+| Source commit | `e420d47` — `die()` fault injection |
+| Experiment / artifact | R129/R130 `crash_audit`: 10 stages × each policy in subprocesses exiting 77, then generation/audit/origin/visibility/readability checks. |
+| Dataset manifest | Fixture documents, not corpus-derived. |
 | Comparator | None; internal durability obligation. |
-| Output contract | Pre-commit fault → generation *n*; commit fault → generation *n+1*; no partial visibility in either case. |
-| Measured effect | **10 stages passed per policy** (R129: 2 policies × 2 corpora; R130: 9 policies × 2 corpora — 20 and 90 stage-checks respectively). |
+| Output contract | Pre-commit fault → generation *n*; commit fault → *n+1*; no partial visibility. |
+| Measured effect | 10 stages passed per policy (20 stage-checks in R129, 90 in R130). |
 | Independently reconstructed? | Counts only (grade A). |
 | Independently reproduced? | **No.** |
-| Known confounders | Faults are injected by a `die()` hook, not by process kill or power loss; a fixture document is used, not real source; commit ambiguity is modelled by "reconcile after SQLite resolves visibility", which is not tested against an actual crash. |
+| Known confounders | In-process `die()` hook, not process kill or power loss; fixture source. |
 | Relevant negative results | None recorded. |
-| Closest prior art | WAL/atomic-commit durability contracts in SQLite; standard crash-consistency testing. |
-| Maximum defensible wording | "Ten injected writer-stage faults per policy were each followed by a consistency, index-visibility and source-read check with the expected generation, using a small fixture rather than real source and an in-process fault hook rather than a process kill or power loss." |
+| Closest prior art | SQLite WAL atomic-commit contracts. |
+| Maximum defensible wording | "Ten injected writer-stage faults per policy were each followed by consistency, visibility and source-read checks with the expected generation, using fixture source and an in-process fault hook rather than a process kill." |
+
+---
+
+## C12 — Manifest-only opportunity screen (**new**)
+
+| Field | Value |
+| --- | --- |
+| Exact claim | The authentic confirmation cohorts offer credible opportunity for the dominant quotient mechanism. |
+| Source commit | `e420d47` — R129/R130 manifests (`source_sha256`, `blob_sha1`, `bytes` per origin) |
+| Experiment / artifact | Grouping of every retained origin by exact source digest, from committed manifests only. No corpus read. |
+| Dataset manifest | CPython `b385e695…` (355 revisions); BIPs `4108f00c…` (395). |
+| Comparator | Not applicable — this is a property of the cohorts, not an arm. |
+| Output contract | None; screening statistic with its definition stated. |
+| Measured effect | CPython: 355 revisions, 351 distinct digests, 4 duplicates, 201,930 repeated bytes, **1.2900%** of 15,653,966 raw bytes. BIPs: 395, 394, 1, 17,710 bytes, **0.1638%** of 10,814,604. SHA-1 and SHA-256 groupings produce identical partitions; byte counts are stable within each digest. AP 44.4866%, CLARK 0.3445%. |
+| Independently reconstructed? | **Yes**, and cross-checked across both digest columns. |
+| Independently reproduced? | **No** — but it uses only committed records, so it is the most reproducible result here. |
+| Known confounders | **Repeated source bytes are not a bound on index saving**: posting-list and page costs need not scale with source bytes, and a rewrite that changes few tokens can still move many postings. The 1.29%/0.16% figures describe exact-duplicate incidence only. |
+| Relevant negative results | The mechanism's measured benefit on AP comes from 44.49% duplication. Extrapolating AP's −45.11% to these cohorts is invalid and is not done. |
+| Closest prior art | Standard corpus-characterisation for dedup-based storage; no prior-art claim. |
+| Maximum defensible wording | "By manifest measurement, 1.29% (CPython) and 0.16% (BIPs) of retained source bytes are exact repeats of an earlier revision, against 44.49% on the corpus where index deduplication was measured. This does not bound physical index saving, but it removes the prior reason to expect a redundancy-driven effect on these cohorts." |
+
+---
+
+## Prior art (verified)
+
+| Work | Relevance |
+| --- | --- |
+| Anick, P. G., & Flynn, R. A. (1992). *Versioning a Full-text Information Retrieval System.* SIGIR '92, 98–111. doi:10.1145/133160.133183 | First versioned full-text indexing scheme: index the delta between versions and adjust query processing. |
+| He, J., Yan, H., & Suel, T. (2009). *Compact Full-Text Indexing of Versioned Document Collections.* | Organising and compressing inverted indexes across versions; direct ancestor of the quotient idea. |
+| He, J., Zeng, J., & Suel, T. (2010). *Improved Index Compression Techniques for Versioned Document Collections.* CIKM '10, 1239–1248. doi:10.1145/1871437.1871594 | Compression techniques exploiting inter-version similarity. |
+| He, J., & Suel, T. (2012). *Optimizing Positional Index Structures for Versioned Document Collections.* SIGIR '12, 245–254. doi:10.1145/2348283.2348319 | Positional index organisation for versioned collections — the closest prior art to C1's positional-index claim. |
+| Bille, P., Cording, P. H., Gørtz, I. L., Skjoldjensen, F. R., Vildhøj, H. W., & Vind, S. (2016). *Dynamic Relative Compression, Dynamic Partial Sums, and Substring Concatenation.* ISAAC 2016, LIPIcs 64, 18:1–18:13. doi:10.4230/LIPIcs.ISAAC.2016.18 | Relative compression maintained under edits — the theoretical counterpart to anchor-delta maintenance. |
+| Bille, P., & Gørtz, I. L. (2020). *Random Access in Persistent Strings.* ISAAC 2020, LIPIcs 173, 48:1–48:16. doi:10.4230/LIPIcs.ISAAC.2020.48 | Compact representation of an edit history with fast random access. |
+
+The quotient index in C1 is an application of this line of work to a transactional archive with a
+receipt contract; it is not a new mechanism, and the ledger should not be read as claiming one.
 
 ---
 
 ## Claims that must not be made
 
-These follow from the records above and are the ones most likely to be repeated by accident.
-
-1. **"CDG reduces complete archive storage by 20%+ on two authentic corpora."** Not supported. The
-   43.16%/37.02% figures are against a depth-0 snapshot; against the strongest matched controls the
-   advantage is 1.3%–1.4% (depth-1) and negative against a depth-8 chain.
-2. **"The 28.63% is a compression result."** It is a deduplication result: 99.35% index factor,
-   0.65% source-frame factor, with payload unchanged by the dominant factor.
-3. **"Quotient indexing is 19–28× faster."** It is 2.3% slower at the median than the optimized
-   revision path; the large ratios are legacy-vs-optimized.
-4. **"The quotient index is a general archive improvement."** It is +1.50% on CLARK.
-5. **"The archive beats Git on storage."** It does not; a depth-1 pack is 2.47% smaller.
-6. **"Fragment compaction lowers storage."** Three of four arms are larger; the single positive
-   costs 2.2×/4.4× latency and reverses sign on two cohorts.
-7. **"Index-only savings transfer to complete archives."** R152's index-only basis and R151's
-   complete-archive basis differ by a 26,189,856 B provenance/metadata layer (352 B/revision) that
-   neither round reconciles; see `independent-reconstruction.json` → `cross_round.r151_minus_payload`.
-8. **"The archive is independent of corpus redundancy."** Every positive result is monotone in the
-   duplicate-content ratio; the low-redundancy corpus is negative.
-
----
-
-## Reconciliation against the reported literature values
-
-`reconstruct.py` restates 26 figures from committed bytes and compares them with the values reported
-by the rounds. All 26 agree; two initial mismatches were errors in this validation's own working
-summary (the anchor8 sign), not in the committed artifacts. The per-figure record, including the
-exact expected and observed values, is in `independent-reconstruction.json` → `checks`.
+1. **"CDG reduces complete archive storage by 20%+ on two authentic families."** Not established: the
+   authentic integrated experiment has never run, and the source layer alone is 1.3–1.4%.
+2. **"An authentic experiment has already disproved the integrated claim."** Also wrong — R130 tested
+   the source layer. The correct statement is *unestablished, and unpromising by manifest screen*.
+3. **"Source compression contributes only 0.65%."** The 0.65% is marginal selection on top of
+   bounded-anchor compression; bounded-anchor compression itself is −32.70% payload vs snapshots (C3).
+4. **"The 28.63% is compression."** It is index deduplication of repeated content, worth 99.35% of
+   that particular difference.
+5. **"The 1,894 B per removed row is a posting-row size."** It is a net average over FTS, catalogs,
+   mappings and page allocation.
+6. **"Quotient indexing is 19–28× faster."** It is 2.30% slower at the median; ingestion is 17.10%
+   cheaper.
+7. **"The quotient index generalises."** It is +1.50% on CLARK.
+8. **"The Git baseline is a bare pack with no positional index / 2.47% smaller."** It is a
+   retrieval-equivalent archive, 0.14% smaller in the same-round comparison, with 32.59× decode.
+9. **"26.19 MB is a measured provenance layer."** It is unallocated cross-build overhead; the
+   184,320 B is the source-policy overhead difference and the identity is exact.
+10. **"Index-only savings transfer to complete archives."** Different bases; 26,189,856 B unallocated.

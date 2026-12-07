@@ -1,57 +1,275 @@
-# Matched retrieval contract and baseline inventory
+# Baseline contract for the integrated archive claim
 
-This document fixes (a) what every comparator must preserve before its bytes may be compared with
-the integrated archive, (b) which executable controls already exist in this repository, and (c) how
-"the strongest applicable matched storage incumbent" is resolved for each corpus. It is written to be
-usable unchanged by the prospective confirmation protocol in `confirmation-protocol.json`.
+The contract that fixes, **before any confirmation run**, what the claim compares, what obligations a
+comparator must meet, what the incumbent is allowed to do, and what would count as a win. Written to
+be hard to move after the fact.
 
-Everything here is derived from the committed implementations and artifacts at base
+Second review cycle. Corrected here: the incumbent resolution (the Git arm is a retrieval-equivalent
+archive, not a bare pack), control F's direction, the missing-control estimates, the eligibility
+gates, and the cross-build accounting. The O1–O10 obligation set is unchanged in meaning, so
+`confirmation-protocol.json`'s references to it remain valid.
+
+Everything derives from the committed implementations and artifacts at base
 `66642b93c674a4823bd8aff16134228c02399c85`.
 
 ---
 
-## 1. Contract obligations
+## 1. Claim parameters
 
-A comparator is **correctness-equivalent** only if it satisfies O1–O10. A comparator that satisfies a
-strict subset is reported separately and is never described as a correctness-equivalent incumbent.
-
-| # | Obligation | What it means operationally | How the project tests it |
-| --- | --- | --- | --- |
-| **O1** | Identical original source bytes | Every retained revision reconstructs byte-for-byte from the archive alone; no normalisation, no lossy transcoding. | SHA-256 per revision in `versions.digest`; full readback of every generation (`audit`), plus `origin.blob_sha1` re-derived with the Git header against the pinned manifest. |
-| **O2** | Identical retained revisions | Same generation sequence, same article/path identity, same ordinal per document; nothing dropped to save bytes. | `revisions`/`versions`/`heads` row counts equal generation count; ordinal contiguity asserted; `validity` and `active_stats` recomputed independently. |
-| **O3** | Identical document and revision identities | Query results identify the same revisions by the same ids, not by a surrogate that changes the answer. | `issue` returns `g, article, ordinal, source_sha256`; receipt bodies compared across arms for exact equality. |
-| **O4** | Equivalent tokenizer and query semantics | Same token boundaries, same phrase definitions, exact overlapping-occurrence counts (not `highlight()`'s merged ranges). | `cdg_token_count`/`cdg_count` extension; `tests/integrated/test_baseline_contract.py` pins the overlapping-count contract and a deliberate negative (`highlight()` is never used); unicode61 diacritic behaviour is pinned too. |
-| **O5** | Equivalent historical snapshot selection | As-of-generation semantics identical: an inactive revision must not appear at a cutoff, and must appear at every later one until superseded. | `validity(start_g, end_g)` and `active_stats` recomputed from the generation sequence in `audit`; queries issued at all four observed cutoffs. |
-| **O6** | Exact overlapping phrase counts | `df`, per-document term frequency and document length equal the oracle's. | Independent `active_oracle` rebuild + `native()` brute force at every cutoff; `max_score_error` reported per arm; 256–11,520 checks per configuration. |
-| **O7** | Equivalent ranking where ranking is supported | Same scorer, same `k`, same scores to floating-point exactness, same tie-break order. | `verify()` compares `(g, score)` lists exactly; score floats transported as hex to avoid rounding. |
-| **O8** | Original byte evidence spans where claimed | Any span an evidence receipt claims maps back to original bytes at a stated offset in the reconstructable source. | R156 spans are span-level; the archive rounds bind at revision granularity (whole source digest), **not** span granularity — see §5 gap G1. |
-| **O9** | Equivalent evidence receipt and provenance obligations | Receipt binds cutoff, phrases, op, `k`, phrase `df`, active counts, ledger prefix hash and per-hit source digest + origin commit/timestamp/blob; verifiable after `VACUUM`, reopen and from a pinned snapshot. | `issue` → `pv.FORMAT` body; `batch` replays a supplied list and asserts byte-identical bodies and digests; `verify_batch` re-scans metadata; R129/R130 replay at pinned, fresh and reopened states. |
-| **O10** | Equivalent durability and recovery assumptions | Same atomic-commit boundary, same reconciliation after an ambiguous commit, same post-fault consistency. | `die()` fault injection at 10 writer stages per policy in subprocesses, then generation/audit/origin/visibility/readability checks. |
-
-Two obligations are **not** in the current contract and must not be assumed by either side:
-authentication of the publisher (receipts bind a digest supplied by the caller, not a signature), and
-tamper-evidence of the index itself (no untrusted-index completeness proof; R151's own limitation
-list says so).
+| # | Parameter | Value |
+| --- | --- | --- |
+| P1 | **Claim under test** | On at least two authentic document families with real chronology, the complete archive is ≥20% smaller than the strongest applicable matched storage incumbent. |
+| P2 | **Unit of measurement** | Total committed on-disk bytes after `VACUUM`: SQLite database + side frame pack + every auxiliary file the design requires. Nothing excluded. |
+| P3 | **Invariant across arms** | Source bytes, revision order and identity, tokenizer and analyzer, snapshot/reopen semantics, receipt format and content, query results, durability contract (O1–O10). |
+| P4 | **May differ** | Only the storage representation: source frames, index organisation, and their supporting tables. |
+| P5 | **Comparator strength** | The strongest applicable matched control, never the weakest. A control that omits deltas entirely is admissible for *source-layer* claims and **not** for the archive claim. |
+| P6 | **Corpus authenticity** | Real document histories with true revision order. Synthetic sequences may test mechanisms; they may not support the archive claim. |
+| P7 | **Execution validity** | The comparison runs only where the native FTS5 extension is present and the contract tests pass; results from a bypassed backend cannot support the claim. |
+| P8 | **Reporting** | Every arm reports total, payload, overhead, index rows, decode/activation bounds and depth; every latency figure names its comparator and its statistic. |
 
 ---
 
-## 2. Existing executable controls
+## 2. Contract obligations (O1–O10)
 
-The repository already contains implementation for every control in §7 except G. "Runnable here"
-means runnable in this validation workspace, which has the interpreter and SQLite but **no corpus
-data and no compiled `cdgfts` extension**.
+A comparator is **correctness-equivalent** only if it satisfies O1–O10. A comparator satisfying a
+strict subset is reported separately and is never described as a correctness-equivalent incumbent.
 
-| Control | Description | Implementation | Runnable here | Notes |
+| # | Obligation | Operationally | How the project tests it |
+| --- | --- | --- | --- |
+| **O1** | Identical original source bytes | Every retained revision reconstructs byte-for-byte from the archive alone. | SHA-256 per revision in `versions.digest`; full readback per generation (`audit`), plus `origin.blob_sha1` re-derived with the Git header against the pinned manifest. |
+| **O2** | Identical retained revisions | Same generation sequence, same path identity, same ordinal; nothing dropped to save bytes. | Row counts equal generation count; ordinal contiguity; `validity` and `active_stats` recomputed independently. |
+| **O3** | Identical document and revision identities | Queries identify the same revisions by the same ids, not by a surrogate that changes the answer. | `issue` returns `g, article, ordinal, source_sha256`; receipt bodies compared across arms for exact equality. |
+| **O4** | Equivalent tokenizer and query semantics | Same token boundaries, same phrase definitions, exact overlapping counts (not `highlight()`'s merged ranges). | `cdg_token_count`/`cdg_count`; `tests/integrated/test_baseline_contract.py` pins overlapping counts and a deliberate negative; unicode61 diacritics pinned. |
+| **O5** | Equivalent historical snapshot selection | As-of-generation semantics identical: an inactive revision must not appear at a cutoff and must appear at every later one until superseded. | `validity(start_g, end_g)` and `active_stats` recomputed in `audit`; queries at all four observed cutoffs. |
+| **O6** | Exact overlapping phrase counts | `df`, per-document term frequency and document length equal the oracle's. | `active_oracle` rebuild + `native()` brute force at every cutoff; `max_score_error` per arm; 256–11,520 checks per configuration. |
+| **O7** | Equivalent ranking where supported | Same scorer, `k`, scores to floating-point exactness, tie-break order. | `verify()` compares `(g, score)` lists exactly; floats transported as hex. |
+| **O8** | Original byte evidence spans where claimed | Any span an evidence receipt claims maps to original bytes at a stated offset in the reconstructable source. | R156 spans are span-level; archive rounds bind at revision granularity (whole source digest), **not** span granularity — gap G1, and unaffected by the Git correction. |
+| **O9** | Equivalent receipt and provenance obligations | Receipt binds cutoff, phrases, op, `k`, phrase `df`, active counts, ledger prefix hash, per-hit source digest and origin commit/timestamp/blob; verifiable after `VACUUM`, reopen and from a pinned snapshot. | `issue` → `pv.FORMAT`; `batch` replays and asserts byte-identical bodies/digests; `verify_batch`; R129/R130 replay at pinned, fresh and reopened states. |
+| **O10** | Equivalent durability and recovery assumptions | Same atomic-commit boundary, same ambiguous-commit reconciliation, same post-fault consistency. | `die()` fault injection at 10 writer stages per policy in subprocesses, then generation/audit/origin/visibility/readability checks. |
+
+Two obligations are **not** in the contract and must not be assumed by either side: publisher
+authentication (receipts bind a caller-supplied digest, not a signature) and tamper-evidence of the
+index (no untrusted-index completeness proof; R151's limitation list says so).
+
+---
+
+## 3. Incumbent resolution — corrected
+
+The first version treated the Git arm as a bare pack, which made the incumbent look 2.47% worse and
+made a cross-build comparison look valid. Both errors are corrected here.
+
+**What the Git arm actually is.** `experiments/round-142/news_native_pack.py` copies the finalized
+archive, replaces the source representation with Git SHA-1 pointers, drops `pack_state`, and charges
+the pack, its index and aux, **plus the retained historical retrieval SQLite**:
+
+| Component | Bytes | Share |
+| --- | ---: | ---: |
+| Git pack (depth 1) | 50,095,467 | 23.31% |
+| Git pack index | 1,156,968 | 0.54% |
+| Git auxiliary | 165,180 | 0.08% |
+| Retrieval SQLite | 163,471,360 | 76.07% |
+| **Total** | **214,888,975** | 100% |
+
+Git version **2.56.1**; pack construction in `experiments/round-142/pack_archive.py`. The component
+sum equals the recorded total exactly.
+
+**Resolution.** The incumbent is **the Git-sourced archive against the same-round CDG coalesced
+comparator**: 214,888,975 B vs 215,190,054 B. Git is **0.1399% smaller** (301,079 B). Any statement
+using R151's 220,334,630 B as the comparator is invalid — that is a transactional build with a
+different frame layout, and R142's own round is the only like-for-like pair.
+
+**What the incumbent does and does not satisfy.** O1–O7 and O9 are met in substance, because the
+retrieval database, ledger and receipts are retained. It does not exercise O8 (neither side binds at
+span granularity) and it does not exercise O10 (the arm is read-only after construction, so writer
+fault injection has no analogue). It therefore is not a full correctness-equivalent incumbent; it is
+the **strongest applicable** one for storage, and its 0.14% margin is irrelevant to a 20% threshold
+while settling the shape of the comparison.
+
+**Why 0.14% settles nothing, and what it does settle.** It is two orders of magnitude below 20%, so
+it neither supports nor refutes the claim. It does fix the incumbent's character: at near-identical
+storage Git decodes up to **32.589655×** against CDG's **2.487654×** and permits offline
+cross-document/future-object delta selection, while CDG alone gives transactional append. A
+confirmation run must win on **storage**, not by beating a strawman pack.
+
+**Consequence for any run.** The incumbent arm must be permitted:
+
+1. exact-content index deduplication, so the difference under test is the source representation;
+2. a single stored copy of the source, so CDG's `docs.body` duplication is not silently monetised;
+3. the strongest delta policy its own contract allows within the agreed depth bound.
+
+Without (1) the experiment re-measures the known dedup advantage on high-redundancy corpora
+(44.49% on AP) and answers nothing about CDG's design. Without (2) the most interesting real
+difference — CDG stores the source twice — is excluded from the measurement.
+
+---
+
+## 4. Control set (A, B1–B3, C–G)
+
+Letters match `confirmation-protocol.json`.
+
+| Control | Source representation | Index | Role | Status |
 | --- | --- | --- | --- | --- |
-| **A** | Independent compressed source snapshots + native positional FTS5 | `experiments/round-129/independent_archive.py` (`snapshot` policy); R148 `snapshot` arm; `benchmarks/integrated` engine + `tests/integrated` | Code yes, **data no** | The depth-0 control. Compressed full frame per revision with content-addressed reuse of identical blobs. |
-| **B** | Bounded predecessor and anchor-delta compression + native positional FTS5 | `experiments/round-130/matched_archive.py` (`prev1/2/4/8`, `anchor4/8`, `prev_budget`, `bounded_anchor`) | Code yes, **data no** | Nine arms, identical schema. This is the family that actually tests the claim. |
-| **C** | Exact-source quotient indexing with independent compressed source snapshots | **Not built as an arm.** The quotient factor exists only with bounded_anchor/marginal sources (R151) or standalone (R152 index-only). | **No** | Identified gap G2. Derivable as an estimate (§6), not measured. |
-| **D** | Integrated bounded source compression + exact-source quotient indexing | `experiments/round-151/joint_archive.py` arms C and D | Code yes, **data + extension no** | The claim under validation. |
-| **E** | Strongest optimized revision query path | `experiments/round-153/fair_receipt.py` (`fast_revision`) | Code yes, **data no** | Required latency comparator. The legacy path must never be used as the incumbent. |
-| **F** | Version-aware / repetitive-index controls | `experiments/round-142` (`git_pack_depth1/8/50`); `experiments/round-152` (`revision`/`raw`/`token`); R154/R155 fragment arms | Code yes, **data no** (`git` present) | Git packs are storage-only references (no index, no receipts). |
-| **G** | PISA / established external compressed index | **Not present.** No `pisa` dependency, no pinned build, no compatibility layer. | **No** | Identified gap G3. Any use requires a pinned build and an accounting rule for the machinery needed to match O4–O9. |
+| **A** | Independent compressed snapshots (blob dedup) | Per-revision | Depth-0 control; correct comparator for *source-layer* claims only | Measured, R148/R129 |
+| **B1** | Immediate-predecessor budgeted delta (`prev_budget`/`prev1`) | Per-revision | Island-hopping control | Measured, R130 |
+| **B2** | Anchor-8 depth-1 delta (`anchor8`) | Per-revision | Strongest depth-1 source control | Measured, R130 — CDG **1.32%/1.44% smaller** |
+| **B3** | Depth-8 predecessor chain (`prev8`) | Per-revision | Depth-8 sensitivity | Measured, R130 — **1.11%/1.48% smaller than CDG**, decode 9.43 |
+| **C** | Independent compressed snapshots | **Quotient** | **The missing control** | **Not measured — §5** |
+| **D** | Marginal frame selection | Quotient | Integrated optimised arm (with A/B as R151's other factorial arms) | Measured, R151 |
+| **E** | Optimized revision query path | — | Required latency comparator | Measured, R153 |
+| **F** | **Git depth-1 pack over the retrieval-equivalent archive** | Retained SQLite (equivalent) | Incumbent per §3 | Measured, R142 — Git **0.1399% smaller** |
+| **G** | PISA partitioned Elias-Fano / SIMD-BP128 | — | External compressed index | Not present; needs a pinned build and a machinery accounting rule |
 
-### Regression suite actually executed for this validation
+**The B-family decides the source component of the archive claim**, and the first version reported it
+backwards. Corrected: bounded_anchor is 1.32%/1.44% **below** `anchor8` and **1.11%/1.48% above**
+`prev8` on CPython/BIPs. `prev8` is depth 8 with mean decoded amplification 4.03/4.02 against CDG's
+1.86 and max decode 9.43, so it is an eligible *sensitivity* and not an eligible arm under §7; the
+choice between B2 and B3 is a depth/amplification policy question, not a storage win. R130 reports
+`bounded_anchor_dominated_by` empty on both corpora, which is why "Pareto" and not "dominated".
+
+Control **C decides the integrated claim** and has never been measured; §5 gives both estimates and
+shows the arm is cheap. Control **F decides what the storage claim is measured against**, and it is
+0.14% — see §3.
+
+---
+
+## 5. Estimates, not measurements (control C)
+
+Control C was never built as an arm. Two counterfactuals follow from committed bytes; **neither is an
+archive**, and any report of them must call them estimates.
+
+| Estimate | Assumption | Value | vs arm A |
+| --- | --- | ---: | ---: |
+| **Effect transfer** | The −62,668,800 B quotient saving observed under both bounded_anchor and marginal transfers unchanged in bytes to R148's complete snapshot archive (245,412,623 B). | **182,743,823 B** | −17.06% |
+| **Policy-independent overhead** | R148's snapshot payload (77,308,655 B) plus arm D's measured overhead (105,451,552 B): the quotient overhead does not depend on the source policy. | 182,760,207 B | −17.05% |
+
+Difference between the estimates: 16,384 B. They rest on incompatible assumptions and cannot both be
+right. The observed **zero interaction** between bounded_anchor and marginal does **not** transfer to
+the snapshot policy: a snapshot arm has one full frame per revision, so its catalog, mapping and page
+behaviour differ structurally from an anchor-delta arm. Neither estimate may be reported as "the
+result of control C".
+
+**The arm is cheap.** `experiments/round-151/joint_archive.py` already accepts `policy="snapshot"`
+independently of `quotient`, and `append()` branches to a full compressed frame for that policy. Only
+the four-element arm list in `run()` omits the combination. Building control C requires adding
+`("snapshot", True)` to that list plus its validation assertion — a harness change, not a new
+algorithm. It is deliberately **not** done in this PR, which is documentation-and-verification only.
+
+**What it would and would not settle.** It would establish how much of the 28.63% survives a
+non-deduplicating source policy, which is the number a fair comparison needs. It would not, by
+itself, establish the archive claim against the incumbent, because it remains an index-plus-frames
+comparison rather than a single-store comparison (see §9).
+
+---
+
+## 6. Fair-comparison rules
+
+1. **Same artifacts, same run.** Arms compared for a claim must come from the same code and dataset
+   instance. Cross-round comparison is inadmissible when the build differs (coalesced vs
+   transactional).
+2. **Both arms at their best legal configuration.** The incumbent gets its strongest admissible index
+   and delta policy; CDG gets its best legal policy. A tuned CDG arm against an untuned incumbent is
+   not a comparison of designs.
+3. **Charge complete on-disk bytes after compaction.** `VACUUM`, `journal_mode=DELETE`,
+   `wal_checkpoint(TRUNCATE)`, then `file size + side pack`. Never compare post-`VACUUM` with
+   pre-`VACUUM` (R155's `raw` 77,455,360 ≠ R152/R154's 79,261,696 for the same build).
+4. **Charge provenance and metadata to every arm.** Rank ledger, origin rows, validity intervals,
+   active statistics, frame catalog, content catalog and mapping are archive bytes, per O9.
+5. **Charge the index the arm actually needs.** A comparator without a positional index is
+   storage-only and the omission must be stated, not netted out.
+6. **Index-only results are labelled and never summed with archive results.** The gap is currently
+   **26,189,856 B unallocated** (§8).
+7. **Latency claims name the comparator and the statistic.** Median, p95 and batch are different
+   claims; a win at p95 is not a win at the median (R153: +2.30% median, −7.69% p95).
+8. **Ingestion is reported separately from query.** R151 gives −17.10% median append under either
+   source policy; that is an ingestion result and does not imply a query result.
+9. **Percentages name their base.** A payload percentage is not an archive percentage (R148: −32.70%
+   payload vs −10.22% archive).
+10. **Attribution is per factor.** A total difference must be decomposed into factorial terms, and an
+    attribution of one difference must not be restated as a property of the design in general.
+11. **No post-hoc cohort selection.** All cohorts with committed measurements are reported, including
+    ones where the effect reverses (CLARK).
+
+---
+
+## 7. Eligibility gates for a confirmation run — corrected
+
+The first version's gate was depth ≤ 1 **and max activation ≤ 1.5**. That gate is unsatisfiable by
+the control it was meant to admit:
+
+| Policy | Corpus | Max decode | Max activation | Depth |
+| --- | --- | ---: | ---: | ---: |
+| `anchor8` | CPython | 2.036047 | 1.152332 | 1 |
+| `anchor8` | BIPs | 2.299215 | **1.652967** | 1 |
+| `prev8` | CPython | 8.998580 | 1.689758 | 8 |
+| `prev8` | BIPs | 9.425780 | 1.689758 | 8 |
+| `bounded` | CPython | 2.036047 | 1.158337 | 1 |
+| `bounded` | BIPs | 2.069587 | 1.207702 | 1 |
+
+`anchor8` exceeds 1.5 activation on BIPs, so under the old gate the strongest depth-1 control was
+inadmissible while CDG's own arm passed — a gate that guarantees the incumbent loses.
+
+**Corrected gates:**
+
+1. **Depth ≤ 1** for both arms unless the claim explicitly includes deeper chains; if `prev8` is
+   admitted, it must be reported with its amplification and the depth question decided in the
+   contract, not after seeing the bytes.
+2. **Maximum decode ratio ≤ 2.5** for both arms. `bounded`/`bounded_anchor` meet it (2.04–2.49);
+   `anchor8` on BIPs (2.299215) meets it; `prev8` (9.425780) does not and is a reported sensitivity,
+   not an eligible arm.
+3. **Activation is reported, not gating.** It is recorded for every arm and excludes none, because it
+   does not affect storage, which is what the claim measures.
+4. **Native FTS5 present and contract tests passing** (P7).
+
+---
+
+## 8. Cross-build accounting — corrected
+
+| Quantity | Bytes |
+| --- | ---: |
+| R151 arm D overhead | 105,451,552 |
+| R152 AP `raw` index-only total | 79,261,696 |
+| **Unallocated cross-build overhead** | **26,189,856** |
+| per revision (74,364) | 352.1846 |
+
+The identity is exact: `79,261,696 + 26,189,856 + 51,804,679 = 157,256,231`.
+
+The 26,189,856 B is **not** a measured provenance layer. R151 keeps no per-table breakdown, so the
+term may contain provenance tables, frame and content catalogs, the rank ledger, mapping difference,
+page allocation or unrelated schema difference, and cannot be apportioned from committed data.
+Separately, the **184,320 B** difference between arms A and B's overhead (168,304,672 − 168,120,352)
+belongs to the source factor, not to this identity; the corresponding payload difference is 225,279 B
+(52,029,958 − 51,804,679).
+
+Consequence: index-only percentages (R152's −45.11%) and archive percentages (R151's −28.63%) sit on
+different bases, and no report may present one as an explanation of the other.
+
+---
+
+## 9. What this contract cannot settle
+
+- **Memory.** No round records peak memory for any arm, so the acceptance set's memory criterion
+  cannot be evaluated from committed evidence at all.
+- **Authentic integrated behaviour.** Control C is estimated, not measured, and the integrated
+  mechanism has never run on an authentic family.
+- **Independent reproduction.** Nothing here substitutes for a second party rebuilding both arms.
+- **Corpus opportunity.** The manifest screen gives 1.29%/0.16% exact-duplicate byte incidence on the
+  authentic cohorts; that removes the prior reason to run and does not itself prove a run would fail.
+
+---
+
+## 10. Acquisition
+
+No acquisition is authorized or requested by this document. Any future request must:
+
+1. retrieve **the exact pinned objects** named in the manifests (15,653,966 B CPython, 10,814,604 B
+   BIPs raw) or otherwise demonstrate sufficiency — a `--filter=blob:none --depth 401` clone does not
+   guarantee 400 path-touch first-parent commits and is not a valid sufficiency argument;
+2. state the bytes and the count before downloading;
+3. run only after P7 is satisfied (native extension present, contract tests green).
+
+---
+
+## 11. Regression suite recorded for this validation
 
 ```
 .venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'
@@ -60,159 +278,9 @@ CDG_ALLOW_MISSING_NATIVE=1 .venv/bin/python -m unittest discover -s tests/integr
 
 | Run | Result |
 | --- | --- |
-| default (native FTS5 baseline required) | **177 tests, 2 failures, 1 skipped**, exit **1**. Both failures are `test_baseline_contract.NativeFts5Contract`, raised because no compiled extension is available (`set CDG_FTS_EXTENSION or SQLITE3EXT_INCLUDE, or set CDG_ALLOW_MISSING_NATIVE=1`). |
-| `CDG_ALLOW_MISSING_NATIVE=1` | **177 tests, OK, 3 skipped**, exit **0**. |
+| default (native FTS5 required) | **177 tests, 2 failures, 1 skipped**, exit **1**; both failures are `test_baseline_contract.NativeFts5Contract`, because no compiled extension is available |
+| `CDG_ALLOW_MISSING_NATIVE=1` | **177 tests, OK, 3 skipped**, exit **0** |
 
-The failure is the documented environment condition, not a contract violation: `tests/integrated`
-deliberately fails closed so a missing native baseline cannot pass silently. This reproduces R156's
-recorded result (177 tests; 2 failures without the extension, OK with it). It is the only executable
-evidence in this validation and it exercises the *engine's* contracts, not any archive from
-R129–R155.
-
----
-
-## 3. Fair-comparison rules
-
-These are the accounting rules any confirmation run must apply, taken from what the rounds already
-do plus what §7 forbids.
-
-1. **Charge complete on-disk bytes after compaction.** `VACUUM`, `journal_mode=DELETE`,
-   `wal_checkpoint(TRUNCATE)`, then `file size + side pack`. Never compare a post-`VACUUM` arm with a
-   pre-`VACUUM` arm. (R155's `raw` differs from R152/R154's `raw` by exactly this: 77,455,360 vs
-   79,261,696 B for the same build.)
-2. **Charge provenance and metadata to every arm.** Rank ledger, origin rows, validity intervals,
-   active statistics, frame catalog, content catalog and mapping are archive bytes. R151's
-   quotient arms pay 105,635,872 B / 105,451,552 B of overhead against 51.8–52.0 MB of source
-   payload; dropping the ledger would be a different contract (O9).
-3. **Charge the index the arm actually needs.** A comparator without a positional index is
-   storage-only (Git packs, snapshot-only archives) and its omission must be stated, not netted out.
-4. **Do not count index-only savings as archive savings.** R152's basis excludes the source archive,
-   the receipts and the provenance tables; R151's includes them. The unreconciled difference is
-   26,189,856 B (352 B/revision) — see §6.
-5. **Use the optimized incumbent for latency.** `fast_revision`, never `legacy`. If a comparator has
-   no optimized path, say so rather than comparing against a slow one.
-6. **Compare on the same corpus, cohort, cutoffs and query plan.** AP manifests are identical across
-   R151–R155 (`e12f3c39…`) but the query plans are not (`4ed2a6e3…` in R152, `0e02b656…` in
-   R154/R155). Cross-plan latency comparison is invalid.
-7. **Do not credit a mechanism with a corpus property.** Duplicate-content ratio must be reported
-   beside every storage number, because the dominant mechanism is pure deduplication.
-8. **Report amplification and depth, not just bytes.** A storage win bought with unbounded decode is
-   a trade-off, and the contract's `2·activated ≤ 3·full` / `2·decoded ≤ 5·raw` bounds are part of
-   what makes two arms comparable at all.
-
----
-
-## 4. Index-only versus complete archive
-
-Two distinct bases exist in the evidence and must never be mixed:
-
-| Basis | What it contains | Rounds | AP 74,364 figure |
-| --- | --- | --- | --- |
-| **Complete archive** | Frame pack + source payload + positional index + rank ledger + revision/origin/provenance tables + validity/active stats | R129, R130, R147–R151 | 157,256,231 B (best arm D); 220,334,630 B (arm A) |
-| **Index-only** | SQLite database containing the positional index and its mapping — the source text lives in `docs.body`, not in a separate pack | R152, R154, R155 | 79,261,696 B (`raw`), 144,404,480 B (`revision`) |
-
-The complete-archive quotient arm decomposes as: 79,261,696 (index basis) + 26,189,856
-(provenance/metadata present in R151 but not in R152's build) + 51,804,679 (compressed source pack)
-≈ 157,256,231 B, with a 184,320 B residual attributable to catalog/page differences. This is an
-approximate reconciliation of two different builds, not an identity; it is reported as such.
-
----
-
-## 5. Evidence-span gap
-
-O8 is the one contract obligation with no implementation in the archive rounds. R151 receipts bind a
-**whole-revision** source digest (`source_sha256`), plus origin commit, committer timestamp and blob
-SHA-1. They do not carry a byte offset and length into the original source. R156's layout work does
-model span-level evidence (`frame-relative start and length`), but it was never integrated into the
-archive schema and its own gate was not passed.
-
-Consequence for any comparator: **span-level evidence binding is not currently claimed by either
-side**, so it cannot be used to justify a byte difference. If a future confirmation run wants it, it
-must be charged as new machinery (G1) and both arms must implement it.
-
----
-
-## 6. Deriving the missing control C (estimate, not a measurement)
-
-Control C — quotient index over **independent compressed snapshots** — was never built. Because the
-R151 factorial is exactly additive (interaction = 0 B, and the quotient saving is identical to the
-byte under both source policies), C can be estimated from measured arms:
-
-| Quantity | Value | Source |
-| --- | --- | --- |
-| Snapshot source payload (AP 74,364) | 77,308,655 B | R148 `snapshot.source_payload_bytes` (C) |
-| Quotient overhead (policy-independent) | 105,451,552 B | R151 arm D `total − payload` (R) |
-| **Estimated C total** | **182,760,207 B** | derived |
-| Versus arm A (220,334,630 B) | **−17.05%** | derived |
-| Versus arm D (157,256,231 B) | +16.22% | derived |
-
-Reading: **even with no source compression at all**, deduplicating the index by content yields an
-archive about 17% smaller than arm A on this corpus. That is a direct measure of how much of the
-headline belongs to the index factor and how little to the source-frame work. The estimate assumes
-the quotient overhead is policy-independent — true to the byte in the measured factorial, but not
-independently verified for the snapshot policy.
-
----
-
-## 7. Resolving "the strongest applicable matched storage incumbent"
-
-The phrase is corpus-dependent, and the resolution must be fixed before any confirmation run.
-Proposed resolution, with the measured outcome under each reading:
-
-| Corpus | Candidate incumbent | Bytes (CDG vs incumbent) | CDG storage verdict | Admissible as correctness-equivalent? |
-| --- | --- | --- | --- | --- |
-| CPython (355 rev.) | `snapshot` (A) | 5,210,112 vs 9,166,848 → **−43.16%** | CDG smaller | Yes, but weakest |
-| CPython | `prev_budget`/`prev1` (B) | 5,210,112 vs 6,881,280 → **−24.29%** | CDG smaller | Yes |
-| CPython | `anchor8` (B) | 5,210,112 vs 5,279,744 → **−1.32%** | CDG smaller | Yes |
-| CPython | `prev8` (B) | 5,210,112 vs 5,152,768 → **+1.11% (CDG larger)** | CDG larger | **Yes for O1–O10** (depth 8, amplification 4.03, both inside the stated decode bounds only if depth is not bounded) |
-| BIPs (395 rev.) | `snapshot` (A) | 4,780,032 vs 7,589,888 → **−37.02%** | CDG smaller | Yes, but weakest |
-| BIPs | `prev_budget`/`prev1` (B) | 4,780,032 vs 5,943,296 → **−19.57%** | CDG smaller | Yes |
-| BIPs | `anchor8` (B) | 4,780,032 vs 4,849,664 → **−1.44%** | CDG smaller | Yes |
-| BIPs | `prev8` (B) | 4,780,032 vs 4,710,400 → **+1.48% (CDG larger)** | CDG larger | **Yes for O1–O10** |
-| AP 74,364 | arm A (revision index, same source frames) | 157,256,231 vs 220,334,630 → **−28.63%** | CDG smaller | Yes — same code, one factor changed |
-| AP 74,364 | Git depth-1 pack (F) | 220,334,630 vs 214,888,975 → **+2.47% (CDG larger)** | CDG larger | **No** — storage-only, no index/receipts |
-| CLARK 1,161 | index-only `revision` | 2,777,088 vs 2,736,128 → **+1.50% (CDG larger)** | CDG larger | Yes at index-only scope |
-
-**Resolution adopted for this validation.** The strongest *correctness-equivalent* incumbent is
-`prev8` on both authentic Git corpora, because it satisfies O1–O10 and is the smallest admissible
-archive. Under that resolution the storage claim **fails**. If the confirmation protocol chooses to
-bound decode depth as part of the contract — a modelling decision that must be declared before
-running — the incumbent becomes `anchor8` and the advantage is 1.3%–1.4%, which also fails the 20%
-threshold. If the protocol instead treats the depth-0 snapshot as the incumbent, the claim passes at
-43%/37% — but that reading contradicts §7's instruction not to use an artificially expensive control.
-
----
-
-## 8. Charges a non-CDG comparator would need
-
-If a Git pack, PISA index or snapshot archive is to be compared as a *correctness-equivalent*
-incumbent rather than a storage-only reference, the following must be built and charged:
-
-| Item | Why | Charge to which side |
-| --- | --- | --- |
-| Positional index supporting exact overlapping phrase counts and the same tokenizer (O4, O6) | A Git pack has no position data at all | Comparator |
-| Snapshot selection by generation with `validity`/`active_stats` (O5) | Git has history but no as-of active-revision semantics | Comparator |
-| Receipt layer: per-hit source digest, origin commit/time/blob, chained ledger prefix hash (O9) | Nothing in Git or PISA emits this | Comparator |
-| Provenance tables: origin rows, revision map, catalog/mapping (O9, §3 rule 2) | Present in CDG's archive, absent in the references | Comparator |
-| Span-level binding (O8) | Absent on **both** sides today | Both, or neither |
-
-A comparator that supplies all of the above is no longer "Git" or "PISA" — it is a re-implementation
-of the same archive with a different delta layer, and its bytes are then directly comparable. That
-is the only form in which an external engine can legitimately be used to falsify the claim.
-
----
-
-## 9. Declared modelling choices
-
-These are choices, not measurements, and the confirmation protocol must freeze them explicitly:
-
-1. **Is bounded decode depth part of the contract?** If yes, `prev8` is excluded and the incumbent is
-   `anchor8` (1.3%–1.4% advantage). If no, `prev8` is the incumbent and CDG loses. The evidence
-   supports no default; the rounds assert `depth ≤ 1` for their own arms and never justify it as a
-   requirement.
-2. **Is whole-revision evidence binding sufficient (O8)?** The archive rounds say yes implicitly by
-   not implementing spans; R156's work implies spans matter for layout. Unresolved.
-3. **Is `max_decode_relative_to_nonempty_request ≤ 2.5` a contract bound or an observed property?**
-   It appears as an assertion inside the writers, not as a published guarantee.
-4. **Does the corpus's duplicate-content ratio belong in the claim statement?** This validation says
-   yes, necessarily, because the dominant mechanism is deduplication.
+The failure is the documented environment condition, not a contract violation: the suite fails
+closed so a missing native baseline cannot pass silently. It exercises the *engine's* contracts, not
+any archive from R129–R155.

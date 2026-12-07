@@ -11,10 +11,12 @@ Usage:
     python research/validation/integrated-archive/reconstruct.py --summary
 """
 import argparse
+import csv
 import hashlib
 import json
 import platform
 import sqlite3
+import statistics
 import sys
 from pathlib import Path
 
@@ -376,6 +378,21 @@ def reconstruct_latency(data):
         batch_quotient_vs_revision_pct=pct(d["quotient"]["batch"]["median_us"], d["fast_revision"]["batch"]["median_us"]),
         rank_checks=d["quotient"]["rank_checks"],
         max_score_error=max(v["max_score_error"] for v in r153["74364"].values()))
+    ingest = dict(
+        bounded_anchor_revision_us=p151["bounded_anchor_revision"]["append"]["median_us"],
+        bounded_anchor_quotient_us=p151["bounded_anchor_quotient"]["append"]["median_us"],
+        marginal_revision_us=p151["marginal_revision"]["append"]["median_us"],
+        marginal_quotient_us=p151["marginal_quotient"]["append"]["median_us"],
+        samples=p151["marginal_quotient"]["append"]["samples"])
+    ingest["quotient_vs_revision_under_bounded_pct"] = (
+        ingest["bounded_anchor_quotient_us"] / ingest["bounded_anchor_revision_us"] - 1) * 100.0
+    ingest["quotient_vs_revision_under_marginal_pct"] = (
+        ingest["marginal_quotient_us"] / ingest["marginal_revision_us"] - 1) * 100.0
+    out["ingestion"] = ingest
+    check("r151_ingestion_bounded", "R151 median append change from the index factor under bounded_anchor (%)",
+          ingest["quotient_vs_revision_under_bounded_pct"], -17.10, tol=0.05)
+    check("r151_ingestion_marginal", "R151 median append change from the index factor under marginal (%)",
+          ingest["quotient_vs_revision_under_marginal_pct"], -17.10, tol=0.05)
     check("r153_legacy", "R153 legacy median rank latency (ms)",
           d["legacy"]["rank_receipt"]["median_us"] / 1000.0, 21.711, tol=0.01)
     check("r153_fast", "R153 optimized revision median rank latency (ms)",
@@ -485,6 +502,184 @@ def availability(data, inventory):
     return out
 
 
+def reconstruct_r142(data):
+    """R142 Git-sourced archive: a full retrieval database plus a Git source representation."""
+    doc = data["r142_74364"]
+    pol = doc["policies"]
+    g = pol["git_pack_depth1"]
+    c = pol["bounded_anchor_coalesced"]
+    comp = dict(git_pack=g["pack_bytes"], git_index=g["index_bytes"],
+                git_aux=g["pack_aux_bytes"], retrieval_sqlite=g["sqlite_bytes"])
+    total = sum(comp.values())
+    out = dict(git_version=doc["git_version"], components=comp, component_sum=total,
+               recorded_total=g["total_archive_bytes"], sum_matches=g["total_archive_bytes"] == total,
+               retrieval_db_share_pct=comp["retrieval_sqlite"] / total * 100.0,
+               pack_share_pct=comp["git_pack"] / total * 100.0,
+               same_round_cdg=c["total_archive_bytes"],
+               git_minus_cdg=total - c["total_archive_bytes"],
+               git_vs_cdg_pct=(total - c["total_archive_bytes"]) / c["total_archive_bytes"] * 100.0,
+               git_max_decode=g["max_decode_ratio"], git_mean_decode=g["mean_decode_ratio"],
+               git_max_activation=g["max_activation_ratio"],
+               cdg_max_decode=c["max_decode_ratio"], cdg_mean_decode=c["mean_decode_ratio"],
+               cdg_max_activation=c["max_activation_ratio"],
+               contract_note="Finalized retrieval and provenance contract are equivalent; transactional append equivalence is not claimed by either side.",
+               cross_round_note="R147/R151 bounded_anchor 220,334,630 B is a different transactional build and is not the same-round comparator.")
+    check("r142_components", "R142 Git-sourced archive total equals the sum of its four components",
+          total, g["total_archive_bytes"])
+    check("r142_vs_cdg", "R142 Git-sourced archive vs same-round CDG coalesced archive (%)",
+          out["git_vs_cdg_pct"], -0.1399, tol=0.001)
+    check("r142_decode", "R142 Git-sourced archive maximum decode ratio",
+          g["max_decode_ratio"], 32.589655, tol=1e-5)
+    return out
+
+
+def source_compression(data):
+    """R148: bounded-anchor source compression against compressed snapshots."""
+    p = data["r148_74364"]["policies"]
+    snap = p["snapshot"]["source_payload_bytes"]
+    anch = p["bounded_anchor"]["source_payload_bytes"]
+    out = dict(depth0_payload=snap, bounded_anchor_payload=anch,
+               payload_reduction_pct=(anch - snap) / snap * 100.0,
+               depth0_total=p["snapshot"]["total_archive_bytes"],
+               bounded_anchor_total=p["bounded_anchor"]["total_archive_bytes"],
+               complete_archive_pct=(p["bounded_anchor"]["total_archive_bytes"]
+                                     - p["snapshot"]["total_archive_bytes"])
+                                     / p["snapshot"]["total_archive_bytes"] * 100.0)
+    check("r148_payload_reduction", "R148 source-payload reduction, bounded_anchor vs compressed snapshots (%)",
+          out["payload_reduction_pct"], -32.6984, tol=0.001)
+    return out
+
+
+def cross_build_accounting(data):
+    """R151 overhead minus R152 index-only total: unallocated cross-build overhead."""
+    p = data["r151_74364"]["policies"]
+    a, b, d = p["bounded_anchor_revision"], p["marginal_revision"], p["marginal_quotient"]
+    r152 = data["r152_ap_74364"]["policies"]["raw"]["sqlite_bytes"]
+    d_overhead = d["total_archive_bytes"] - d["payload_bytes"]
+    a_overhead = a["total_archive_bytes"] - a["payload_bytes"]
+    b_overhead = b["total_archive_bytes"] - b["payload_bytes"]
+    unallocated = d_overhead - r152
+    out = dict(r151_arm_d_overhead=d_overhead, r152_raw_index=r152, unallocated=unallocated,
+               unallocated_per_revision=unallocated / data["r151_74364"]["revisions"],
+               identity_terms=[r152, unallocated, d["payload_bytes"]],
+               identity_sum=r152 + unallocated + d["payload_bytes"],
+               identity_target=d["total_archive_bytes"],
+               identity_exact=r152 + unallocated + d["payload_bytes"] == d["total_archive_bytes"],
+               policy_overhead_difference=a_overhead - b_overhead,
+               policy_payload_difference=a["payload_bytes"] - b["payload_bytes"],
+               note="The 184,320 B is the R151 overhead difference between the two source policies, not a residual in the identity. The unallocated term mixes provenance, catalogs, ledger, mapping and page-allocation differences that R151 does not record per table.")
+    check("cross_build_identity", "R152 index + unallocated overhead + R151 payload equals R151 total exactly",
+          1 if out["identity_exact"] else 0, 1)
+    check("unallocated_overhead", "Unallocated cross-build overhead (B)", unallocated, 26189856)
+    check("policy_overhead_diff", "R151 overhead difference between the two source policies (B)",
+          a_overhead - b_overhead, 184320)
+    return out
+
+
+def missing_control_estimates(data):
+    """Control C (snapshot source + quotient index): two explicit counterfactuals, neither measured."""
+    p148 = data["r148_74364"]["policies"]
+    d = data["r151_74364"]["policies"]["marginal_quotient"]
+    c = data["r151_74364"]["policies"]["bounded_anchor_quotient"]
+    a = data["r151_74364"]["policies"]["bounded_anchor_revision"]
+    quotient_saving = a["total_archive_bytes"] - c["total_archive_bytes"]
+    snapshot_total = p148["snapshot"]["total_archive_bytes"]
+    snapshot_payload = p148["snapshot"]["source_payload_bytes"]
+    d_overhead = d["total_archive_bytes"] - d["payload_bytes"]
+    est_transfer = snapshot_total - quotient_saving
+    est_overhead = snapshot_payload + d_overhead
+    out = dict(quotient_saving_bytes=quotient_saving,
+               estimate_effect_transfer=dict(
+                   value=est_transfer,
+                   assumption="the observed quotient saving transfers unchanged in bytes to R148's complete snapshot archive",
+                   relative_to_arm_a_pct=(est_transfer - a["total_archive_bytes"]) / a["total_archive_bytes"] * 100.0),
+               estimate_policy_independent_overhead=dict(
+                   value=est_overhead,
+                   assumption="the quotient overhead measured with bounded_anchor/marginal sources applies unchanged to a snapshot source policy",
+                   relative_to_arm_a_pct=(est_overhead - a["total_archive_bytes"]) / a["total_archive_bytes"] * 100.0),
+               difference=est_overhead - est_transfer,
+               measured=False,
+               harness_note="joint_archive.py already accepts policy='snapshot' with quotient=True; only the arm list in run() omits that combination, so a measured arm requires a one-line harness change and no new algorithm.")
+    check("missing_control_transfer", "Snapshot+quotient counterfactual by transferring the quotient effect (B)",
+          est_transfer, 182743823)
+    return out
+
+
+def manifest_redundancy(data):
+    """Manifest-derived exact-content redundancy, cross-checked across both digest columns."""
+    out = {}
+    for corpus in ("cpython", "bips"):
+        doc = data["r129_" + corpus]
+        origins = doc["manifest"]["origins"]
+        total = sum(o["bytes"] for o in origins)
+
+        def stats(key):
+            seen, dup, rep = set(), 0, 0
+            for o in origins:
+                if o[key] in seen:
+                    dup += 1
+                    rep += o["bytes"]
+                else:
+                    seen.add(o[key])
+            return len(seen), dup, rep
+
+        n256, d256, r256 = stats("source_sha256")
+        n1, d1, r1 = stats("blob_sha1")
+        out[corpus] = dict(revisions=len(origins), distinct_source_digests=n256,
+                           duplicate_revisions=d256, repeated_source_bytes=r256,
+                           total_source_bytes=total, repeated_share_pct=r256 / total * 100.0,
+                           sha1_distinct=n1, sha1_duplicate_revisions=d1, sha1_repeated_bytes=r1,
+                           sha1_sha256_agree=(n1 == n256 and d1 == d256 and r1 == r256),
+                           manifest_sha256=doc["manifest_sha256"])
+    for label, key in (("ap_74364", "r152_ap_74364"), ("clark_1161", "r152_clark_1161")):
+        doc = data[key]
+        uniq = doc["policies"]["raw"]["raw_unique"]
+        out[label] = dict(revisions=doc["revisions"], distinct_source_digests=uniq,
+                          repeated_share_pct=(1 - uniq / doc["revisions"]) * 100.0,
+                          source="R152 raw index row count (index-only round)")
+    check("manifest_cpython_share", "CPython manifest duplicate-revision byte share (%)",
+          out["cpython"]["repeated_share_pct"], 1.2899606, tol=1e-6)
+    check("manifest_bips_share", "BIPs manifest duplicate-revision byte share (%)",
+          out["bips"]["repeated_share_pct"], 0.16376, tol=1e-5)
+    check("manifest_cpython_dup", "CPython duplicate revisions", out["cpython"]["duplicate_revisions"], 4)
+    check("manifest_bips_dup", "BIPs duplicate revisions", out["bips"]["duplicate_revisions"], 1)
+    check("manifest_sha_agree", "SHA-1 and SHA-256 groupings agree on both corpora",
+          1 if out["cpython"]["sha1_sha256_agree"] and out["bips"]["sha1_sha256_agree"] else 0, 1)
+    return out
+
+
+def phase_0_2a_corroboration():
+    """Bounded arithmetic corroboration of the archived Phase 0.2A headline. Read-only."""
+    base = ROOT / "experiments" / "edit-impact-audit"
+    rows = list(csv.DictReader(open(base / "measurements.csv")))
+    res = json.loads((base / "results.json").read_text())
+    fams = {}
+    for fam in sorted({r["corpus_id"] for r in rows}):
+        rs = [r for r in rows if r["corpus_id"] == fam]
+
+        def pooled(key):
+            c = sum(float(r["baseline_c_us"]) for r in rs)
+            return (c - sum(float(r[key]) for r in rs)) / c * 100.0
+
+        def per_row(key):
+            return statistics.fmean((float(r["baseline_c_us"]) - float(r[key]))
+                                    / float(r["baseline_c_us"]) * 100.0 for r in rs)
+
+        fams[fam] = dict(rows=len(rs), pooled_e=pooled("candidate_e_us"), pooled_f=pooled("candidate_f_us"),
+                         per_row_e=per_row("candidate_e_us"), per_row_f=per_row("candidate_f_us"),
+                         reported_e=res["families"][fam]["headroom_e_pct"],
+                         reported_f=res["families"][fam]["headroom_f_pct"])
+    out = dict(rows=len(rows), query_checks=sum(int(r["query_count"]) for r in rows),
+               families=fams, authentic_families=res["authentic_families"],
+               published_definition="pooled ratio of sums per family (reproduces the published percentages exactly)",
+               per_row_definition_note="mean of per-row ratios differs from the published figures by at most 0.14 percentage points on these families")
+    check("phase02_rows", "Phase 0.2A measurement rows", len(rows), 240)
+    check("phase02_queries", "Phase 0.2A phrase-transition checks", out["query_checks"], 30720)
+    check("phase02_s1", "Phase 0.2A S1 pooled arm-E headroom (%)", fams["S1_append_only"]["pooled_e"], 4.9993, tol=1e-3)
+    check("phase02_s4", "Phase 0.2A S4 rewrite pooled arm-F headroom (%)", fams["S4_rewrite"]["pooled_f"], 66.5821, tol=1e-3)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=None)
@@ -505,6 +700,12 @@ def main():
     lat = reconstruct_latency(data)
     cross = cross_round(data)
     avail = availability(data, inventory)
+    r142 = reconstruct_r142(data)
+    src = source_compression(data)
+    xbuild = cross_build_accounting(data)
+    missing_control = missing_control_estimates(data)
+    manifests = manifest_redundancy(data)
+    phase02 = phase_0_2a_corroboration()
 
     failed = [c for c in checks if c["status"] == "FAIL"]
     result = dict(
@@ -521,11 +722,18 @@ def main():
                            unavailable=sum(1 for c in checks if c["status"] == "UNAVAILABLE")),
         r151=r151, r152_compressed_index=r152, fragment_rounds=frag,
         git_rounds=git, r153_latency=lat, cross_round=cross, availability=avail,
+        r142_git_archive=r142, source_compression=src, cross_build_accounting=xbuild,
+        missing_control=missing_control, manifest_redundancy=manifests,
+        phase_0_2a_corroboration=phase02,
         reconstructed=dict(
             independently_reconstructed=["all byte totals and percentages restated above",
                                          "R151 2x2 factorial main effects and interaction",
                                          "payload/overhead split of the R151 effect",
-                                         "cross-round build identity invariants"],
+                                         "R142 Git-sourced archive component sum and same-round comparison",
+                                         "cross-build accounting identity and unallocated overhead",
+                                         "both snapshot+quotient counterfactual estimates",
+                                         "manifest-derived exact-content redundancy with SHA-1/SHA-256 cross-check",
+                                         "Phase 0.2A pooled family headrooms from measurements.csv"],
             not_reconstructed=["archive build from source", "retrieval outputs and receipts",
                                "timing distributions", "decoded amplification and depth (read from JSON, not re-executed)"],
             blockers=["no authentic corpora in workspace", "no generated archives committed",
@@ -572,6 +780,24 @@ def main():
                   for k, f in frag.items() if k.startswith("r155")},
             git=git_summary,
             latency=lat["reconciliation"],
+            corrected=dict(
+                r142=dict(total=r142["recorded_total"], components=r142["components"],
+                          vs_same_round_cdg_pct=r142["git_vs_cdg_pct"],
+                          max_decode=r142["git_max_decode"], max_activation=r142["git_max_activation"],
+                          git_version=r142["git_version"]),
+                source_compression=dict(payload_reduction_pct=src["payload_reduction_pct"],
+                                        complete_archive_pct=src["complete_archive_pct"]),
+                cross_build=dict(identity_exact=xbuild["identity_exact"],
+                                 unallocated=xbuild["unallocated"],
+                                 unallocated_per_revision=xbuild["unallocated_per_revision"],
+                                 policy_overhead_difference=xbuild["policy_overhead_difference"]),
+                missing_control=dict(transfer=missing_control["estimate_effect_transfer"]["value"],
+                                     policy_independent=missing_control["estimate_policy_independent_overhead"]["value"],
+                                     difference=missing_control["difference"]),
+                manifest_redundancy={k: round(v["repeated_share_pct"], 4) for k, v in manifests.items()},
+                ingestion=lat["ingestion"],
+                phase_0_2a={k: dict(pooled_e=round(v["pooled_e"], 4), pooled_f=round(v["pooled_f"], 4))
+                            for k, v in phase02["families"].items()}),
         ), indent=2))
 
 

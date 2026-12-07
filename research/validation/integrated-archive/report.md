@@ -1,168 +1,178 @@
 # Integrated Archive Claim Validation — report
 
-**Disposition: `CLAIM NARROWED`.** The broad claim fails: no formulation of it reaches the §10
-criterion of ≥20% lower complete archive storage against the strongest applicable matched storage
-incumbent on two authentic corpus families. A smaller result survives, and it is a deduplication
-result rather than a compression one.
+**Disposition: `CLAIM NARROWED`, no further experiment justified.**
 
-**Subordinate status (not the primary disposition): `BLOCKED` on data.** The prospective
-confirmation protocol is delivered unexecuted because no authentic corpus, no generated archive and
-no compiled FTS5 extension exist in this environment, and acquiring them was not authorized.
+This is the second review cycle. The first head (`1a84950`) was returned `CHANGES REQUIRED` because
+its Git baseline, cross-build accounting and missing-control estimates were materially wrong. Those
+are corrected below, along with the manifest-derived screening the first version lacked. The
+disposition is unchanged and now rests on corrected evidence.
+
+The broad claim — ≥20% lower complete archive storage against the strongest applicable matched
+storage incumbent on ≥2 authentic corpus families — is **not established**. It has not been
+disproved by an authentic integrated experiment either: R130 tests the bounded-anchor **source**
+layer, not the complete R151 source-plus-quotient mechanism, and the integrated mechanism has never
+run on an authentic family. What has changed since the first version is that the manifest data now
+make that experiment look unpromising before it is run.
 
 | Item | Value |
 | --- | --- |
 | Base commit | `66642b93c674a4823bd8aff16134228c02399c85` |
-| Base tree | `c14ee065451b22a0d936b1fda98e72ff8386ee38` (the approved Phase 0.2A archival tree) |
+| Base tree | `c14ee065451b22a0d936b1fda98e72ff8386ee38` |
 | Branch | `research/integrated-archive-claim-validation` |
-| Head | the commit that adds this report to that branch; SHA reported in the pull request body |
-| Assignment | `chatgpt-review-152.md` §§10–12 |
+| First reviewed head | `1a8495063183f15f3aacb0df5509b0505a63edc5` (CHANGES REQUIRED) |
+| Head | the commit adding these corrections; SHA reported in the pull request body |
 | Merged? | No. Not merged, not self-approved. |
 
 ---
 
-## 1. Scope compliance
+## 1. What changed in this correction cycle
 
-| Restriction | Status |
-| --- | --- |
-| No new production algorithm | Honoured. Nothing under `benchmarks/integrated`, `experiments/` or `src/` was modified; the only new code is an offline read-only reconstruction script. |
-| No external dataset acquisition | Honoured. No clone, download or network fetch was performed. |
-| No paid resources | Honoured. Nothing was purchased or rented. |
-| No prospective confirmation campaign | Honoured. The protocol is prepared and frozen, not run. |
-| Do not reopen Phase 0.2A | Honoured. Phase 0.2A remains REJECT at `66642b93`; nothing here revisits it. |
-| Phase 0.1 archived | Untouched. |
-| Do not modify previously submitted papers | Honoured. No file under `research/paper` or `research/proposals` was changed. |
-| Do not mix issue #151 maintenance into the result | Honoured. #151 (dependency pinning, host metadata) is referenced only as an observed gap in §6 of this report; no fix was attempted. |
-| Coordinate with issue #114 | Honoured. §7 maps every §7 control onto #114's requirements; no new campaign, tracker entry or overlapping experiment was created. |
-
----
-
-## 2. Method
-
-The assignment says to read the implementations and artifacts rather than the reports. That is what
-was done, in this order:
-
-1. **Implementations read in full:** `experiments/round-151/joint_archive.py` (299 lines),
-   `experiments/round-129/independent_archive.py` (307), `experiments/round-130/matched_archive.py`
-   (352), plus `experiments/round-147/integrated_pack.py` where R147's provenance and the Git
-   reference are produced, and the R152/R153/R155 drivers by structure and field names.
-2. **Every committed result artifact for R129, R130, R142, R147–R155** was loaded and normalised
-   (24 JSON files). Text reports for R150–R156, R129 and R130 were read.
-3. **A read-only reconstruction script** (`reconstruct.py`, committed here) restates every byte
-   total, delta, percentage, factorial effect and cross-round identity from the committed raw
-   counts. It does not rebuild an archive, read a corpus or fetch anything.
-4. **The repository's own regression suite was executed** — the only executable evidence available
-   here. It exercises the engine's contracts, not the round archives.
-5. **§7 baselines were mapped onto existing code**, and the missing controls (C, G) were identified
-   rather than implied.
-
-What this method cannot do: re-measure a byte of any archive, re-issue a receipt, or re-time a query.
-Every number below is either arithmetic on a committed total or a count reported by the original run.
+| Review item | Correction | Where |
+| --- | --- | --- |
+| §5 Git baseline misrepresented | The 214,888,975 B total is **a Git-sourced archive with the full retrieval database**, not a bare pack. Components, shares, same-round comparison, decode/activation bounds and git version corrected. | §2 F4, `claim-ledger.md` C10, `baseline-contract.md` §2 |
+| §6 cross-build accounting | The 26,189,856 B is **unallocated cross-build overhead**, not a measured provenance layer. The identity is exact; the 184,320 B is a separate source-policy overhead difference. | §2 F8 |
+| §6 missing control | Two explicit counterfactuals with stated assumptions; 182,743,823 B is the effect-transfer estimate. Confirmed the harness already supports the missing arm. | §2 F9 |
+| §4/§6 activation eligibility | The 1.5 activation gate was unsatisfiable by `anchor8` on BIPs (1.6530); eligibility is now depth ≤ 1 **and max decode ≤ 2.5**, with activation reported. | `baseline-contract.md` §9, `confirmation-protocol.json` |
+| §3 manifest screening | Added manifest-derived exact-content redundancy for both authentic histories with a SHA-1/SHA-256 cross-check. | §2 F2, F10 |
+| §3/§4 source compression | R148's 77,308,655 → 52,029,958 B payload reduction (**32.6984%**) is restored as its own result under its own comparator. | §2 F3 |
+| §4 "exclusively deduplication" | Narrowed to: deduplication is the dominant **incremental** factor in R151 A→D, not the whole benefit of the archive. | §2 F1, `claim-ledger.md` C1 |
+| §7 literature | Added verified citations: Anick & Flynn 1992; He/Yan/Suel 2009; He/Zeng/Suel 2010; He & Suel 2012; Bille et al. 2016; Bille & Gørtz 2020. | `claim-ledger.md` §"Prior art" |
+| §7 Phase 0.2A corroboration | Bounded read-only corroboration of the archived headline from `measurements.csv` — the four **synthetic** S1–S4 families (`results.json` records `authentic_families: []`, so there are no authentic-family figures to corroborate). No Phase 0.2A evidence touched. | `phase-0.2a-corroboration.md` |
+| §7 ingestion | R151's −17.10% median append time is reported beside the R153 query comparison. | §2 F5 |
 
 ---
 
-## 3. Findings
+## 2. Findings
 
-### F1 — The 28.63% is real arithmetic, and it is almost entirely index deduplication
+### F1 — The 28.63% is real, and it is the *incremental* effect of index deduplication
 
-R151 is a clean 2×2 factorial (source-frame policy × index policy), and it separates exactly:
+R151 is a clean 2×2 factorial (source-frame policy × index policy) and it separates exactly:
 
-| Arm | Source policy | Index | Total bytes | Payload | Overhead (total − payload) | Index rows | Frames |
-| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| A | bounded_anchor | per-revision | 220,334,630 | 52,029,958 | 168,304,672 | 74,364 | 45,715 |
-| B | marginal | per-revision | 219,925,031 | 51,804,679 | 168,120,352 | 74,364 | 41,535 |
-| C | bounded_anchor | quotient | 157,665,830 | 52,029,958 | 105,635,872 | 41,282 | 45,715 |
-| D | marginal | quotient | **157,256,231** | 51,804,679 | 105,451,552 | 41,282 | 41,535 |
+| Arm | Source policy | Index | Total bytes | Payload | Overhead | Index rows |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| A | bounded_anchor | per-revision | 220,334,630 | 52,029,958 | 168,304,672 | 74,364 |
+| B | marginal | per-revision | 219,925,031 | 51,804,679 | 168,120,352 | 74,364 |
+| C | bounded_anchor | quotient | 157,665,830 | 52,029,958 | 105,635,872 | 41,282 |
+| D | marginal | quotient | **157,256,231** | 51,804,679 | 105,451,552 | 41,282 |
 
-- Total effect D − A = **−63,078,399 B = −28.6285%** — the reported 28.63% reproduces exactly.
-- Index main effect **−62,668,800 B = 99.35%** of the total effect.
-- Source-policy main effect **−409,599 B = 0.65%** of the total effect.
-- **Interaction: exactly 0 B.** The quotient saving is identical to the byte (−62,668,800) under both
-  source policies; the source saving is identical (−409,599) under both index policies. The two
-  factors are additive in this implementation, which is what makes the attribution above safe.
-- Payload is **unchanged** by the quotient factor: 52,029,958 B in A and C.
-- 99.64% of the effect comes from overhead, 0.36% from payload. The quotient factor removes 33,082
-  index rows at **1,894 B per removed row** (62,668,800 / 33,082).
+- Total effect D − A = **−63,078,399 B = −28.6285%**; the reported 28.63% reproduces.
+- Index main effect **−62,668,800 B = 99.35%** of *this* reduction; source-policy main effect
+  **−409,599 B = 0.65%**.
+- **Interaction is exactly zero** (D − B − C + A = 0). The quotient saving is identical to the byte
+  under both source policies.
+- Payload is unchanged by the index factor: 52,029,958 B in A and C.
 
-The smaller cohort agrees: 10,009 revisions, 30,525,461 → 21,829,535 = **−28.4875%**, index factor
-−8,663,040 (99.62% of the effect), source factor −32,886, interaction 0.
+Three qualifications the first version got wrong or overstated:
 
-**Why the rows are removable at all:** all arms store the source twice — compressed in the frame
-pack, and uncompressed as the FTS5 `docs.body`. Arm A writes one `docs` row per generation; arm D
-writes one row per distinct content and maps generations to it through `content_catalog`/`content_map`.
-The saving is the second copy of repeated text, plus its index postings.
+1. **Scope of the 99.35%.** It is the attribution *of the A→D difference only*. It does not say that
+   source compression is worth 0.65% of CDG's storage results in general; that is a different claim
+   with a different comparator (F3).
+2. **The 1,894.35 B per removed row is a net average effect**, not a measured physical size of a
+   posting row: 62,668,800 B lost 33,082 index rows, and the quotient difference bundles FTS storage,
+   catalogs, mappings and page allocation. R151 records no per-table byte breakdown, so the
+   components cannot be separated. (R152's own per-table data suggests ≈2,023 B/row for the FTS
+   component alone; that is a different build and is not a decomposition of this figure.)
+3. **The mechanism is deduplication of repeated content**, and its size is a property of the corpus
+   (F2, F10), not of the archive design.
 
-### F2 — The saving is a property of the corpus, not of the architecture
+### F2 — The mechanism's value is a function of exact-content redundancy
 
-| Corpus | Revisions | Distinct contents | Duplicate ratio | Quotient index vs per-revision |
+| Corpus | Revisions | Distinct contents | Duplicate share | Quotient index vs per-revision |
 | --- | ---: | ---: | ---: | ---: |
-| AP | 74,364 | 41,282 | 44.49% | **−45.11%** |
-| AP | 10,009 | 5,651 | 43.54% | −43.27% |
-| CLARK | 1,161 | 1,157 | 0.34% | **+1.50% (larger)** |
+| AP (index-only) | 74,364 | 41,282 | 44.4866% | **−45.1113%** |
+| AP (index-only) | 10,009 | 5,651 | 43.5452% | −43.27% |
+| CLARK (index-only) | 1,161 | 1,157 | 0.3445% | **+1.4970% (larger)** |
+| CPython (manifest) | 355 | 351 | **1.2900% of bytes** | not tested |
+| BIPs (manifest) | 395 | 394 | **0.1638% of bytes** | not tested |
 
-CLARK is the decisive negative: with almost no duplicate content the catalog is pure overhead and the
-quotient index is larger. Any statement of the claim must carry the duplicate-content ratio, because
-the mechanism is content-addressed deduplication — prior art in Git packfiles, CAS and repetitive-index
-literature — not a new compression scheme.
+The two rows that matter for confirmation were missing from the first version and are now computed
+from the committed R129 manifests (§F10).
 
-### F3 — The source-compression layer does not beat the strongest matched control
+### F3 — Source compression is a real result against its own comparator
 
-On the two authentic Git histories (R130, nine arms, identical schema and index):
+The first version let "0.65% of A→D" eclipse the source result. R148, same AP cohort, gives the
+correct comparison for the source layer:
 
-| Policy | CPython bytes | BIPs bytes | Depth | Decode amplification |
-| --- | ---: | ---: | ---: | ---: |
-| snapshot (A) | 9,166,848 | 7,589,888 | 0 | 1.00 |
-| prev_budget / prev1 | 6,881,280 | 5,943,296 | 1 | 1.47 |
-| anchor8 | 5,279,744 | 4,849,664 | 1 | 1.81 |
-| **bounded_anchor (CDG)** | **5,210,112** | **4,780,032** | **1** | **1.86** |
-| prev8 | 5,152,768 | 4,710,400 | 8 | 4.03 |
-
-- vs snapshot: **−43.16% / −37.02%** (the published figures) — but snapshot is the weakest control.
-- vs prev_budget: −24.29% / **−19.57%** — one family below the 20% threshold.
-- vs anchor8: **−1.32% / −1.44%**.
-- vs prev8: **+1.11% / +1.48% — CDG's archive is larger.**
-
-CDG is the smallest **depth-1** archive and is Pareto-non-dominated within its decode bound. It is not
-the smallest archive. Whether `prev8` counts as admissible depends on whether bounded decode depth is
-part of the contract — a modelling choice, not a measurement, which the protocol now freezes explicitly.
-
-### F4 — The integrated archive does not beat generic version control on storage
-
-R142 recorded Git packs over the same 74,364 revisions and R147 carries them forward:
-
-| Artifact | Bytes |
+| R148 policy | Compressed source payload |
 | --- | ---: |
-| `git_pack_depth1` | **214,888,975** |
-| `git_pack_depth8` | 215,040,168 |
-| `git_pack_depth50` | 214,965,895 |
-| R142 `bounded_anchor_coalesced` | 215,190,054 |
-| R147/R151 bounded_anchor archive | 220,334,630 |
+| Independent compressed snapshots (with dedup) | 77,308,655 B |
+| Bounded-anchor compression | 52,029,958 B |
 
-The depth-1 pack is **2.47% smaller** than the integrated archive. It carries no positional index, no
-rank ledger, no receipts and no snapshot metadata, so it is **not a correctness-equivalent incumbent**
-and must not be reported as one — but it does show that the source-compression layer on its own adds
-nothing over standard delta storage. Any storage claim has to be scoped to "archive that also carries
-a positional index and evidence receipts".
+**−32.6984% source-payload reduction**, and **−10.2187%** on the complete archive (245,412,623 →
+220,334,630 B). The R151 *marginal* policy adds only 0.65% on top of bounded-anchor. Those are two
+separate claims: "an anchor-bounded delta layer beats compressed snapshots by 32.70% on payload" and
+"choosing among four anchors instead of one adds ~0.2%". Only the first is a source-compression
+result, and it is real.
 
-### F5 — Latency: the published speedup is a legacy-versus-optimized artifact (required reconciliation)
+### F4 — The Git-sourced archive is a retrieval-equivalent archive, not a bare pack (corrected)
 
-| Measurement (AP 74,364, same manifest and query plan) | Median | p95 | Batch (64 receipts) |
+The first version called 214,888,975 B "a plain Git pack with no positional index". That was wrong.
+`experiments/round-142/news_native_pack.py` copies the finalized archive, substitutes Git SHA-1
+pointers for the source representation, and keeps the retrieval database. The total decomposes as:
+
+| Component | Bytes | Share |
+| --- | ---: | ---: |
+| Git compressed pack | 50,095,467 | 23.31% |
+| Git pack index | 1,156,968 | 0.54% |
+| Git auxiliary structures | 165,180 | 0.08% |
+| **SQLite historical retrieval database** | **163,471,360** | **76.07%** |
+| **Total** | **214,888,975** | 100% |
+
+The component sum matches the recorded total exactly. Git version is recorded as **2.56.1**, and the
+pack-construction path is in `experiments/round-142/pack_archive.py`; the first version's claim that
+the command details were unavailable was also wrong.
+
+**The same-round comparison is the only valid one:**
+
+| R142 finalized archive | Bytes |
+| --- | ---: |
+| Git depth-1 source representation + SQLite retrieval | 214,888,975 |
+| CDG bounded-anchor coalesced | 215,190,054 |
+
+Git is **0.1399% smaller** (301,079 B). Comparing 214,888,975 B with R151's 220,334,630 B mixes two
+different builds (coalesced read-only frames vs transactional append) and is not a like-for-like
+comparison.
+
+**What legitimately distinguishes the arms**, per the implementation's own limitations list and the
+recorded metrics:
+
+| Property | Git depth-1 | CDG coalesced |
+| --- | ---: | ---: |
+| Max decode ratio | **32.589655** | 2.487654 |
+| Max activation ratio | 19.108179 | 1.5 |
+| Mean decode ratio | 1.397566 | 1.642834 |
+| Transactional append equivalence | No (offline pack; read-only) | Yes |
+| Cross-document / future-object delta selection | Yes (offline) | No (same-article anchors only) |
+
+So the honest reading is the opposite of the first version's: on an equal finalized-retrieval
+contract the Git representation is 0.14% smaller and decodes up to **13.1× further**; CDG's frame
+representation is essentially the same size with a much tighter decode bound, but it gives up
+cross-document delta selection and gains transactional append. That is a **Pareto trade-off at
+near-identical storage**, not a storage defeat — and 0.14% is far inside the 20% threshold, so it
+neither supports nor undermines the broad claim either way.
+
+### F5 — Latency and ingestion (R153 and R151)
+
+| AP 74,364 | Median | p95 | Batch (64 receipts) |
 | --- | ---: | ---: | ---: |
-| R151 arm A (legacy `tp.issue`) | 43,127.7 µs | — | 3,380,234 µs |
-| R151 arm D (quotient) | 1,558.7 µs | — | 767,601 µs |
-| R153 `legacy` | 21,710.8 µs | 25,412 µs | 1,732,000 µs |
-| R153 `fast_revision` (optimized incumbent) | **1,103.0 µs** | 6,328.0 µs | 452,519 µs |
-| R153 `quotient` | 1,128.3 µs | 5,841.2 µs | 435,356 µs |
+| R153 `fast_revision` (optimized incumbent) | 1,102.988 µs | 6,327.981 µs | 452,519.388 µs |
+| R153 `quotient` | 1,128.311 µs | 5,841.181 µs | 435,355.909 µs |
+| Change | **+2.2959%** | **−7.6928%** | **−3.7929%** |
 
-- R151's 43.128 → 1.559 ms is **27.67×**; R153's legacy → quotient is **19.24×**.
-- Against the optimized revision path, quotient is **+2.30% at the median**, **−7.69% at p95**, and
-  **−3.79% on batch replay**.
+| R151 ingestion, median append | Revision index | Quotient index | Change |
+| --- | ---: | ---: | ---: |
+| bounded_anchor source | 1,287.011 µs | 1,066.911 µs | **−17.10%** |
+| marginal source | 1,330.963 µs | 1,103.355 µs | **−17.10%** |
 
-The large ratios compare a path that loads the full rank ledger with a path that does not. R152's own
-report already flags the 27.67× as confounded by ledger loading. **The legacy-to-quotient speedup must
-not be carried forward as an inherent quotient-index advantage.** What survives is narrow: the quotient
-path pays ~2.3% more median latency and buys ~7.7% lower p95 and ~3.8% faster batch replay.
+The index factor therefore **lowers ingestion cost by ~17.1% under either matched source policy**
+while costing 2.3% at the median query and winning 7.7% at p95 and 3.8% on batch replay. That is
+descriptive evidence from a single runner with sequential arms; it is worth retaining, and it is
+strictly narrower than any "faster" claim.
 
-### F6 — Fragment and posting compaction is negative or corpus-specific
+The legacy-to-quotient ratios (27.67× in R151, 19.24× in R153) are **withdrawn** as evidence of a
+quotient advantage: they compare a path that loads the full rank ledger with one that does not.
+
+### F6 — Fragment and posting compaction
 
 | Round / cohort | Arm | vs compact raw index |
 | --- | --- | ---: |
@@ -173,237 +183,229 @@ path pays ~2.3% more median latency and buys ~7.7% lower p95 and ~3.8% faster ba
 | R155 AP 10,009 | halo64 | +0.79% |
 | R155 CLARK | halo64 | +32.53% |
 
-The single positive (`halo64`, 4.89% below the compacted raw index on full AP) costs **2.20× median**
-and **4.44× p95** query latency (378 → 832 µs; 3,095 → 13,737 µs) and reverses sign on both other
-cohorts. That is a storage/latency trade-off on one cohort, not a storage result.
+The single positive costs 2.20× median and 4.44× p95 query latency (378 → 832 µs; 3,095 →
+13,737 µs) and reverses sign on the other two cohorts.
 
-### F7 — Correctness evidence is strong but was not re-executed
+### F7 — Correctness evidence: strong, and attributable only to its original runs
 
-Zero exactness mismatches are reported everywhere: R151 74,364 source readbacks + 256 rank checks +
-64 batch replays + 16 pinned checks per arm; R129 355/395 readbacks and 320 receipt checks per policy;
-R130 nine policies with per-policy `max_score_error = 0`; R153 768 checks; R152 960 per policy at
-74,364. Every receipt is bound to cutoff, phrases, op, `df`, active counts, chained ledger prefix and
-per-hit source digest.
+Zero exactness mismatches are reported across ~76k source readbacks, >2k rank checks, 64-receipt
+batch replays per R151 arm, 320 receipt checks per R129 policy and 10 injected writer-fault stages
+per policy. These are **counters produced by the original runs**; the receipt bodies were not
+persisted, so no third party can re-derive them. The 45 reconstruction checks in
+`independent-reconstruction.json` are consistency checks on committed aggregates — they are not
+evidence that the original measurements were correct.
 
-This is the best-supported part of the evidence base and it is the part least affected by the storage
-argument. It is nevertheless grade **A**: the counters were produced by the original runs and the
-receipt bodies were never persisted, so no third party can re-derive them from the committed JSON.
-
-### F8 — The two accounting bases are not reconciled anywhere, and the gap is quantifiable
+### F8 — Cross-build accounting (corrected)
 
 | Quantity | Bytes |
 | --- | ---: |
-| R151 arm D complete-archive overhead (total − payload) | 105,451,552 |
-| R152 AP `raw` quotient index-only total | 79,261,696 |
-| Residual = provenance/metadata present in R151 but not in R152's build | **26,189,856** |
-| Residual per revision (74,364) | **352.2 B** |
+| R151 arm D overhead (total − payload) | 105,451,552 |
+| R152 AP `raw` index-only total | 79,261,696 |
+| **Unallocated cross-build overhead** | **26,189,856** |
+| per revision (74,364) | 352.1846 |
 
-R151's complete archive decomposes approximately as 79,261,696 (index basis) + 26,189,856
-(provenance/metadata) + 51,804,679 (compressed source pack) ≈ 157,256,231 B, with a 184,320 B residual
-from catalog/page differences. This is a reconciliation of two different builds, not an identity — and
-no round has ever published it. It matters because an index-only number (R152's 45.11%) and an
-archive number (R151's 28.63%) have been discussed in the same breath.
+The identity is **exact by construction**:
 
-### F9 — Deriving the missing control shows how little of the headline is source compression
+```
+79,261,696 + 26,189,856 + 51,804,679 = 157,256,231
+```
 
-Control C (quotient index over independent compressed snapshots) was never built as an arm. Because the
-factorial is exactly additive, it can be estimated:
+The first version described this as a "provenance layer" and then added a spurious 184,320 B
+residual. Both were wrong. The 26,189,856 B is **unallocated**: it may contain provenance tables,
+frame and content catalogs, the rank ledger, mapping differences, page allocation or any other schema
+difference, and R151 has no per-table breakdown with which to apportion it. The **184,320 B is
+something else entirely** — the R151 overhead difference between the two source policies
+(168,304,672 − 168,120,352), which belongs to the source factor, not to this identity. The payload
+difference between the same two policies is 225,279 B (52,029,958 − 51,804,679).
 
-- snapshot payload (R148) 77,308,655 B + quotient overhead 105,451,552 B = **182,760,207 B**;
-- versus arm A 220,334,630 B → **−17.05%**, with no source compression at all;
-- versus arm D 157,256,231 B → +16.22%.
+Consequence: index-only numbers (R152's −45.11%) and archive numbers (R151's −28.63%) remain on
+different bases, and the difference is now labelled rather than explained away.
 
-So roughly 17 of the 28.6 percentage points are available to anyone who deduplicates the index,
-independently of CDG's source-frame work. This estimate is labelled as an estimate and must be measured
-before any claim rests on it.
+### F9 — The missing snapshot+quotient control (corrected)
+
+Control C — quotient indexing over **independent compressed snapshots** — was never built as an arm.
+Two explicit counterfactuals, neither measured:
+
+| Estimate | Assumption | Value | vs arm A |
+| --- | --- | ---: | ---: |
+| Effect transfer | the observed −62,668,800 B quotient saving transfers unchanged in bytes to R148's complete snapshot archive (245,412,623 B) | **182,743,823 B** | −17.06% |
+| Policy-independent overhead | R148's snapshot payload (77,308,655 B) plus arm D's measured overhead (105,451,552 B), i.e. the quotient overhead does not depend on the source policy | 182,760,207 B | −17.05% |
+
+The two differ by 16,384 B. They are **hypothetical estimates, not archives**, and the first version's
+choice was arbitrary. The zero interaction observed between bounded_anchor and marginal does **not**
+establish zero interaction with snapshot storage — a snapshot arm has one frame per revision, so its
+catalog and mapping behaviour is structurally different.
+
+**The harness already supports the arm.** `experiments/round-151/joint_archive.py` accepts
+`policy in ("snapshot", "bounded_anchor", "marginal")` independently of `quotient`, and `append()`
+branches to a full compressed frame for `snapshot`; only the four-element arm list in `run()` omits
+the combination. A measured control therefore needs **a one-line harness change** (add
+`("snapshot", True)` to the arm list) plus its validation assertion — not a new algorithm, and not
+this PR.
+
+### F10 — Manifest-only opportunity screen (new)
+
+Computed from the committed R129/R130 manifests, which carry `source_sha256`, `blob_sha1` and byte
+count per retained revision. No corpus was read; this is a property of the committed records.
+
+| Quantity | CPython | BIPs |
+| --- | ---: | ---: |
+| Retained revisions | 355 | 395 |
+| Distinct source digests | 351 | 394 |
+| Duplicate revisions | 4 | 1 |
+| Repeated source bytes | 201,930 | 17,710 |
+| Repeated bytes / total raw bytes | **1.2900%** | **0.1638%** |
+| SHA-1 grouping agrees with SHA-256 grouping | yes | yes |
+
+Two authentic histories with 1.29% and 0.16% exact-content repetition are poor hosts for a mechanism
+whose measured benefit comes from deduplicating repeated content (44.49% on AP). This is **not** an
+upper bound on physical index saving — posting-list size and page layout need not scale linearly with
+source bytes — and AP's −45.11% must not be extrapolated to these cohorts. It is screening evidence,
+and it is strong enough that acquiring these corpora solely to repeat the 28.63% experiment has no
+credible prior reason to succeed.
 
 ---
 
-## 4. Review of the §10 acceptance criteria
+## 3. Acceptance criteria, re-assessed
 
-| # | Criterion | Evidence | Verdict |
-| --- | --- | --- | --- |
-| 1 | ≥20% lower complete archive storage vs the strongest applicable matched incumbent, on ≥2 authentic families | Best authentic-family results: −1.32%/−1.44% vs anchor8; **larger** than prev8; one family at 19.57% vs prev_budget. The 43%/37% figures use the depth-0 snapshot. | **NOT MET** |
-| 2 | Zero observed exactness mismatches in source reconstruction, retrieval outputs and evidence binding | Zero reported everywhere across ~76k readbacks and >2k rank checks; not re-executed. | **MET as observed** |
-| 3 | Full accounting of source, indexes, revision mappings, metadata, receipts, sidecars | Complete-archive totals include them, but R151 has no per-table breakdown and the 352 B/rev provenance layer is unreconciled between R151 and R152. | **PARTIAL** |
-| 4 | Query-latency and ingestion comparison against the strongest optimized paths, not legacy | R153 provides `fast_revision`; quotient is 2.30% slower at the median. | **MET** (reported against the optimized path) |
-| 5 | Explicit reporting of tail latency, memory, decoded amplification, dependency depth | Tail latency ✔ (R153 p95), amplification ✔ (mean/max), depth ✔ (asserted ≤1, R130 depth counts). **Memory: no round records peak RSS or any memory metric.** | **PARTIAL** |
-| 6 | Independent reproduction with pinned manifests and experiment dependencies | Manifests are pinned and cross-round consistent; **no reproduction was performed**, and no dependency pin exists for these rounds (cf. issue #151 item 1). | **NOT MET** |
-| 7 | A storage advantage with latency degradation is a trade-off, never dominance | Every result here is presented as a trade-off; no dominance claim is made. | **SATISFIED** |
+| # | Criterion | Assessment |
+| --- | --- | --- |
+| 1 | ≥20% vs strongest matched incumbent on ≥2 authentic families | **Not established.** R130 measures the *bounded-anchor source layer*, not the integrated mechanism. That layer is −1.32%/−1.44% vs `anchor8` and larger than `prev8`. The integrated mechanism has not run on an authentic family; F10 makes a 20% result implausible there, which is not the same as demonstrated. |
+| 2 | Zero exactness mismatches | Reported pass, attributable to the original runs; not reproduced. |
+| 3 | Full accounting | **Partial.** Aggregate bytes exist; cross-build attribution (F8) and per-table component accounting do not. |
+| 4 | Optimized latency and ingestion vs strongest paths | **Supported descriptively**: R153 supplies optimized query comparisons (F5), R151 supplies ingestion (−17.10%). |
+| 5 | Tail latency, memory, amplification, depth | **Partial.** Tail, amplification and depth are reported; **no round records memory**. |
+| 6 | Independent reproduction | **Not met.** Arithmetic reconstruction is not experimental reproduction. |
+| 7 | Correct trade-off interpretation | Satisfied after the Git and cross-build corrections in F4 and F8. |
 
-Criterion 5's memory gap and criterion 6's absence of reproduction are both recorded rather than
-papered over: neither can be closed in an environment without corpora, and neither was assumed.
+The failed native-FTS5 tests remain a real execution prerequisite: the suite runs 177 tests, and the
+two `NativeFts5Contract` failures mean the native backend is **not** ready. The bypassed suite
+(`CDG_ALLOW_MISSING_NATIVE=1`) covers the remaining engine contracts and does not establish native
+readiness.
 
 ---
 
-## 5. Verification performed
-
-Every command run for this validation, with its actual result. Failures are included.
+## 4. Verification performed in this cycle
 
 | # | Command | Result |
 | --- | --- | --- |
-| 1 | `git checkout -q -b research/integrated-archive-claim-validation 66642b93…` | branch created at base; `rev-parse HEAD` = `66642b93…`; tree = `c14ee065…` |
-| 2 | `wc -l experiments/round-{151,129,130}/*.py` | 299 / 307 / 352 lines |
-| 3 | Python introspection of 7 result artifacts (key structure dump) | established field names; confirmed R129/R130 store `sqlite_bytes`+`payload_bytes`, R151 `total_archive_bytes`+`payload_bytes`, R152/R154/R155 `physical_table_bytes` |
-| 4 | `reconstruct.py --summary` (1st run) | **failed**: `KeyError: 'index_rows'` — script defect (normaliser omitted the field) |
-| 5 | `reconstruct.py --summary` (2nd run) | **failed**: `NameError: name 'g' is not defined` — script defect in the summary builder |
-| 6 | `reconstruct.py --summary` (3rd run) | **failed**: `KeyError: 'cpython'` — script defect in the same builder |
-| 7 | `reconstruct.py --out /tmp/ir.json` | ran; **26 checks, 24 passed, 2 failed** |
-| 8 | inspection of the 2 failures | both were `r130_*_anchor8`: expected `+1.32%`, observed `−1.32%`. The committed bytes show bounded_anchor is 1.32%/1.44% **smaller** than anchor8. The error was in this validation's working summary, not in the artifacts. Expectations corrected. |
-| 9 | `.venv/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'` | **177 tests, 2 failures, 1 skipped, exit 1** — both failures `test_baseline_contract.NativeFts5Contract`, raised because no compiled FTS5 extension is available |
-| 10 | `CDG_ALLOW_MISSING_NATIVE=1` + same suite | **177 tests, OK (skipped=3), exit 0** |
-| 11 | `git log -1 --format=… -- <each artifact>` | all round artifacts and implementations entered in `e420d47` |
-| 12 | digest extraction from R129/R152/R154/R155 artifacts | BIPs manifest `4108f00c…`, CLARK `1567b6c7…`, AP-10009 `2788f97b…` (three fabricated placeholder digests in a draft of `confirmation-protocol.json` were replaced with these committed values) |
-| 13 | `reconstruct.py --out …/independent-reconstruction.json --summary` (final) | **26 checks, 26 passed, 0 failed, 0 unavailable**, exit 0 |
+| 1 | `reconstruct.py --out ... --summary` (after corrections) | **45 checks, 45 passed, 0 failed** |
+| 2 | component-sum check on R142 | 50,095,467 + 1,156,968 + 165,180 + 163,471,360 = **214,888,975**, matches recorded total |
+| 3 | same-round comparison | 214,888,975 vs 215,190,054 → **−0.139913%** |
+| 4 | identity check | 79,261,696 + 26,189,856 + 51,804,679 = **157,256,231**, exact |
+| 5 | source-policy overhead difference | 168,304,672 − 168,120,352 = **184,320** |
+| 6 | manifest grouping, both digest columns | CPython 355/351/4/201,930 (1.2899606%); BIPs 395/394/1/17,710 (0.1637600%); SHA-1 and SHA-256 partitions identical, byte counts stable within digest |
+| 7 | Phase 0.2A recomputation | 240 rows, 30,720 query checks; pooled headrooms S1 4.9993/S2 7.9551/S3 5.6586 (arm E) and 5.4042/8.7162/5.9578 (arm F), S4 rewrite 66.5821 (arm F) — reproduces the archived figures exactly (synthetic families only; `authentic_families` is empty) |
+| 8 | `python -m unittest discover -s tests/integrated` | **177 tests, 2 failures, 1 skipped, exit 1** (both `NativeFts5Contract`, no compiled extension) |
+| 9 | `CDG_ALLOW_MISSING_NATIVE=1` + same suite | **177 tests, OK (skipped=3), exit 0** |
 
-The suite result is the documented environment condition, not a contract violation:
-`tests/integrated` fails closed so a missing native baseline cannot pass silently, and the run
-reproduces R156's recorded outcome (177 tests; 2 failures without the extension, OK with it). It
-exercises the engine's contracts, **not** any archive from R129–R155.
-
-Reproduce the reconstruction with:
-
-```bash
-.venv/bin/python research/validation/integrated-archive/reconstruct.py \
-  --out research/validation/integrated-archive/independent-reconstruction.json --summary
-```
+The 45 checks are consistency checks on committed aggregates. They verify that every restated figure
+follows from the artifacts; they do not verify the artifacts themselves.
 
 ---
 
-## 6. Evidence that could not be found
+## 5. Evidence that could not be found
 
-| Missing | Consequence | Recorded in |
-| --- | --- | --- |
-| Authentic corpora (CPython, BIPs; CLARK) | No archive can be rebuilt, no receipt re-issued, no query re-timed. All authentic-family numbers are restatements. | `artifact-inventory.json` → `corpora` |
-| AP cohort | Same. Also non-authentic, so it could not satisfy the two-family requirement even if present. | same |
-| Generated archive databases | No surviving artifact can be re-audited or re-measured. | `artifact-inventory.json` → `archives` |
-| Compiled `cdgfts` extension | Two baseline-contract tests fail closed; no index can be built. Source (`cdgfts.c`) is present. | `artifact-inventory.json` → `extension` |
-| R151 per-table byte breakdown | The 105.5 MB overhead can only be split as "index + metadata", not by table. R152/R154/R155 have `physical_table_bytes`; R151 does not. | `independent-reconstruction.json` → `availability.missing` |
-| Per-observation timing arrays, receipt bodies, crash records | Distributions and individual checks cannot be re-derived; only scalars exist. | same |
-| Peak memory of any arm | Acceptance criterion 5 (memory) cannot be evaluated for any round. | same |
-| GitHub Actions artifacts / job logs | Referenced by R152 (`a933b49e`, run 45881355795) but not retrievable here and not downloaded (no new storage/compute authorized). | same |
-| R142 Git pack construction details | The 214,888,975 B reference cannot be re-derived; no pack files, no recorded git command/version. | same |
-
-No authentic-data substitute was used, and no synthetic cohort was promoted into the authentic set.
-
----
-
-## 7. Coordination with issues #100, #114, #115, #151
-
-- **#114** (matched compressed-index baselines; static snapshot vs versioned retention; freeze
-  tokenization, hashes, cost, exactness, recall) is the issue this work belongs to. `baseline-contract.md`
-  §7 maps every control A–G onto existing executable code and states which are missing (C, G). The
-  protocol in `confirmation-protocol.json` is the smallest run that would answer #114's question for the
-  archive direction, and it deliberately does **not** add a new campaign or tracker entry.
-- **#100** (exact column interning, RQ-CDG-001) is a different sub-project on a different branch; it was
-  read for scope and not duplicated. Its negative/positive status is unchanged by this validation.
-- **#115** (Dec 3–4 campaign) is a coordination plan, not evidence; no experiment was resumed or
-  duplicated here.
-- **#151** (SciPy pinning, host metadata vs measurements, stale prose, estimator statement) is *not*
-  mixed into this result. Its item 1 is cited once, in §4 criterion 6, because the absence of dependency
-  pins is a real obstacle to independent reproduction of R129–R155. No fix was attempted.
-- **No previously submitted paper, proposal or archived artifact was modified.**
-
----
-
-## 8. Resource use
-
-| Resource | Used |
+| Missing | Consequence |
 | --- | --- |
-| Monetary cost | **$0** — no paid API, compute, storage or service |
-| External data downloads | **0 bytes** — no clone, no dataset fetch, no Actions artifact |
-| New dependencies installed | none (existing `.venv`, Python 3.12.x, SQLite 3.45.1) |
-| Compute | ~5 minutes wall clock: two 177-test suites (~71 s each) plus 7 reconstruction runs (<1 s each) |
-| Storage written | ~60 KB of deliverables plus the reconstruction script |
-| Network | none |
+| Authentic corpora (CPython, BIPs, CLARK) and the AP cohort | No archive rebuilt, no receipt re-issued, no query re-timed. |
+| Generated archive databases | No surviving artifact can be re-audited or re-measured. |
+| Compiled `cdgfts` extension | Two baseline-contract tests fail closed; no index can be built. Source is present. |
+| R151 per-table byte breakdown | The 105.5 MB overhead and the 26.19 MB unallocated term cannot be apportioned. |
+| Per-observation timing arrays, receipt bodies, crash records | Distributions and individual checks cannot be re-derived; only scalars exist. |
+| Peak memory of any arm | Acceptance criterion 5 cannot be evaluated for any round. |
+| GitHub Actions artifacts / job logs | Referenced (R152 run 45881355795) but not retrievable here and not downloaded. |
 
-This is within the authorization: no prospective campaign was run, so the whole cost is reading,
-arithmetic and the repository's own test suite.
-
----
-
-## 9. Disposition
-
-### Per §12: `CLAIM NARROWED`
-
-> The broad claim fails, but a smaller defensible result survives.
-
-**Why the broad claim fails.** The claim as specified requires ≥20% lower complete archive storage
-against the strongest applicable matched storage incumbent on ≥2 authentic corpus families. On the only
-authentic families available, the advantage over the strongest matched controls is 1.32%/1.44% (best
-depth-1 control), one family misses 20% against a same-gate predecessor control (19.57%), and CDG's
-archive is *larger* than the best admissible depth-8 chain and larger than a plain Git depth-1 pack. The
-43%/37% figures that do clear 20% are measured against a depth-0 snapshot, which §7 and §10 both
-disallow as the incumbent. The 28.63% headline is measured on a corpus whose chronology is synthetic and
-whose duplicate-content ratio (44.49%) is what produces the effect; it was never measured on an authentic
-family at all.
-
-### The smaller result that survives
-
-1. **A deduplication result with a measured mechanism split.** On a 74,364-revision corpus with 44.49%
-   repeated content, replacing a per-revision positional index with an exact-content quotient index
-   reduced the complete archive from 220,334,630 B to 157,256,231 B (−28.63%), with the source payload
-   unchanged by that factor, the 2×2 interaction exactly zero, and 99.35% of the effect attributable to
-   index deduplication. The source-frame contribution is 0.65%.
-2. **A Pareto statement, not dominance, on authentic histories.** Bounded-anchor source compression is
-   the smallest depth-1 archive in a nine-arm matched comparison: 1.32% (CPython) and 1.44% (BIPs) below
-   the best depth-1 anchor control, 24.29%/19.57% below an immediate-predecessor delta, while a depth-8
-   chain is 1.11%/1.48% smaller at 2.2× the decoded amplification.
-3. **A latency correction.** Quotient indexing is not a faster query path: +2.30% median, −7.69% p95,
-   −3.79% batch against the optimized revision path. The reported 19×–28× figures are legacy-versus-
-   optimized and are withdrawn as evidence of a quotient advantage.
-
-**What must not be claimed** (detailed in `claim-ledger.md` → "Claims that must not be made"): a 20%+
-reduction on two authentic families; that the 28.63% is compression; that quotient indexing is 19–28×
-faster; that the quotient index generalises (CLARK is +1.50%); that the archive beats Git on storage
-(it is 2.47% larger); that fragment compaction lowers storage (3 of 4 arms larger); that index-only
-savings transfer to complete archives (352 B/rev unreconciled).
-
-### Subordinate status: prospective confirmation `BLOCKED`
-
-The smallest experiment that could falsify the narrowed claim is specified and frozen in
-`confirmation-protocol.json` — two authentic families, two arms, one incumbent, fixed thresholds, fixed
-stopping rules, declared modelling choices. It cannot be executed here because the corpora, the archives
-and the extension are absent, and acquiring them is not authorized. The smallest acquisition request is
-recorded (two public repositories at already-pinned commits, ~65 MB download estimate, ~400 MB storage,
-~1 CPU-hour, **$0**, no external service); it is a request, not an action taken.
-
-Note that the frozen protocol would not rescue the broad claim even if run: it declares `anchor8` as the
-incumbent under a depth-≤1 contract, and the committed evidence already shows a 1.3%–1.4% advantage
-against it. Running it would produce a well-attributed measurement, not a different disposition.
-
-### What would change the disposition
-
-- **To `CLAIM SUPPORTED`:** evidence that on two authentic families the integrated archive is ≥20%
-  smaller than an incumbent satisfying O1–O10 *and* the depth contract, with the duplicate-content ratio
-  reported, plus the missing memory and reproduction evidence. Nothing in the committed artifacts
-  suggests this is close: the best authentic result is 1.4%.
-- **To `CLAIM REJECTED`:** a measurement showing the quotient saving vanishes when the source is not
-  double-stored (e.g. an FTS5 external-content index over the compressed pack). F9 estimates only ~17 of
-  the 28.6 points survive without source compression, and a single-store comparator has never been
-  built; this validation did not build one and does not claim the result would vanish.
-- **To execution of the protocol:** the acquisition in §6 being authorized.
-
-### Recommended next action
-
-Do not start another algorithm-development phase. Treat the integrated archive as an **engineering
-result with a narrowly scoped publication claim** (deduplication of a positional index over a versioned
-collection, with an exactness and receipt contract that is genuinely well tested), and, if independent
-reproduction is wanted, authorize the two-repository acquisition above. The one experiment most likely to
-change the picture is not in the protocol: a single-store comparator that indexes the compressed archive
-without duplicating the text, which would measure how much of the 28.63% is an artifact of the current
-schema. That is proposed here, not implemented.
+**Removed from this list:** the R142 Git construction details. The version (2.56.1) and the pack path
+(`experiments/round-142/pack_archive.py`) are recorded in the repository; the first version's claim
+that they were unavailable was incorrect.
 
 ---
 
-## 10. Deliverables
+## 6. Phase 0.2A corroboration and literature
+
+`phase-0.2a-corroboration.md` records a bounded, read-only corroboration of the archived Phase 0.2A
+headline from `experiments/edit-impact-audit/measurements.csv`. All four family headrooms reproduce
+exactly under the published pooled ratio-of-sums definition (per-row means differ by ≤0.143 pp). No
+Phase 0.2A evidence was modified and Phase 0.2A is not reopened; it remains REJECT at `66642b93`.
+
+The scope limit matters: `results.json` records `authentic_families: []`, so all four families are
+the synthetic S1–S4 edit-impact workloads. What reproduces is the synthetic-family headline, not an
+authentic result, and nothing in this corroboration bears on the REJECT disposition.
+
+Verified citations added to the ledger (see `claim-ledger.md` §"Prior art"):
+
+- Anick, P. G., & Flynn, R. A. (1992). *Versioning a Full-text Information Retrieval System.* SIGIR '92, 98–111. doi:10.1145/133160.133183.
+- He, J., Yan, H., & Suel, T. (2009). *Compact Full-Text Indexing of Versioned Document Collections.*
+- He, J., Zeng, J., & Suel, T. (2010). *Improved Index Compression Techniques for Versioned Document Collections.* CIKM '10, 1239–1248. doi:10.1145/1871437.1871594.
+- He, J., & Suel, T. (2012). *Optimizing Positional Index Structures for Versioned Document Collections.* SIGIR '12, 245–254. doi:10.1145/2348283.2348319.
+- Bille, P., Cording, P. H., Gørtz, I. L., Skjoldjensen, F. R., Vildhøj, H. W., & Vind, S. (2016). *Dynamic Relative Compression, Dynamic Partial Sums, and Substring Concatenation.* ISAAC 2016, LIPIcs 64, 18:1–18:13. doi:10.4230/LIPIcs.ISAAC.2016.18.
+- Bille, P., & Gørtz, I. L. (2020). *Random Access in Persistent Strings.* ISAAC 2020, LIPIcs 173, 48:1–48:16. doi:10.4230/LIPIcs.ISAAC.2020.48.
+
+These matter to the ledger's honesty: indexing versioned collections by reusing content across
+versions is a 30-year line of work, and the quotient index here is an application of it, not a
+novel mechanism.
+
+---
+
+## 7. Disposition and recommendation
+
+### `CLAIM NARROWED` — no further experiment justified
+
+Three findings survive, each with its own scope:
+
+| Finding | Scope | Status |
+| --- | --- | --- |
+| Bounded-anchor source compression vs independent compressed snapshots | AP 74,364 and the two authentic Git cohorts | **Positive against the specified baseline**: −32.70% payload / −10.22% archive on AP; −43.16%/−37.02% complete archive on CPython/BIPs |
+| Bounded-depth archive storage vs stronger delta controls | CPython/BIPs, nine arms | **Narrow Pareto trade-off**: −1.32%/−1.44% vs `anchor8`, larger than `prev8`, at a much tighter decode bound |
+| Exact-content index deduplication | AP (44.49% redundancy); CLARK negative | **Substantial on high-redundancy corpora; +1.50% on low-redundancy** |
+
+None establishes a broadly superior compression algorithm. The integrated mechanism is unproven on
+authentic data, and the manifest screen says the opportunity there is small: 1.29% and 0.16%
+duplicate bytes against a mechanism that on AP monetised 44.49%.
+
+**Why no further experiment is justified now.** A confirmation run on these two cohorts would cost
+real work to answer a question whose prior is already weak, and it would not settle the broad claim
+even if it succeeded: with the incumbent required to use quotient indexing too (as it must, or the
+experiment merely re-measures the known dedup advantage over a redundant index), the remaining
+difference is the source layer, whose measured advantage against strong delta controls is ~1.3%.
+
+**What would justify one later**, in order of value:
+
+1. A **single-store comparator** that indexes the compressed archive without duplicating source text
+   into `docs.body`. This is the one measurement that could materially move the numbers, because the
+   current schema stores the source twice; it is proposed here, not built.
+2. A corpus with **high exact-content redundancy and authentic chronology** — which CPython and BIPs
+   are not, by manifest measurement.
+3. The one-line **snapshot+quotient arm** (F9) if the counterfactual gap matters more than the above.
+
+### Data acquisition
+
+**Not requested, and not authorized.** The ~65 MB request recorded in the first version is withdrawn
+as a live request. It also had a technical defect the reviewer identified: a `--filter=blob:none
+--depth 401` clone is not guaranteed to contain 400 path-touch first-parent commits. Any future
+request must retrieve **the exact already-pinned objects** (the manifest's blob set, 15,653,966 B
+CPython / 10,814,604 B BIPs raw) or otherwise demonstrate sufficiency, rather than assume a shallow
+clone suffices.
+
+### Where CDG stands
+
+Keep CDG as an engineering and reproducibility project. The archive's exactness, receipt and
+recovery contract is genuinely well tested and is the durable asset; the storage claim should be
+published only in the three narrow forms above. No new mechanism is proposed, and none should be
+built to keep the repository active.
+
+---
+
+## 8. Deliverables
 
 | File | Contents |
 | --- | --- |
-| `claim-ledger.md` | 11 claims × 13 required fields, plus a summary verdict table and a "claims that must not be made" list |
-| `baseline-contract.md` | Contract obligations O1–O10, controls A–G, fair-comparison rules, index-only vs complete separation, resolution of the strongest matched incumbent |
-| `artifact-inventory.json` | 25 result artifacts with SHA-256, implementations, corpora availability, missing raw records, acquisition request |
-| `independent-reconstruction.json` | Machine-checked reconstruction: 26 checks (26 pass), factorial effects, attribution, cross-round identities, availability |
-| `confirmation-protocol.json` | Frozen prospective experiment: corpora, controls, thresholds, units, analysis, stopping rules, declared modelling choices, blocker |
-| `reconstruct.py` | The read-only script that produces `independent-reconstruction.json` |
+| `claim-ledger.md` | 12 claims × the required fields; corrected C1/C2/C10, new C12 (manifest screen); verified prior art; "claims that must not be made" |
+| `baseline-contract.md` | O1–O10; controls A–G with the corrected F entry; fair-comparison rules; both counterfactuals; corrected incumbent resolution and eligibility |
+| `artifact-inventory.json` | 25 artifacts with SHA-256; corpora; missing raw records (Git details removed); manifest redundancy; acquisition withdrawn |
+| `independent-reconstruction.json` | 45 machine-checked reconstruction rows across storage, Git, accounting, counterfactuals, manifests and Phase 0.2A |
+| `confirmation-protocol.json` | Unexecuted; contradictions resolved; incumbent may use quotient indexing; corrected eligibility and acquisition |
+| `phase-0.2a-corroboration.md` | Read-only arithmetic corroboration of the archived Phase 0.2A headline |
+| `reconstruct.py` | The script producing the reconstruction JSON |
 | `report.md` | This document |

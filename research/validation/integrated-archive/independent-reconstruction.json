@@ -289,6 +289,22 @@
       "tolerance": 0.02
     },
     {
+      "id": "r151_ingestion_bounded",
+      "description": "R151 median append change from the index factor under bounded_anchor (%)",
+      "status": "PASS",
+      "observed": -17.101640933915863,
+      "expected": -17.1,
+      "tolerance": 0.05
+    },
+    {
+      "id": "r151_ingestion_marginal",
+      "description": "R151 median append change from the index factor under marginal (%)",
+      "status": "PASS",
+      "observed": -17.101001305070085,
+      "expected": -17.1,
+      "tolerance": 0.05
+    },
+    {
       "id": "r153_legacy",
       "description": "R153 legacy median rank latency (ms)",
       "status": "PASS",
@@ -367,11 +383,147 @@
       "observed": 2,
       "expected": 2,
       "tolerance": 0
+    },
+    {
+      "id": "r142_components",
+      "description": "R142 Git-sourced archive total equals the sum of its four components",
+      "status": "PASS",
+      "observed": 214888975,
+      "expected": 214888975,
+      "tolerance": 0
+    },
+    {
+      "id": "r142_vs_cdg",
+      "description": "R142 Git-sourced archive vs same-round CDG coalesced archive (%)",
+      "status": "PASS",
+      "observed": -0.13991306494118913,
+      "expected": -0.1399,
+      "tolerance": 0.001
+    },
+    {
+      "id": "r142_decode",
+      "description": "R142 Git-sourced archive maximum decode ratio",
+      "status": "PASS",
+      "observed": 32.58965517241379,
+      "expected": 32.589655,
+      "tolerance": 1e-05
+    },
+    {
+      "id": "r148_payload_reduction",
+      "description": "R148 source-payload reduction, bounded_anchor vs compressed snapshots (%)",
+      "status": "PASS",
+      "observed": -32.6984048551873,
+      "expected": -32.6984,
+      "tolerance": 0.001
+    },
+    {
+      "id": "cross_build_identity",
+      "description": "R152 index + unallocated overhead + R151 payload equals R151 total exactly",
+      "status": "PASS",
+      "observed": 1,
+      "expected": 1,
+      "tolerance": 0
+    },
+    {
+      "id": "unallocated_overhead",
+      "description": "Unallocated cross-build overhead (B)",
+      "status": "PASS",
+      "observed": 26189856,
+      "expected": 26189856,
+      "tolerance": 0
+    },
+    {
+      "id": "policy_overhead_diff",
+      "description": "R151 overhead difference between the two source policies (B)",
+      "status": "PASS",
+      "observed": 184320,
+      "expected": 184320,
+      "tolerance": 0
+    },
+    {
+      "id": "missing_control_transfer",
+      "description": "Snapshot+quotient counterfactual by transferring the quotient effect (B)",
+      "status": "PASS",
+      "observed": 182743823,
+      "expected": 182743823,
+      "tolerance": 0
+    },
+    {
+      "id": "manifest_cpython_share",
+      "description": "CPython manifest duplicate-revision byte share (%)",
+      "status": "PASS",
+      "observed": 1.2899606400065007,
+      "expected": 1.2899606,
+      "tolerance": 1e-06
+    },
+    {
+      "id": "manifest_bips_share",
+      "description": "BIPs manifest duplicate-revision byte share (%)",
+      "status": "PASS",
+      "observed": 0.1637600415142339,
+      "expected": 0.16376,
+      "tolerance": 1e-05
+    },
+    {
+      "id": "manifest_cpython_dup",
+      "description": "CPython duplicate revisions",
+      "status": "PASS",
+      "observed": 4,
+      "expected": 4,
+      "tolerance": 0
+    },
+    {
+      "id": "manifest_bips_dup",
+      "description": "BIPs duplicate revisions",
+      "status": "PASS",
+      "observed": 1,
+      "expected": 1,
+      "tolerance": 0
+    },
+    {
+      "id": "manifest_sha_agree",
+      "description": "SHA-1 and SHA-256 groupings agree on both corpora",
+      "status": "PASS",
+      "observed": 1,
+      "expected": 1,
+      "tolerance": 0
+    },
+    {
+      "id": "phase02_rows",
+      "description": "Phase 0.2A measurement rows",
+      "status": "PASS",
+      "observed": 240,
+      "expected": 240,
+      "tolerance": 0
+    },
+    {
+      "id": "phase02_queries",
+      "description": "Phase 0.2A phrase-transition checks",
+      "status": "PASS",
+      "observed": 30720,
+      "expected": 30720,
+      "tolerance": 0
+    },
+    {
+      "id": "phase02_s1",
+      "description": "Phase 0.2A S1 pooled arm-E headroom (%)",
+      "status": "PASS",
+      "observed": 4.999343701520525,
+      "expected": 4.9993,
+      "tolerance": 0.001
+    },
+    {
+      "id": "phase02_s4",
+      "description": "Phase 0.2A S4 rewrite pooled arm-F headroom (%)",
+      "status": "PASS",
+      "observed": 66.5820673652618,
+      "expected": 66.5821,
+      "tolerance": 0.001
     }
   ],
   "check_summary": {
-    "total": 26,
-    "passed": 26,
+    "total": 45,
+    "passed": 45,
     "failed": 0,
     "unavailable": 0
   },
@@ -14590,6 +14742,15 @@
       "batch_quotient_vs_revision_pct": -3.792871522225252,
       "rank_checks": 768,
       "max_score_error": 0
+    },
+    "ingestion": {
+      "bounded_anchor_revision_us": 1287.011,
+      "bounded_anchor_quotient_us": 1066.911,
+      "marginal_revision_us": 1330.963,
+      "marginal_quotient_us": 1103.355,
+      "samples": 74364,
+      "quotient_vs_revision_under_bounded_pct": -17.101640933915863,
+      "quotient_vs_revision_under_marginal_pct": -17.101001305070085
     }
   },
   "cross_round": {
@@ -14716,12 +14877,167 @@
       }
     ]
   },
+  "r142_git_archive": {
+    "git_version": "git version 2.56.1",
+    "components": {
+      "git_pack": 50095467,
+      "git_index": 1156968,
+      "git_aux": 165180,
+      "retrieval_sqlite": 163471360
+    },
+    "component_sum": 214888975,
+    "recorded_total": 214888975,
+    "sum_matches": true,
+    "retrieval_db_share_pct": 76.0724741695101,
+    "pack_share_pct": 23.31225554963906,
+    "same_round_cdg": 215190054,
+    "git_minus_cdg": -301079,
+    "git_vs_cdg_pct": -0.13991306494118913,
+    "git_max_decode": 32.58965517241379,
+    "git_mean_decode": 1.3975655947340317,
+    "git_max_activation": 19.108179419525065,
+    "cdg_max_decode": 2.4876543209876543,
+    "cdg_mean_decode": 1.6428339389241737,
+    "cdg_max_activation": 1.5,
+    "contract_note": "Finalized retrieval and provenance contract are equivalent; transactional append equivalence is not claimed by either side.",
+    "cross_round_note": "R147/R151 bounded_anchor 220,334,630 B is a different transactional build and is not the same-round comparator."
+  },
+  "source_compression": {
+    "depth0_payload": 77308655,
+    "bounded_anchor_payload": 52029958,
+    "payload_reduction_pct": -32.6984048551873,
+    "depth0_total": 245412623,
+    "bounded_anchor_total": 220334630,
+    "complete_archive_pct": -10.218705416795125
+  },
+  "cross_build_accounting": {
+    "r151_arm_d_overhead": 105451552,
+    "r152_raw_index": 79261696,
+    "unallocated": 26189856,
+    "unallocated_per_revision": 352.18460545425205,
+    "identity_terms": [
+      79261696,
+      26189856,
+      51804679
+    ],
+    "identity_sum": 157256231,
+    "identity_target": 157256231,
+    "identity_exact": true,
+    "policy_overhead_difference": 184320,
+    "policy_payload_difference": 225279,
+    "note": "The 184,320 B is the R151 overhead difference between the two source policies, not a residual in the identity. The unallocated term mixes provenance, catalogs, ledger, mapping and page-allocation differences that R151 does not record per table."
+  },
+  "missing_control": {
+    "quotient_saving_bytes": 62668800,
+    "estimate_effect_transfer": {
+      "value": 182743823,
+      "assumption": "the observed quotient saving transfers unchanged in bytes to R148's complete snapshot archive",
+      "relative_to_arm_a_pct": -17.06078023232208
+    },
+    "estimate_policy_independent_overhead": {
+      "value": 182760207,
+      "assumption": "the quotient overhead measured with bounded_anchor/marginal sources applies unchanged to a snapshot source policy",
+      "relative_to_arm_a_pct": -17.053344270031452
+    },
+    "difference": 16384,
+    "measured": false,
+    "harness_note": "joint_archive.py already accepts policy='snapshot' with quotient=True; only the arm list in run() omits that combination, so a measured arm requires a one-line harness change and no new algorithm."
+  },
+  "manifest_redundancy": {
+    "cpython": {
+      "revisions": 355,
+      "distinct_source_digests": 351,
+      "duplicate_revisions": 4,
+      "repeated_source_bytes": 201930,
+      "total_source_bytes": 15653966,
+      "repeated_share_pct": 1.2899606400065007,
+      "sha1_distinct": 351,
+      "sha1_duplicate_revisions": 4,
+      "sha1_repeated_bytes": 201930,
+      "sha1_sha256_agree": true,
+      "manifest_sha256": "b385e695dd75995df21ee467c3c2bec67415a27300446c0bffdc24c3e76eac83"
+    },
+    "bips": {
+      "revisions": 395,
+      "distinct_source_digests": 394,
+      "duplicate_revisions": 1,
+      "repeated_source_bytes": 17710,
+      "total_source_bytes": 10814604,
+      "repeated_share_pct": 0.1637600415142339,
+      "sha1_distinct": 394,
+      "sha1_duplicate_revisions": 1,
+      "sha1_repeated_bytes": 17710,
+      "sha1_sha256_agree": true,
+      "manifest_sha256": "4108f00c68c7c62ca43e7d460f79ef137528eb2c956447e57354fb69a164239b"
+    },
+    "ap_74364": {
+      "revisions": 74364,
+      "distinct_source_digests": 41282,
+      "repeated_share_pct": 44.48657952772847,
+      "source": "R152 raw index row count (index-only round)"
+    },
+    "clark_1161": {
+      "revisions": 1161,
+      "distinct_source_digests": 1157,
+      "repeated_share_pct": 0.3445305770887197,
+      "source": "R152 raw index row count (index-only round)"
+    }
+  },
+  "phase_0_2a_corroboration": {
+    "rows": 240,
+    "query_checks": 30720,
+    "families": {
+      "S1_append_only": {
+        "rows": 60,
+        "pooled_e": 4.999343701520525,
+        "pooled_f": 5.404158713592971,
+        "per_row_e": 5.018256498193034,
+        "per_row_f": 5.425070064628728,
+        "reported_e": 4.9993437015205195,
+        "reported_f": 5.404158713592966
+      },
+      "S2_localised": {
+        "rows": 60,
+        "pooled_e": 7.955098476623354,
+        "pooled_f": 8.716154276514441,
+        "per_row_e": 7.963568732180579,
+        "per_row_f": 8.728424428768502,
+        "reported_e": 7.955098476623334,
+        "reported_f": 8.716154276514443
+      },
+      "S3_shift": {
+        "rows": 60,
+        "pooled_e": 5.658601276684653,
+        "pooled_f": 5.957804330777497,
+        "per_row_e": 5.6961366082825196,
+        "per_row_f": 5.993504094720277,
+        "reported_e": 5.65860127668466,
+        "reported_f": 5.957804330777505
+      },
+      "S4_rewrite": {
+        "rows": 60,
+        "pooled_e": 40.189756836016954,
+        "pooled_f": 66.5820673652618,
+        "per_row_e": 40.24849576005121,
+        "per_row_f": 66.72483553003461,
+        "reported_e": 40.18975683601694,
+        "reported_f": 66.5820673652618
+      }
+    },
+    "authentic_families": [],
+    "published_definition": "pooled ratio of sums per family (reproduces the published percentages exactly)",
+    "per_row_definition_note": "mean of per-row ratios differs from the published figures by at most 0.14 percentage points on these families"
+  },
   "reconstructed": {
     "independently_reconstructed": [
       "all byte totals and percentages restated above",
       "R151 2x2 factorial main effects and interaction",
       "payload/overhead split of the R151 effect",
-      "cross-round build identity invariants"
+      "R142 Git-sourced archive component sum and same-round comparison",
+      "cross-build accounting identity and unallocated overhead",
+      "both snapshot+quotient counterfactual estimates",
+      "manifest-derived exact-content redundancy with SHA-1/SHA-256 cross-check",
+      "Phase 0.2A pooled family headrooms from measurements.csv"
     ],
     "not_reconstructed": [
       "archive build from source",
