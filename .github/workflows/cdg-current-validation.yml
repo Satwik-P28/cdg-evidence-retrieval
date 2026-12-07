@@ -1,8 +1,9 @@
 name: CDG independent exact-count validation
 
 on:
-  schedule:
-    - cron: '13 */3 * * *'
+  # Scheduled run paused 2026-12-07: this schedule served the stopped discovery programme
+  # (docs/consolidation/maintenance-plan.md §3.1).
+  # Manual workflow_dispatch remains available.
   workflow_dispatch:
   pull_request:
     branches: [main]

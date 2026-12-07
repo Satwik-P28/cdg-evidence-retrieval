@@ -3,8 +3,9 @@ on:
   push:
     branches: [research/bulk-corpus-50gb-20261204]
     paths: ['.github/workflows/bulk-corpus-ingest.yml']
-  schedule:
-    - cron: '7,37 * * * *'
+  # Scheduled acquisition disabled 2026-12-07: data acquisition is unauthorized and the
+  # merged maintenance plan recommends pausing it (docs/consolidation/maintenance-plan.md §3.1).
+  # Manual workflow_dispatch remains available.
   workflow_dispatch:
 permissions:
   contents: read

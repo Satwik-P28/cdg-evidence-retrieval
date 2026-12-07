@@ -3,8 +3,9 @@ on:
   push:
     branches: [research/hf-ingest-20261204]
     paths: ['.github/workflows/hf-development-ingest.yml', 'scripts/hf_ingest_development.py']
-  schedule:
-    - cron: '13,43 * * * *'
+  # Scheduled acquisition disabled 2026-12-07: data acquisition is unauthorized and the
+  # merged maintenance plan recommends pausing it (docs/consolidation/maintenance-plan.md §3.1).
+  # Manual workflow_dispatch remains available.
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,7 +1,8 @@
 name: CDG bounded cursor tuning
 on:
-  schedule:
-    - cron: '37 4 * * 0'
+  # Scheduled run paused 2026-12-07: this schedule served the stopped discovery programme
+  # (docs/consolidation/maintenance-plan.md §3.1).
+  # Manual workflow_dispatch remains available.
   workflow_dispatch:
   pull_request:
     paths:

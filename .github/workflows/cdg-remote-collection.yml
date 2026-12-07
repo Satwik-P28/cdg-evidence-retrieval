@@ -1,7 +1,8 @@
 name: CDG remote history acquisition
 on:
-  schedule:
-    - cron: '11 3 * * 0'
+  # Scheduled acquisition disabled 2026-12-07: data acquisition is unauthorized and the
+  # merged maintenance plan recommends pausing it (docs/consolidation/maintenance-plan.md §3.1).
+  # Manual workflow_dispatch remains available.
   workflow_dispatch:
   pull_request:
     paths:
