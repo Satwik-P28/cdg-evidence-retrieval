@@ -110,11 +110,18 @@ One metric, declared before the run, in declared units of compressed bytes plus 
 ```
 net_reuse_headroom(arm) = (W_incumbent - W_arm) / W_incumbent
 
-W_incumbent = min over admissible correctness-equivalent incumbents
-              { W_full_recompute, W_conservative_validation }
+W_incumbent = min(
+    W_full_recompute,
+    W_cdg_cached_shared,
+    W_prepared_temporal,
+    W_conventional_incremental,
+    W_conservative_validation
+)
 ```
 
-`W_incumbent` is the *strongest* correctness-equivalent arm available on that cell — full exact recomputation at every revision, or conservative full dependency validation before reuse, whichever is cheaper. Anything cheaper than that is either an optimistic floor or a different trust model, and neither may be used as the denominator.
+`W_incumbent` is the *strongest* correctness-equivalent arm available on that cell: the cheapest incumbent that is applicable, produces the same output semantics, is as correct, is charged the same resource accounting (storage, rebuild, verification work), and lives inside the declared trust model. Full exact recomputation and conservative full dependency validation are two members of that set, not the whole of it. Coupled compression with the shipped caches and shared frames, prepared/temporal incremental evaluation, and conventional exact incremental view maintenance all qualify whenever they apply, and a cheaper valid incumbent is **not** excluded merely because it lacks the proposed certificate format.
+
+Anything cheaper than the minimum — in particular trusting, uncertified reuse — is an optimistic cost floor, not a denominator; the gold-informed arm remains an opportunity ceiling. The certificate arm is charged everything needed to return a correct result, including rebuild-on-verification-failure and any other work a failed check forces.
 
 Each arm is the same accounting sum, differing only in what it does per query:
 

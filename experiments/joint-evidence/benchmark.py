@@ -289,7 +289,17 @@ def _cache_path(name: str) -> Path:
     return directory / name
 
 
-QASPER_DEV_MEMBER_SHA256 = "2ae7ee62a65b1c4225791c70de80c2aad4e8998cf1fd4f09a53103db4f21af93"
+PROVENANCE_PATH = HERE / "corpus-provenance.json"
+
+
+def load_corpus_provenance() -> dict:
+    return json.loads(PROVENANCE_PATH.read_text())
+
+
+_PROVENANCE = load_corpus_provenance()
+QASPER_DEV_MEMBER_SHA256 = _PROVENANCE["qasper"]["dev_member_sha256"]
+QASPER_DEV_CONTENT_SHA256 = _PROVENANCE["qasper"]["parsed_content_sha256"]
+HOTPOTQA_DEV_CONTENT_SHA256 = _PROVENANCE["hotpotqa"]["parsed_content_sha256"]
 
 
 def _canonical_digest(payload) -> str:
@@ -297,6 +307,21 @@ def _canonical_digest(payload) -> str:
     return hashlib.sha256(
         json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+
+
+def payload_is_authentic(payload, content_key: str, pinned_content_sha256: str) -> bool:
+    """Accept a cache hit only if its content matches an independently pinned digest.
+
+    The pinned digest lives in version-controlled ``corpus-provenance.json``, not
+    in the cache file, so rewriting a payload and recomputing its *self-recorded*
+    digest does not authenticate it.
+    """
+    if not isinstance(payload, dict):
+        return False
+    content = payload.get(content_key)
+    if content is None:
+        return False
+    return _canonical_digest(content) == pinned_content_sha256
 
 
 def _hash_sample(rows, salt: str, size: int, key) -> list:
@@ -323,8 +348,9 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
         ),
         "cache_authentication": (
             "a cached payload is used only if the pinned tar digest, the pinned dev-member "
-            "digest and the payload's own recorded content digest all match; the tar itself "
-            "is not re-downloaded on a verified cache hit"
+            "digest and the independently pinned parsed-content digest "
+            "(corpus-provenance.json) all match; the payload's self-recorded digest is not "
+            "trusted, and the tar itself is not re-downloaded on a verified cache hit"
         ),
         "cache_rebuilt": False,
     }
@@ -338,7 +364,7 @@ def qasper_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
             isinstance(cached, dict)
             and cached.get("sha256") == EXPECTED_SHA
             and cached.get("member") == QASPER_DEV_MEMBER_SHA256
-            and cached.get("content_sha256") == _canonical_digest(cached.get("dev"))
+            and payload_is_authentic(cached, "dev", QASPER_DEV_CONTENT_SHA256)
         ):
             payload = cached
     if payload is None:
@@ -463,7 +489,7 @@ def hotpotqa_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
         if (
             isinstance(cached, dict)
             and cached.get("source_sha256") == SHA256
-            and cached.get("content_sha256") == _canonical_digest(cached.get("rows"))
+            and payload_is_authentic(cached, "rows", HOTPOTQA_DEV_CONTENT_SHA256)
         ):
             rows = cached["rows"]
     if rows is None:
@@ -496,8 +522,9 @@ def hotpotqa_instances(sample: int = 60) -> tuple[list[cl.Instance], dict]:
         "excluded_missing_support": 0,
         "cache_rebuilt": cache_rebuilt,
         "cache_authentication": (
-            "a cached payload is used only if the pinned source SHA-256 and the payload's "
-            "own recorded content digest both match"
+            "a cached payload is used only if the pinned source SHA-256 and the independently "
+            "pinned parsed-content digest (corpus-provenance.json) both match; the payload's "
+            "self-recorded digest is not trusted"
         ),
     }
     for row in ordered:
