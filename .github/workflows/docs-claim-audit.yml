@@ -1,0 +1,50 @@
+name: Documentation link and claim audit
+
+# Cheap, read-only documentation gate:
+#   * every relative link in README.md and docs/** must resolve
+#   * every quoted numeric claim in docs/consolidation/** must be reproducible from
+#     the committed artifact, report literal or ledger entry named in
+#     research-governance/doc-claims.json
+#   * a measurement-shaped number with no binding and no allowlist reason fails
+#
+# It runs no experiment, acquires nothing and writes nothing. Trigger paths keep it
+# off every change that cannot affect documentation claims.
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - 'research-governance/doc-claims.json'
+      - 'scripts/doc_claim_audit.py'
+      - 'tests/doc_audit/**'
+      - '.github/workflows/docs-claim-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'README.md'
+      - 'research-governance/doc-claims.json'
+      - 'scripts/doc_claim_audit.py'
+      - 'tests/doc_audit/**'
+      - '.github/workflows/docs-claim-audit.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-claim-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Negative controls (deliberately wrong fixtures)
+        run: python3 -m unittest tests.doc_audit.test_doc_claim_audit -v
+      - name: Audit documentation links and quoted claims
+        run: python3 scripts/doc_claim_audit.py

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "docs": ["docs/*.md"],
+  "link_docs": ["docs/*.md"],
+  "claims": [],
+  "allowlist": [{"docs": ["docs/*.md"], "value_regex": "24\\.5", "unit": "ms",
+                 "reason": "quoted historical timing"}],
+  "forbidden": [{"docs": ["docs/*.md"], "regex": "19\\.4\\s*[x×]",
+                 "reason": "withdrawn legacy-baseline speedup"}]
+}

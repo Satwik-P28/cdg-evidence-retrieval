@@ -1,0 +1,2795 @@
+{
+  "version": 1,
+  "description": "Bindings for the numeric claims quoted in the consolidation documents. Each claim names a committed artifact path, a report literal or a ledger entry, and the audit recomputes the printed value from it. Nothing is matched by proximity.",
+  "docs": [
+    "docs/consolidation/README.md",
+    "docs/consolidation/claims-audit.md",
+    "docs/consolidation/engineering-capabilities.md",
+    "docs/consolidation/handoff-atlas-tracejit.md",
+    "docs/consolidation/maintenance-plan.md",
+    "docs/consolidation/research-index.md"
+  ],
+  "link_docs": [
+    "README.md",
+    "docs/**/*.md"
+  ],
+  "artifacts": {
+    "@r148": "experiments/round-148/results-74364.json",
+    "@r151": "experiments/round-151/results-74364.json",
+    "@r129c": "experiments/round-129/results-cpython.json",
+    "@r129b": "experiments/round-129/results-bips.json",
+    "@r130c": "experiments/round-130/results-cpython.json",
+    "@r130b": "experiments/round-130/results-bips.json",
+    "@r142": "experiments/round-142/results-74364.json",
+    "@r152a": "experiments/round-152/results-ap-74364.json",
+    "@r152c": "experiments/round-152/results-clark-1161.json",
+    "@r154a": "experiments/round-154/results-ap-74364.json",
+    "@r154a10": "experiments/round-154/results-ap-10009.json",
+    "@r154c": "experiments/round-154/results-clark-1161.json",
+    "@r155a": "experiments/round-155/results-ap-74364.json",
+    "@r153": "experiments/round-153/results-74364.json",
+    "@r112q": "experiments/round-112/results-qasper.json",
+    "@r112s": "experiments/round-112/results-scifact.json",
+    "@r121": "experiments/round-121/results.json",
+    "@r122": "experiments/round-122/results.json",
+    "@r118": "experiments/round-118/results.json",
+    "@r25": "experiments/round-25/results.json",
+    "@r30": "experiments/round-30/contentless_all_results.json",
+    "@r32": "experiments/round-32/results.json",
+    "@r110q": "experiments/round-110/results-qasper.json",
+    "@je": "experiments/joint-evidence/results.json",
+    "@jemf": "experiments/joint-evidence/matched_format_results.json"
+  },
+  "claims": [
+    {
+      "id": "r148.payload.snapshot",
+      "source": {
+        "kind": "json",
+        "file": "@r148",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "snapshot",
+            "source_payload_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "77,308,655 → 52,029,958 B = −32.6984%",
+          "value": "77,308,655"
+        }
+      ]
+    },
+    {
+      "id": "r148.payload.bounded",
+      "source": {
+        "kind": "json",
+        "file": "@r148",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "bounded_anchor",
+            "source_payload_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "77,308,655 → 52,029,958 B = −32.6984%",
+          "value": "52,029,958"
+        }
+      ]
+    },
+    {
+      "id": "r148.payload.reduction",
+      "source": {
+        "kind": "json",
+        "file": "@r148",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "snapshot",
+              "source_payload_bytes"
+            ],
+            "to": [
+              "policies",
+              "bounded_anchor",
+              "source_payload_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "snapshot",
+            "source_payload_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "77,308,655 → 52,029,958 B = −32.6984%",
+          "value": "−32.6984%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "real result at −32.6984% payload",
+          "value": "−32.6984%"
+        }
+      ]
+    },
+    {
+      "id": "r148.archive.snapshot",
+      "source": {
+        "kind": "json",
+        "file": "@r148",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "snapshot",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "245,412,623 → 220,334,630 B = −10.2187%",
+          "value": "245,412,623"
+        }
+      ]
+    },
+    {
+      "id": "r148.archive.bounded",
+      "source": {
+        "kind": "json",
+        "file": "@r148",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "bounded_anchor",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "245,412,623 → 220,334,630 B = −10.2187%",
+          "value": "220,334,630"
+        }
+      ]
+    },
+    {
+      "id": "r148.archive.reduction",
+      "source": {
+        "kind": "json",
+        "file": "@r148",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "snapshot",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "bounded_anchor",
+              "total_archive_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "snapshot",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "245,412,623 → 220,334,630 B = −10.2187%",
+          "value": "−10.2187%"
+        }
+      ]
+    },
+    {
+      "id": "r151.revision_archive",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "bounded_anchor_revision",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "220,334,630 → 157,256,231 B",
+          "value": "220,334,630"
+        }
+      ]
+    },
+    {
+      "id": "r151.quotient_archive",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "marginal_quotient",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "220,334,630 → 157,256,231 B",
+          "value": "157,256,231"
+        }
+      ]
+    },
+    {
+      "id": "r151.a_to_d",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_quotient",
+              "total_archive_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "bounded_anchor_revision",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "157,256,231 B = −28.6285%",
+          "value": "−28.6285%"
+        }
+      ]
+    },
+    {
+      "id": "r151.a_to_d_magnitude",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_quotient",
+              "total_archive_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "bounded_anchor_revision",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "fell **28.6285%**",
+          "value": "28.6285%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "The 28.6285% is described",
+          "value": "28.6285%"
+        }
+      ],
+      "magnitude": true,
+      "note": "the audit restates the magnitude; the signed form is bound separately"
+    },
+    {
+      "id": "r151.a_to_d_rounded",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_quotient",
+              "total_archive_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "bounded_anchor_revision",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "The 28.63% is",
+          "value": "28.63%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "the 28.63%",
+          "value": "28.63%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r151.index_share",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "bounded_anchor_quotient",
+              "total_archive_bytes"
+            ]
+          },
+          "of": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_quotient",
+              "total_archive_bytes"
+            ]
+          }
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "99.35% of that change",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "index factor **99.35%**",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "corpus (99.35% attributable",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "99.35% of it attributable",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "(index factor 99.35%",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "with 99.35% attributable",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "is 99.35% attributable",
+          "value": "99.35%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "was 99.35% attributable",
+          "value": "99.35%"
+        }
+      ],
+      "note": "index-factor bytes over the A to D byte change"
+    },
+    {
+      "id": "r151.source_share",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_revision",
+              "total_archive_bytes"
+            ]
+          },
+          "of": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_quotient",
+              "total_archive_bytes"
+            ]
+          }
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "and 0.65% to the source-policy factor",
+          "value": "0.65%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "source-policy factor **0.65%**",
+          "value": "0.65%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "source factor 0.65%",
+          "value": "0.65%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "attributable to the index factor and 0.65%",
+          "value": "0.65%"
+        }
+      ]
+    },
+    {
+      "id": "r151.interaction",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "factorial_interaction",
+          "a": [
+            "policies",
+            "bounded_anchor_revision",
+            "total_archive_bytes"
+          ],
+          "b": [
+            "policies",
+            "marginal_revision",
+            "total_archive_bytes"
+          ],
+          "c": [
+            "policies",
+            "bounded_anchor_quotient",
+            "total_archive_bytes"
+          ],
+          "d": [
+            "policies",
+            "marginal_quotient",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "interaction **0 B**",
+          "value": "0"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "interaction 0 B",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "id": "r151.duplicate_revision_share",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "marginal_quotient",
+              "index_rows"
+            ],
+            "to": [
+              "revisions"
+            ]
+          },
+          "of": {
+            "op": "value",
+            "path": [
+              "revisions"
+            ]
+          }
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "44.4866% of revisions",
+          "value": "44.4866%"
+        }
+      ]
+    },
+    {
+      "id": "r151.append.bounded_before",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "bounded_anchor_revision",
+            "append",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1,287.011 → 1,066.911 µs",
+          "value": "1,287.011"
+        }
+      ]
+    },
+    {
+      "id": "r151.append.bounded_after",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "bounded_anchor_quotient",
+            "append",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1,287.011 → 1,066.911 µs",
+          "value": "1,066.911"
+        }
+      ]
+    },
+    {
+      "id": "r151.append.marginal_before",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "marginal_revision",
+            "append",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1,330.963 → 1,103.355 µs",
+          "value": "1,330.963"
+        }
+      ]
+    },
+    {
+      "id": "r151.append.marginal_after",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "marginal_quotient",
+            "append",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1,330.963 → 1,103.355 µs",
+          "value": "1,103.355"
+        }
+      ]
+    },
+    {
+      "id": "r151.append.change",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "bounded_anchor_revision",
+              "append",
+              "median_us"
+            ],
+            "to": [
+              "policies",
+              "bounded_anchor_quotient",
+              "append",
+              "median_us"
+            ]
+          },
+          "of": [
+            "policies",
+            "bounded_anchor_revision",
+            "append",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−17.10%** in both cases",
+          "value": "−17.10%"
+        }
+      ]
+    },
+    {
+      "id": "r151.overhead",
+      "source": {
+        "kind": "json",
+        "file": "@r151",
+        "expr": {
+          "op": "difference",
+          "from": [
+            "policies",
+            "marginal_quotient",
+            "payload_bytes"
+          ],
+          "to": [
+            "policies",
+            "marginal_quotient",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/engineering-capabilities.md",
+          "quote": "its 105,451,552 B overhead",
+          "value": "105,451,552"
+        }
+      ]
+    },
+    {
+      "id": "r151.unallocated",
+      "source": {
+        "kind": "json",
+        "file": "@r152a",
+        "expr": {
+          "op": "difference",
+          "from": [
+            "policies",
+            "raw",
+            "sqlite_bytes"
+          ],
+          "to": {
+            "op": "difference",
+            "file": "@r151",
+            "from": [
+              "policies",
+              "marginal_quotient",
+              "payload_bytes"
+            ],
+            "to": [
+              "policies",
+              "marginal_quotient",
+              "total_archive_bytes"
+            ]
+          }
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/engineering-capabilities.md",
+          "quote": "26,189,856 B of the cross-build",
+          "value": "26,189,856"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "26,189,856 B of unallocated",
+          "value": "26,189,856"
+        }
+      ],
+      "note": "archive overhead minus the R152 index bytes; the residual the record calls unallocated"
+    },
+    {
+      "id": "r129.cpython.reduction",
+      "source": {
+        "kind": "json",
+        "file": "@r129c",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "snapshot",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "snapshot",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−43.16% vs snapshots",
+          "value": "−43.16%"
+        }
+      ]
+    },
+    {
+      "id": "r129.bips.reduction",
+      "source": {
+        "kind": "json",
+        "file": "@r129b",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "snapshot",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "snapshot",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−37.02%",
+          "value": "−37.02%"
+        }
+      ]
+    },
+    {
+      "id": "r130.cpython.bounded",
+      "source": {
+        "kind": "json",
+        "file": "@r130c",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "bounded_anchor",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "CPython **5,210,112 B**",
+          "value": "5,210,112"
+        }
+      ]
+    },
+    {
+      "id": "r130.bips.bounded",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "bounded_anchor",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "BIPs **4,780,032 B**",
+          "value": "4,780,032"
+        }
+      ]
+    },
+    {
+      "id": "r130.cpython.vs_anchor8",
+      "source": {
+        "kind": "json",
+        "file": "@r130c",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "anchor8",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "anchor8",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−1.32%** vs",
+          "value": "−1.32%"
+        }
+      ]
+    },
+    {
+      "id": "r130.cpython.vs_prev_budget",
+      "source": {
+        "kind": "json",
+        "file": "@r130c",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "prev_budget",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "prev_budget",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−24.29% vs",
+          "value": "−24.29%"
+        }
+      ]
+    },
+    {
+      "id": "r130.cpython.vs_prev8",
+      "source": {
+        "kind": "json",
+        "file": "@r130c",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "prev8",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "prev8",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1.11% (larger)",
+          "value": "1.11%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "1.11%/1.48% advantage",
+          "value": "1.11%"
+        }
+      ]
+    },
+    {
+      "id": "r130.bips.vs_anchor8",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "anchor8",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "anchor8",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−1.44%",
+          "value": "−1.44%"
+        }
+      ]
+    },
+    {
+      "id": "r130.bips.vs_prev_budget",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "prev_budget",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "prev_budget",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−19.57%",
+          "value": "−19.57%"
+        }
+      ]
+    },
+    {
+      "id": "r130.bips.vs_prev8",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "prev8",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "prev8",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1.48%",
+          "value": "1.48%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "1.11%/1.48% advantage",
+          "value": "1.48%"
+        }
+      ]
+    },
+    {
+      "id": "r130.cpython.prev8_mean_decode",
+      "source": {
+        "kind": "json",
+        "file": "@r130c",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "prev8",
+            "decode_amplification"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "4.03 against CDG",
+          "value": "4.03"
+        }
+      ]
+    },
+    {
+      "id": "r130.cpython.bounded_mean_decode",
+      "source": {
+        "kind": "json",
+        "file": "@r130c",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "bounded_anchor",
+            "decode_amplification"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "against CDG's 1.86",
+          "value": "1.86"
+        }
+      ]
+    },
+    {
+      "id": "r130.bips.prev8_max_decode",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "prev8",
+            "max_decode_relative_to_nonempty_request"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "max decode 9.43",
+          "value": "9.43"
+        }
+      ]
+    },
+    {
+      "id": "r130.gap.depth1_envelope",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "anchor8",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "anchor8",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1.3–1.4% ahead",
+          "value": "1.4%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "narrowed to 1.3–1.4%",
+          "value": "1.4%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "the advantage is 1.3–1.4%",
+          "value": "1.4%"
+        }
+      ],
+      "magnitude": true,
+      "note": "the quoted band is the two authentic-cohort depth-1 gaps; the 1.4 endpoint is bound to BIPs"
+    },
+    {
+      "id": "r130.bips.prev8_storage_gap",
+      "source": {
+        "kind": "json",
+        "file": "@r130b",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "prev8",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "bounded_anchor",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "prev8",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "1.1–1.5% more storage",
+          "value": "1.5%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r112.qasper.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r112q",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "original_contentless_native_fts5_detail_full_bytes"
+            ],
+            "to": [
+              "codecs",
+              "barm_r",
+              "physical_sqlite_bytes"
+            ]
+          },
+          "of": [
+            "original_contentless_native_fts5_detail_full_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "59.36% / 68.73% larger",
+          "value": "59.36%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "59.36% / 68.73% larger",
+          "value": "59.36%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r112.scifact.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r112s",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "original_contentless_native_fts5_detail_full_bytes"
+            ],
+            "to": [
+              "codecs",
+              "barm_r",
+              "physical_sqlite_bytes"
+            ]
+          },
+          "of": [
+            "original_contentless_native_fts5_detail_full_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "59.36% / 68.73% larger",
+          "value": "68.73%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "59.36% / 68.73% larger",
+          "value": "68.73%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r112.scifact.gap.rounded",
+      "source": {
+        "kind": "json",
+        "file": "@r112s",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "original_contentless_native_fts5_detail_full_bytes"
+            ],
+            "to": [
+              "codecs",
+              "barm_r",
+              "physical_sqlite_bytes"
+            ]
+          },
+          "of": [
+            "original_contentless_native_fts5_detail_full_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/engineering-capabilities.md",
+          "quote": "59–69% larger than native",
+          "value": "69%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "codec 59–69% larger",
+          "value": "69%"
+        }
+      ],
+      "magnitude": true,
+      "note": "the quoted band endpoints are rounded to whole percentages"
+    },
+    {
+      "id": "r118.native.upper",
+      "source": {
+        "kind": "json",
+        "file": "@r118",
+        "expr": {
+          "op": "value",
+          "path": [
+            "results",
+            "cutoffs",
+            3,
+            "warm_median_us",
+            "native_cutoff"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "cutoff 57–82 µs",
+          "value": "82 µs"
+        }
+      ]
+    },
+    {
+      "id": "r118.inversion.upper",
+      "source": {
+        "kind": "json",
+        "file": "@r118",
+        "expr": {
+          "op": "value",
+          "path": [
+            "results",
+            "cutoffs",
+            0,
+            "warm_median_us",
+            "inverse"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "inversion 135–142 µs",
+          "value": "142 µs"
+        }
+      ]
+    },
+    {
+      "id": "r121.external",
+      "source": {
+        "kind": "json",
+        "file": "@r121",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "packed_coalesced",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "packed coalesced 5,353,472 B",
+          "value": "5,353,472"
+        }
+      ]
+    },
+    {
+      "id": "r121.native",
+      "source": {
+        "kind": "json",
+        "file": "@r121",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "native_history",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "vs native 4,657,152 B",
+          "value": "4,657,152",
+          "occurrences": 2
+        }
+      ]
+    },
+    {
+      "id": "r121.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r121",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "native_history",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "packed_coalesced",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "native_history",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**14.95% larger**",
+          "value": "14.95%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "14.95% larger than native FTS5",
+          "value": "14.95%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r122.local_adaptive",
+      "source": {
+        "kind": "json",
+        "file": "@r122",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "local_adaptive",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "TF-only 2,420,736 B",
+          "value": "2,420,736"
+        }
+      ]
+    },
+    {
+      "id": "r122.local_adaptive.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r122",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "native_history",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "local_adaptive",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "native_history",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "2,420,736 B (−48.02%)",
+          "value": "−48.02%"
+        }
+      ]
+    },
+    {
+      "id": "r122.shared16k",
+      "source": {
+        "kind": "json",
+        "file": "@r122",
+        "expr": {
+          "op": "value",
+          "path": [
+            "result",
+            "policies",
+            "shared16k",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "shared16k 1,286,144 B",
+          "value": "1,286,144"
+        }
+      ]
+    },
+    {
+      "id": "r122.shared16k.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r122",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "result",
+              "policies",
+              "native_history",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "result",
+              "policies",
+              "shared16k",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "result",
+            "policies",
+            "native_history",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1,286,144 B (−72.38%)",
+          "value": "−72.38%"
+        }
+      ]
+    },
+    {
+      "id": "r154.ap.cdc64",
+      "source": {
+        "kind": "json",
+        "file": "@r154a",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "raw",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "policies",
+              "cdc64",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "raw",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "cdc64 **+21.63%**",
+          "value": "21.63%"
+        }
+      ]
+    },
+    {
+      "id": "r154.ap10.cdc64",
+      "source": {
+        "kind": "json",
+        "file": "@r154a10",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "raw",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "policies",
+              "cdc64",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "raw",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**+28.17%**",
+          "value": "28.17%"
+        }
+      ]
+    },
+    {
+      "id": "r154.clark.cdc64",
+      "source": {
+        "kind": "json",
+        "file": "@r154c",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "raw",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "policies",
+              "cdc64",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "raw",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**+65.34%**",
+          "value": "65.34%"
+        }
+      ]
+    },
+    {
+      "id": "r155.ap.halo64",
+      "source": {
+        "kind": "json",
+        "file": "@r155a",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "raw",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "policies",
+              "halo64",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "raw",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "(halo64 −4.89%)",
+          "value": "−4.89%"
+        }
+      ]
+    },
+    {
+      "id": "r155.ap.halo64_median_latency",
+      "source": {
+        "kind": "json",
+        "file": "@r155a",
+        "expr": {
+          "op": "ratio",
+          "from": [
+            "policies",
+            "raw",
+            "query",
+            "median_us"
+          ],
+          "to": [
+            "policies",
+            "halo64",
+            "query",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**2.20× median**",
+          "value": "2.20×"
+        }
+      ]
+    },
+    {
+      "id": "r155.ap.halo64_p95_latency",
+      "source": {
+        "kind": "json",
+        "file": "@r155a",
+        "expr": {
+          "op": "ratio",
+          "from": [
+            "policies",
+            "raw",
+            "query",
+            "p95_us"
+          ],
+          "to": [
+            "policies",
+            "halo64",
+            "query",
+            "p95_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**4.44× p95**",
+          "value": "4.44×"
+        }
+      ]
+    },
+    {
+      "id": "r152.clark.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r152c",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "revision",
+              "sqlite_bytes"
+            ],
+            "to": [
+              "policies",
+              "raw",
+              "sqlite_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "revision",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "same factor is **+1.4970% (larger)**",
+          "value": "1.4970%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "CLARK **+1.50%**",
+          "value": "1.50%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "is +1.50% larger on CLARK",
+          "value": "1.50%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "made the index **1.50% larger**",
+          "value": "1.50%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "CLARK's +1.50%",
+          "value": "1.50%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "1.50% where repetition was absent",
+          "value": "1.50%"
+        }
+      ]
+    },
+    {
+      "id": "r153.median",
+      "source": {
+        "kind": "json",
+        "file": "@r153",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "fast_revision",
+              "rank_receipt",
+              "median_us"
+            ],
+            "to": [
+              "policies",
+              "quotient",
+              "rank_receipt",
+              "median_us"
+            ]
+          },
+          "of": [
+            "policies",
+            "fast_revision",
+            "rank_receipt",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**+2.2959% median**",
+          "value": "2.2959%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "**+2.30% median**",
+          "value": "2.30%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "trade-off (+2.30% median)",
+          "value": "2.30%"
+        }
+      ]
+    },
+    {
+      "id": "r153.p95",
+      "source": {
+        "kind": "json",
+        "file": "@r153",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "fast_revision",
+              "rank_receipt",
+              "p95_us"
+            ],
+            "to": [
+              "policies",
+              "quotient",
+              "rank_receipt",
+              "p95_us"
+            ]
+          },
+          "of": [
+            "policies",
+            "fast_revision",
+            "rank_receipt",
+            "p95_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−7.6928% p95",
+          "value": "−7.6928%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−7.69% p95",
+          "value": "−7.69%"
+        }
+      ]
+    },
+    {
+      "id": "r153.batch",
+      "source": {
+        "kind": "json",
+        "file": "@r153",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "fast_revision",
+              "batch",
+              "median_us"
+            ],
+            "to": [
+              "policies",
+              "quotient",
+              "batch",
+              "median_us"
+            ]
+          },
+          "of": [
+            "policies",
+            "fast_revision",
+            "batch",
+            "median_us"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−3.7929% batch",
+          "value": "−3.7929%"
+        },
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "−3.79% batch",
+          "value": "−3.79%"
+        }
+      ]
+    },
+    {
+      "id": "r142.git_sqlite",
+      "source": {
+        "kind": "json",
+        "file": "@r142",
+        "expr": {
+          "op": "value",
+          "path": [
+            "policies",
+            "git_pack_depth1",
+            "sqlite_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "retained retrieval SQLite** (163,471,360 B)",
+          "value": "163,471,360"
+        }
+      ]
+    },
+    {
+      "id": "r142.git_gap",
+      "source": {
+        "kind": "json",
+        "file": "@r142",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "policies",
+              "git_pack_depth1",
+              "total_archive_bytes"
+            ],
+            "to": [
+              "policies",
+              "bounded_anchor_coalesced",
+              "total_archive_bytes"
+            ]
+          },
+          "of": [
+            "policies",
+            "bounded_anchor_coalesced",
+            "total_archive_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "conclusion (0.14% smaller",
+          "value": "0.14%"
+        }
+      ]
+    },
+    {
+      "id": "je.arm_b_headroom",
+      "source": {
+        "kind": "json",
+        "file": "@jemf",
+        "expr": {
+          "op": "value",
+          "path": [
+            "arms",
+            "synthetic",
+            "B/relative/2",
+            "mean_H"
+          ],
+          "scale": 100
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "modeled headroom **10.042701%**",
+          "value": "10.042701%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "**10.042701%** headroom",
+          "value": "10.042701%"
+        }
+      ]
+    },
+    {
+      "id": "je.arm_b_coaccess",
+      "source": {
+        "kind": "json",
+        "file": "@jemf",
+        "expr": {
+          "op": "value",
+          "path": [
+            "arms",
+            "synthetic",
+            "B/relative/2",
+            "mean_incremental_coaccess"
+          ],
+          "scale": 100
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "contributes **0.003203 pp**",
+          "value": "0.003203"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "co-access **0.003203 pp**",
+          "value": "0.003203"
+        },
+        {
+          "doc": "docs/consolidation/README.md",
+          "quote": "co-access at 0.003203 pp",
+          "value": "0.003203"
+        }
+      ]
+    },
+    {
+      "id": "je.arm_b_nonzero",
+      "source": {
+        "kind": "json",
+        "file": "@jemf",
+        "expr": {
+          "op": "value",
+          "path": [
+            "arms",
+            "synthetic",
+            "B/relative/2",
+            "nonzero_incremental_instances"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "nonzero on **2/1,000**",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "je.arm_c_headroom",
+      "source": {
+        "kind": "json",
+        "file": "@jemf",
+        "expr": {
+          "op": "value",
+          "path": [
+            "arms",
+            "synthetic",
+            "C/relative/1.25",
+            "mean_H"
+          ],
+          "scale": 100
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "reports **3.0114%** headroom",
+          "value": "3.0114%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "**3.0114%** and zero",
+          "value": "3.0114%"
+        }
+      ]
+    },
+    {
+      "id": "je.diagnostic_headroom",
+      "source": {
+        "kind": "json",
+        "file": "@je",
+        "expr": {
+          "op": "value",
+          "path": [
+            "summary",
+            "budget_curve",
+            "2.0",
+            "mean_headroom"
+          ],
+          "scale": 100
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "diagnostic arm reports 12.44%",
+          "value": "12.44%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "12.44% synthetic",
+          "value": "12.44%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "diagnostic arm's 12.44%",
+          "value": "12.44%"
+        }
+      ],
+      "note": "unmatched-format diagnostic arm at the primary budget factor"
+    },
+    {
+      "id": "r32.cas_stored",
+      "source": {
+        "kind": "json",
+        "file": "@r32",
+        "expr": {
+          "op": "value",
+          "path": [
+            "runs",
+            0,
+            "history",
+            10,
+            "cas",
+            "stored_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R32: 1,174,447 B",
+          "value": "1,174,447"
+        }
+      ]
+    },
+    {
+      "id": "r32.full_stored",
+      "source": {
+        "kind": "json",
+        "file": "@r32",
+        "expr": {
+          "op": "value",
+          "path": [
+            "runs",
+            0,
+            "history",
+            10,
+            "full",
+            "stored_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "vs 4,602,314 B",
+          "value": "4,602,314"
+        }
+      ]
+    },
+    {
+      "id": "r32.storage_gap",
+      "source": {
+        "kind": "json",
+        "file": "@r32",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "runs",
+              0,
+              "history",
+              10,
+              "full",
+              "stored_bytes"
+            ],
+            "to": [
+              "runs",
+              0,
+              "history",
+              10,
+              "cas",
+              "stored_bytes"
+            ]
+          },
+          "of": [
+            "runs",
+            0,
+            "history",
+            10,
+            "full",
+            "stored_bytes"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "74.5% less retained storage and",
+          "value": "74.5%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "74.5% less retained storage**",
+          "value": "74.5%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "The 74.5% storage comparison",
+          "value": "74.5%"
+        },
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "4,602,314 B (74.5% less)",
+          "value": "74.5%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r30.external",
+      "source": {
+        "kind": "json",
+        "file": "@r30",
+        "expr": {
+          "op": "value",
+          "path": [
+            "512",
+            "external",
+            "total"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R30: 291,755 → 197,547 B",
+          "value": "291,755"
+        }
+      ]
+    },
+    {
+      "id": "r30.contentless",
+      "source": {
+        "kind": "json",
+        "file": "@r30",
+        "expr": {
+          "op": "value",
+          "path": [
+            "512",
+            "contentless",
+            "total"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "291,755 → 197,547 B",
+          "value": "197,547"
+        }
+      ]
+    },
+    {
+      "id": "r30.gap",
+      "source": {
+        "kind": "json",
+        "file": "@r30",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "512",
+              "external",
+              "total"
+            ],
+            "to": [
+              "512",
+              "contentless",
+              "total"
+            ]
+          },
+          "of": [
+            "512",
+            "external",
+            "total"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "197,547 B (32.3%)",
+          "value": "32.3%"
+        }
+      ],
+      "magnitude": true
+    },
+    {
+      "id": "r110.legacy",
+      "source": {
+        "kind": "json",
+        "file": "@r110q",
+        "expr": {
+          "op": "value",
+          "path": [
+            "decode_warm_median_batch_ms",
+            "barm_legacy"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R110: 224.84 → 106.00 ms",
+          "value": "224.84"
+        }
+      ]
+    },
+    {
+      "id": "r110.fast",
+      "source": {
+        "kind": "json",
+        "file": "@r110q",
+        "expr": {
+          "op": "value",
+          "path": [
+            "decode_warm_median_batch_ms",
+            "barm_fast"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R110: 224.84 → 106.00 ms",
+          "value": "106.00"
+        }
+      ]
+    },
+    {
+      "id": "r52.hot",
+      "source": {
+        "kind": "literal",
+        "file": "research/rounds/round-52/report.md",
+        "text": "178.125"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R52: 178 → 31 µs",
+          "value": "178"
+        }
+      ]
+    },
+    {
+      "id": "r52.cached",
+      "source": {
+        "kind": "literal",
+        "file": "research/rounds/round-52/report.md",
+        "text": "30.831"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R52: 178 → 31 µs",
+          "value": "31"
+        }
+      ]
+    },
+    {
+      "id": "r120.interval",
+      "source": {
+        "kind": "literal",
+        "file": "research/rounds/round-120/report.md",
+        "text": "123.10 us versus 603.55 us"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R120: 123 µs vs 604 µs",
+          "value": "123"
+        }
+      ]
+    },
+    {
+      "id": "r120.repeated_head",
+      "source": {
+        "kind": "literal",
+        "file": "research/rounds/round-120/report.md",
+        "text": "123.10 us versus 603.55 us",
+        "occurrence": 2
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R120: 123 µs vs 604 µs",
+          "value": "604"
+        }
+      ]
+    },
+    {
+      "id": "r120.native",
+      "source": {
+        "kind": "literal",
+        "file": "research/rounds/round-120/report.md",
+        "text": "59.61 us native active index"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "native active snapshot (60 µs)",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "id": "r103.amplification",
+      "source": {
+        "kind": "literal",
+        "file": "research/rounds/round-103/report.md",
+        "text": "40.069×"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/engineering-capabilities.md",
+          "quote": "reached 40.069× top-1",
+          "value": "40.069"
+        }
+      ]
+    },
+    {
+      "id": "r25.bridge_top2",
+      "source": {
+        "kind": "json",
+        "file": "@r25",
+        "expr": {
+          "op": "value",
+          "path": [
+            "methods",
+            "bridge",
+            "2",
+            "all",
+            "complete_docs"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R25: 46/100 vs 33/100",
+          "value": "46"
+        }
+      ]
+    },
+    {
+      "id": "r25.bm25_top2",
+      "source": {
+        "kind": "json",
+        "file": "@r25",
+        "expr": {
+          "op": "value",
+          "path": [
+            "methods",
+            "bm25",
+            "2",
+            "all",
+            "complete_docs"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/claims-audit.md",
+          "quote": "R25: 46/100 vs 33/100",
+          "value": "33"
+        }
+      ]
+    },
+    {
+      "id": "c12.cpython_repeated_bytes",
+      "source": {
+        "kind": "literal",
+        "file": "research/validation/integrated-archive/claim-ledger.md",
+        "text": "**1.2900%** of 15,653,966 raw bytes",
+        "section": "## C12"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1.29%/0.16%",
+          "value": "1.29%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "only **1.29% (CPython)**",
+          "value": "1.29%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "CPython's 1.29%",
+          "value": "1.29%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "0.16–1.29% repeated bytes",
+          "value": "1.29%"
+        }
+      ],
+      "note": "the manifest screen is recorded in the ledger, not in a machine-readable summary"
+    },
+    {
+      "id": "c12.bips_repeated_bytes",
+      "source": {
+        "kind": "literal",
+        "file": "research/validation/integrated-archive/claim-ledger.md",
+        "text": "**0.1638%** of 10,814,604",
+        "section": "## C12"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/research-index.md",
+          "quote": "1.29%/0.16%",
+          "value": "0.16%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "**0.16% (BIPs)**",
+          "value": "0.16%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "0.16–1.29% repeated bytes",
+          "value": "0.16%"
+        }
+      ]
+    },
+    {
+      "id": "c1.duplicate_revisions_ledger",
+      "source": {
+        "kind": "literal",
+        "file": "research/validation/integrated-archive/claim-ledger.md",
+        "text": "44.49% of revisions",
+        "section": "## C1"
+      },
+      "sites": [
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "44.49% of revisions on AP",
+          "value": "44.49%"
+        },
+        {
+          "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+          "quote": "AP's 44.49%",
+          "value": "44.49%"
+        }
+      ]
+    }
+  ],
+  "allowlist": [
+    {
+      "docs": [
+        "docs/consolidation/research-index.md",
+        "docs/consolidation/claims-audit.md"
+      ],
+      "value_regex": "20",
+      "unit": "%",
+      "reason": "claim threshold (the 20% criterion), not a measurement"
+    },
+    {
+      "docs": [
+        "docs/consolidation/research-index.md",
+        "docs/consolidation/claims-audit.md",
+        "docs/consolidation/handoff-atlas-tracejit.md"
+      ],
+      "value_regex": "2",
+      "unit": "×",
+      "reason": "factorial dimension label (2x2), not a measured multiple"
+    },
+    {
+      "docs": [
+        "docs/consolidation/claims-audit.md"
+      ],
+      "value_regex": "(24\\.5|475\\.6)",
+      "unit": "ms",
+      "reason": "withdrawn R32 update timings quoted inside the audit of what was removed; no document states them as a current claim"
+    },
+    {
+      "docs": [
+        "docs/consolidation/maintenance-plan.md"
+      ],
+      "value_regex": "12\\.07",
+      "unit": "%",
+      "reason": "pooled ratio-of-sums for the synthetic arm, recorded as issue #151 item R4; no committed artifact carries the pooled summary",
+      "verified": false
+    },
+    {
+      "docs": [
+        "docs/consolidation/maintenance-plan.md"
+      ],
+      "value_regex": "18\\.23",
+      "unit": "%",
+      "reason": "pooled ratio-of-sums for QASPER, recorded as issue #151 item R4; no committed artifact carries the pooled summary",
+      "verified": false
+    },
+    {
+      "docs": [
+        "docs/consolidation/research-index.md",
+        "docs/consolidation/claims-audit.md",
+        "docs/consolidation/handoff-atlas-tracejit.md"
+      ],
+      "value_regex": "0\\.0042",
+      "unit": "pp",
+      "reason": "Phase 0.1 incremental co-access (full minus conventional-only headroom); the committed summaries carry per-family means only, so this value is not verified",
+      "verified": false
+    }
+  ],
+  "forbidden": [
+    {
+      "docs": [
+        "README.md",
+        "docs/focus-project-description.md",
+        "docs/focus-technical-dossier.md",
+        "docs/consolidation/README.md",
+        "docs/consolidation/engineering-capabilities.md",
+        "docs/consolidation/handoff-atlas-tracejit.md",
+        "docs/consolidation/research-index.md"
+      ],
+      "regex": "19\\.4\\s*[x×]",
+      "reason": "withdrawn legacy-baseline update speedup (claims-audit §1); the rebuild-everything control measures the absence of incremental reuse, not an efficiency of the design"
+    }
+  ]
+}
