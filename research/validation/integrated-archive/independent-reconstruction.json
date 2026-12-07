@@ -450,7 +450,7 @@
     },
     {
       "id": "manifest_cpython_share",
-      "description": "CPython manifest duplicate-revision byte share (%)",
+      "description": "CPython manifest repeated-byte share (%)",
       "status": "PASS",
       "observed": 1.2899606400065007,
       "expected": 1.2899606,
@@ -458,11 +458,27 @@
     },
     {
       "id": "manifest_bips_share",
-      "description": "BIPs manifest duplicate-revision byte share (%)",
+      "description": "BIPs manifest repeated-byte share (%)",
       "status": "PASS",
       "observed": 0.1637600415142339,
       "expected": 0.16376,
       "tolerance": 1e-05
+    },
+    {
+      "id": "manifest_cpython_revshare",
+      "description": "CPython manifest duplicate-revision share (%)",
+      "status": "PASS",
+      "observed": 1.1267605633802817,
+      "expected": 1.1268,
+      "tolerance": 0.0001
+    },
+    {
+      "id": "manifest_ap_revshare",
+      "description": "AP duplicate-revision share (%)",
+      "status": "PASS",
+      "observed": 44.48657952772847,
+      "expected": 44.4866,
+      "tolerance": 0.0001
     },
     {
       "id": "manifest_cpython_dup",
@@ -522,8 +538,8 @@
     }
   ],
   "check_summary": {
-    "total": 45,
-    "passed": 45,
+    "total": 47,
+    "passed": 47,
     "failed": 0,
     "unavailable": 0
   },
@@ -14950,7 +14966,8 @@
       "duplicate_revisions": 4,
       "repeated_source_bytes": 201930,
       "total_source_bytes": 15653966,
-      "repeated_share_pct": 1.2899606400065007,
+      "repeated_byte_share_pct": 1.2899606400065007,
+      "duplicate_revision_share_pct": 1.1267605633802817,
       "sha1_distinct": 351,
       "sha1_duplicate_revisions": 4,
       "sha1_repeated_bytes": 201930,
@@ -14963,7 +14980,8 @@
       "duplicate_revisions": 1,
       "repeated_source_bytes": 17710,
       "total_source_bytes": 10814604,
-      "repeated_share_pct": 0.1637600415142339,
+      "repeated_byte_share_pct": 0.1637600415142339,
+      "duplicate_revision_share_pct": 0.25316455696202533,
       "sha1_distinct": 394,
       "sha1_duplicate_revisions": 1,
       "sha1_repeated_bytes": 17710,
@@ -14973,15 +14991,18 @@
     "ap_74364": {
       "revisions": 74364,
       "distinct_source_digests": 41282,
-      "repeated_share_pct": 44.48657952772847,
-      "source": "R152 raw index row count (index-only round)"
+      "duplicate_revision_share_pct": 44.48657952772847,
+      "repeated_byte_share_pct": null,
+      "source": "R152 raw index row count (index-only round); no repeated-byte share computed"
     },
     "clark_1161": {
       "revisions": 1161,
       "distinct_source_digests": 1157,
-      "repeated_share_pct": 0.3445305770887197,
-      "source": "R152 raw index row count (index-only round)"
-    }
+      "duplicate_revision_share_pct": 0.3445305770887197,
+      "repeated_byte_share_pct": null,
+      "source": "R152 raw index row count (index-only round); no repeated-byte share computed"
+    },
+    "denominator_note": "repeated_byte_share_pct uses raw source bytes; duplicate_revision_share_pct uses retained revisions. The two are independent measures and are never combined. The index-only cohorts have the revision measure only."
   },
   "phase_0_2a_corroboration": {
     "rows": 240,

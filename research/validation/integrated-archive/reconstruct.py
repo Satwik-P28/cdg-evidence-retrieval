@@ -627,7 +627,9 @@ def manifest_redundancy(data):
         n1, d1, r1 = stats("blob_sha1")
         out[corpus] = dict(revisions=len(origins), distinct_source_digests=n256,
                            duplicate_revisions=d256, repeated_source_bytes=r256,
-                           total_source_bytes=total, repeated_share_pct=r256 / total * 100.0,
+                           total_source_bytes=total,
+                           repeated_byte_share_pct=r256 / total * 100.0,
+                           duplicate_revision_share_pct=d256 / len(origins) * 100.0,
                            sha1_distinct=n1, sha1_duplicate_revisions=d1, sha1_repeated_bytes=r1,
                            sha1_sha256_agree=(n1 == n256 and d1 == d256 and r1 == r256),
                            manifest_sha256=doc["manifest_sha256"])
@@ -635,12 +637,20 @@ def manifest_redundancy(data):
         doc = data[key]
         uniq = doc["policies"]["raw"]["raw_unique"]
         out[label] = dict(revisions=doc["revisions"], distinct_source_digests=uniq,
-                          repeated_share_pct=(1 - uniq / doc["revisions"]) * 100.0,
-                          source="R152 raw index row count (index-only round)")
-    check("manifest_cpython_share", "CPython manifest duplicate-revision byte share (%)",
-          out["cpython"]["repeated_share_pct"], 1.2899606, tol=1e-6)
-    check("manifest_bips_share", "BIPs manifest duplicate-revision byte share (%)",
-          out["bips"]["repeated_share_pct"], 0.16376, tol=1e-5)
+                          duplicate_revision_share_pct=(1 - uniq / doc["revisions"]) * 100.0,
+                          repeated_byte_share_pct=None,
+                          source="R152 raw index row count (index-only round); no repeated-byte share computed")
+    out["denominator_note"] = ("repeated_byte_share_pct uses raw source bytes; duplicate_revision_share_pct uses retained "
+                               "revisions. The two are independent measures and are never combined. The index-only cohorts "
+                               "have the revision measure only.")
+    check("manifest_cpython_share", "CPython manifest repeated-byte share (%)",
+          out["cpython"]["repeated_byte_share_pct"], 1.2899606, tol=1e-6)
+    check("manifest_bips_share", "BIPs manifest repeated-byte share (%)",
+          out["bips"]["repeated_byte_share_pct"], 0.16376, tol=1e-5)
+    check("manifest_cpython_revshare", "CPython manifest duplicate-revision share (%)",
+          out["cpython"]["duplicate_revision_share_pct"], 1.1268, tol=1e-4)
+    check("manifest_ap_revshare", "AP duplicate-revision share (%)",
+          out["ap_74364"]["duplicate_revision_share_pct"], 44.4866, tol=1e-4)
     check("manifest_cpython_dup", "CPython duplicate revisions", out["cpython"]["duplicate_revisions"], 4)
     check("manifest_bips_dup", "BIPs duplicate revisions", out["bips"]["duplicate_revisions"], 1)
     check("manifest_sha_agree", "SHA-1 and SHA-256 groupings agree on both corpora",
@@ -794,7 +804,10 @@ def main():
                 missing_control=dict(transfer=missing_control["estimate_effect_transfer"]["value"],
                                      policy_independent=missing_control["estimate_policy_independent_overhead"]["value"],
                                      difference=missing_control["difference"]),
-                manifest_redundancy={k: round(v["repeated_share_pct"], 4) for k, v in manifests.items()},
+                manifest_redundancy={k: dict(repeated_byte_share_pct=(None if v["repeated_byte_share_pct"] is None
+                                                                    else round(v["repeated_byte_share_pct"], 4)),
+                                             duplicate_revision_share_pct=round(v["duplicate_revision_share_pct"], 4))
+                                     for k, v in manifests.items() if isinstance(v, dict)},
                 ingestion=lat["ingestion"],
                 phase_0_2a={k: dict(pooled_e=round(v["pooled_e"], 4), pooled_f=round(v["pooled_f"], 4))
                             for k, v in phase02["families"].items()}),

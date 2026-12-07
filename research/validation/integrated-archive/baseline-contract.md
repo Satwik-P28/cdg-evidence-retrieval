@@ -70,8 +70,11 @@ the pack, its index and aux, **plus the retained historical retrieval SQLite**:
 | Retrieval SQLite | 163,471,360 | 76.07% |
 | **Total** | **214,888,975** | 100% |
 
-Git version **2.56.1**; pack construction in `experiments/round-142/pack_archive.py`. The component
-sum equals the recorded total exactly.
+Git version **2.56.1**; pack construction in `experiments/round-134/pack_archive.py`, imported by
+`experiments/round-142/news_native_pack.py` (the first correction cycle cited a non-existent
+`round-142` path). That module runs `git pack-objects --window=10 --depth=<d> --compression=9
+--threads=1 --delta-base-offset --no-reuse-delta --no-reuse-object`. The component sum equals the
+recorded total exactly.
 
 **Resolution.** The incumbent is **the Git-sourced archive against the same-round CDG coalesced
 comparator**: 214,888,975 B vs 215,190,054 B. Git is **0.1399% smaller** (301,079 B). Any statement
@@ -85,11 +88,20 @@ fault injection has no analogue). It therefore is not a full correctness-equival
 the **strongest applicable** one for storage, and its 0.14% margin is irrelevant to a 20% threshold
 while settling the shape of the comparison.
 
+**Both arms in this comparison are read-only finalized representations.** The Git arm's own module
+docstring (`experiments/round-134/pack_archive.py`) declares a "static/finalized baseline" with "no
+claim of equivalent incremental update or crash semantics", and R142's limitations say the same of
+the coalesced CDG layout. Transactional append parity is therefore held by **neither** side here; it
+is a property of the other CDG archive configurations (R147/R151), which this comparison deliberately
+does not use because their builds differ.
+
 **Why 0.14% settles nothing, and what it does settle.** It is two orders of magnitude below 20%, so
 it neither supports nor refutes the claim. It does fix the incumbent's character: at near-identical
 storage Git decodes up to **32.589655×** against CDG's **2.487654×** and permits offline
-cross-document/future-object delta selection, while CDG alone gives transactional append. A
-confirmation run must win on **storage**, not by beating a strawman pack.
+cross-document/future-object delta selection, which CDG's same-article anchors cannot use. That is a
+finalized-storage and retrieval trade-off; it is **not** an append-capability trade-off, because
+neither arm is transactional. A confirmation run must win on **storage**, not by beating a strawman
+pack.
 
 **Consequence for any run.** The incumbent arm must be permitted:
 
@@ -97,8 +109,8 @@ confirmation run must win on **storage**, not by beating a strawman pack.
 2. a single stored copy of the source, so CDG's `docs.body` duplication is not silently monetised;
 3. the strongest delta policy its own contract allows within the agreed depth bound.
 
-Without (1) the experiment re-measures the known dedup advantage on high-redundancy corpora
-(44.49% on AP) and answers nothing about CDG's design. Without (2) the most interesting real
+Without (1) the experiment re-measures the known dedup advantage on a high-redundancy corpus (44.49%
+of AP's revisions duplicate an earlier source) and answers nothing about CDG's design. Without (2) the most interesting real
 difference — CDG stores the source twice — is excluded from the measurement.
 
 ---
@@ -116,7 +128,7 @@ Letters match `confirmation-protocol.json`.
 | **C** | Independent compressed snapshots | **Quotient** | **The missing control** | **Not measured — §5** |
 | **D** | Marginal frame selection | Quotient | Integrated optimised arm (with A/B as R151's other factorial arms) | Measured, R151 |
 | **E** | Optimized revision query path | — | Required latency comparator | Measured, R153 |
-| **F** | **Git depth-1 pack over the retrieval-equivalent archive** | Retained SQLite (equivalent) | Incumbent per §3 | Measured, R142 — Git **0.1399% smaller** |
+| **F** | **Git depth-1 pack over the retrieval-equivalent archive** (read-only finalized, like the coalesced arm) | Retained SQLite (equivalent) | Incumbent per §3 | Measured, R142 — Git **0.1399% smaller** |
 | **G** | PISA partitioned Elias-Fano / SIMD-BP128 | — | External compressed index | Not present; needs a pinned build and a machinery accounting rule |
 
 **The B-family decides the source component of the archive claim**, and the first version reported it

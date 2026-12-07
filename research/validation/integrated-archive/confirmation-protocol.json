@@ -1,8 +1,19 @@
 {
   "version": 1,
   "kind": "prospective-confirmation-protocol",
-  "status": "PREPARED_NOT_EXECUTED",
-  "status_reason": "No authentic corpus data, no generated archive and no compiled FTS5 extension are available in the validation environment; executing this protocol is outside the authorized scope (no prospective confirmation campaign, no external dataset acquisition, no paid resources). The review of this validation refused the recorded ~65 MB acquisition outright, so the smallest_acquisition_request below is retained as a record of a design, not as a live request.",
+  "status": "RETIRED_UNEXECUTED",
+  "retirement": {
+    "decision": "Retired as an unexecuted design record. The research decision is settled: the claim is narrowed, the authentic confirmation campaign is cancelled before execution, and data acquisition is not authorized. No further work will be done to make this protocol execution-ready.",
+    "consequence": "Nothing in this file is a live plan. It must not be run, cited as an approved design, or treated as evidence. If the research direction is ever reopened, a NEW protocol must be written and approved first; this record exists only to show what was considered and what remained unresolved.",
+    "unresolved_design_choices": [
+      "PRIMARY COMPARATOR (confounded, not fixed): the stored primary was D versus B2, but B2 uses per-revision indexing while D uses quotient indexing, so it re-measures the known deduplication advantage that the baseline contract forbids as a fair comparison. A valid primary must give the incumbent quotient indexing as well (D against a quotient-indexed incumbent, or D against control C), and that choice was never made.",
+      "ARM COUNT (contradictory): one purpose sentence describes a two-arm confirmation while the analysis plan requires a 2x2 factorial for attribution. The arm set for a confirmation was never fixed.",
+      "CONTROL C (estimated only): the snapshot+quotient arm was never measured, and its two counterfactuals (182,743,823 B and 182,760,207 B) rest on incompatible assumptions, so the integrated mechanism's comparison against a fair incumbent is undefined.",
+      "RESOURCE CLAIMS (withdrawn): the earlier explanation that the run was cheap in bytes, CPU and cost referred to a data set that was never authorized and whose proposed retrieval method was itself insufficient.",
+      "MEMORY CRITERION (uninstrumented): no round records peak memory for any arm, so the protocol's memory obligation has no implementation."
+    ]
+  },
+  "status_reason": "No authentic corpus data, no generated archive and no compiled FTS5 extension are available in the validation environment; executing this protocol is outside the authorized scope (no prospective confirmation campaign, no external dataset acquisition, no paid resources). The review of this validation refused the recorded ~65 MB acquisition outright and returned the archival record for correction, so the smallest_acquisition_request below is retained as a record of a design, not as a live request. The protocol is RETIRED rather than kept execution-ready: see the retirement block for the unresolved choices that were never settled.",
   "not_executed_reason_note": "Corrected in the second review cycle: the eligibility gates, the missing-control estimate and the control-F description below were materially wrong in the first version and are fixed here. Nothing in this protocol depends on the acquired data having been authorized.",
   "prepared_at_commit": "66642b93c674a4823bd8aff16134228c02399c85",
   "prepared_by": "research/integrated-archive-claim-validation",
@@ -235,7 +246,7 @@
   },
 
   "effect_thresholds": {
-    "primary": "at least 20% lower complete physical archive bytes than the declared incumbent (B2 / D-vs-B2 comparison), on each of at least two authentic families",
+    "primary": "at least 20% lower complete physical archive bytes than a fair incumbent on each of at least two authentic families. NOTE: the stored D-versus-B2 formulation is WITHDRAWN as confounded — B2 indexes per revision while D deduplicates, so it measures the deduplication advantage the baseline contract forbids. A valid primary must compare D against an incumbent also permitted exact-content quotient indexing (D versus B2-with-quotient, or D versus control C). This choice is unresolved in the retired record and shown only so it is not repeated.",
     "correctness": "zero observed exactness mismatches",
     "accounting": "full accounting per storage_accounting; no omitted sidecar",
     "latency": "reported against the optimized path (E) with tail latency, memory, decoded amplification and dependency depth",
@@ -244,8 +255,8 @@
   },
 
   "analysis_plan": {
-    "storage": "report absolute bytes, the delta, and the percentage for every arm pair; the primary test is the sign and magnitude of D minus B2 per family against the 20% threshold",
-    "mechanism_attribution": "run the 2x2 factorial (source policy x index policy) so the quotient and source contributions are separated; require the interaction term to be reported even if zero",
+    "storage": "report absolute bytes, the delta, and the percentage for every arm pair. The former primary test (sign and magnitude of D minus B2 per family) is withdrawn as confounded; the primary comparison is unresolved per retirement.unresolved_design_choices.",
+    "mechanism_attribution": "attribute the effect by factor (source policy, index policy, interaction) in whatever factorial the new protocol approves; the 2x2 requirement below is retained only as the shape that attribution took in R151 and is NOT a live requirement: R151 already reports interaction 0 B.",
     "dedup_sensitivity": "regress or tabulate the measured reduction against the corpus duplicate-content ratio across all eligible corpora; a mechanism that is pure deduplication must show that dependence",
     "latency": "paired bootstrap over queries (10,000 resamples) for median and p95 differences; report the ratio and its interval, not only the point estimate",
     "multiplicity": "three confirmatory comparisons at most (storage, exactness, latency); no subgroup fishing; any additional comparison is labelled exploratory"
@@ -282,7 +293,7 @@
         "smallest_acquisition_request": {
       "status": "WITHDRAWN_NOT_AUTHORIZED",
       "defect_in_original_how": "A --filter=blob:none --depth 401 clone is not guaranteed to contain 400 path-touch first-parent commits, so it is not a sufficiency argument for the declared cohort. A future request must name and retrieve the exact pinned blob set instead.",
-      "purpose": "run the two-family, two-arm confirmation only; no new mechanism, no new corpus family (retained as a design record, not a live request)",
+      "purpose": "a former plan for a two-family confirmation; the arm set was never fixed (see retirement.unresolved_design_choices), and this whole block is a design record, not a live request",
       "cpython": {
         "how": "retrieve the exact pinned blob set named in manifest b385e695 (355 revisions, 15,653,966 B raw) rather than a shallow clone", "raw_bytes_needed": 15653966, "estimated_download_bytes": 50000000, "license": "PSF", "cost_usd": 0},
             "bips": {

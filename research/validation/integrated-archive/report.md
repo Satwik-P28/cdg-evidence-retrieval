@@ -40,6 +40,21 @@ make that experiment look unpromising before it is run.
 | §7 Phase 0.2A corroboration | Bounded read-only corroboration of the archived headline from `measurements.csv` — the four **synthetic** S1–S4 families (`results.json` records `authentic_families: []`, so there are no authentic-family figures to corroborate). No Phase 0.2A evidence touched. | `phase-0.2a-corroboration.md` |
 | §7 ingestion | R151's −17.10% median append time is reported beside the R153 query comparison. | §2 F5 |
 
+### 1a. Second correction cycle (documentation only)
+
+The report at `fcd6af5` was returned `CHANGES REQUIRED` for archival accuracy, with the numerical
+corrections accepted. This cycle fixes four record errors and two framing errors; **no number
+changed and no measurement was added**:
+
+| # | Item | Correction |
+| --- | --- | --- |
+| 1 | Git transactional interpretation | The R142 coalesced arm is a **read-only finalized** representation, exactly like the Git arm. "Transactional append: yes" was wrong; the transactional property belongs to other CDG configurations, not to this comparison. |
+| 2 | Pack construction path | `experiments/round-142/pack_archive.py` does not exist; the implementation is `experiments/round-134/pack_archive.py`, imported by R142. |
+| 3 | Redundancy denominators | AP's 44.4866% counts **duplicate revision rows**; CPython/BIPs 1.2900%/0.1638% count **repeated source bytes**. The directly comparable revision shares are AP 44.487%, CPython 1.127%, CLARK 0.345%, BIPs 0.253%. |
+| 4 | Prospective protocol | Retired as an unexecuted design record; its D-vs-B2 primary comparator still embedded the confounder the contract forbids. A new approved protocol is required if the direction reopens. |
+| 5 | Literature priority | Anick & Flynn 1992 described as early foundational work, not as "the first" versioned indexing scheme. |
+| 6 | Phase 0.2A deliverable | The supplementary record requested was the researcher model's literature report on IVM and signed multiplicities; that report was never received, so this directory carries arithmetic corroboration instead. The substitution is recorded as a limitation in §6. |
+
 ---
 
 ## 2. Findings
@@ -77,13 +92,20 @@ Three qualifications the first version got wrong or overstated:
 
 ### F2 — The mechanism's value is a function of exact-content redundancy
 
-| Corpus | Revisions | Distinct contents | Duplicate share | Quotient index vs per-revision |
-| --- | ---: | ---: | ---: | ---: |
-| AP (index-only) | 74,364 | 41,282 | 44.4866% | **−45.1113%** |
-| AP (index-only) | 10,009 | 5,651 | 43.5452% | −43.27% |
-| CLARK (index-only) | 1,161 | 1,157 | 0.3445% | **+1.4970% (larger)** |
-| CPython (manifest) | 355 | 351 | **1.2900% of bytes** | not tested |
-| BIPs (manifest) | 395 | 394 | **0.1638% of bytes** | not tested |
+| Corpus | Revisions | Distinct contents | Duplicate **revisions** / revisions | Repeated **bytes** / raw bytes | Quotient index vs per-revision |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| AP (index-only) | 74,364 | 41,282 | **44.4866%** | not computed | **−45.1113%** |
+| AP (index-only) | 10,009 | 5,651 | 43.5452% | not computed | −43.27% |
+| CLARK (index-only) | 1,161 | 1,157 | 0.3445% | not computed | **+1.4970% (larger)** |
+| CPython (manifest) | 355 | 351 | **1.1268%** | **1.2900%** | not tested |
+| BIPs (manifest) | 395 | 394 | **0.2532%** | **0.1638%** | not tested |
+
+The two denominators are independent measures and must not be read as one series: the AP and CLARK
+figures are the share of retained **revision rows** that repeat an earlier source, while the manifest
+figures are the share of **bytes**. Where both exist (CPython, BIPs) they differ in both directions
+(1.1268% vs 1.2900%; 0.2532% vs 0.1638%), and AP's repeated-byte share was never computed. The
+screening conclusion is the same under either measure: authentic histories are unpromising workloads
+for exact-content quotient indexing.
 
 The two rows that matter for confirmation were missing from the first version and are now computed
 from the committed R129 manifests (§F10).
@@ -119,8 +141,13 @@ pointers for the source representation, and keeps the retrieval database. The to
 | **Total** | **214,888,975** | 100% |
 
 The component sum matches the recorded total exactly. Git version is recorded as **2.56.1**, and the
-pack-construction path is in `experiments/round-142/pack_archive.py`; the first version's claim that
-the command details were unavailable was also wrong.
+pack construction lives in `experiments/round-134/pack_archive.py` — imported by
+`experiments/round-142/news_native_pack.py`, which puts `round-134` on `sys.path` — not in a
+`round-142` file. That implementation runs `git pack-objects --window=10 --depth=<d>
+--compression=9 --threads=1 --delta-base-offset --no-reuse-delta --no-reuse-object` and verifies the
+pack with `git verify-pack -v`. The first version's claim that the command details were unavailable
+was wrong, and the first correction cycle's path (`experiments/round-142/pack_archive.py`) was wrong
+too; both are corrected here.
 
 **The same-round comparison is the only valid one:**
 
@@ -141,15 +168,22 @@ recorded metrics:
 | Max decode ratio | **32.589655** | 2.487654 |
 | Max activation ratio | 19.108179 | 1.5 |
 | Mean decode ratio | 1.397566 | 1.642834 |
-| Transactional append equivalence | No (offline pack; read-only) | Yes |
+| Transactional append equivalence | No (read-only finalized) | No (read-only finalized) |
 | Cross-document / future-object delta selection | Yes (offline) | No (same-article anchors only) |
 
-So the honest reading is the opposite of the first version's: on an equal finalized-retrieval
-contract the Git representation is 0.14% smaller and decodes up to **13.1× further**; CDG's frame
-representation is essentially the same size with a much tighter decode bound, but it gives up
-cross-document delta selection and gains transactional append. That is a **Pareto trade-off at
-near-identical storage**, not a storage defeat — and 0.14% is far inside the 20% threshold, so it
-neither supports nor undermines the broad claim either way.
+**Corrected interpretation.** Both arms in this comparison are **read-only finalized
+representations**: `experiments/round-134/pack_archive.py` states in its own module docstring that
+the Git arm is a "static/finalized baseline" with "no claim of equivalent incremental update or crash
+semantics", and R142's limitations say the same of the coalesced CDG layout. Transactional append
+parity is therefore **not** a property either side holds here; it belongs to the other CDG archive
+configurations (R147/R151) that this comparison deliberately does not use.
+
+So the honest reading is: on an equal finalized-retrieval contract the Git representation is 0.14%
+smaller and decodes up to **13.1× further**, at a much looser amplification bound; CDG's coalesced
+frame representation is essentially the same size with a tighter decode bound but forgoes
+offline cross-document delta selection. That is a **finalized-storage and retrieval trade-off at
+near-identical size** — not a storage defeat, and not an append-capability trade-off. 0.14% is far
+inside the 20% threshold, so it neither supports nor undermines the broad claim either way.
 
 ### F5 — Latency and ingestion (R153 and R151)
 
@@ -254,11 +288,14 @@ count per retained revision. No corpus was read; this is a property of the commi
 | Distinct source digests | 351 | 394 |
 | Duplicate revisions | 4 | 1 |
 | Repeated source bytes | 201,930 | 17,710 |
+| Duplicate revisions / retained revisions | **1.1268%** | **0.2532%** |
 | Repeated bytes / total raw bytes | **1.2900%** | **0.1638%** |
 | SHA-1 grouping agrees with SHA-256 grouping | yes | yes |
 
-Two authentic histories with 1.29% and 0.16% exact-content repetition are poor hosts for a mechanism
-whose measured benefit comes from deduplicating repeated content (44.49% on AP). This is **not** an
+The two authentic histories repeat 1.29% and 0.16% of source **bytes** — or, on the revision-count
+denominator, 1.13% and 0.25% of **revisions**; the two measures are independent and are never mixed.
+Both are poor hosts for a mechanism whose measured benefit comes from deduplicating repeated content
+(AP repeats 44.49% of its revisions; AP's repeated-byte share was not computed). This is **not** an
 upper bound on physical index saving — posting-list size and page layout need not scale linearly with
 source bytes — and AP's −45.11% must not be extrapolated to these cohorts. It is screening evidence,
 and it is strong enough that acquiring these corpora solely to repeat the 28.63% experiment has no
@@ -289,7 +326,7 @@ readiness.
 
 | # | Command | Result |
 | --- | --- | --- |
-| 1 | `reconstruct.py --out ... --summary` (after corrections) | **45 checks, 45 passed, 0 failed** |
+| 1 | `reconstruct.py --out ... --summary` (after both correction cycles) | **47 checks, 47 passed, 0 failed** |
 | 2 | component-sum check on R142 | 50,095,467 + 1,156,968 + 165,180 + 163,471,360 = **214,888,975**, matches recorded total |
 | 3 | same-round comparison | 214,888,975 vs 215,190,054 → **−0.139913%** |
 | 4 | identity check | 79,261,696 + 26,189,856 + 51,804,679 = **157,256,231**, exact |
@@ -299,7 +336,7 @@ readiness.
 | 8 | `python -m unittest discover -s tests/integrated` | **177 tests, 2 failures, 1 skipped, exit 1** (both `NativeFts5Contract`, no compiled extension) |
 | 9 | `CDG_ALLOW_MISSING_NATIVE=1` + same suite | **177 tests, OK (skipped=3), exit 0** |
 
-The 45 checks are consistency checks on committed aggregates. They verify that every restated figure
+The 47 checks are consistency checks on committed aggregates. They verify that every restated figure
 follows from the artifacts; they do not verify the artifacts themselves.
 
 ---
@@ -317,8 +354,8 @@ follows from the artifacts; they do not verify the artifacts themselves.
 | GitHub Actions artifacts / job logs | Referenced (R152 run 45881355795) but not retrievable here and not downloaded. |
 
 **Removed from this list:** the R142 Git construction details. The version (2.56.1) and the pack path
-(`experiments/round-142/pack_archive.py`) are recorded in the repository; the first version's claim
-that they were unavailable was incorrect.
+(`experiments/round-134/pack_archive.py`, imported by R142) are recorded in the repository; the first
+version's claim that they were unavailable was incorrect.
 
 ---
 
@@ -332,6 +369,16 @@ Phase 0.2A evidence was modified and Phase 0.2A is not reopened; it remains REJE
 The scope limit matters: `results.json` records `authentic_families: []`, so all four families are
 the synthetic S1–S4 edit-impact workloads. What reproduces is the synthetic-family headline, not an
 authentic result, and nothing in this corroboration bears on the REJECT disposition.
+
+**Deliverable limitation, recorded rather than papered over.** The supplementary record the review
+asked for was the separate researcher model's literature report on incremental view maintenance,
+signed multiplicities and the relevant prior art. That report was **never received in this
+environment**, and the archive's own earlier request for it is not recorded here. What this directory
+contains instead is a recomputation of the existing synthetic Phase 0.2A arithmetic. Both are useful
+and they are **not the same deliverable**: the arithmetic corroboration says nothing about IVM,
+signed multiplicities, or prior art, and must not be cited as if it did. If the IVM literature
+record is still wanted, it requires that report or a new literature review — neither of which is in
+scope for this documentation-only cycle.
 
 Verified citations added to the ledger (see `claim-ledger.md` §"Prior art"):
 
@@ -358,11 +405,14 @@ Three findings survive, each with its own scope:
 | --- | --- | --- |
 | Bounded-anchor source compression vs independent compressed snapshots | AP 74,364 and the two authentic Git cohorts | **Positive against the specified baseline**: −32.70% payload / −10.22% archive on AP; −43.16%/−37.02% complete archive on CPython/BIPs |
 | Bounded-depth archive storage vs stronger delta controls | CPython/BIPs, nine arms | **Narrow Pareto trade-off**: −1.32%/−1.44% vs `anchor8`, larger than `prev8`, at a much tighter decode bound |
-| Exact-content index deduplication | AP (44.49% redundancy); CLARK negative | **Substantial on high-redundancy corpora; +1.50% on low-redundancy** |
+| Exact-content index deduplication | AP (44.49% of revisions duplicate an earlier source); CLARK negative | **Substantial on high-redundancy corpora; +1.50% on low-redundancy** |
 
 None establishes a broadly superior compression algorithm. The integrated mechanism is unproven on
-authentic data, and the manifest screen says the opportunity there is small: 1.29% and 0.16%
-duplicate bytes against a mechanism that on AP monetised 44.49%.
+authentic data, and the manifest screen says the opportunity there is small: 1.29% and 0.16% of
+source **bytes** repeat on CPython and BIPs (1.13% and 0.25% on the revision denominator), against a
+mechanism whose measured benefit came from a corpus where 44.49% of **revisions** duplicated an
+earlier source. The denominators differ, so the two figures are compared as orders of magnitude, not
+as a ratio.
 
 **Why no further experiment is justified now.** A confirmation run on these two cohorts would cost
 real work to answer a question whose prior is already weak, and it would not settle the broad claim
@@ -404,8 +454,8 @@ built to keep the repository active.
 | `claim-ledger.md` | 12 claims × the required fields; corrected C1/C2/C10, new C12 (manifest screen); verified prior art; "claims that must not be made" |
 | `baseline-contract.md` | O1–O10; controls A–G with the corrected F entry; fair-comparison rules; both counterfactuals; corrected incumbent resolution and eligibility |
 | `artifact-inventory.json` | 25 artifacts with SHA-256; corpora; missing raw records (Git details removed); manifest redundancy; acquisition withdrawn |
-| `independent-reconstruction.json` | 45 machine-checked reconstruction rows across storage, Git, accounting, counterfactuals, manifests and Phase 0.2A |
-| `confirmation-protocol.json` | Unexecuted; contradictions resolved; incumbent may use quotient indexing; corrected eligibility and acquisition |
+| `independent-reconstruction.json` | 47 machine-checked reconstruction rows across storage, Git, accounting, counterfactuals, manifests (both denominators) and Phase 0.2A |
+| `confirmation-protocol.json` | **Retired, unexecuted.** Kept as a design record with its unresolved choices listed; it is not execution-ready and must not be run. A new approved protocol is required if the direction reopens. |
 | `phase-0.2a-corroboration.md` | Read-only arithmetic corroboration of the archived Phase 0.2A headline |
 | `reconstruct.py` | The script producing the reconstruction JSON |
 | `report.md` | This document |

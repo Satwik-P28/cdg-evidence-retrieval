@@ -10,7 +10,7 @@ regression suite and read-only arithmetic.
 
 | Code | Meaning |
 | --- | --- |
-| **R** | Recomputed here from committed raw counts by `reconstruct.py` (45 checks, all passing). |
+| **R** | Recomputed here from committed raw counts by `reconstruct.py` (47 checks, all passing). |
 | **C** | Cross-checked against an independently produced artifact from another round. |
 | **A** | Asserted by the original run and recorded as a count; not re-executed, not independently verifiable from committed JSON. |
 | **–** | Not available in this environment. |
@@ -43,7 +43,7 @@ with complete-archive totals. Percentages are relative to the named comparator.
 | C12 | The authentic confirmation cohorts offer credible redundancy for the dominant mechanism | **Rejected** — 1.29% / 0.16% duplicate bytes | R |
 
 **Consequence.** No formulation meets the §10 criterion. C1 is real but is the incremental effect of
-deduplication on a corpus with 44.49% repeated content; C3 is a genuine source-compression result
+deduplication on a corpus where 44.49% of revisions repeat an earlier source; C3 is a genuine source-compression result
 against a compressed-snapshot comparator; C6's magnitudes come from a depth-0 control; C7–C10 are
 narrow or negative; C12 removes the credible motivation for a two-family confirmation on the only
 authentic cohorts available. Disposition: **CLAIM NARROWED, no further experiment justified**.
@@ -250,7 +250,7 @@ compression. It says nothing about bounded-anchor compression itself. The first 
 | Known confounders | Cross-round comparison with R151's 220,334,630 B is invalid (transactional build). The Git arm permits offline cross-document and future-object delta selection that CDG's same-article anchors cannot use; CDG retains per-revision parent metadata. |
 | Relevant negative results | CDG is 0.14% larger on storage in the same-round comparison; Git decodes up to **13.1×** further (32.589655 / 2.487654). |
 | Closest prior art | Git packfiles — this *is* the prior art. |
-| Maximum defensible wording | "Against a finalized retrieval archive whose source representation is a Git depth-1 pack, CDG's coalesced frame archive is 0.1399% larger (215,190,054 vs 214,888,975 B) and decodes at most 2.49× against the Git arm's 32.59×. Git additionally allows cross-document and future-object deltas offline; CDG alone supports transactional append. At near-identical size this is a decode/append trade-off, not a storage defeat, and 0.14% is irrelevant to the 20% threshold either way." |
+| Maximum defensible wording | "Against a finalized retrieval archive whose source representation is a Git depth-1 pack, CDG's coalesced frame archive is 0.1399% larger (215,190,054 vs 214,888,975 B) and decodes at most 2.49× against the Git arm's 32.59×. Both arms are read-only finalized representations — neither offers transactional append or crash-equivalent update semantics here — so the trade-off is decode bound against offline cross-document delta selection, not append capability. At near-identical size this is a finalized-storage trade-off, not a storage defeat, and 0.14% is irrelevant to the 20% threshold either way." |
 
 **Withdrawn statements.** "The Git baseline carries no positional index", "the Git version was not
 recorded", "the archive is 2.47% larger than generic version control", and "the pack construction
@@ -288,13 +288,13 @@ details are unavailable" are all incorrect and are removed from every file in th
 | Dataset manifest | CPython `b385e695…` (355 revisions); BIPs `4108f00c…` (395). |
 | Comparator | Not applicable — this is a property of the cohorts, not an arm. |
 | Output contract | None; screening statistic with its definition stated. |
-| Measured effect | CPython: 355 revisions, 351 distinct digests, 4 duplicates, 201,930 repeated bytes, **1.2900%** of 15,653,966 raw bytes. BIPs: 395, 394, 1, 17,710 bytes, **0.1638%** of 10,814,604. SHA-1 and SHA-256 groupings produce identical partitions; byte counts are stable within each digest. AP 44.4866%, CLARK 0.3445%. |
+| Measured effect | CPython: 355 revisions, 351 distinct digests, 4 duplicates, 201,930 repeated bytes — **1.2900%** of 15,653,966 raw bytes and **1.1268%** of revisions. BIPs: 395, 394, 1, 17,710 bytes — **0.1638%** of 10,814,604 and **0.2532%** of revisions. SHA-1 and SHA-256 groupings produce identical partitions; byte counts are stable within each digest. The index-only cohorts report the revision denominator only: AP 44.4866% and CLARK 0.3445% of revisions, with no repeated-byte share computed. |
 | Independently reconstructed? | **Yes**, and cross-checked across both digest columns. |
 | Independently reproduced? | **No** — but it uses only committed records, so it is the most reproducible result here. |
-| Known confounders | **Repeated source bytes are not a bound on index saving**: posting-list and page costs need not scale with source bytes, and a rewrite that changes few tokens can still move many postings. The 1.29%/0.16% figures describe exact-duplicate incidence only. |
+| Known confounders | **Two different denominators**: the manifest figures are repeated **bytes** (1.2900%/0.1638%) and are accompanied here by repeated **revisions** (1.1268%/0.2532%), while the index-only figures (AP 44.4866%, CLARK 0.3445%) are revision shares only. They must never be read as one series; the CPython pair differs in both directions, which is enough to show the two measures are independent. **Repeated source bytes are also not a bound on index saving**: posting-list and page costs need not scale with source bytes, and a rewrite that changes few tokens can still move many postings. |
 | Relevant negative results | The mechanism's measured benefit on AP comes from 44.49% duplication. Extrapolating AP's −45.11% to these cohorts is invalid and is not done. |
 | Closest prior art | Standard corpus-characterisation for dedup-based storage; no prior-art claim. |
-| Maximum defensible wording | "By manifest measurement, 1.29% (CPython) and 0.16% (BIPs) of retained source bytes are exact repeats of an earlier revision, against 44.49% on the corpus where index deduplication was measured. This does not bound physical index saving, but it removes the prior reason to expect a redundancy-driven effect on these cohorts." |
+| Maximum defensible wording | "By manifest measurement, 1.29% (CPython) and 0.16% (BIPs) of retained source bytes are exact repeats of an earlier revision — 1.13% and 0.25% of revisions — while the corpus where index deduplication was measured reported 44.49% duplicate revisions. The denominators differ, so these are orders of magnitude rather than a ratio. This does not bound physical index saving, but it removes the prior reason to expect a redundancy-driven effect on these cohorts." |
 
 ---
 
@@ -302,15 +302,16 @@ details are unavailable" are all incorrect and are removed from every file in th
 
 | Work | Relevance |
 | --- | --- |
-| Anick, P. G., & Flynn, R. A. (1992). *Versioning a Full-text Information Retrieval System.* SIGIR '92, 98–111. doi:10.1145/133160.133183 | First versioned full-text indexing scheme: index the delta between versions and adjust query processing. |
+| Anick, P. G., & Flynn, R. A. (1992). *Versioning a Full-text Information Retrieval System.* SIGIR '92, 98–111. doi:10.1145/133160.133183 | Early foundational work on versioned full-text retrieval: index the delta between versions and adjust query processing. (Described as early foundational work, not as the first such scheme — priority is not claimed and is not needed.) |
 | He, J., Yan, H., & Suel, T. (2009). *Compact Full-Text Indexing of Versioned Document Collections.* | Organising and compressing inverted indexes across versions; direct ancestor of the quotient idea. |
 | He, J., Zeng, J., & Suel, T. (2010). *Improved Index Compression Techniques for Versioned Document Collections.* CIKM '10, 1239–1248. doi:10.1145/1871437.1871594 | Compression techniques exploiting inter-version similarity. |
 | He, J., & Suel, T. (2012). *Optimizing Positional Index Structures for Versioned Document Collections.* SIGIR '12, 245–254. doi:10.1145/2348283.2348319 | Positional index organisation for versioned collections — the closest prior art to C1's positional-index claim. |
 | Bille, P., Cording, P. H., Gørtz, I. L., Skjoldjensen, F. R., Vildhøj, H. W., & Vind, S. (2016). *Dynamic Relative Compression, Dynamic Partial Sums, and Substring Concatenation.* ISAAC 2016, LIPIcs 64, 18:1–18:13. doi:10.4230/LIPIcs.ISAAC.2016.18 | Relative compression maintained under edits — the theoretical counterpart to anchor-delta maintenance. |
 | Bille, P., & Gørtz, I. L. (2020). *Random Access in Persistent Strings.* ISAAC 2020, LIPIcs 173, 48:1–48:16. doi:10.4230/LIPIcs.ISAAC.2020.48 | Compact representation of an edit history with fast random access. |
 
-The quotient index in C1 is an application of this line of work to a transactional archive with a
-receipt contract; it is not a new mechanism, and the ledger should not be read as claiming one.
+The quotient index in C1 is an application of this line of work to a versioned archive with an
+exactness and receipt contract; it is not a new mechanism, and the ledger should not be read as
+claiming one. No priority claim is made for any entry above.
 
 ---
 

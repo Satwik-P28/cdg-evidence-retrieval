@@ -1,9 +1,22 @@
 # Phase 0.2A corroboration (read-only)
 
-A bounded arithmetic corroboration of the archived Phase 0.2A headline, requested by the review of
-PR #153 (§7). It **does not reopen Phase 0.2A**, does not alter any Phase 0.2A file, and does not
-re-run any measurement. Phase 0.2A's disposition at base `66642b93` remains **REJECT**; nothing here
-changes it.
+A bounded arithmetic corroboration of the archived Phase 0.2A headline. It **does not reopen Phase
+0.2A**, does not alter any Phase 0.2A file, and does not re-run any measurement. Phase 0.2A's
+disposition at base `66642b93` remains **REJECT**; nothing here changes it.
+
+## Scope limitation — this is not the requested literature record
+
+The supplementary record originally requested was the separate researcher model's literature report
+on incremental view maintenance, signed multiplicities and the relevant prior art. **That report was
+never received in this environment.** What follows is a different deliverable: a recomputation of the
+existing synthetic Phase 0.2A benchmark arithmetic, which was also asked for but is not a substitute
+for the literature record.
+
+Neither document may stand in for the other. This file says nothing about IVM semantics, signed
+multiplicities, or prior art, and must not be cited as if it did; conversely, a literature report
+would not corroborate arithmetic. The substitution is recorded here rather than left to be inferred,
+and the missing literature record requires the report itself or a new literature review — neither of
+which is in scope for the documentation-only correction cycle.
 
 ## What was read
 
