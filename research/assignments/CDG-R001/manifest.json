@@ -91,11 +91,33 @@
     "dev": {"checks": 9000, "violations": 0, "worst_integrality_gap": 1.6570357644853975, "median_gap": 1.0, "file": "analysis/validity_dev.json", "sha256": "d14515f16accd2e65aa3a2dc0d4d9a4993459abe59f7f1810c3e680ffd36ff8f"},
     "heldout": {"checks": 9000, "violations": 0, "worst_integrality_gap": 1.6568377624074748, "median_gap": 1.0, "file": "analysis/validity_heldout.json", "sha256": "dc0f3f7d421bee622b9c3f3597235adf8889c9abefa1becb3ce42dad0cfcdf36"}
   },
-  "quarantined_figures": {
+  "pooled_figures": {
     "values": ["12.07%", "18.23%"],
     "source_claim": "issue #151 item R4 (pooled ratio-of-sums, synthetic arm B and QASPER)",
-    "instruction": "reviewer: cannot be located in committed artifacts; quarantine, do not reconcile",
-    "action_taken": "not used, not reproduced, not re-derived; no pooled estimator computed anywhere in this assignment; doc-claims.json left unchanged (it already marks both as unverified-measurement)"
+    "status": "verified from committed rows; the earlier quarantine was a definition error, not a missing artifact",
+    "verified_values": {
+      "synthetic_arm_b": "12.072077%",
+      "qasper_arm_a_heterogeneous": "18.230999%",
+      "qasper_arm_b_matched": "18.272550%"
+    },
+    "arm_note": "18.23% is QASPER arm A only and must not be read as matched-format QASPER",
+    "record": "research/validation/pooled-headroom.md (correction branch docs/cdg-r001-figure-corrections)",
+    "action_taken": "still not used in this assignment and no pooled estimator is computed in results.csv; the primary estimator stays mean-of-instance-ratios"
+  },
+  "post_freeze_corrections": {
+    "date_utc": "2026-12-08",
+    "reason": "the pooled-figure statement was corrected after an independent read-only audit; only prose about those figures changed",
+    "changed_files": {
+      "prior-art.md": "31e24186cd848c4247441103d07d5a16ffb33c8e51b5509414eff2a3671e3c3a",
+      "protocol.md": "de3542837623cb28e0625284856ac0a5f342d66d03a12411476666e7104b69c1",
+      "decision.md": "10aeb9e81ec37141923adebdcde4481a1b15c59d4bc801aadc8d9e4633a7f6f9"
+    },
+    "unchanged": {
+      "derivation.md": "66ccfc79ae927a32607dadc3be161b6d5a4dc0d1d37e932868a757bba3d7ce80",
+      "analysis/bound_check.py": "b279fea06a0b6316a28a870c5358e1faa7b55d94589fe07e09138165254c1919",
+      "results.csv": "fae10026d04b1d4b2e27ac0e864eab65bbc510a780ca036f165ce661d7f55fc7"
+    },
+    "note": "the bound, its frozen derivation, the harness and every measured number are unchanged"
   },
   "environment": {
     "platform": "Linux x86_64",
@@ -106,11 +128,11 @@
     "solver": "scipy.optimize.linprog, method='highs'"
   },
   "artifacts": {
-    "prior-art.md": "ad8aef74349393b607e459bc48937fe7521555b11e418b7c342d1acd1e5980e1",
-    "protocol.md": "878993e2223174eb0242411155f237639ca6834323aa3f6010fc7a80b1401e96",
+    "prior-art.md": "31e24186cd848c4247441103d07d5a16ffb33c8e51b5509414eff2a3671e3c3a",
+    "protocol.md": "de3542837623cb28e0625284856ac0a5f342d66d03a12411476666e7104b69c1",
     "derivation.md": "66ccfc79ae927a32607dadc3be161b6d5a4dc0d1d37e932868a757bba3d7ce80",
     "results.csv": "fae10026d04b1d4b2e27ac0e864eab65bbc510a780ca036f165ce661d7f55fc7",
-    "decision.md": "878d78e359874f22e0cc8060d0cedf1f578b92ce2d6c684babc46a8f74c060c2",
+    "decision.md": "10aeb9e81ec37141923adebdcde4481a1b15c59d4bc801aadc8d9e4633a7f6f9",
     "analysis/bound_check.py": "b279fea06a0b6316a28a870c5358e1faa7b55d94589fe07e09138165254c1919",
     "analysis/validity_scan.py": "3782240165466c4f7e1d73101a4f22a0016eaf970e9eef75fcfd4daa9dfc212a",
     "analysis/summary.json": "847670fdf923b839b19fb966a8ab0a7de124aba967ce7736b0141743a7ef9d5a"

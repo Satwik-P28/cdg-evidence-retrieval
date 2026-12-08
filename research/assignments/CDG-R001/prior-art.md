@@ -99,19 +99,28 @@ But those gaps are about **tightness and cost**, not about a missing
 mathematical tool. The assignment's three-part test (valid, nontrivial, cheap)
 therefore has to be decided by measurement, which is what `results.csv` does.
 
-## 7. Quarantined figures
+## 7. Pooled figures (corrected after an independent audit)
 
-The reviewer's instruction is applied without reconciliation. The values
-**12.07%** (synthetic arm B, pooled) and **18.23%** (QASPER, pooled) attributed to
-issue #151 item R4 in `docs/consolidation/maintenance-plan.md` **cannot be
-located in committed artifacts**. They are quarantined here:
+An earlier revision of this file repeated a reviewer statement that **12.07%**
+(synthetic arm B) and **18.23%** (QASPER) could not be located in committed
+artifacts, and quarantined them. That was **wrong: it was a definition error,
+not a missing artifact.** The committed summaries carry per-block means, so the
+pooled value cannot be read from a summary field, but it is computable from
+`experiments/joint-evidence/matched_format_rows.csv`:
 
-- they are not used, reproduced, re-derived or reconciled in this assignment;
-- no pooled ratio-of-sums is computed anywhere in `results.csv`;
-- `research-governance/doc-claims.json` already records both as
-  `unverified-measurement` (`unverified-pooled-synthetic-12.07`,
-  `unverified-pooled-qasper-18.23`), and that historical file is **not**
-  edited by this assignment.
+- synthetic arm B: **12.072077%** (27,701,662.00 blind vs 24,357,496.00 joint,
+  1,000 main rows);
+- QASPER arm A (heterogeneous): **18.230999%**;
+- QASPER arm B (matched): **18.272550%**.
+
+So 18.23% is arm A only and must not be presented as matched-format QASPER; the
+consistent matched-format pair is 12.0721% and 18.2726%. The verification record
+is `research/validation/pooled-headroom.md` (correction branch
+`docs/cdg-r001-figure-corrections`).
+
+This assignment still does not use those figures: it computes its own aggregates
+and never computes a pooled ratio-of-sums in `results.csv`. The primary
+estimator remains mean-of-instance-ratios.
 
 ## 8. Verdict of this file
 

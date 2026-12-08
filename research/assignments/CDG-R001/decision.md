@@ -123,13 +123,18 @@ proposed result is established in the sense that matters.
   at paper scale. It does not extend to workloads where the exact solve is
   expensive, which this assignment did not measure.
 
-## 6. Quarantined figures
+## 6. Pooled figures (corrected)
 
-Per the reviewer's instruction, **12.07%** (synthetic arm B) and **18.23%**
-(QASPER) are quarantined. They were not located in committed artifacts, so they
-are **not reconciled, not re-derived and not used** anywhere in this assignment;
-no pooled ratio-of-sums is computed in `results.csv`. `research-governance/doc-claims.json`
-already records both as `unverified-measurement` and was not edited.
+**12.07%** (synthetic arm B) and **18.23%** (QASPER) are reproducible from the
+committed rows: 12.072077%, 18.230999% (QASPER arm A, heterogeneous) and
+18.272550% (QASPER arm B, matched). The earlier "cannot be located" statement was
+a definition error, not a missing artifact: no summary field carries a pooled
+value, so it must be computed. See `research/validation/pooled-headroom.md`.
+
+18.23% is arm A only and must not be read as matched-format QASPER. This
+assignment still does **not use** these figures; it computes its own aggregates
+and no pooled ratio-of-sums appears in `results.csv`. The primary estimator stays
+mean-of-instance-ratios.
 
 ## 7. Research proposal (not implemented)
 

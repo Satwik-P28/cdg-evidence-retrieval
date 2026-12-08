@@ -84,12 +84,13 @@ makes the decision **REJECT**. All gates pass makes it **RESUME**.
   the committed estimator. Any aggregate in this assignment names that
   estimator.
 - **No pooled ratio-of-sums is computed anywhere in this assignment.** The two
-  pooled figures quoted in issue #151 (`12.07%` synthetic arm B, `18.23%`
-  QASPER) are **quarantined** by the reviewer's instruction: they cannot be
-  located in committed artifacts, so they are neither reproduced, nor
-  reconciled, nor used. `doc-claims.json` already records both as
-  `unverified-measurement`; this assignment adds no new claim about them and
-  changes no historical file.
+  pooled figures quoted in issue #151 are reproducible from the committed rows
+  (`12.072077%` synthetic arm B; `18.230999%` QASPER arm A; `18.272550%` QASPER
+  arm B), as recorded in `research/validation/pooled-headroom.md`. An earlier
+  revision of this protocol called them unlocatable; that was a definition
+  error, since no summary field carries a pooled value. They are still not used
+  here, because this assignment reports its own aggregates and never computes a
+  pooled ratio-of-sums.
 
 ## 7. Stop rule
 
