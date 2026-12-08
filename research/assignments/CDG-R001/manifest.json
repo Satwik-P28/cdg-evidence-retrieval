@@ -1,0 +1,118 @@
+{
+  "assignment": "CDG-R001",
+  "title": "Co-access optimization limits: can a cheap upper bound certify the maximum incremental benefit?",
+  "status": "complete",
+  "decision": "REJECT",
+  "date_utc": "2026-12-08",
+  "repository": "Satwik-P28/cdg-evidence-retrieval",
+  "owner": "CDG-R001 only",
+  "authorization": {
+    "phase_0_1_reopening": "not authorized; artifacts read-only",
+    "datasets_acquired": "none",
+    "production_code_modified": false,
+    "historical_evidence_rewritten": false,
+    "maintenance_prs_or_q_epic_touched": false,
+    "compute_cap_cpu_hours": 2.0,
+    "compute_used_cpu_hours": "under 0.1"
+  },
+  "frozen_artifacts": {
+    "note": "hashed and recorded before any held-out instance was evaluated",
+    "derivation.md": "66ccfc79ae927a32607dadc3be161b6d5a4dc0d1d37e932868a757bba3d7ce80",
+    "protocol.md": "878993e2223174eb0242411155f237639ca6834323aa3f6010fc7a80b1401e96",
+    "prior-art.md": "ad8aef74349393b607e459bc48937fe7521555b11e418b7c342d1acd1e5980e1",
+    "analysis/bound_check.py": "b279fea06a0b6316a28a870c5358e1faa7b55d94589fe07e09138165254c1919"
+  },
+  "data_split": {
+    "development": "synthetic seeds 0-99 per family (500 instances)",
+    "heldout": "synthetic seeds 100-199 per family (500 instances)",
+    "heldout_pilot": "committed QASPER and HotpotQA rows from matched_format_rows.csv; no corpus downloaded",
+    "development_results_file": "results_dev.csv",
+    "development_results_sha256": "90716908e26668bc47fd7f92e14134a104e1a100525e39d1c54154a0277aa7f3"
+  },
+  "heldout": {
+    "evaluated": true,
+    "results_file": "results.csv",
+    "results_sha256": "fae10026d04b1d4b2e27ac0e864eab65bbc510a780ca036f165ce661d7f55fc7",
+    "summary_file": "analysis/summary.json",
+    "summary_sha256": "847670fdf923b839b19fb966a8ab0a7de124aba967ce7736b0141743a7ef9d5a"
+  },
+  "inputs": {
+    "committed_artifacts_used": [
+      "experiments/joint-evidence/candidate_layouts.py",
+      "experiments/joint-evidence/oracle.py",
+      "experiments/joint-evidence/benchmark.py",
+      "experiments/joint-evidence/protocol.json",
+      "experiments/joint-evidence/matched_format_rows.csv",
+      "experiments/joint-evidence/matched_format_results.json"
+    ],
+    "committed_artifacts_modified": [],
+    "reproduction_check": "maximum absolute difference in J_ind, J_conv and J_joint against committed arm-B rows: 0.0 over 1,000 synthetic instances (2,000 rows)"
+  },
+  "bound_definitions": {
+    "B0": "headroom envelope H, from J_conv <= J_ind",
+    "B1": "storage/update floor, C >= 0",
+    "B2": "LP-relaxation floor on the per-query covering cost",
+    "B_star": "min(B0, B2)",
+    "primary_budget_factor": 2.0,
+    "secondary_budget_factor": 1.25,
+    "accounting": "matched format (review C1 arm B)"
+  },
+  "gates": {
+    "G1_validity": {"status": "PASS", "evidence": "0 counterexamples in 2,000 instance-rows; 0 of 18,000 query-layout checks have LP above the exact cost"},
+    "G2_nontriviality": {"status": "FAIL", "evidence": "literal rule: B_star < B0 on 75.2% of held-out rows at factor 2.0 (53.6% at 1.25), below the 90% threshold; median B_star/I = 1.00"},
+    "G3_cost": {"status": "FAIL", "evidence": "bound 37.73 s vs exact 29.05 s on 500 held-out instances = 1.299x; the measurement excludes the exact conventional solve the bound also needs, so the honest ratio is about 1.44x"},
+    "G4_prior_art": {"status": "FAIL", "evidence": "textbook LP relaxation of weighted set cover with a known order-log integrality gap, and the committed oracle already computes the exact quantity in seconds"}
+  },
+  "headline_measured_values": {
+    "heldout_factor_2": {
+      "mean_incremental_coaccess": 6.4068e-05,
+      "max_incremental_coaccess": 0.022300541549,
+      "nonzero_instances": ["redundant-00108-main", "mixed-00148-main"],
+      "mean_B0": 0.100222017974544,
+      "mean_B2": 6.4068e-05,
+      "mean_B_star": 6.4068e-05,
+      "ratio_B2_over_I_on_nonzero": 1.0,
+      "coaccess_layouts_selected": 2
+    },
+    "heldout_factor_1_25": {
+      "mean_incremental_coaccess": 0.0,
+      "mean_B0": 0.052464704798174,
+      "mean_B2": 0.0
+    },
+    "development_factor_2": {
+      "mean_incremental_coaccess": 0.0,
+      "mean_B0": 0.100631996420598,
+      "mean_B2": 0.0
+    },
+    "qasper_pilot_committed": {"mean_incremental_coaccess": 0.0001146014998, "mean_B0": 0.16015919967},
+    "hotpotqa_pilot_committed": {"mean_incremental_coaccess": 0.0, "mean_B0": 0.0002997044483333333}
+  },
+  "validity_scan": {
+    "dev": {"checks": 9000, "violations": 0, "worst_integrality_gap": 1.6570357644853975, "median_gap": 1.0, "file": "analysis/validity_dev.json", "sha256": "d14515f16accd2e65aa3a2dc0d4d9a4993459abe59f7f1810c3e680ffd36ff8f"},
+    "heldout": {"checks": 9000, "violations": 0, "worst_integrality_gap": 1.6568377624074748, "median_gap": 1.0, "file": "analysis/validity_heldout.json", "sha256": "dc0f3f7d421bee622b9c3f3597235adf8889c9abefa1becb3ce42dad0cfcdf36"}
+  },
+  "quarantined_figures": {
+    "values": ["12.07%", "18.23%"],
+    "source_claim": "issue #151 item R4 (pooled ratio-of-sums, synthetic arm B and QASPER)",
+    "instruction": "reviewer: cannot be located in committed artifacts; quarantine, do not reconcile",
+    "action_taken": "not used, not reproduced, not re-derived; no pooled estimator computed anywhere in this assignment; doc-claims.json left unchanged (it already marks both as unverified-measurement)"
+  },
+  "environment": {
+    "platform": "Linux x86_64",
+    "python": "3.12",
+    "zstandard": "0.25.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "solver": "scipy.optimize.linprog, method='highs'"
+  },
+  "artifacts": {
+    "prior-art.md": "ad8aef74349393b607e459bc48937fe7521555b11e418b7c342d1acd1e5980e1",
+    "protocol.md": "878993e2223174eb0242411155f237639ca6834323aa3f6010fc7a80b1401e96",
+    "derivation.md": "66ccfc79ae927a32607dadc3be161b6d5a4dc0d1d37e932868a757bba3d7ce80",
+    "results.csv": "fae10026d04b1d4b2e27ac0e864eab65bbc510a780ca036f165ce661d7f55fc7",
+    "decision.md": "878d78e359874f22e0cc8060d0cedf1f578b92ce2d6c684babc46a8f74c060c2",
+    "analysis/bound_check.py": "b279fea06a0b6316a28a870c5358e1faa7b55d94589fe07e09138165254c1919",
+    "analysis/validity_scan.py": "3782240165466c4f7e1d73101a4f22a0016eaf970e9eef75fcfd4daa9dfc212a",
+    "analysis/summary.json": "847670fdf923b839b19fb966a8ab0a7de124aba967ce7736b0141743a7ef9d5a"
+  }
+}
