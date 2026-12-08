@@ -19,6 +19,15 @@ exercised against an adversarial input:
     forbidden_readme  withdrawn wording in README, outside the audited docs
     artifact_drift    an artifact changed under a claim that still verifies
     invalid           a registry that is structurally wrong in several ways
+    units_variants    ordinary printed forms (Greek mu, `2.5  GB`, `percentage
+                      points`, `seconds`, `19.4-fold`) with no binding
+    units_variants_bound  the same forms, correctly bound, must pass
+    forbidden_variants  equivalent spellings of the withdrawn speedup in README
+                      and the focus documents
+    link_escape       a relative link that exists but lies outside the root
+    link_syntax       nested parentheses, `<angle>` destinations, an unreadable
+                      reference-style usage
+    accounting        one artifact-backed and one literal-consistency token
 """
 import json
 import subprocess
@@ -26,7 +35,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from scripts.doc_claim_audit import audit, render
+from scripts.doc_claim_audit import audit, canonical_unit, render
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 REPO = Path(__file__).resolve().parents[2]
@@ -240,6 +249,94 @@ class ForbiddenTests(unittest.TestCase):
         self.assertEqual(len(forbidden), 1)
         self.assertEqual(forbidden[0].doc, "README.md")
         self.assertIn("19.4x", forbidden[0].message)
+
+
+class RepresentationTests(unittest.TestCase):
+    """Ordinary printed measurement forms are measurements, not silent passes."""
+
+    VARIANTS = ["100 \u03bcs", "2.5  GB", "0.42 percentage points", "180 seconds", "19.4-fold"]
+
+    def test_micro_sign_and_greek_mu_are_one_unit(self):
+        self.assertEqual(canonical_unit("\u03bcs"), canonical_unit("\u00b5s"))
+        self.assertNotEqual("\u03bcs", "\u00b5s")
+
+    def test_full_names_and_multiplicative_forms_are_canonicalised(self):
+        self.assertEqual(canonical_unit("percentage points"), canonical_unit("pp"))
+        self.assertEqual(canonical_unit("seconds"), canonical_unit("s"))
+        self.assertEqual(canonical_unit("-fold"), canonical_unit("x"))
+
+    def test_unregistered_variants_cannot_pass(self):
+        report = run_fixture("units_variants")
+        self.assertFalse(report.ok)
+        messages = [f.message for f in findings(report, "number")]
+        for token in self.VARIANTS:
+            self.assertIn(f"measurement {token!r} is not traceable", messages)
+        self.assertEqual(report.measured_uncovered, 5)
+        self.assertEqual(report.non_measurement_total, 0)
+
+    def test_bound_variants_are_accepted(self):
+        report = run_fixture("units_variants_bound")
+        self.assertTrue(report.ok, render(report))
+        self.assertEqual(report.measurements, 5)
+        self.assertEqual(report.measured_claim_bound, {"artifact": 5})
+
+    def test_utf8_is_an_encoding_not_a_measurement(self):
+        report = run_fixture("units_variants_bound")
+        self.assertEqual(report.non_measurement.get("encoding"), 1)
+
+
+class ForbiddenVariantTests(unittest.TestCase):
+    """Equivalent spellings of the withdrawn speedup, outside consolidation."""
+
+    def test_every_spelling_is_caught_in_readme_and_focus_documents(self):
+        report = run_fixture("forbidden_variants")
+        forbidden = findings(report, "forbidden")
+        self.assertEqual(len(forbidden), 3, render(report))
+        self.assertEqual({f.doc for f in forbidden},
+                         {"README.md", "docs/focus-a.md", "docs/focus-b.md"})
+        joined = " ".join(f.message for f in forbidden)
+        for spelling in ("19.40x", "19.4X", "19.4-fold"):
+            self.assertIn(spelling, joined)
+
+    def test_an_unrelated_multiple_is_not_caught(self):
+        report = run_fixture("forbidden_variants")
+        self.assertNotIn("19.5x", " ".join(f.message for f in report.findings))
+
+
+class AccountingTests(unittest.TestCase):
+    """Claim-bound tokens are split by the strength of their source."""
+
+    def test_artifact_backed_and_literal_tokens_are_counted_separately(self):
+        report = run_fixture("accounting")
+        self.assertTrue(report.ok, render(report))
+        self.assertEqual(report.measured_claim_bound, {"artifact": 1, "literal": 1})
+        self.assertEqual(report.sources, {"artifact": 1, "literal": 1})
+        text = render(report)
+        self.assertIn("claim-bound (bound to the source its claim names): 2", text)
+        self.assertIn("artifact-backed (recomputed from a committed artifact): 1", text)
+        self.assertIn("literal-consistency only (matched a quoted report or ledger string): 1", text)
+        self.assertNotIn("verified by a claim", text)
+
+
+class LinkHardeningTests(unittest.TestCase):
+    """Item 4: no target escapes the root, and unreadable forms are reported."""
+
+    def test_relative_link_cannot_escape_the_repository_root(self):
+        outside = FIXTURES / "outside-of-root" / "secret.md"
+        self.assertTrue(outside.is_file(), "the fixture target must exist to prove existence is not enough")
+        report = run_fixture("link_escape")
+        links = findings(report, "link")
+        self.assertEqual(len(links), 1, render(report))
+        self.assertIn("escapes the repository root", links[0].message)
+
+    def test_nested_parentheses_and_angle_destinations_are_resolved(self):
+        report = run_fixture("link_syntax")
+        messages = [f.message for f in findings(report, "link")]
+        self.assertEqual(len(messages), 2, render(report))
+        self.assertTrue(any("sub/missing file.md" in message for message in messages), messages)
+        self.assertTrue(any("reference-style link usage" in message for message in messages), messages)
+        self.assertEqual(report.links_checked, 3)
+        self.assertEqual(report.links_unsupported, 1)
 
 
 class CliTests(unittest.TestCase):

@@ -4,8 +4,11 @@
 Three independent checks, all driven by `research-governance/doc-claims.json`:
 
 1. Links. Every relative link, image and reference definition in the link-scoped
-   documents (README.md, docs/**) must resolve to a path that exists. Anchors are
-   not resolved.
+   documents (README.md, docs/**) must resolve to a path that exists *inside the
+   repository*: a target that climbs out of the root is rejected even when the
+   file is there. Destination forms this checker cannot read — unbalanced
+   parentheses, unescaped spaces without `<...>`, reference-style usage — are
+   reported as unsupported syntax rather than skipped. Anchors are not resolved.
 
 2. Numbers. Every measurement-shaped number in the audited documents must be
    either
@@ -16,6 +19,17 @@ Three independent checks, all driven by `research-governance/doc-claims.json`:
      * covered by a contextual exception: an exact context string, in one named
        document, with an exact occurrence count, a declared kind
        (`not-a-measurement`, `withdrawn`, `unverified-measurement`) and a reason.
+
+   Numbers are read in the forms technical documents actually print: both
+   spellings of the micro prefix (MICRO SIGN and GREEK SMALL LETTER MU), one to
+   three spaces before a unit, full unit names (`180 seconds`,
+   `0.42 percentage points`) and multiplicative forms (`19.4-fold`). All of them
+   are measurements, so an unregistered one fails.
+
+   Claim-bound is not the same as independently verified. Tokens covered by a
+   claim are reported as claim-bound and split by the strength of the source the
+   claim names: artifact-backed was recomputed from a committed artifact, while
+   literal-consistency only matched a quoted report or ledger string.
 
    An allowlisted token that appears anywhere outside its declared context still
    fails, so an exception cannot become a document-wide licence for a number.
@@ -38,6 +52,7 @@ import sys
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
+from urllib.parse import unquote
 
 MINUS = "\u2212"
 SIGN = r"[+\u2212\-]?"
@@ -45,32 +60,75 @@ PLAIN = r"\d[\d,]*(?:\.\d+)?"
 NUMBER = rf"{SIGN}{PLAIN}"
 NUMBER_PLAIN = re.compile(r"\s*([+\u2212\-]?[0-9][0-9,]*(?:\.[0-9]+)?)")
 
-# Units a technical document in this repository may quote. A number carrying one
-# of these is a measurement and cannot go unaccounted. Sorted longest-first so
-# `KB/s` is not read as `KB` and `KiB` is not read as `B`.
-WORD_UNITS = [
-    "KB/s", "MB/s", "GB/s", "queries/s", "tok/s",
-    "KiB", "MiB", "GiB", "TiB",
-    "KB", "MB", "GB", "TB", "kB",
-    "µs", "us", "ns", "ms", "min", "hr", "sec", "bps", "pp", "%",
-]
-# `B`, `s`, `×` and `x` need their own boundaries: `B` must not be the tail of
-# `MB`, and `s` must not be the start of `sec` or the end of `files`.
-BOUNDARY_UNITS = ["B", "s"]
-UNIT = (
-    r"(?:(?:"
-    + "|".join(re.escape(unit) for unit in sorted(WORD_UNITS, key=len, reverse=True))
-    + r")(?![A-Za-z])"
-    + r"|B(?![A-Za-z0-9])"
-    + r"|s(?![A-Za-z0-9])"
-    + r"|×"
-    + r"|[xX](?![A-Za-z0-9]))"
-)
-TOKEN_RE = re.compile(rf"(?<![\w.])({NUMBER})([ \t\u00a0]?)({UNIT})?")
+# Units a technical document in this repository may quote, with the spellings
+# ordinary prose uses for the same unit. A number carrying any of them is a
+# measurement and cannot go unaccounted. Aliases are normalised to a canonical
+# symbol by `canonical_unit`, so `0.42 percentage points` and `0.42 pp` are the
+# same unit while the printed token stays exact. Longest-first when compiled, so
+# `KB/s` is not read as `KB`, `KiB` not as `B`, `seconds` not as `s`.
+UNIT_ALIASES = {
+    # time. `\u00b5s` (MICRO SIGN) is what the ledgers print; `\u03bcs` (GREEK
+    # SMALL LETTER MU) is what papers and editors often produce. Different code
+    # points, same unit.
+    "\u00b5s": "\u00b5s", "\u03bcs": "\u00b5s", "us": "\u00b5s",
+    "microsecond": "\u00b5s", "microseconds": "\u00b5s",
+    "ns": "ns", "nanosecond": "ns", "nanoseconds": "ns",
+    "ms": "ms", "millisecond": "ms", "milliseconds": "ms",
+    "s": "s", "sec": "s", "secs": "s", "second": "s", "seconds": "s",
+    "min": "min", "mins": "min", "minute": "min", "minutes": "min",
+    "hr": "hr", "hrs": "hr", "hour": "hr", "hours": "hr",
+    # bytes
+    "B": "B", "byte": "B", "bytes": "B",
+    "KB": "KB", "kB": "KB", "kilobyte": "KB", "kilobytes": "KB",
+    "MB": "MB", "megabyte": "MB", "megabytes": "MB",
+    "GB": "GB", "gigabyte": "GB", "gigabytes": "GB",
+    "TB": "TB", "terabyte": "TB", "terabytes": "TB",
+    "KiB": "KiB", "MiB": "MiB", "GiB": "GiB", "TiB": "TiB",
+    # rates
+    "KB/s": "KB/s", "MB/s": "MB/s", "GB/s": "GB/s",
+    "tok/s": "tok/s", "tokens/s": "tok/s",
+    "queries/s": "queries/s", "bps": "bps",
+    # proportions
+    "%": "%", "percent": "%", "pct": "%",
+    "pp": "pp", "percentage point": "pp", "percentage points": "pp",
+    # multiplicative forms of a measured multiple
+    "\u00d7": "x", "x": "x", "X": "x",
+    "-fold": "x", "fold": "x", "-times": "x", "times": "x",
+}
 
-LINK_RE = re.compile(r"(?<!\!)\[(?P<text>[^\]]*)\]\((?P<target>[^)\s]+)(?:\s+\"[^\"]*\")?\)")
-IMAGE_RE = re.compile(r"!\[(?P<text>[^\]]*)\]\((?P<target>[^)\s]+)(?:\s+\"[^\"]*\")?\)")
-REFDEF_RE = re.compile(r"^\s{0,3}\[(?P<id>[^\]]+)\]:\s*(?P<target>\S+)", re.MULTILINE)
+
+def canonical_unit(unit: str | None) -> str | None:
+    """The unit a spelling denotes, or the spelling itself when it is unknown."""
+    if not unit:
+        return unit
+    return UNIT_ALIASES.get(unit, unit)
+
+
+# `B` and `s` keep stricter boundaries of their own: `B` must not be the tail of
+# an unknown `MByte`, and `s` must not be the start of `seconds`.
+_UNIT_WORDS = "|".join(
+    re.escape(unit)
+    for unit in sorted((u for u in UNIT_ALIASES if u not in {"B", "s"}), key=len, reverse=True)
+)
+UNIT = (
+    r"(?:(?:" + _UNIT_WORDS + r")(?![A-Za-z])"
+    r"|B(?![A-Za-z0-9])"
+    r"|s(?![A-Za-z0-9]))"
+)
+# The gap between a number and its unit is ordinary typography: none, one, or a
+# couple of spaces (`2.5  GB` is a copied table cell, not an obfuscation). It may
+# not cross a line break, and it may not exceed three spaces.
+TOKEN_RE = re.compile(rf"(?<![\w.])({NUMBER})([ \t\u00a0]{{0,3}})({UNIT})?")
+
+LINK_CALL_RE = re.compile(r"\]\(")
+REFDEF_RE = re.compile(
+    r"^ {0,3}\[(?P<id>[^\]\n]+)\]:[ \t]*"
+    r"(?:<(?P<angle>[^<>\n]*)>|(?P<plain>[^\s<>]+))"
+    r"(?:[ \t]+(?:\"[^\"]*\"|'[^']*'|\([^()]*\)))?[ \t]*$",
+    re.MULTILINE,
+)
+REFDEF_HEAD_RE = re.compile(r"^ {0,3}\[[^\]\n]+\]:", re.MULTILINE)
+REFUSE_RE = re.compile(r"(?<!!)\[[^\[\]\n]*\]\[[^\[\]\n]*\]")
 FENCE_RE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 SCHEME_RE = re.compile(r"^(?:[a-zA-Z][a-zA-Z0-9+.-]*:|#|//)")
 
@@ -82,6 +140,8 @@ SOURCE_OPS = ("value", "difference", "ratio", "percent", "count", "factorial_int
 # summary instead of silently disappearing from the scan.
 EXCLUSION_PATTERNS = [
     ("date", re.compile(r"\b\d{4}-\d{2}-\d{2}\b")),
+    # `UTF-8 bytes` is an encoding name, not a measured byte count.
+    ("encoding", re.compile(r"\b(?:UTF|ISO|SHA|AES|RSA|TLS|HTTP|GLIBC|PCM)[-_]?\d+\b")),
     ("version", re.compile(r"\bv?\d+\.\d+\.\d+\b")),
     ("clock-time", re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?\b")),
     ("identifier", re.compile(r"(?:\bR#?|\b#|§|\bissue\s+|\bPR\s+|\bround\s+|\bPhase\s+)(\d[\d,]*)")),
@@ -112,11 +172,14 @@ class Finding:
 class Report:
     findings: list[Finding] = field(default_factory=list)
     links_checked: int = 0
+    links_unsupported: int = 0
     documents: list[str] = field(default_factory=list)
     claims_checked: int = 0
     sources: dict[str, int] = field(default_factory=dict)
     measurements: int = 0
-    measured_verified: int = 0
+    # Token coverage split by the strength of the source the covering claim
+    # names: "artifact" was recomputed, "literal" only matched quoted text.
+    measured_claim_bound: dict[str, int] = field(default_factory=dict)
     measured_exception: dict[str, int] = field(default_factory=dict)
     measured_uncovered: int = 0
     non_measurement: dict[str, int] = field(default_factory=dict)
@@ -238,28 +301,167 @@ def doc_paths(root: Path, patterns: list[str]) -> list[Path]:
     return found
 
 
-def check_links(root: Path, docs: list[Path]) -> tuple[list[Finding], int]:
+@dataclass
+class LinkRef:
+    kind: str
+    line: int
+    target: str
+
+
+def mask_fenced_code(text: str) -> str:
+    """Blank out fenced code, preserving offsets, so samples are not read as links."""
+    masked = list(text)
+    for match in FENCE_RE.finditer(text):
+        for index in range(match.start(), match.end()):
+            if masked[index] != "\n":
+                masked[index] = " "
+    return "".join(masked)
+
+
+def parse_destination(text: str, start: int) -> tuple[str | None, str]:
+    """Read the destination that begins just after `](`.
+
+    Returns (target, problem). `target` is the path as written; `problem` is a
+    non-empty explanation when the destination is not a form this checker can
+    read. Supports `<angle bracket>` destinations (spaces allowed inside),
+    balanced parentheses in ordinary destinations (`notes_(v2).md`), and the
+    three Markdown title forms.
+    """
+    n = len(text)
+    i = start
+    while i < n and text[i] in " \t":
+        i += 1
+    if i < n and text[i] == "<":
+        close = text.find(">", i + 1)
+        if close < 0:
+            return None, "angle-bracket destination is not terminated by '>'"
+        if "\n" in text[i:close]:
+            return None, "angle-bracket destination spans a line break"
+        target = text[i + 1:close].strip()
+        i = close + 1
+        while i < n and text[i] in " \t":
+            i += 1
+        if i < n and text[i] in "\"'":
+            quote_char = text[i]
+            end = text.find(quote_char, i + 1)
+            if end < 0:
+                return None, "link title is not terminated"
+            i = end + 1
+            while i < n and text[i] in " \t":
+                i += 1
+        if i >= n or text[i] != ")":
+            return None, "destination is not followed by ')'"
+        return (target or None), ""
+
+    depth, j = 0, i
+    while j < n:
+        char = text[j]
+        if char == "\\" and j + 1 < n:
+            j += 2
+            continue
+        if char == "\n":
+            return None, "destination spans a line break"
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            if depth == 0:
+                break
+            depth -= 1
+        j += 1
+    if j >= n:
+        return None, "destination is not closed by ')'"
+    if depth:
+        return None, "unbalanced parentheses in destination"
+    inner = text[i:j].strip()
+    if not inner:
+        return None, "empty destination"
+    titled = re.fullmatch(r"(?P<target>.*?)[ \t]+(?P<title>\"[^\"]*\"|'[^']*'|\([^()]*\))\Z",
+                          inner, re.DOTALL)
+    if titled:
+        return (titled.group("target").strip() or None), ""
+    if re.search(r"[ \t]", inner):
+        return None, ("destination contains unescaped whitespace; "
+                      "wrap the path in <...> if the space belongs to it")
+    return inner, ""
+
+
+def scan_link_targets(text: str) -> tuple[list[LinkRef], list[tuple[int, str]]]:
+    """Every readable link target, plus every destination form we cannot read."""
+    text = mask_fenced_code(text)
+    refs: list[LinkRef] = []
+    problems: list[tuple[int, str]] = []
+    for match in LINK_CALL_RE.finditer(text):
+        label = text.rfind("[", 0, match.start())
+        newline = text.rfind("\n", 0, match.start())
+        if label < 0 or label < newline:
+            continue
+        target, problem = parse_destination(text, match.start() + 2)
+        line = line_of(text, match.start())
+        if problem:
+            problems.append((line, problem))
+        elif target:
+            refs.append(LinkRef("inline", line, target))
+    defined: set[int] = set()
+    for match in REFDEF_RE.finditer(text):
+        defined.add(match.start())
+        target = match.group("angle") if match.group("angle") is not None else match.group("plain")
+        if target and target.strip():
+            refs.append(LinkRef("refdef", line_of(text, match.start()), target.strip()))
+    for match in REFDEF_HEAD_RE.finditer(text):
+        if match.start() not in defined:
+            problems.append((line_of(text, match.start()),
+                             "reference definition is not a form this checker reads "
+                             "(expected `[id]: <path>` or `[id]: path`, optional title)"))
+    for match in REFUSE_RE.finditer(text):
+        problems.append((line_of(text, match.start()),
+                         f"reference-style link usage {match.group(0)!r} is not resolved; "
+                         "use an inline destination or a matching definition"))
+    return refs, problems
+
+
+def resolve_target(root: Path, doc: Path, target: str) -> tuple[Path, bool]:
+    """The absolute path a relative target denotes, and whether it escapes root."""
+    path_part = target.split("#", 1)[0].split("?", 1)[0]
+    decoded = unquote(path_part)
+    base = root if decoded.startswith("/") else doc.parent
+    candidate = base / (decoded.lstrip("/") if decoded.startswith("/") else decoded)
+    resolved = candidate.resolve()
+    root_resolved = root.resolve()
+    escapes = resolved != root_resolved and root_resolved not in resolved.parents
+    return resolved, escapes
+
+
+def check_links(root: Path, docs: list[Path]) -> tuple[list[Finding], int, int]:
     findings: list[Finding] = []
     checked = 0
+    unsupported = 0
     for doc in docs:
         rel = doc.relative_to(root).as_posix()
         text = doc.read_text(encoding="utf-8")
-        for match in list(LINK_RE.finditer(text)) + list(IMAGE_RE.finditer(text)) + list(REFDEF_RE.finditer(text)):
-            target = match.group("target").strip()
+        refs, problems = scan_link_targets(text)
+        for line, message in problems:
+            unsupported += 1
+            findings.append(Finding("link", rel, line, f"unsupported link syntax: {message}"))
+        for ref in refs:
+            target = ref.target.strip()
             if not target or SCHEME_RE.match(target):
                 continue
-            path_part = target.split("#", 1)[0].split("?", 1)[0]
-            if not path_part:
+            if not target.split("#", 1)[0].split("?", 1)[0]:
                 continue
             checked += 1
-            decoded = path_part.replace("%20", " ")
-            resolved = (root / decoded.lstrip("/")) if path_part.startswith("/") else (doc.parent / decoded)
-            if not resolved.exists():
+            resolved, escapes = resolve_target(root, doc, target)
+            if escapes:
                 findings.append(Finding(
-                    "link", rel, line_of(text, match.start()),
+                    "link", rel, ref.line,
+                    f"relative link target escapes the repository root: {target}",
+                    f"resolves to {resolved}",
+                ))
+            elif not resolved.exists():
+                findings.append(Finding(
+                    "link", rel, ref.line,
                     f"relative link target does not exist: {target}",
                 ))
-    return findings, checked
+    return findings, checked, unsupported
 
 
 # --------------------------------------------------------------------------
@@ -538,7 +740,7 @@ def _validate_site(cid: str, site: dict, doc_files: dict[str, str], bad) -> None
             bad(f"claim {cid!r}: quote begins at a sign, so the sign of {token!r} is unverified",
                 "extend the quote to include the sign")
         tail = text[start + len(quote):]
-        if re.match(r"[ \t]?(?:" + UNIT + ")", tail):
+        if re.match(r"[ \t\u00a0]{0,3}(?:" + UNIT + ")", tail):
             bad(f"claim {cid!r}: quote stops before a unit, so the unit of {token!r} is unverified",
                 f"next characters: {tail[:12]!r}")
     value = site.get("value")
@@ -553,7 +755,8 @@ def _validate_site(cid: str, site: dict, doc_files: dict[str, str], bad) -> None
     if not same_number:
         bad(f"claim {cid!r}: value {value!r} does not equal the declared token {token!r}")
     declared_unit = unit_of(value)
-    if declared_unit is not None and parsed.group(3) is not None and declared_unit != parsed.group(3):
+    if (declared_unit is not None and parsed.group(3) is not None
+            and canonical_unit(declared_unit) != canonical_unit(parsed.group(3))):
         bad(f"claim {cid!r}: value unit {declared_unit!r} contradicts token unit {parsed.group(3)!r}")
     if declared_unit is not None and parsed.group(3) is None:
         # `0.16–1.29%` is a range whose unit is printed once, on the last number.
@@ -570,7 +773,7 @@ def check_claims(root: Path, registry: dict, doc_files: dict[str, str]) -> Repor
     report = Report(documents=sorted(doc_files))
     findings: list[Finding] = []
     cache: dict = {}
-    coverage: dict[str, list[tuple[int, int, str]]] = {name: [] for name in doc_files}
+    coverage: dict[str, list[tuple[int, int, str, str]]] = {name: [] for name in doc_files}
     exceptions = registry.get("exceptions", [])
     exempt_spans: dict[str, list[tuple[int, int]]] = {name: [] for name in doc_files}
     exempt_raw: dict[str, set[str]] = {name: set() for name in doc_files}
@@ -619,17 +822,18 @@ def check_claims(root: Path, registry: dict, doc_files: dict[str, str]) -> Repor
         spans = exclusion_spans(text)
         quoted_spans = coverage[name]
         for token in scan_tokens(name, text):
-            if token.unit is None:
-                label = classify_non_measurement(text, token.start, spans)
-                inside_quote = any(s <= token.start and token.end <= e for s, e, _ in quoted_spans)
+            label = classify_non_measurement(text, token.start, spans)
+            if token.unit is None or label == "encoding":
+                inside_quote = any(s <= token.start and token.end <= e
+                                   for s, e, _raw, _strength in quoted_spans)
                 key = "unitless-in-quotation" if inside_quote and label == "unitless" else label
                 report.non_measurement[key] = report.non_measurement.get(key, 0) + 1
                 continue
             report.measurements += 1
-            covered = any(s <= token.start and token.end <= e and raw == token.raw
-                          for s, e, raw in quoted_spans)
-            if covered:
-                report.measured_verified += 1
+            bound = next((strength for s, e, raw, strength in quoted_spans
+                          if s <= token.start and token.end <= e and raw == token.raw), None)
+            if bound is not None:
+                report.measured_claim_bound[bound] = report.measured_claim_bound.get(bound, 0) + 1
                 continue
             exempt = any(s <= token.start and token.end <= e for s, e in exempt_spans[name])
             if exempt:
@@ -681,14 +885,24 @@ def _check_site(root, cache, registry, claim, cid, site, doc_files, coverage, re
     token = site.get("token", "")
     asserted = site.get("value", "")
     count = site.get("count", 1)
-    source_kind = (claim.get("source") or {}).get("kind")
-    if source_kind not in {"json", "literal"}:
+    source = claim.get("source") or {}
+    if source.get("kind") not in {"json", "literal"}:
         return findings  # validate_registry already reports the malformed source
     positions = _all_positions(text, quote)
     if not positions:
         return findings  # validate_registry already reports the missing quote
     if len(positions) != count:
         count = min(count, len(positions)) if isinstance(count, int) else 0
+    try:
+        computed, where, strength = resolve(root, source, cache, registry.get("artifacts"))
+    except SourceError as exc:
+        findings.append(Finding("claim", doc, line_of(text, positions[0]),
+                                f"claim {cid!r}: source could not be read", str(exc)))
+        return findings
+    except (KeyError, TypeError) as exc:
+        findings.append(Finding("claim", doc, line_of(text, positions[0]),
+                                f"claim {cid!r}: malformed source", str(exc)))
+        return findings
     for pos in positions[:count]:
         span = text[pos:pos + len(quote)]
         hits = [m for m in TOKEN_RE.finditer(span) if m.group(0).rstrip() == token]
@@ -701,17 +915,11 @@ def _check_site(root, cache, registry, claim, cid, site, doc_files, coverage, re
             ))
             continue
         for match in hits:
-            coverage[doc].append((pos + match.start(), pos + match.end(), token))
+            # The strength of the covering claim is carried with the span, so the
+            # summary can separate recomputed values from quoted ones.
+            coverage[doc].append((pos + match.start(), pos + match.end(), token, strength))
         magnitude = site.get("magnitude", claim.get("magnitude", False))
         report.claims_checked += 1
-        try:
-            computed, where, strength = resolve(root, claim["source"], cache, registry.get("artifacts"))
-        except SourceError as exc:
-            findings.append(Finding("claim", doc, line, f"claim {cid!r}: source could not be read", str(exc)))
-            continue
-        except (KeyError, TypeError) as exc:
-            findings.append(Finding("claim", doc, line, f"claim {cid!r}: malformed source", str(exc)))
-            continue
         report.sources[strength] = report.sources.get(strength, 0) + 1
         ok, detail = compare(asserted, computed, magnitude)
         if not ok:
@@ -821,9 +1029,11 @@ def audit(root: Path, registry_path: Path, links: bool = True, claims: bool = Tr
                          if registry_path.is_relative_to(root) else str(registry_path))
     report = Report()
     if links:
-        link_findings, checked = check_links(root, doc_paths(root, registry.get("link_docs", [])))
+        link_findings, checked, unsupported = check_links(
+            root, doc_paths(root, registry.get("link_docs", [])))
         report.findings.extend(link_findings)
         report.links_checked = checked
+        report.links_unsupported = unsupported
     if claims:
         doc_files = document_texts(root, registry)
         validation = validate_registry(root, registry, doc_files)
@@ -831,7 +1041,7 @@ def audit(root: Path, registry_path: Path, links: bool = True, claims: bool = Tr
         report.findings.extend(validation)
         report.findings.extend(claim_report.findings)
         for attribute in ("documents", "claims_checked", "sources", "measurements",
-                          "measured_verified", "measured_exception", "measured_uncovered",
+                          "measured_claim_bound", "measured_exception", "measured_uncovered",
                           "non_measurement", "exception_hits", "exception_rules",
                           "unused_exceptions"):
             setattr(report, attribute, getattr(claim_report, attribute))
@@ -845,13 +1055,20 @@ def render(report: Report) -> str:
     if lines:
         lines.append("")
     lines.append(f"links checked: {report.links_checked}")
+    if report.links_unsupported:
+        lines.append(f"link destinations reported as unsupported syntax: {report.links_unsupported}")
     lines.append(f"documents audited: {len(report.documents)} (discovered, not hand-listed)")
     lines.append(f"quoted claims checked: {report.claims_checked}")
     if report.sources:
         detail = ", ".join(f"{k} {v}" for k, v in sorted(report.sources.items()))
         lines.append(f"claim sources: {detail}")
+    bound = report.measured_claim_bound
     lines.append(f"measurement tokens: {report.measurements}")
-    lines.append(f"  verified by a claim: {report.measured_verified}")
+    lines.append(f"  claim-bound (bound to the source its claim names): {sum(bound.values())}")
+    lines.append(f"    artifact-backed (recomputed from a committed artifact): {bound.get('artifact', 0)}")
+    lines.append(f"    literal-consistency only (matched a quoted report or ledger string): {bound.get('literal', 0)}")
+    if bound.get("literal"):
+        lines.append("    literal-consistency tokens are not independently re-derived; only the quoted string matched")
     exceptions = ", ".join(f"{k} {v}" for k, v in sorted(report.measured_exception.items())) or "none"
     lines.append(f"  covered by a contextual exception: {exceptions}")
     lines.append(f"  uncovered: {report.measured_uncovered}")

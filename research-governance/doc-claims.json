@@ -3195,8 +3195,8 @@
         "docs/consolidation/handoff-atlas-tracejit.md",
         "docs/consolidation/research-index.md"
       ],
-      "regex": "19\\.4\\s*[x×]",
-      "reason": "withdrawn legacy-baseline update speedup (claims-audit §1); the rebuild-everything control measures the absence of incremental reuse, not an efficiency of the design"
+      "regex": "(?<![\\d.])19\\.40?\\s*(?:[xX×]|-?\\s*(?:fold|times))",
+      "reason": "withdrawn legacy-baseline update speedup (claims-audit §1); the rebuild-everything control measures the absence of incremental reuse, not an efficiency of the design; 19.40x, 19.4X and 19.4-fold are the same claim in other spellings"
     }
   ]
 }
