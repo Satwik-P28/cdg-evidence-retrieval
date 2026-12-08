@@ -65,7 +65,7 @@ A receipt binds `(generation, source digest, byte start, byte end)`. A new reade
 ./scripts/reproduce.sh
 ```
 
-It needs Python 3.12+, SQLite with FTS5, and the pinned packages in `requirements-repro.lock`, and it checks installed versions against those pins before use. `gcc` plus the SQLite development headers add the native FTS5 retrieval contracts; without root, build the checksum-pinned 3.45.1 amalgamation described in [docs/reproduction.md §2](docs/reproduction.md#2-the-native-tier-without-root-the-pinned-sqlite-amalgamation). A suite that skips or expects failures fails the run, and a figure is only reported as reproduced when every check it depends on passed and every number it displays was asserted. The individual regressions can still be run by hand:
+It needs Python 3.12+, SQLite with FTS5, and the pinned packages in `requirements-repro.lock`, and it checks installed versions against those pins before use. `gcc` plus the SQLite development headers add the native FTS5 retrieval contracts; without root, build the checksum-pinned 3.45.1 amalgamation described in [docs/reproduction.md §2](docs/reproduction.md#2-the-native-tier-without-root-the-pinned-sqlite-amalgamation). A suite that skips or expects failures fails the run, and a figure is only reported as reproduced when every check it depends on passed and every number it displays was asserted. A figure whose displayed number diverges fails the run even when its parent checks passed, and an unreadable artifact, an absent field or a timed-out child process is reported as a failed check rather than an omission. The individual regressions can still be run by hand:
 
 ```bash
 python -m unittest discover -s experiments/round-32 -p 'test_*.py' -v

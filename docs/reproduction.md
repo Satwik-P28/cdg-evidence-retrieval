@@ -152,12 +152,13 @@ SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-3450100 \
     ./scripts/reproduce.sh --json /tmp/cdg-reproduction.json
 ```
 
-at commit `03f75f184d684d5cd6bd7dd65389ab5e8511f35b` — the commit that last
+at commit `956a4bb717357910359d1e873470fb6e2531ce4a` — the commit that last
 changed the runner. Later commits on this branch change documentation only, so
 the runner and every committed artifact are byte-identical; the `git` line in the
 environment block records the exact commit below it. Environment: Ubuntu 24.04,
 CPython 3.12.3, SQLite 3.45.1, gcc 13.3.0. `git status --porcelain` was empty
-after the run.
+after the run, and the runner's own 61 regression tests passed in the same
+clean checkout.
 
 ```text
 ==> creating virtual environment: /tmp/clean-cdg/.venv-repro
@@ -176,7 +177,7 @@ Environment
   scipy                  1.18.1
   compiler               gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
   sqlite3ext_h           /tmp/sqlite-amalgamation-3450100/sqlite3ext.h
-  git                    03f75f184d684d5cd6bd7dd65389ab5e8511f35b (clean worktree)
+  git                    956a4bb717357910359d1e873470fb6e2531ce4a (clean worktree)
   lockfile               requirements-repro.lock
   dependencies           version-pinned from requirements-repro.lock; hashes recorded=False
 
@@ -222,6 +223,30 @@ Recorded figures
   NOT REPRODUCIBLE WITHOUT DATA  R107-R125  R108 130,129 B vs 187,580 B (QASPER); R112 native FTS5 3,084,288 B vs BARM-R 4,915,200 B
   NOT REPRODUCIBLE WITHOUT DATA  ARCH       archive bytes, decode amplification, crash stages
 
+  R30: Round 30 contentless source index at 512-byte frames
+    - R30 records 88,679 input bytes from five Round 29 research reports and no digest list, so no file in this checkout can be authenticated as those bytes. Byte-count equality is not identity -- five unrelated files of the same total size would satisfy it -- so the recorded 291,755 -> 197,547 B comparison remains unidentified and cannot be rebuilt
+
+  NATIVE: Native positional FTS5 contract, rank/count parity, receipts (tests/integrated)
+    - assertion:tests collected = 177
+    - assertion:every executed case passed = 176
+    - assertion:unauthorised skips = []
+    - assertion:extension built and loaded = True
+
+  R25: R25 multihop evidence discovery: 46/100 vs 33/100 at top 2; 84/100 vs 62/100 at top 5
+    - requires the 100-question HotpotQA-derived source from OpenSPG/KAG blob 7dbdf068a437f0577043667ffee3a20f0a602154; bridge_probe.py requires --data and no dataset is committed. Acquisition is out of scope for this entry point.
+
+  R54-R59: Split-held-out HotpotQA retrieval, sentence budgets and mixture controls
+    - requires the SHA-locked official HotpotQA distractor dev corpus, downloaded transiently by the workflow and never committed.
+
+  R66-R79: Reader, RAGTruth and NLI verification rounds
+    - requires upstream datasets and pinned model weights (HotpotQA, RAGTruth, tinyroberta-squad2, nli-deberta, LettuceDetect); none are committed and model downloads are out of scope.
+
+  R107-R125: Posting-list codec and temporal index rounds
+    - requires the SHA-locked QASPER, SciFact and W3C Versions corpora plus the compiled native FTS5 extension; the result JSON is committed, the corpora are not.
+
+  ARCH: Rebuilding any committed archive (R129/R130/R142/R147-R155) from its corpus
+    - requires the authentic source trees (AP, CLARK, CPython, BIPs Git histories), which reconstruct.py records as absent, and the compiled FTS5 extension. Only the arithmetic restatement from committed JSON is reproduced here.
+
 Summary
 -------
   required checks:  9/9 passed
@@ -229,12 +254,25 @@ Summary
   record probe:     round-30-inputs -> MISSING ARTIFACT
   figures:          19 reproduced, 1 missing artifact, 1 partially verified, 5 not reproducible without data
 
+Reproduction does not cover
+---------------------------
+  - Any archive rebuild: no generated SQLite archive and no authentic corpus is committed, so byte totals are restated, not re-executed.
+  - External dataset rounds (HotpotQA, RAGTruth, QASPER, SciFact, W3C Versions): acquisition and downloads are out of scope.
+  - Model-inference rounds (R66-R79): pinned weights are not committed and no CPU/GPU inference is run here.
+  - Timing and device behaviour: committed JSON holds summaries and, for round 32, per-step byte counts; latency arrays and warm/cold device I/O are host-dependent and are not re-measured.
+  - Environment metadata from the original runs (CPU model, OS build, Git version): only the current environment is recorded.
+  - GitHub Actions artifacts referenced by round reports: not reachable from a checkout and not fetched.
+  - One native case (the BIPs external-corpus contract) needs a pinned Git clone that is external data; it is reported as a permitted omission, never as a pass.
+
+report written to /tmp/cdg-reproduction-clean.json
+
 RESULT: pass with permitted omissions -- 9/9 required checks passed; explicitly permitted but unverified: integrated-native (1 authorised skip). Those omissions are reported BLOCKED or PARTIALLY VERIFIED and are not evidence that the omitted contract holds.
 ```
 
 The native tier genuinely ran: 177 cases were collected and 176 executed and
-passed; the one permitted omission is the external BIPs clone. The extension was
-compiled from the pinned amalgamation, loaded, and its count probe returned 4.
+passed; the one permitted omission is the external BIPs clone, and it is what
+makes the `NATIVE` figure `PARTIALLY VERIFIED` in this transcript. The extension
+was compiled from the pinned amalgamation, loaded, and its count probe returned 4.
 
 ---
 
