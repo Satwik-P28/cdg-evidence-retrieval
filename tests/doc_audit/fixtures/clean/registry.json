@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [
+    {
+      "id": "archive",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "archive"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "**5,210,112 B**",
+          "token": "5,210,112 B",
+          "value": "5,210,112",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "percent",
+          "value": {
+            "op": "difference",
+            "from": [
+              "before"
+            ],
+            "to": [
+              "after"
+            ]
+          },
+          "of": [
+            "before"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "change is −28.6285%",
+          "token": "−28.6285%",
+          "value": "−28.6285%",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "threshold-20",
+      "kind": "not-a-measurement",
+      "doc": "docs/guide.md",
+      "context": "The 20% threshold",
+      "tokens": [
+        "20%"
+      ],
+      "count": 1,
+      "reason": "the 20% criterion, not a measurement"
+    },
+    {
+      "id": "design-2x2",
+      "kind": "not-a-measurement",
+      "doc": "docs/guide.md",
+      "context": "the 2×2 design",
+      "tokens": [
+        "2×"
+      ],
+      "count": 1,
+      "reason": "label of the two-by-two design, not a measured multiple"
+    }
+  ],
+  "forbidden": [
+    {
+      "id": "withdrawn-19.4x",
+      "docs": [
+        "docs/*.md"
+      ],
+      "regex": "19\\.4\\s*[x×]",
+      "reason": "withdrawn legacy-baseline speedup"
+    }
+  ]
+}

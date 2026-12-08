@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "allowlist": [],
+  "claims": [
+    {
+      "id": "archive",
+      "source": {
+        "kind": "yaml",
+        "file": "@a"
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "**5,210,112 B**",
+          "token": "5,210,112 B",
+          "value": "5,210,112"
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "archive"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "**5,210,112 B**",
+          "token": "5,210,112 B",
+          "value": "5,210,112",
+          "count": 1,
+          "unit": "B"
+        }
+      ]
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "loose",
+      "kind": "document-wide-allowlist",
+      "doc": "docs/guide.md",
+      "context": "The archive",
+      "tokens": [
+        "5,210,112 B"
+      ],
+      "count": 1,
+      "reason": "too broad"
+    }
+  ],
+  "forbidden": []
+}

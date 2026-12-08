@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [
+    {
+      "id": "archive",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "archive"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "**5,300,000 B**",
+          "token": "5,300,000 B",
+          "value": "5,300,000",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "forbidden": []
+}

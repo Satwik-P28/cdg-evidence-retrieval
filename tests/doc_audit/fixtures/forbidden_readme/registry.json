@@ -1,0 +1,28 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "README.md",
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [],
+  "exceptions": [],
+  "forbidden": [
+    {
+      "id": "withdrawn-19.4x",
+      "docs": [
+        "README.md"
+      ],
+      "regex": "19\\.4\\s*[x×]",
+      "reason": "withdrawn legacy-baseline speedup"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/consolidation/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "README.md",
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [],
+  "exceptions": [],
+  "forbidden": [
+    {
+      "id": "withdrawn-19.4x",
+      "docs": [
+        "README.md",
+        "docs/focus-a.md",
+        "docs/focus-b.md"
+      ],
+      "regex": "(?<![\\d.])19\\.40?\\s*(?:[xX\u00d7]|-?\\s*(?:fold|times))",
+      "reason": "withdrawn legacy-baseline speedup, in any of its spellings"
+    }
+  ]
+}

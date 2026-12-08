@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [],
+  "exceptions": [
+    {
+      "id": "threshold-20",
+      "kind": "not-a-measurement",
+      "doc": "docs/guide.md",
+      "context": "The 20% threshold",
+      "tokens": [
+        "20%"
+      ],
+      "count": 1,
+      "reason": "the 20% criterion, not a measurement"
+    }
+  ],
+  "forbidden": []
+}

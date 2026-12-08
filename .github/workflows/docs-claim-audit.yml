@@ -1,0 +1,41 @@
+name: Documentation link and claim audit
+
+# Read-only documentation gate:
+#   * every relative link in README.md and docs/** must resolve
+#   * every quoted numeric claim in docs/consolidation/** must reproduce from the
+#     committed artifact, report literal or ledger entry named in
+#     research-governance/doc-claims.json
+#   * a measurement with no binding and no contextual exception fails
+#
+# There is deliberately no `paths:` filter. The inputs that can invalidate a
+# claim are not only the documents: an edit under experiments/ changes an
+# artifact a claim recomputes from, an edit under research/ changes a ledger
+# entry a claim quotes, and a deletion anywhere can break a relative link. A
+# filtered trigger would let all three merge unaudited. The job is a checkout
+# plus one Python process, so running it on every pull request and every push to
+# main costs seconds.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-claim-audit-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Negative controls (deliberately wrong fixtures)
+        run: python3 -m unittest tests.doc_audit.test_doc_claim_audit -v
+      - name: Audit documentation links and quoted claims
+        run: python3 scripts/doc_claim_audit.py
