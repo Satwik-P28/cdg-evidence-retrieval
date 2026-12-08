@@ -1,32 +1,23 @@
 name: Documentation link and claim audit
 
-# Cheap, read-only documentation gate:
+# Read-only documentation gate:
 #   * every relative link in README.md and docs/** must resolve
-#   * every quoted numeric claim in docs/consolidation/** must be reproducible from
-#     the committed artifact, report literal or ledger entry named in
+#   * every quoted numeric claim in docs/consolidation/** must reproduce from the
+#     committed artifact, report literal or ledger entry named in
 #     research-governance/doc-claims.json
-#   * a measurement-shaped number with no binding and no allowlist reason fails
+#   * a measurement with no binding and no contextual exception fails
 #
-# It runs no experiment, acquires nothing and writes nothing. Trigger paths keep it
-# off every change that cannot affect documentation claims.
+# There is deliberately no `paths:` filter. The inputs that can invalidate a
+# claim are not only the documents: an edit under experiments/ changes an
+# artifact a claim recomputes from, an edit under research/ changes a ledger
+# entry a claim quotes, and a deletion anywhere can break a relative link. A
+# filtered trigger would let all three merge unaudited. The job is a checkout
+# plus one Python process, so running it on every pull request and every push to
+# main costs seconds.
 on:
   pull_request:
-    paths:
-      - 'docs/**'
-      - 'README.md'
-      - 'research-governance/doc-claims.json'
-      - 'scripts/doc_claim_audit.py'
-      - 'tests/doc_audit/**'
-      - '.github/workflows/docs-claim-audit.yml'
   push:
     branches: [main]
-    paths:
-      - 'docs/**'
-      - 'README.md'
-      - 'research-governance/doc-claims.json'
-      - 'scripts/doc_claim_audit.py'
-      - 'tests/doc_audit/**'
-      - '.github/workflows/docs-claim-audit.yml'
   workflow_dispatch:
 
 permissions:

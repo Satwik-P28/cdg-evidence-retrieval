@@ -1,14 +1,12 @@
 {
-  "version": 1,
-  "description": "Bindings for the numeric claims quoted in the consolidation documents. Each claim names a committed artifact path, a report literal or a ledger entry, and the audit recomputes the printed value from it. Nothing is matched by proximity.",
-  "docs": [
-    "docs/consolidation/README.md",
-    "docs/consolidation/claims-audit.md",
-    "docs/consolidation/engineering-capabilities.md",
-    "docs/consolidation/handoff-atlas-tracejit.md",
-    "docs/consolidation/maintenance-plan.md",
-    "docs/consolidation/research-index.md"
-  ],
+  "version": 2,
+  "description": "Bindings for the numeric claims quoted in the consolidation documents. Each claim names a committed artifact path, a report literal or a ledger entry, and the audit recomputes the printed value from it. Nothing is matched by proximity. Version 2 binds an exact printed token (sign, digits, unit) with an exact occurrence count, and replaces document-wide numeric allowlists with contextual exceptions that name one context, one document and one kind.",
+  "documents": {
+    "include": [
+      "docs/consolidation/*.md"
+    ],
+    "exclude": []
+  },
   "link_docs": [
     "README.md",
     "docs/**/*.md"
@@ -59,7 +57,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "77,308,655 → 52,029,958 B = −32.6984%",
-          "value": "77,308,655"
+          "value": "77,308,655",
+          "token": "77,308,655",
+          "count": 1
         }
       ]
     },
@@ -81,7 +81,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "77,308,655 → 52,029,958 B = −32.6984%",
-          "value": "52,029,958"
+          "value": "52,029,958",
+          "token": "52,029,958 B",
+          "count": 1
         }
       ]
     },
@@ -116,12 +118,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "77,308,655 → 52,029,958 B = −32.6984%",
-          "value": "−32.6984%"
+          "value": "−32.6984%",
+          "token": "−32.6984%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "real result at −32.6984% payload",
-          "value": "−32.6984%"
+          "value": "−32.6984%",
+          "token": "−32.6984%",
+          "count": 1
         }
       ]
     },
@@ -143,7 +149,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "245,412,623 → 220,334,630 B = −10.2187%",
-          "value": "245,412,623"
+          "value": "245,412,623",
+          "token": "245,412,623",
+          "count": 1
         }
       ]
     },
@@ -165,7 +173,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "245,412,623 → 220,334,630 B = −10.2187%",
-          "value": "220,334,630"
+          "value": "220,334,630",
+          "token": "220,334,630 B",
+          "count": 1
         }
       ]
     },
@@ -200,7 +210,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "245,412,623 → 220,334,630 B = −10.2187%",
-          "value": "−10.2187%"
+          "value": "−10.2187%",
+          "token": "−10.2187%",
+          "count": 1
         }
       ]
     },
@@ -222,7 +234,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "220,334,630 → 157,256,231 B",
-          "value": "220,334,630"
+          "value": "220,334,630",
+          "token": "220,334,630",
+          "count": 1
         }
       ]
     },
@@ -244,7 +258,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "220,334,630 → 157,256,231 B",
-          "value": "157,256,231"
+          "value": "157,256,231",
+          "token": "157,256,231 B",
+          "count": 1
         }
       ]
     },
@@ -279,7 +295,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "157,256,231 B = −28.6285%",
-          "value": "−28.6285%"
+          "value": "−28.6285%",
+          "token": "−28.6285%",
+          "count": 1
         }
       ]
     },
@@ -314,12 +332,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "fell **28.6285%**",
-          "value": "28.6285%"
+          "value": "28.6285%",
+          "token": "28.6285%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "The 28.6285% is described",
-          "value": "28.6285%"
+          "value": "28.6285%",
+          "token": "28.6285%",
+          "count": 1
         }
       ],
       "magnitude": true,
@@ -356,12 +378,16 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "The 28.63% is",
-          "value": "28.63%"
+          "value": "28.63%",
+          "token": "28.63%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "the 28.63%",
-          "value": "28.63%"
+          "value": "28.63%",
+          "token": "28.63%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -405,42 +431,58 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "99.35% of that change",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "index factor **99.35%**",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "corpus (99.35% attributable",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "99.35% of it attributable",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "(index factor 99.35%",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "with 99.35% attributable",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "is 99.35% attributable",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "was 99.35% attributable",
-          "value": "99.35%"
+          "value": "99.35%",
+          "token": "99.35%",
+          "count": 1
         }
       ],
       "note": "index-factor bytes over the A to D byte change"
@@ -484,22 +526,30 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "and 0.65% to the source-policy factor",
-          "value": "0.65%"
+          "value": "0.65%",
+          "token": "0.65%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "source-policy factor **0.65%**",
-          "value": "0.65%"
+          "value": "0.65%",
+          "token": "0.65%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "source factor 0.65%",
-          "value": "0.65%"
+          "value": "0.65%",
+          "token": "0.65%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "attributable to the index factor and 0.65%",
-          "value": "0.65%"
+          "value": "0.65%",
+          "token": "0.65%",
+          "count": 1
         }
       ]
     },
@@ -536,12 +586,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "interaction **0 B**",
-          "value": "0"
+          "value": "0",
+          "token": "0 B",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "interaction 0 B",
-          "value": "0"
+          "value": "0",
+          "token": "0 B",
+          "count": 1
         }
       ]
     },
@@ -575,7 +629,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "44.4866% of revisions",
-          "value": "44.4866%"
+          "value": "44.4866%",
+          "token": "44.4866%",
+          "count": 1
         }
       ]
     },
@@ -598,7 +654,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1,287.011 → 1,066.911 µs",
-          "value": "1,287.011"
+          "value": "1,287.011",
+          "token": "1,287.011",
+          "count": 1
         }
       ]
     },
@@ -621,7 +679,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1,287.011 → 1,066.911 µs",
-          "value": "1,066.911"
+          "value": "1,066.911",
+          "token": "1,066.911 µs",
+          "count": 1
         }
       ]
     },
@@ -644,7 +704,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1,330.963 → 1,103.355 µs",
-          "value": "1,330.963"
+          "value": "1,330.963",
+          "token": "1,330.963",
+          "count": 1
         }
       ]
     },
@@ -667,7 +729,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1,330.963 → 1,103.355 µs",
-          "value": "1,103.355"
+          "value": "1,103.355",
+          "token": "1,103.355 µs",
+          "count": 1
         }
       ]
     },
@@ -705,7 +769,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−17.10%** in both cases",
-          "value": "−17.10%"
+          "value": "−17.10%",
+          "token": "−17.10%",
+          "count": 1
         }
       ]
     },
@@ -732,7 +798,9 @@
         {
           "doc": "docs/consolidation/engineering-capabilities.md",
           "quote": "its 105,451,552 B overhead",
-          "value": "105,451,552"
+          "value": "105,451,552",
+          "token": "105,451,552 B",
+          "count": 1
         }
       ]
     },
@@ -768,12 +836,16 @@
         {
           "doc": "docs/consolidation/engineering-capabilities.md",
           "quote": "26,189,856 B of the cross-build",
-          "value": "26,189,856"
+          "value": "26,189,856",
+          "token": "26,189,856 B",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "26,189,856 B of unallocated",
-          "value": "26,189,856"
+          "value": "26,189,856",
+          "token": "26,189,856 B",
+          "count": 1
         }
       ],
       "note": "archive overhead minus the R152 index bytes; the residual the record calls unallocated"
@@ -812,7 +884,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−43.16% vs snapshots",
-          "value": "−43.16%"
+          "value": "−43.16%",
+          "token": "−43.16%",
+          "count": 1
         }
       ]
     },
@@ -850,7 +924,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−37.02%",
-          "value": "−37.02%"
+          "value": "−37.02%",
+          "token": "−37.02%",
+          "count": 1
         }
       ]
     },
@@ -873,7 +949,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "CPython **5,210,112 B**",
-          "value": "5,210,112"
+          "value": "5,210,112",
+          "token": "5,210,112 B",
+          "count": 1
         }
       ]
     },
@@ -896,7 +974,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "BIPs **4,780,032 B**",
-          "value": "4,780,032"
+          "value": "4,780,032",
+          "token": "4,780,032 B",
+          "count": 1
         }
       ]
     },
@@ -934,7 +1014,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−1.32%** vs",
-          "value": "−1.32%"
+          "value": "−1.32%",
+          "token": "−1.32%",
+          "count": 1
         }
       ]
     },
@@ -972,7 +1054,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−24.29% vs",
-          "value": "−24.29%"
+          "value": "−24.29%",
+          "token": "−24.29%",
+          "count": 1
         }
       ]
     },
@@ -1009,13 +1093,17 @@
       "sites": [
         {
           "doc": "docs/consolidation/research-index.md",
-          "quote": "1.11% (larger)",
-          "value": "1.11%"
+          "quote": "**+1.11% (larger)**",
+          "value": "+1.11%",
+          "token": "+1.11%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "1.11%/1.48% advantage",
-          "value": "1.11%"
+          "value": "1.11%",
+          "token": "1.11%",
+          "count": 1
         }
       ]
     },
@@ -1053,7 +1141,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−1.44%",
-          "value": "−1.44%"
+          "value": "−1.44%",
+          "token": "−1.44%",
+          "count": 1
         }
       ]
     },
@@ -1091,7 +1181,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−19.57%",
-          "value": "−19.57%"
+          "value": "−19.57%",
+          "token": "−19.57%",
+          "count": 1
         }
       ]
     },
@@ -1128,13 +1220,17 @@
       "sites": [
         {
           "doc": "docs/consolidation/research-index.md",
-          "quote": "1.48%",
-          "value": "1.48%"
+          "quote": "**+1.48%**",
+          "value": "+1.48%",
+          "token": "+1.48%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "1.11%/1.48% advantage",
-          "value": "1.48%"
+          "value": "1.48%",
+          "token": "1.48%",
+          "count": 1
         }
       ]
     },
@@ -1157,7 +1253,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "4.03 against CDG",
-          "value": "4.03"
+          "value": "4.03",
+          "token": "4.03",
+          "count": 1
         }
       ]
     },
@@ -1180,7 +1278,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "against CDG's 1.86",
-          "value": "1.86"
+          "value": "1.86",
+          "token": "1.86",
+          "count": 1
         }
       ]
     },
@@ -1203,7 +1303,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "max decode 9.43",
-          "value": "9.43"
+          "value": "9.43",
+          "token": "9.43",
+          "count": 1
         }
       ]
     },
@@ -1241,17 +1343,23 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1.3–1.4% ahead",
-          "value": "1.4%"
+          "value": "1.4%",
+          "token": "1.4%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "narrowed to 1.3–1.4%",
-          "value": "1.4%"
+          "value": "1.4%",
+          "token": "1.4%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "the advantage is 1.3–1.4%",
-          "value": "1.4%"
+          "value": "1.4%",
+          "token": "1.4%",
+          "count": 1
         }
       ],
       "magnitude": true,
@@ -1291,7 +1399,9 @@
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "1.1–1.5% more storage",
-          "value": "1.5%"
+          "value": "1.5%",
+          "token": "1.5%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -1323,12 +1433,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "59.36% / 68.73% larger",
-          "value": "59.36%"
+          "value": "59.36%",
+          "token": "59.36%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "59.36% / 68.73% larger",
-          "value": "59.36%"
+          "value": "59.36%",
+          "token": "59.36%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -1360,12 +1474,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "59.36% / 68.73% larger",
-          "value": "68.73%"
+          "value": "68.73%",
+          "token": "68.73%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "59.36% / 68.73% larger",
-          "value": "68.73%"
+          "value": "68.73%",
+          "token": "68.73%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -1397,12 +1515,16 @@
         {
           "doc": "docs/consolidation/engineering-capabilities.md",
           "quote": "59–69% larger than native",
-          "value": "69%"
+          "value": "69%",
+          "token": "69%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "codec 59–69% larger",
-          "value": "69%"
+          "value": "69%",
+          "token": "69%",
+          "count": 1
         }
       ],
       "magnitude": true,
@@ -1428,7 +1550,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "cutoff 57–82 µs",
-          "value": "82 µs"
+          "value": "82 µs",
+          "token": "82 µs",
+          "count": 1
         }
       ]
     },
@@ -1452,7 +1576,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "inversion 135–142 µs",
-          "value": "142 µs"
+          "value": "142 µs",
+          "token": "142 µs",
+          "count": 1
         }
       ]
     },
@@ -1475,7 +1601,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "packed coalesced 5,353,472 B",
-          "value": "5,353,472"
+          "value": "5,353,472",
+          "token": "5,353,472 B",
+          "count": 1
         }
       ]
     },
@@ -1499,7 +1627,8 @@
           "doc": "docs/consolidation/research-index.md",
           "quote": "vs native 4,657,152 B",
           "value": "4,657,152",
-          "occurrences": 2
+          "token": "4,657,152 B",
+          "count": 2
         }
       ]
     },
@@ -1537,12 +1666,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**14.95% larger**",
-          "value": "14.95%"
+          "value": "14.95%",
+          "token": "14.95%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "14.95% larger than native FTS5",
-          "value": "14.95%"
+          "value": "14.95%",
+          "token": "14.95%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -1566,7 +1699,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "TF-only 2,420,736 B",
-          "value": "2,420,736"
+          "value": "2,420,736",
+          "token": "2,420,736 B",
+          "count": 1
         }
       ]
     },
@@ -1604,7 +1739,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "2,420,736 B (−48.02%)",
-          "value": "−48.02%"
+          "value": "−48.02%",
+          "token": "−48.02%",
+          "count": 1
         }
       ]
     },
@@ -1627,7 +1764,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "shared16k 1,286,144 B",
-          "value": "1,286,144"
+          "value": "1,286,144",
+          "token": "1,286,144 B",
+          "count": 1
         }
       ]
     },
@@ -1665,7 +1804,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1,286,144 B (−72.38%)",
-          "value": "−72.38%"
+          "value": "−72.38%",
+          "token": "−72.38%",
+          "count": 1
         }
       ]
     },
@@ -1700,7 +1841,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "cdc64 **+21.63%**",
-          "value": "21.63%"
+          "value": "21.63%",
+          "token": "+21.63%",
+          "count": 1
         }
       ]
     },
@@ -1735,7 +1878,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**+28.17%**",
-          "value": "28.17%"
+          "value": "28.17%",
+          "token": "+28.17%",
+          "count": 1
         }
       ]
     },
@@ -1770,7 +1915,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**+65.34%**",
-          "value": "65.34%"
+          "value": "65.34%",
+          "token": "+65.34%",
+          "count": 1
         }
       ]
     },
@@ -1805,7 +1952,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "(halo64 −4.89%)",
-          "value": "−4.89%"
+          "value": "−4.89%",
+          "token": "−4.89%",
+          "count": 1
         }
       ]
     },
@@ -1834,7 +1983,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**2.20× median**",
-          "value": "2.20×"
+          "value": "2.20×",
+          "token": "2.20×",
+          "count": 1
         }
       ]
     },
@@ -1863,7 +2014,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**4.44× p95**",
-          "value": "4.44×"
+          "value": "4.44×",
+          "token": "4.44×",
+          "count": 1
         }
       ]
     },
@@ -1898,32 +2051,44 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "same factor is **+1.4970% (larger)**",
-          "value": "1.4970%"
+          "value": "1.4970%",
+          "token": "+1.4970%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "CLARK **+1.50%**",
-          "value": "1.50%"
+          "value": "1.50%",
+          "token": "+1.50%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "is +1.50% larger on CLARK",
-          "value": "1.50%"
+          "value": "1.50%",
+          "token": "+1.50%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "made the index **1.50% larger**",
-          "value": "1.50%"
+          "value": "1.50%",
+          "token": "1.50%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "CLARK's +1.50%",
-          "value": "1.50%"
+          "value": "1.50%",
+          "token": "+1.50%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "1.50% where repetition was absent",
-          "value": "1.50%"
+          "value": "1.50%",
+          "token": "1.50%",
+          "count": 1
         }
       ]
     },
@@ -1961,17 +2126,23 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**+2.2959% median**",
-          "value": "2.2959%"
+          "value": "2.2959%",
+          "token": "+2.2959%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "**+2.30% median**",
-          "value": "2.30%"
+          "value": "2.30%",
+          "token": "+2.30%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "trade-off (+2.30% median)",
-          "value": "2.30%"
+          "value": "2.30%",
+          "token": "+2.30%",
+          "count": 1
         }
       ]
     },
@@ -2009,12 +2180,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−7.6928% p95",
-          "value": "−7.6928%"
+          "value": "−7.6928%",
+          "token": "−7.6928%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−7.69% p95",
-          "value": "−7.69%"
+          "value": "−7.69%",
+          "token": "−7.69%",
+          "count": 1
         }
       ]
     },
@@ -2052,12 +2227,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−3.7929% batch",
-          "value": "−3.7929%"
+          "value": "−3.7929%",
+          "token": "−3.7929%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "−3.79% batch",
-          "value": "−3.79%"
+          "value": "−3.79%",
+          "token": "−3.79%",
+          "count": 1
         }
       ]
     },
@@ -2079,7 +2258,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "retained retrieval SQLite** (163,471,360 B)",
-          "value": "163,471,360"
+          "value": "163,471,360",
+          "token": "163,471,360 B",
+          "count": 1
         }
       ]
     },
@@ -2114,7 +2295,9 @@
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "conclusion (0.14% smaller",
-          "value": "0.14%"
+          "value": "0.14%",
+          "token": "0.14%",
+          "count": 1
         }
       ]
     },
@@ -2138,12 +2321,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "modeled headroom **10.042701%**",
-          "value": "10.042701%"
+          "value": "10.042701%",
+          "token": "10.042701%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "**10.042701%** headroom",
-          "value": "10.042701%"
+          "value": "10.042701%",
+          "token": "10.042701%",
+          "count": 1
         }
       ]
     },
@@ -2167,17 +2354,23 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "contributes **0.003203 pp**",
-          "value": "0.003203"
+          "value": "0.003203",
+          "token": "0.003203 pp",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "co-access **0.003203 pp**",
-          "value": "0.003203"
+          "value": "0.003203",
+          "token": "0.003203 pp",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/README.md",
           "quote": "co-access at 0.003203 pp",
-          "value": "0.003203"
+          "value": "0.003203",
+          "token": "0.003203 pp",
+          "count": 1
         }
       ]
     },
@@ -2200,7 +2393,9 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "nonzero on **2/1,000**",
-          "value": "2"
+          "value": "2",
+          "token": "2",
+          "count": 1
         }
       ]
     },
@@ -2224,12 +2419,16 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "reports **3.0114%** headroom",
-          "value": "3.0114%"
+          "value": "3.0114%",
+          "token": "3.0114%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "**3.0114%** and zero",
-          "value": "3.0114%"
+          "value": "3.0114%",
+          "token": "3.0114%",
+          "count": 1
         }
       ]
     },
@@ -2253,17 +2452,23 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "diagnostic arm reports 12.44%",
-          "value": "12.44%"
+          "value": "12.44%",
+          "token": "12.44%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "12.44% synthetic",
-          "value": "12.44%"
+          "value": "12.44%",
+          "token": "12.44%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "diagnostic arm's 12.44%",
-          "value": "12.44%"
+          "value": "12.44%",
+          "token": "12.44%",
+          "count": 1
         }
       ],
       "note": "unmatched-format diagnostic arm at the primary budget factor"
@@ -2289,7 +2494,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R32: 1,174,447 B",
-          "value": "1,174,447"
+          "value": "1,174,447",
+          "token": "1,174,447 B",
+          "count": 1
         }
       ]
     },
@@ -2314,7 +2521,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "vs 4,602,314 B",
-          "value": "4,602,314"
+          "value": "4,602,314",
+          "token": "4,602,314 B",
+          "count": 1
         }
       ]
     },
@@ -2358,22 +2567,30 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "74.5% less retained storage and",
-          "value": "74.5%"
+          "value": "74.5%",
+          "token": "74.5%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "74.5% less retained storage**",
-          "value": "74.5%"
+          "value": "74.5%",
+          "token": "74.5%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "The 74.5% storage comparison",
-          "value": "74.5%"
+          "value": "74.5%",
+          "token": "74.5%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "4,602,314 B (74.5% less)",
-          "value": "74.5%"
+          "value": "74.5%",
+          "token": "74.5%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -2396,7 +2613,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R30: 291,755 → 197,547 B",
-          "value": "291,755"
+          "value": "291,755",
+          "token": "291,755",
+          "count": 1
         }
       ]
     },
@@ -2418,7 +2637,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "291,755 → 197,547 B",
-          "value": "197,547"
+          "value": "197,547",
+          "token": "197,547 B",
+          "count": 1
         }
       ]
     },
@@ -2453,7 +2674,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "197,547 B (32.3%)",
-          "value": "32.3%"
+          "value": "32.3%",
+          "token": "32.3%",
+          "count": 1
         }
       ],
       "magnitude": true
@@ -2475,7 +2698,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R110: 224.84 → 106.00 ms",
-          "value": "224.84"
+          "value": "224.84",
+          "token": "224.84",
+          "count": 1
         }
       ]
     },
@@ -2496,7 +2721,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R110: 224.84 → 106.00 ms",
-          "value": "106.00"
+          "value": "106.00",
+          "token": "106.00 ms",
+          "count": 1
         }
       ]
     },
@@ -2511,7 +2738,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R52: 178 → 31 µs",
-          "value": "178"
+          "value": "178",
+          "token": "178",
+          "count": 1
         }
       ]
     },
@@ -2526,7 +2755,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R52: 178 → 31 µs",
-          "value": "31"
+          "value": "31",
+          "token": "31 µs",
+          "count": 1
         }
       ]
     },
@@ -2541,7 +2772,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R120: 123 µs vs 604 µs",
-          "value": "123"
+          "value": "123",
+          "token": "123 µs",
+          "count": 1
         }
       ]
     },
@@ -2557,7 +2790,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R120: 123 µs vs 604 µs",
-          "value": "604"
+          "value": "604",
+          "token": "604 µs",
+          "count": 1
         }
       ]
     },
@@ -2572,7 +2807,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "native active snapshot (60 µs)",
-          "value": "60"
+          "value": "60",
+          "token": "60 µs",
+          "count": 1
         }
       ]
     },
@@ -2587,7 +2824,9 @@
         {
           "doc": "docs/consolidation/engineering-capabilities.md",
           "quote": "reached 40.069× top-1",
-          "value": "40.069"
+          "value": "40.069",
+          "token": "40.069×",
+          "count": 1
         }
       ]
     },
@@ -2611,7 +2850,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R25: 46/100 vs 33/100",
-          "value": "46"
+          "value": "46",
+          "token": "46",
+          "count": 1
         }
       ]
     },
@@ -2635,7 +2876,9 @@
         {
           "doc": "docs/consolidation/claims-audit.md",
           "quote": "R25: 46/100 vs 33/100",
-          "value": "33"
+          "value": "33",
+          "token": "33",
+          "count": 1
         }
       ]
     },
@@ -2651,22 +2894,30 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1.29%/0.16%",
-          "value": "1.29%"
+          "value": "1.29%",
+          "token": "1.29%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "only **1.29% (CPython)**",
-          "value": "1.29%"
+          "value": "1.29%",
+          "token": "1.29%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "CPython's 1.29%",
-          "value": "1.29%"
+          "value": "1.29%",
+          "token": "1.29%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "0.16–1.29% repeated bytes",
-          "value": "1.29%"
+          "value": "1.29%",
+          "token": "1.29%",
+          "count": 1
         }
       ],
       "note": "the manifest screen is recorded in the ledger, not in a machine-readable summary"
@@ -2683,17 +2934,23 @@
         {
           "doc": "docs/consolidation/research-index.md",
           "quote": "1.29%/0.16%",
-          "value": "0.16%"
+          "value": "0.16%",
+          "token": "0.16%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "**0.16% (BIPs)**",
-          "value": "0.16%"
+          "value": "0.16%",
+          "token": "0.16%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "0.16–1.29% repeated bytes",
-          "value": "0.16%"
+          "value": "0.16%",
+          "token": "0.16",
+          "count": 1
         }
       ]
     },
@@ -2709,76 +2966,226 @@
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "44.49% of revisions on AP",
-          "value": "44.49%"
+          "value": "44.49%",
+          "token": "44.49%",
+          "count": 1
         },
         {
           "doc": "docs/consolidation/handoff-atlas-tracejit.md",
           "quote": "AP's 44.49%",
-          "value": "44.49%"
+          "value": "44.49%",
+          "token": "44.49%",
+          "count": 1
         }
       ]
     }
   ],
-  "allowlist": [
+  "exceptions": [
     {
-      "docs": [
-        "docs/consolidation/research-index.md",
-        "docs/consolidation/claims-audit.md"
+      "id": "threshold-20pc-research-index-criterion",
+      "kind": "not-a-measurement",
+      "doc": "docs/consolidation/research-index.md",
+      "context": "≥20% lower complete-archive storage",
+      "tokens": [
+        "20%"
       ],
-      "value_regex": "20",
-      "unit": "%",
-      "reason": "claim threshold (the 20% criterion), not a measurement"
+      "count": 1,
+      "reason": "the 20% criterion the integrated claim was tested against, not a measurement"
     },
     {
-      "docs": [
-        "docs/consolidation/research-index.md",
-        "docs/consolidation/claims-audit.md",
-        "docs/consolidation/handoff-atlas-tracejit.md"
+      "id": "threshold-20pc-research-index-implausible",
+      "kind": "not-a-measurement",
+      "doc": "docs/consolidation/research-index.md",
+      "context": "a 20% result implausible",
+      "tokens": [
+        "20%"
       ],
-      "value_regex": "2",
-      "unit": "×",
-      "reason": "factorial dimension label (2x2), not a measured multiple"
+      "count": 1,
+      "reason": "the same 20% criterion, restated in the verdict, not a measurement"
     },
     {
-      "docs": [
-        "docs/consolidation/claims-audit.md"
+      "id": "threshold-20pc-claims-audit",
+      "kind": "not-a-measurement",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "20%-threshold",
+      "tokens": [
+        "20%"
       ],
-      "value_regex": "(24\\.5|475\\.6)",
-      "unit": "ms",
-      "reason": "withdrawn R32 update timings quoted inside the audit of what was removed; no document states them as a current claim"
+      "count": 1,
+      "reason": "name of the 20% criterion sentence that was rewritten, not a measurement"
     },
     {
-      "docs": [
-        "docs/consolidation/maintenance-plan.md"
+      "id": "factorial-2x2-research-index",
+      "kind": "not-a-measurement",
+      "doc": "docs/consolidation/research-index.md",
+      "context": "2×2 factorial",
+      "tokens": [
+        "2×"
       ],
-      "value_regex": "12\\.07",
-      "unit": "%",
-      "reason": "pooled ratio-of-sums for the synthetic arm, recorded as issue #151 item R4; no committed artifact carries the pooled summary",
-      "verified": false
+      "count": 3,
+      "reason": "label of the two-by-two factorial design, not a measured multiple"
     },
     {
-      "docs": [
-        "docs/consolidation/maintenance-plan.md"
+      "id": "factorial-2x2-claims-audit",
+      "kind": "not-a-measurement",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "2×2 factorial",
+      "tokens": [
+        "2×"
       ],
-      "value_regex": "18\\.23",
-      "unit": "%",
-      "reason": "pooled ratio-of-sums for QASPER, recorded as issue #151 item R4; no committed artifact carries the pooled summary",
-      "verified": false
+      "count": 1,
+      "reason": "label of the factorial design in the corrected comparator row, not a measurement"
     },
     {
-      "docs": [
-        "docs/consolidation/research-index.md",
-        "docs/consolidation/claims-audit.md",
-        "docs/consolidation/handoff-atlas-tracejit.md"
+      "id": "factorial-2x2-handoff",
+      "kind": "not-a-measurement",
+      "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+      "context": "2×2 factorial",
+      "tokens": [
+        "2×"
       ],
-      "value_regex": "0\\.0042",
-      "unit": "pp",
-      "reason": "Phase 0.1 incremental co-access (full minus conventional-only headroom); the committed summaries carry per-family means only, so this value is not verified",
-      "verified": false
+      "count": 1,
+      "reason": "label of the factorial design, not a measured multiple"
+    },
+    {
+      "id": "withdrawn-r32-timings-audit-row",
+      "kind": "withdrawn",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "\"**24.5 ms** vs. **475.6 ms** median update time (~**19.4x** speedup)\"",
+      "tokens": [
+        "24.5 ms",
+        "475.6 ms",
+        "19.4x"
+      ],
+      "count": 1,
+      "reason": "the withdrawn legacy-baseline update timing, quoted so the audit can say what was removed"
+    },
+    {
+      "id": "withdrawn-r32-timings-audit-row5",
+      "kind": "withdrawn",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "\"median update time fell from 475.6 ms to 24.5 ms in the controlled replacement workload\"",
+      "tokens": [
+        "475.6 ms",
+        "24.5 ms"
+      ],
+      "count": 1,
+      "reason": "the withdrawn focus-document sentence, quoted so the audit can say what was removed"
+    },
+    {
+      "id": "withdrawn-19.4x-audit-row4",
+      "kind": "withdrawn",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "\"measured **74.5% less retained storage and 19.4x faster median updates**\"",
+      "tokens": [
+        "19.4x"
+      ],
+      "count": 1,
+      "reason": "the withdrawn resume-bullet speedup, quoted so the audit can say what was removed"
+    },
+    {
+      "id": "withdrawn-19.4x-audit-row6",
+      "kind": "withdrawn",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "\"The 19.4x comparison uses a deliberately rebuild-everything control…\"",
+      "tokens": [
+        "19.4x"
+      ],
+      "count": 1,
+      "reason": "the withdrawn caveat's speedup wording, quoted so the audit can say what was removed"
+    },
+    {
+      "id": "withdrawn-19.4x-audit-row7",
+      "kind": "withdrawn",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "\"~19.4x median replacement update speedup\"",
+      "tokens": [
+        "19.4x"
+      ],
+      "count": 1,
+      "reason": "the withdrawn dossier speedup, quoted so the audit can say what was removed"
+    },
+    {
+      "id": "unverified-coaccess-research-index",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/research-index.md",
+      "context": "The unmatched-format diagnostic arm reports 12.44% and 0.0042 pp.",
+      "tokens": [
+        "0.0042 pp"
+      ],
+      "count": 1,
+      "reason": "Phase 0.1 incremental co-access: the committed summaries carry per-family means, not the pooled full-minus-conventional pair, so no artifact can reproduce it"
+    },
+    {
+      "id": "unverified-coaccess-claims-audit-40",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "12.44% synthetic, 0.0042 pp co-access",
+      "tokens": [
+        "0.0042 pp"
+      ],
+      "count": 1,
+      "reason": "same Phase 0.1 co-access value, quoted in the audit's open-items table"
+    },
+    {
+      "id": "unverified-coaccess-claims-audit-95",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/claims-audit.md",
+      "context": "The diagnostic arm's 12.44% / 0.0042 pp is labelled as such",
+      "tokens": [
+        "0.0042 pp"
+      ],
+      "count": 1,
+      "reason": "same Phase 0.1 co-access value, quoted when describing the corrected paragraph"
+    },
+    {
+      "id": "unverified-coaccess-handoff-49",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+      "context": "co-access mechanism worth 0.0042 pp",
+      "tokens": [
+        "0.0042 pp"
+      ],
+      "count": 1,
+      "reason": "same Phase 0.1 co-access value, in the list of reasons the mechanism failed"
+    },
+    {
+      "id": "unverified-coaccess-handoff-57",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/handoff-atlas-tracejit.md",
+      "context": "0.0042 pp mean contribution",
+      "tokens": [
+        "0.0042 pp"
+      ],
+      "count": 1,
+      "reason": "same Phase 0.1 co-access value, in the capability table"
+    },
+    {
+      "id": "unverified-pooled-synthetic-12.07",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/maintenance-plan.md",
+      "context": "12.07% synthetic arm B",
+      "tokens": [
+        "12.07%"
+      ],
+      "count": 1,
+      "reason": "pooled ratio-of-sums for the synthetic arm (issue #151 item R4); no committed artifact carries the pooled summary"
+    },
+    {
+      "id": "unverified-pooled-qasper-18.23",
+      "kind": "unverified-measurement",
+      "doc": "docs/consolidation/maintenance-plan.md",
+      "context": "18.23% QASPER",
+      "tokens": [
+        "18.23%"
+      ],
+      "count": 1,
+      "reason": "pooled ratio-of-sums for QASPER (issue #151 item R4); no committed artifact carries the pooled summary"
     }
   ],
   "forbidden": [
     {
+      "id": "withdrawn-19.4x-speedup",
       "docs": [
         "README.md",
         "docs/focus-project-description.md",
