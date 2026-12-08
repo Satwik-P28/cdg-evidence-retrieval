@@ -59,14 +59,20 @@ A receipt binds `(generation, source digest, byte start, byte end)`. A new reade
 
 ### Reproduction starting points
 
-Python 3.10+, SQLite with FTS5, and `libzstd` are needed for the Round 32 prototype. In a clean checkout, run:
+**Start with [docs/reproduction.md](docs/reproduction.md).** One documented entry point reproduces every check that can be decided from committed files alone — no dataset downloads, no corpora, no paid resources — and prints a per-figure status table (reproduced / not reproducible without data / missing artifact):
+
+```bash
+./scripts/reproduce.sh
+```
+
+It needs Python 3.12+, SQLite with FTS5, and the pinned packages in `requirements-repro.lock`; `gcc` and the SQLite development headers add the native FTS5 retrieval contracts. The individual regressions can still be run by hand:
 
 ```bash
 python -m unittest discover -s experiments/round-32 -p 'test_*.py' -v
 python -m unittest discover -s experiments/round-31 -p 'test_*.py' -v
 ```
 
-A full Round 32 numerical reproduction also needs the five historical Round 24–28 report inputs identified by SHA-256 in `experiments/round-32/results.json`. The current root `MANIFEST.json` is a **historical snapshot** and does not list every later round. The repository is a research archive, not a fully automated CI-validated release.
+The five historical Round 24–28 report inputs identified by SHA-256 in `experiments/round-32/results.json` are committed as `experiments/round-42/inputs/round24.md` … `round28.md`, and the entry point verifies each hash before re-running the benchmark. The current root `MANIFEST.json` is a **historical snapshot** and does not list every later round. The repository is a research archive, not a fully automated CI-validated release.
 
 ## What I learned
 

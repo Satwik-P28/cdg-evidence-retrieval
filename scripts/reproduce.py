@@ -822,7 +822,7 @@ FIGURES: list[dict] = [
     {
         "id": "NATIVE",
         "claim": "Native positional FTS5 contract, rank/count parity, receipts (tests/integrated)",
-        "recorded": "177 tests, 0 failures, 0 skipped with the extension built",
+        "recorded": "177 tests when the native extension is built",
         "where": "tests/integrated/",
         "suites": ["integrated-native"],
     },
