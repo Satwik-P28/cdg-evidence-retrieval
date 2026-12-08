@@ -32,7 +32,14 @@ Fail-closed rules, in the order they apply:
   reason) are reported as permitted omissions;
 * packages are checked against the exact versions in
   ``requirements-repro.lock`` before a check uses them, so a direct invocation
-  with the wrong environment cannot report success.
+  with the wrong environment cannot report success;
+* a check that raises an expected operational error -- malformed JSON, a missing
+  artifact field, a subprocess timeout or a filesystem failure -- becomes an
+  explicit failed check with a diagnostic, so the run still finishes and still
+  writes the requested report.  Such an error is never re-labelled as a
+  permitted omission;
+* a figure failure forces a failed result classification, so the exit code, the
+  printed result line and the JSON ``summary.result`` can never disagree.
 
 Usage:
     ./scripts/reproduce.sh
@@ -106,6 +113,100 @@ BLOCKING_STATUSES = (MISSING_PREREQ, SKIPPED_ALLOWED)
 
 class PrerequisiteError(RuntimeError):
     """A required input, package or system tool is absent or pinned to another version."""
+
+
+#: Exceptions a check may raise when a committed artifact is malformed, a field it
+#: needs is absent or a child process or the filesystem misbehaves.  They are
+#: expected operational failures: the run records them against the check and
+#: continues, so the report is still produced.  ``PrerequisiteError`` is handled
+#: separately (a missing prerequisite, not a broken one).
+OPERATIONAL_ERRORS: tuple[type[BaseException], ...] = (
+    subprocess.TimeoutExpired,
+    json.JSONDecodeError,
+    UnicodeDecodeError,
+    FileNotFoundError,
+    PermissionError,
+    OSError,
+    KeyError,
+    IndexError,
+    TypeError,
+    ValueError,
+)
+
+
+def _short(value: object, limit: int = 160) -> str:
+    text = " ".join(str(value).split())
+    return text if len(text) <= limit else text[:limit] + "..."
+
+
+def describe_operational_error(error: BaseException) -> tuple[str, str]:
+    """Name an expected operational exception and say what to do about it."""
+    if isinstance(error, subprocess.TimeoutExpired):
+        command = error.cmd if isinstance(error.cmd, str) else " ".join(str(part) for part in error.cmd or [])
+        return (
+            "subprocess timeout",
+            f"`{_short(command)}` did not finish within {error.timeout}s; run it directly to see "
+            "whether it is hung or the host is simply slower than this timeout allows",
+        )
+    if isinstance(error, json.JSONDecodeError):
+        return (
+            "malformed JSON",
+            f"a committed artifact is not valid JSON at line {error.lineno} column {error.colno} "
+            f"({error.msg}): {_short(error.doc)}",
+        )
+    if isinstance(error, UnicodeDecodeError):
+        return (
+            "unreadable text",
+            f"a committed file is not valid {error.encoding} at byte {error.start} "
+            f"({error.reason}); the checkout is corrupt or the file is not text",
+        )
+    if isinstance(error, KeyError):
+        return (
+            "missing expected field",
+            f"a committed artifact has no key {error.args[0]!r}; the file no longer has the "
+            "shape this check requires",
+        )
+    if isinstance(error, (IndexError, LookupError)):
+        return (
+            "missing expected field",
+            f"{error}; the committed artifact no longer has the shape this check requires",
+        )
+    if isinstance(error, FileNotFoundError):
+        return ("filesystem error", f"required path {error.filename!r} does not exist")
+    if isinstance(error, PermissionError):
+        return ("filesystem error", f"permission denied for {error.filename!r}")
+    if isinstance(error, OSError):
+        return (
+            "filesystem error",
+            f"{error.strerror or error}" + (f" ({error.filename})" if error.filename else ""),
+        )
+    if isinstance(error, TypeError):
+        return (
+            "unexpected artifact shape",
+            f"{error}; a committed value is not the type this check expects",
+        )
+    return (
+        "unexpected value",
+        f"{error}; a committed value is not the value this check expects",
+    )
+
+
+def operational_failure(entry: dict, error: BaseException, seconds: float = 0.0) -> dict:
+    """Record an expected operational exception as a failed check, never as an omission."""
+    kind, explanation = describe_operational_error(error)
+    captured = getattr(error, "stdout", None) or getattr(error, "stderr", None)
+    if isinstance(captured, bytes):
+        captured = captured.decode("utf-8", "replace")
+    return check_result(
+        entry["id"],
+        entry["title"],
+        entry["tier"],
+        FAIL,
+        f"{kind} ({type(error).__name__}): {explanation}. The check did not complete, so it is "
+        "failed; this is not a permitted omission",
+        seconds,
+        captured if isinstance(captured, str) else f"{type(error).__name__}: {error}",
+    )
 
 
 # --------------------------------------------------------------------------
@@ -1379,14 +1480,25 @@ FIGURES: list[dict] = [
         "suites": ["integrated-native"],
         "assertions": [
             {"label": "tests collected", "path": "checks.integrated-native.artifacts.collected", "expected": 177},
-            {"label": "tests passed", "path": "checks.integrated-native.artifacts.passed", "expected": 176},
+            {
+                "label": "every executed case passed",
+                "path": "checks.integrated-native.artifacts.passed",
+                "equals_path": "checks.integrated-native.artifacts.executed",
+            },
             {"label": "unauthorised skips", "path": "checks.integrated-native.artifacts.unauthorized_skips", "expected": []},
             {"label": "extension built and loaded", "path": "checks.integrated-native.artifacts.build_and_load_confirmed", "expected": True},
         ],
-        "partial": [
-            "177 cases are collected; one is a declared data-dependent omission (the BIPs Git "
-            "clone is external data), so 176 execute and pass here",
-        ],
+        # No omission is hardcoded: the figure is PARTIALLY VERIFIED only if this
+        # invocation actually skipped something the policy authorised.  With the
+        # pinned BIPs clone present all 177 execute and it is REPRODUCED.
+        "partial_rule": {
+            "check": "integrated-native",
+            "field": "authorized_skips",
+            "explain": (
+                "177 cases are collected; the authorised omission(s) below are data-dependent "
+                "gaps, so the executed subset is verified and the omitted contract is not"
+            ),
+        },
     },
     {
         "id": "R25",
@@ -1496,7 +1608,7 @@ def evaluate_assertions(figure: dict, context: dict) -> list[dict]:
         entry = {
             "label": assertion["label"],
             "path": assertion["path"],
-            "expected": assertion["expected"],
+            "expected": assertion.get("expected"),
             "observed": None,
             "ok": False,
         }
@@ -1507,7 +1619,23 @@ def evaluate_assertions(figure: dict, context: dict) -> list[dict]:
             results.append(entry)
             continue
         entry["observed"] = observed
-        expected = assertion["expected"]
+        # An ``equals_path`` assertion compares two values from this invocation
+        # (for example passed == executed) instead of a recorded constant, so the
+        # figure can state an accounting invariant that holds for both 176/177
+        # with an authorised omission and 177/177 with none.
+        if "equals_path" in assertion:
+            try:
+                counterpart = resolve_pointer(context, assertion["equals_path"])
+            except LookupError as error:
+                entry["problem"] = str(error)
+                results.append(entry)
+                continue
+            entry["expected"] = counterpart
+            entry["compared_with"] = assertion["equals_path"]
+            entry["ok"] = type(observed) is type(counterpart) and observed == counterpart
+            results.append(entry)
+            continue
+        expected = assertion.get("expected")
         scale = assertion.get("scale", 1)
         if isinstance(observed, (int, float)) and not isinstance(observed, bool) and scale != 1:
             observed = observed * scale
@@ -1535,6 +1663,34 @@ def _parent_status(figure: dict, check_id: str, checks: dict[str, dict], selecte
             return NOT_RUN
         return FAIL
     return check["status"]
+
+
+def partial_omissions(figure: dict, checks: dict) -> list[str]:
+    """Omissions this invocation actually made, read from a check's accounting.
+
+    A figure is PARTIALLY VERIFIED only when the suite really skipped something
+    the policy authorised in this run.  Nothing is declared partial up front, so
+    a host that supplies the external corpus (and therefore executes every case)
+    reaches REPRODUCED rather than a stale hardcoded gap.
+    """
+    rule = figure.get("partial_rule")
+    if not rule:
+        return []
+    entries = (
+        checks.get(rule["check"], {})
+        .get("artifacts", {})
+        .get(rule.get("field", "authorized_skips"), [])
+    )
+    if not entries:
+        return []
+    notes = [rule["explain"]] if rule.get("explain") else []
+    for entry in entries:
+        if isinstance(entry, dict):
+            reason = f" -- {entry['reason']}" if entry.get("reason") else ""
+            notes.append(f"{entry.get('test', 'authorised omission')}{reason}")
+        else:
+            notes.append(str(entry))
+    return notes
 
 
 def resolve_figures(
@@ -1671,19 +1827,27 @@ def resolve_figures(
         if failing:
             row["status"] = FAIL
             row["evidence"] = failing
-        elif not figure.get("checks") and not figure.get("suites") and not figure.get("assertions"):
+            rows.append(row)
+            continue
+        if not figure.get("checks") and not figure.get("suites") and not figure.get("assertions"):
             row["status"] = FAIL
             row["evidence"] = ["no evidence is declared for this figure"]
-        elif figure.get("partial"):
+            rows.append(row)
+            continue
+
+        evidence = [
+            f"assertion:{a['label']} = {a.get('scaled_observed', a['observed'])!r}" for a in results
+        ]
+        evidence += [f"check:{c}" for c in figure.get("checks", [])]
+        evidence += [f"suite:{s}" for s in figure.get("suites", [])]
+        row["evidence"] = evidence
+        omissions = partial_omissions(figure, checks)
+        declared = list(figure.get("partial") or [])
+        if omissions or declared:
             row["status"] = PARTIALLY_VERIFIED
-            row["partial"] = list(figure["partial"])
-            row["evidence"] = [f"assertion:{a['label']} = {a.get('scaled_observed', a['observed'])!r}" for a in results]
+            row["partial"] = declared + omissions
         else:
             row["status"] = REPRODUCED
-            evidence = [f"assertion:{a['label']} = {a.get('scaled_observed', a['observed'])!r}" for a in results]
-            evidence += [f"check:{c}" for c in figure.get("checks", [])]
-            evidence += [f"suite:{s}" for s in figure.get("suites", [])]
-            row["evidence"] = evidence
         rows.append(row)
     return rows
 
@@ -1742,6 +1906,10 @@ def print_checks(checks: list[dict]) -> None:
 def print_figures(rows: list[dict]) -> None:
     print("Recorded figures")
     print("----------------")
+    if not rows:
+        print("  (none declared in this invocation)")
+        print()
+        return
     width = max(len(row["id"]) for row in rows)
     status_width = max(len(row["status"]) for row in rows)
     for row in rows:
@@ -1757,13 +1925,18 @@ def print_figures(rows: list[dict]) -> None:
 
 def result_classification(
     *,
+    exit_code: int,
     failed_checks: list[dict],
     missing_checks: list[dict],
+    failed_figures: list[str],
     omitted: list[str],
     selected_required: int,
     total_required: int,
 ) -> str:
-    if failed_checks or missing_checks:
+    # A nonzero exit code always means the run failed.  Figure failures are part
+    # of that: a divergent displayed number fails the reproduction even when
+    # every parent check passed, so exit code, printed result and JSON agree.
+    if exit_code != 0 or failed_checks or missing_checks or failed_figures:
         return "failed"
     partial = selected_required < total_required
     omissions = bool(omitted)
@@ -1882,6 +2055,10 @@ def main(argv: list[str] | None = None) -> int:
     except PrerequisiteError as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 2
+    except OPERATIONAL_ERRORS as error:
+        kind, explanation = describe_operational_error(error)
+        print(f"ERROR: cannot read the dependency contract: {kind}: {explanation}", file=sys.stderr)
+        return 2
     environment = collect_environment(pins)
     print_environment(environment)
 
@@ -1890,10 +2067,16 @@ def main(argv: list[str] | None = None) -> int:
     for entry in plan:
         if selected and entry["id"] not in selected:
             continue
+        check_started = time.monotonic()
         try:
             checks.append(entry["action"]())
         except PrerequisiteError as error:
             checks.append(check_result(entry["id"], entry["title"], entry["tier"], MISSING_PREREQ, str(error), 0.0))
+        except OPERATIONAL_ERRORS as error:
+            # A malformed artifact, a missing field, a timed-out child process or
+            # a filesystem error must not abort the run before the requested
+            # report exists, and must not be read as a permitted omission.
+            checks.append(operational_failure(entry, error, time.monotonic() - check_started))
 
     by_id = {check["id"]: check for check in checks}
     reconstruction = by_id.get("archive-arithmetic", {}).get("artifacts", {}).get("reconstruction")
@@ -1921,6 +2104,8 @@ def main(argv: list[str] | None = None) -> int:
     by_status = {}
     for row in figures:
         by_status.setdefault(row["status"], []).append(row)
+    failed_figures = [row["id"] for row in figures if row["status"] == FAIL]
+    prereq_blocked_figures = [row["id"] for row in figures if row.get("blocked_kind") == "prereq"]
 
     print("Summary")
     print("-------")
@@ -1929,6 +2114,8 @@ def main(argv: list[str] | None = None) -> int:
         + (f"; {len(failed_checks)} failed" if failed_checks else "")
         + (f"; {len(missing_checks)} missing prerequisite" if missing_checks else "")
     )
+    if failed_figures:
+        print(f"  figure failures:  {len(failed_figures)}: {', '.join(failed_figures)}")
     if omitted:
         print(f"  permitted omissions: {len(omitted)} declared (not verified): {', '.join(omitted)}")
     for probe in probes:
@@ -1940,18 +2127,25 @@ def main(argv: list[str] | None = None) -> int:
     print()
 
     exit_code = 0
-    if any(row["status"] == FAIL for row in figures) or failed_checks:
+    if failed_checks or failed_figures:
         exit_code = 1
-    if missing_checks or any(row.get("blocked_kind") == "prereq" for row in figures):
+    if missing_checks or prereq_blocked_figures:
         exit_code = 2
 
     classification = result_classification(
+        exit_code=exit_code,
         failed_checks=failed_checks,
         missing_checks=missing_checks,
+        failed_figures=failed_figures,
         omitted=omitted,
         selected_required=len(required_checks),
         total_required=total_required,
     )
+    if (classification == "failed") is not (exit_code != 0):
+        raise AssertionError(
+            f"result classification {classification!r} disagrees with exit code {exit_code}; "
+            "a nonzero exit code must always be reported as a failure"
+        )
     message = result_message(
         classification,
         exit_code=exit_code,
@@ -1999,8 +2193,16 @@ def main(argv: list[str] | None = None) -> int:
             },
             "not_covered": CANNOT_COVER,
         }
-        args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(report, indent=2) + "\n")
+        try:
+            args.json.parent.mkdir(parents=True, exist_ok=True)
+            args.json.write_text(json.dumps(report, indent=2) + "\n")
+        except OSError as error:
+            kind, explanation = describe_operational_error(error)
+            print(
+                f"ERROR: cannot write the JSON report to {args.json}: {kind}: {explanation}",
+                file=sys.stderr,
+            )
+            return exit_code or 1
         print()
         print(f"report written to {args.json}")
 

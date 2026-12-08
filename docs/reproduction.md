@@ -43,7 +43,16 @@ The run is **not allowed to skip quietly**:
   uses them, so running the driver under some other environment fails loudly
   instead of passing.
 - An unknown `--only` identifier, an unknown check status or a figure with no
-  declared evidence is an error, not a default.
+declared evidence is an error, not a default.
+- A figure failure fails the run even when every check it depends on passed. A
+  diverged displayed number sets exit `1`, `summary.result` `failed` and the
+  `RESULT: reproduction reported problems` line, so the exit code, the printed
+  summary and the JSON classification cannot disagree.
+- A check that raises an expected operational error — malformed JSON in a
+  committed artifact, an absent artifact field, a subprocess timeout or a
+  filesystem failure — is recorded as that check **failing**, with the exception
+  and a suggested fix. The run continues and still writes the report; the error
+  is never converted into a permitted omission or a missing prerequisite.
 
 If the SQLite development headers are absent the native tier is a hard failure,
 not a silent skip:
@@ -67,7 +76,8 @@ omission and `BLOCKED`:
 Exit codes: `0` every required check that was selected passed (possibly with a
 declared omission), `1` a check or figure failed (the numbers diverged —
 investigate, do not bypass), `2` a required prerequisite is missing or the
-invocation named an unknown check.
+invocation named an unknown check. A nonzero exit code always produces the
+`failed` classification and the `RESULT: reproduction reported problems` line.
 
 Other useful flags:
 
@@ -119,8 +129,14 @@ it is not committed or redistributed.
 One native case remains data-dependent: `test_external_corpus` requires the
 pinned BIPs Git clone at `.scratch-pinned/bips` (see `corpus.bips_corpus`), which
 is external data and out of scope for this entry point. It is declared in
-`SuitePolicy.authorized_skips`, counted as a permitted omission, and makes the
-`NATIVE` figure `PARTIALLY VERIFIED` — never `REPRODUCED`.
+`SuitePolicy.authorized_skips` and counted as a permitted omission.
+
+The `NATIVE` figure's status is derived from that suite's own accounting for the
+run, never from a hardcoded gap: 177 executed with no omission is `REPRODUCED`,
+176 executed with the one authorised omission is `PARTIALLY VERIFIED`, an
+unauthorised skip or a failing case is `FAIL`, and a missing toolchain reported
+with `--allow-missing-native` is `BLOCKED`. A host that supplies the corpus
+therefore reaches `REPRODUCED` without changing the runner.
 
 ---
 
@@ -292,8 +308,9 @@ python3 -m unittest discover -s tests -p test_reproduce_runner.py -v
 ## 6. Per-figure status
 
 Statuses: **REPRODUCED** (recomputed or re-executed from committed files, with
-every displayed number asserted), **PARTIALLY VERIFIED** (the positive result
-holds but a declared, data-dependent omission remains), **NOT REPRODUCIBLE
+every displayed number asserted and nothing omitted), **PARTIALLY VERIFIED**
+(the positive result holds and every case that executed passed, but this
+invocation actually skipped something its policy authorised), **NOT REPRODUCIBLE
 WITHOUT DATA** (needs an external corpus, dataset or model weights that are not
 committed and are out of scope), **MISSING ARTIFACT** (the exact input is not
 committed and cannot even be identified), **BLOCKED** (a system prerequisite is
@@ -322,7 +339,7 @@ invocation), **FAIL** (a dependency failed or an assertion diverged).
 | R30 | Contentless source index at 512 B | 291,755 → 197,547 B (−32.3%) | **MISSING ARTIFACT** | the five Round 29 reports (88,679 B) are neither committed nor hashed; size equality is refused |
 | R156 | Phase 0.1 oracle | mean 12.44%; 28.48/9.80/10.62/10.92/2.37% families | REPRODUCED | fail-closed CSV audit (`audit_results.py`); overall and all five family means asserted |
 | R156x | Phase 0.1 harness regressions | 72 tests | REPRODUCED | `experiments/joint-evidence/test_*.py` accounting (72/72) |
-| NATIVE | Native FTS5 retrieval contracts | 177 cases collected | **PARTIALLY VERIFIED** | 176 executed and passed, 0 unauthorised skips, extension built and loaded; the BIPs external-corpus case is a declared omission |
+| NATIVE | Native FTS5 retrieval contracts | 177 cases collected | **PARTIALLY VERIFIED** here | accounting-derived, not hardcoded: every executed case passed, 0 unauthorised skips, extension built and loaded; the one authorised omission (BIPs external corpus) is what makes it partial. With all 177 executed it is `REPRODUCED`. |
 | R25 | Multihop evidence discovery | 46/100 vs 33/100 at top 2; 84/100 vs 62/100 at top 5 | **NOT REPRODUCIBLE WITHOUT DATA** | needs the 100-question HotpotQA-derived source (OpenSPG/KAG blob `7dbdf068…`) |
 | R54–R59 | Split-held-out HotpotQA rounds | R54 212 vs 168 at top 2; R59 187 vs 183, p=0.618 | **NOT REPRODUCIBLE WITHOUT DATA** | needs the official HotpotQA distractor dev corpus |
 | R66–R79 | Reader, RAGTruth and NLI rounds | R68 22 vs 24, p=0.50; R72 F1 0.365; R76 F1 0.4590 | **NOT REPRODUCIBLE WITHOUT DATA** | needs upstream datasets and pinned model weights |
@@ -353,8 +370,10 @@ Two facts worth keeping straight:
    files of exactly 88,679 B proves it is not accepted — so the probe reports
    the inputs as unidentified and the footprint as unbuildable.
 3. **One native case.** `test_external_corpus` needs the pinned BIPs Git clone,
-   which is external data. It is declared as a permitted omission and the
-   `NATIVE` figure is `PARTIALLY VERIFIED`, not `REPRODUCED`.
+   which is external data. It is declared as a permitted omission, so a host
+   without the clone reports the `NATIVE` figure as `PARTIALLY VERIFIED`. The
+   status is computed from the authorised skips this run actually took, so a host
+   that has the clone reports `REPRODUCED`.
 4. **External datasets.** HotpotQA, RAGTruth, QASPER, SciFact and W3C Versions
    are downloaded transiently by the original workflows and never redistributed;
    acquisition is out of scope here.
@@ -396,6 +415,11 @@ Two facts worth keeping straight:
   input or the environment diverged. Fix the cause; do not add a skip. The
   `--allow-missing-native` flag exists only for machines without a toolchain, and
   it still prints the missing prerequisite on every run.
+- **Operational errors are check failures.** Malformed JSON, an absent artifact
+  field, a subprocess timeout or a filesystem error raised inside a check is
+  recorded as that check failing, with the exception and a suggested fix, and the
+  run still writes its report. Nothing catches these to make a red run look
+  green.
 
 ### Relationship to the maintenance plan
 

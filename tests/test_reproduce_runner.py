@@ -12,9 +12,11 @@ Run with:
 from __future__ import annotations
 
 import contextlib
+import copy
 import importlib.util
 import io
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -43,9 +45,65 @@ def policy(directory: str, *, min_collected: int, min_passed: int, authorized: d
     )
 
 
+def run_fixture_named(check_id: str, policy_entry) -> dict:
+    with mock.patch.dict(reproduce.SUITE_POLICIES, {check_id: policy_entry}):
+        return reproduce.run_unittest(check_id)
+
+
 def run_fixture(policy_entry) -> dict:
-    with mock.patch.dict(reproduce.SUITE_POLICIES, {"fixture": policy_entry}):
-        return reproduce.run_unittest("fixture")
+    return run_fixture_named("fixture", policy_entry)
+
+
+def native_check_record(
+    *,
+    collected: int = 177,
+    run: int = 177,
+    executed: int = 176,
+    passed: int = 176,
+    authorized: tuple[tuple[str, str], ...] = (),
+    unauthorized: tuple[tuple[str, str], ...] = (),
+    status: str = reproduce.PASS,
+) -> dict:
+    """An ``integrated-native`` check record with explicit accounting numbers."""
+    return {
+        "id": "integrated-native",
+        "title": "fixture native suite",
+        "tier": "native",
+        "status": status,
+        "detail": "fixture accounting",
+        "seconds": 0.0,
+        "output_tail": "",
+        "artifacts": {
+            "collected": collected,
+            "run": run,
+            "executed": executed,
+            "passed": passed,
+            "skipped": len(authorized) + len(unauthorized),
+            "authorized_skips": [
+                {"test": test, "reason": reason} for test, reason in authorized
+            ],
+            "unauthorized_skips": [
+                {"test": test, "reason": reason} for test, reason in unauthorized
+            ],
+            "expected_failures": [],
+            "unexpected_successes": [],
+            "failures": [],
+            "errors": [],
+            "build_and_load_confirmed": True,
+        },
+    }
+
+
+def native_figure(figure_set: list[dict] | None = None):
+    source = figure_set if figure_set is not None else reproduce.FIGURES
+    return copy.deepcopy(next(figure for figure in source if figure["id"] == "NATIVE"))
+
+
+def resolve_native(record: dict, figure: dict | None = None) -> dict:
+    entry = figure if figure is not None else native_figure()
+    with mock.patch.object(reproduce, "FIGURES", [entry]):
+        rows = reproduce.resolve_figures({"integrated-native": record})
+    return rows[0]
 
 
 def fixture_checks(
@@ -349,8 +407,10 @@ class NativePrerequisiteTests(unittest.TestCase):
 class ResultClassificationTests(unittest.TestCase):
     def classify(self, **kwargs):
         defaults = {
+            "exit_code": 0,
             "failed_checks": [],
             "missing_checks": [],
+            "failed_figures": [],
             "omitted": [],
             "selected_required": 9,
             "total_required": 9,
@@ -358,10 +418,10 @@ class ResultClassificationTests(unittest.TestCase):
         defaults.update(kwargs)
         return reproduce.result_classification(**defaults)
 
-    def message(self, classification, *, omitted=(), selected=9):
+    def message(self, classification, *, omitted=(), selected=9, exit_code=0):
         return reproduce.result_message(
             classification,
-            exit_code=0,
+            exit_code=exit_code,
             passed_checks=selected,
             total_required=9,
             selected_required=selected,
@@ -396,8 +456,24 @@ class ResultClassificationTests(unittest.TestCase):
         self.assertIn("partial execution with permitted omissions", message)
 
     def test_failure_is_not_a_pass(self):
-        classification = self.classify(failed_checks=[{"id": "x"}])
+        classification = self.classify(exit_code=1, failed_checks=[{"id": "x"}])
         self.assertEqual(classification, "failed")
+
+    def test_nonzero_exit_code_always_forces_failure(self):
+        # The invariant the review asked for: no path may report a pass while
+        # the process is about to exit nonzero.
+        classification = self.classify(exit_code=1)
+        self.assertEqual(classification, "failed")
+        self.assertIn("reported problems (exit 1)", self.message(classification, exit_code=1))
+
+    def test_failing_figure_forces_failure_even_when_every_check_passed(self):
+        classification = self.classify(exit_code=1, failed_figures=["C1"])
+        self.assertEqual(classification, "failed")
+
+    def test_missing_prerequisite_exit_is_a_failure(self):
+        classification = self.classify(exit_code=2, missing_checks=[{"id": "integrated-native"}])
+        self.assertEqual(classification, "failed")
+        self.assertIn("reported problems (exit 2)", self.message(classification, exit_code=2))
 
 
 class ReportGenerationTests(unittest.TestCase):
@@ -437,6 +513,254 @@ class ReportGenerationTests(unittest.TestCase):
         printed = stdout.getvalue()
         for check_id in ("archive-arithmetic", "integrated-native", "round-30-inputs"):
             self.assertIn(check_id, printed)
+
+    def test_a_failing_figure_forces_a_failed_result_and_report(self):
+        # End-to-end regression for the classification bug: every parent check
+        # passes, one displayed number diverges.  The exit code, the printed
+        # result line and summary.result must all say failed.
+        def passing_parent() -> dict:
+            return reproduce.check_result(
+                "fixture-check",
+                "fixture parent",
+                "core",
+                reproduce.PASS,
+                "parent passed",
+                0.0,
+                "",
+                {"value": 2},
+            )
+
+        entry = {
+            "id": "fixture-check",
+            "title": "fixture parent",
+            "tier": "core",
+            "action": passing_parent,
+        }
+        figure = {
+            "id": "F",
+            "claim": "fixture figure",
+            "recorded": "1",
+            "where": "nowhere",
+            "suites": ["fixture-check"],
+            "assertions": [
+                {
+                    "label": "value",
+                    "path": "checks.fixture-check.artifacts.value",
+                    "expected": 1,
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            report_path = Path(temporary) / "report.json"
+            stdout = io.StringIO()
+            with mock.patch.object(
+                reproduce, "build_plan", return_value=[entry]
+            ), mock.patch.object(reproduce, "FIGURES", [figure]), contextlib.redirect_stdout(
+                stdout
+            ):
+                code = reproduce.main(["--json", str(report_path)])
+            self.assertTrue(report_path.is_file(), stdout.getvalue()[-2000:])
+            report = json.loads(report_path.read_text())
+
+        printed = stdout.getvalue()
+        summary = report["summary"]
+        self.assertEqual(code, 1)
+        self.assertEqual(summary["exit_code"], 1)
+        self.assertEqual(summary["result"], "failed")
+        self.assertEqual(summary["checks_failed"], [])
+        self.assertEqual(summary["figures_failed"], ["F"])
+        self.assertIn("RESULT: reproduction reported problems (exit 1)", printed)
+        self.assertIn("figure failures:  1: F", printed)
+
+
+class NativePartialStatusTests(unittest.TestCase):
+    """The NATIVE figure must follow the accounting, not a hardcoded omission."""
+
+    BIPS = (
+        "test_external_corpus.ExternalCorpusTests."
+        "test_bips_clone_has_distinct_histories_and_exact_token_identity"
+    )
+
+    def test_authorised_omission_makes_it_partially_verified(self):
+        record = native_check_record(authorized=((self.BIPS, "needs the pinned BIPs clone"),))
+        row = resolve_native(record)
+        self.assertEqual(row["status"], reproduce.PARTIALLY_VERIFIED)
+        self.assertTrue(all(assertion["ok"] for assertion in row["assertions"]))
+        self.assertTrue(any(self.BIPS in note for note in row["partial"]))
+        self.assertTrue(any("pinned BIPs clone" in note for note in row["partial"]))
+
+    def test_full_execution_is_reproduced_not_partial(self):
+        # Regression: the figure used to require exactly 176 passes, so a host
+        # with the corpus (177/177) succeeded in the suite and failed the figure.
+        record = native_check_record(collected=177, run=177, executed=177, passed=177)
+        row = resolve_native(record)
+        self.assertEqual(row["status"], reproduce.REPRODUCED)
+        self.assertNotIn("partial", row)
+
+    def test_partial_status_is_absent_without_an_omission(self):
+        record = native_check_record(collected=177, run=177, executed=177, passed=177)
+        self.assertEqual(reproduce.partial_omissions(native_figure(), {"integrated-native": record}), [])
+        self.assertNotIn("partial", resolve_native(record))
+
+    def test_unauthorised_skip_fails(self):
+        record = native_check_record(
+            executed=175,
+            passed=175,
+            unauthorized=(("test_x.Case.test_y", "no reason"),),
+            status=reproduce.FAIL,
+        )
+        row = resolve_native(record)
+        self.assertEqual(row["status"], reproduce.FAIL)
+
+    def test_a_failing_case_fails_even_with_an_authorised_omission(self):
+        record = native_check_record(
+            executed=176,
+            passed=175,
+            authorized=((self.BIPS, "needs the pinned BIPs clone"),),
+            status=reproduce.FAIL,
+        )
+        row = resolve_native(record)
+        self.assertEqual(row["status"], reproduce.FAIL)
+
+    def test_missing_toolchain_with_explicit_permission_is_blocked(self):
+        record = native_check_record(status=reproduce.MISSING_PREREQ)
+        record["detail"] = "sqlite3ext.h not found"
+        row = resolve_native(record)
+        self.assertEqual(row["status"], reproduce.BLOCKED)
+        self.assertEqual(row["blocked_kind"], "prereq")
+
+    def test_controlled_fixture_drives_the_partial_status_end_to_end(self):
+        # A real, tiny suite: two cases execute and one is an authorised skip.
+        # The status comes from the accounting record, not from the registry.
+        authorized = {
+            "test_partial_native.PartialNativeFixture."
+            "test_gamma_requires_external_corpus": "fixture: external corpus absent"
+        }
+        record = run_fixture_named(
+            "integrated-native",
+            policy("partial_native", min_collected=3, min_passed=2, authorized=authorized),
+        )
+        self.assertEqual(record["status"], reproduce.PASS)
+        self.assertEqual(record["artifacts"]["executed"], 2)
+        self.assertEqual(len(record["artifacts"]["authorized_skips"]), 1)
+
+        figure = native_figure()
+        figure["assertions"] = [
+            assertion
+            for assertion in figure["assertions"]
+            if "build_and_load_confirmed" not in assertion["path"]
+        ]
+        figure["assertions"][0]["expected"] = 3
+        row = resolve_native(record, figure)
+        self.assertEqual(row["status"], reproduce.PARTIALLY_VERIFIED)
+        self.assertTrue(
+            any("test_gamma_requires_external_corpus" in note for note in row["partial"])
+        )
+
+    def test_controlled_fixture_without_a_skip_is_reproduced(self):
+        record = run_fixture_named(
+            "integrated-native", policy("passing", min_collected=2, min_passed=2)
+        )
+        self.assertEqual(record["status"], reproduce.PASS)
+
+        figure = native_figure()
+        figure["assertions"] = [
+            assertion
+            for assertion in figure["assertions"]
+            if "build_and_load_confirmed" not in assertion["path"]
+        ]
+        figure["assertions"][0]["expected"] = 2
+        row = resolve_native(record, figure)
+        self.assertEqual(row["status"], reproduce.REPRODUCED)
+        self.assertNotIn("partial", row)
+
+
+class OperationalErrorTests(unittest.TestCase):
+    """Malformed inputs and harness failures become failed checks, not aborts."""
+
+    def run_with(self, error: BaseException):
+        entry = {
+            "id": "probe-check",
+            "title": "fixture check",
+            "tier": "core",
+            "action": mock.Mock(side_effect=error),
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            report_path = Path(temporary) / "report.json"
+            stdout = io.StringIO()
+            with mock.patch.object(
+                reproduce, "build_plan", return_value=[entry]
+            ), mock.patch.object(reproduce, "FIGURES", []), contextlib.redirect_stdout(
+                stdout
+            ):
+                code = reproduce.main(["--json", str(report_path)])
+            written = report_path.is_file()
+            report = json.loads(report_path.read_text()) if written else None
+        return code, report, written, stdout.getvalue()
+
+    def assert_failed_check(self, error, *needles, kind=None):
+        code, report, written, printed = self.run_with(error)
+        self.assertTrue(written, printed[-2000:])
+        self.assertEqual(code, 1, printed[-2000:])
+        check = report["checks"][0]
+        self.assertEqual(check["status"], reproduce.FAIL)
+        self.assertEqual(check["id"], "probe-check")
+        for needle in needles:
+            self.assertIn(needle, check["detail"])
+        if kind is not None:
+            self.assertIn(kind, check["detail"])
+        # Never reinterpreted as an authorised omission or a missing prereq.
+        self.assertEqual(report["summary"]["result"], "failed")
+        self.assertEqual(report["summary"]["permitted_omissions"], [])
+        self.assertEqual(report["summary"]["checks_skipped_allowed"], [])
+        self.assertEqual(report["summary"]["checks_missing_prerequisite"], [])
+        self.assertEqual(report["checks"][0]["status"], reproduce.FAIL)
+        self.assertIn("not a permitted omission", check["detail"])
+
+    def test_malformed_json_writes_a_failed_check_and_a_report(self):
+        self.assert_failed_check(
+            json.JSONDecodeError("Expecting value", '{"runs":', 9),
+            "malformed JSON",
+            "line 1 column 10",
+            kind="JSONDecodeError",
+        )
+
+    def test_missing_artifact_field_writes_a_failed_check(self):
+        self.assert_failed_check(KeyError("runs"), "missing expected field", "has no key 'runs'")
+
+    def test_subprocess_timeout_writes_a_failed_check(self):
+        self.assert_failed_check(
+            subprocess.TimeoutExpired(["python3", "benchmark.py"], 900),
+            "subprocess timeout",
+            "did not finish within 900s",
+        )
+
+    def test_filesystem_failure_writes_a_failed_check(self):
+        self.assert_failed_check(
+            FileNotFoundError(2, "No such file or directory", "experiments/x.json"),
+            "filesystem error",
+            "experiments/x.json",
+        )
+
+    def test_unreadable_text_writes_a_failed_check(self):
+        error = UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+        self.assert_failed_check(error, "unreadable text")
+
+    def test_a_missing_prerequisite_is_still_a_prerequisite_not_a_failure(self):
+        def missing() -> dict:
+            raise reproduce.PrerequisiteError("no compiler")
+
+        entry = {"id": "probe-check", "title": "fixture check", "tier": "core", "action": missing}
+        with tempfile.TemporaryDirectory() as temporary:
+            report_path = Path(temporary) / "report.json"
+            with mock.patch.object(
+                reproduce, "build_plan", return_value=[entry]
+            ), mock.patch.object(reproduce, "FIGURES", []), contextlib.redirect_stdout(io.StringIO()):
+                code = reproduce.main(["--json", str(report_path)])
+            report = json.loads(report_path.read_text())
+        self.assertEqual(code, 2)
+        self.assertEqual(report["checks"][0]["status"], reproduce.MISSING_PREREQ)
+        self.assertEqual(report["summary"]["result"], "failed")
 
 
 if __name__ == "__main__":
