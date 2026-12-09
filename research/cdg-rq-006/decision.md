@@ -110,6 +110,8 @@ form itself.
   `e831c25dc1bc86e08fad14c008da69b6028432da`
 - Review correction commit: `951bdb524e13b0841ee9c59c2c9f138ab5216d72`, tree
   `d42c2d94200e2df5b1966c454801d244656ee579`
+- Second review correction commit: `e799ba2b2d8877fb688cfdb4b135673d6c55463a`, tree
+  `9ace929bedfb58212e8851cc053dc0fe552a9229`
 - Branch head: the commit that adds this line. Its hash and tree are recorded in the PR body,
   because a file cannot contain the hash of the commit that contains it.
 
