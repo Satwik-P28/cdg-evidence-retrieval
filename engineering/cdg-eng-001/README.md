@@ -3,11 +3,15 @@
 Stage 0 only: a contract, an implementation audit, one newly tested
 cross-component invariant, and a negative algorithmic-gap audit.
 
-- **Status:** Stage 0 complete, corrected after independent review round 1
-  (findings B1–B5). No production file is changed. No repair, no Stage 1, no
-  benchmark, no new research question. The correction is documentation only:
-  no code, schema, test or execution change.
-- **Review response:** `review-response.md` maps each finding to its correction.
+- **Status:** Stage 0 complete; corrected after review round 1 (B1–B5) and
+  review round 2 (two independent audits, revised matrix). No production file is
+  changed. No repair, no Stage 1, no benchmark, no new research question. Both
+  corrections are documentation only: no code, schema, test or execution change.
+- **Review response:** `review-response.md` maps round 1 findings to their
+  corrections; `independent-audit-findings.md` records the round 2 audit findings
+  with attribution and reconciliation.
+- **Proposed work:** `proposed-assignments.md` lists ENG-002 to ENG-007 as
+  proposals only. None is dispatched.
 - **Tested code:** `main` at `90edf144b9af7b9520c526653d242e2874b9ec7e`,
   tree `22a09875a6af8d1736862274156822ca5978b9f0`.
 - **This branch adds:** `engineering/cdg-eng-001/` only.
@@ -29,33 +33,46 @@ Bounded evidence classifications, not universal proofs. Operation classes:
 without recomputed commitments (in scope); **C2** coordinated malicious rewrite
 (out of scope).
 
+**No guarantee is fully verified.** The matrix reports what the system does,
+including its failures.
+
 | Guarantee | Classification |
 | --- | --- |
-| E1 committed generation immutability | VERIFIED for C0, limited to uncorrupted manifest bindings |
-| E2 byte-exact source reconstruction | VERIFIED within tested digest-bound reconstruction cases |
-| E3 bounded decoding of independently compressed frames | VERIFIED for the stated frame-coverage contract |
-| E4 oracle-equivalent lexical counts and byte spans | VERIFIED for valid bindings, limited to uncorrupted manifest bindings |
-| E5 historical receipt replay after subsequent commits | VERIFIED within tested cases, with a narrowed log-truncation limit |
-| E6 atomic publication under the interruption model | PARTIAL |
-| E7 detection of source, index and manifest corruption | PARTIAL, with the violated revision-binding sub-invariant recorded |
+| E1 committed generation immutability | PARTIAL — revision-record binding violated (V2) |
+| E2 byte-exact source reconstruction | PARTIAL — digest contract holds, revision binding does not |
+| E3 bounded decoding of independently compressed frames | PARTIAL — one mode, one frame size, internal counters |
+| E4 oracle-equivalent lexical counts and byte spans | PARTIAL — binding counterexample recorded |
+| E5 historical receipt replay after subsequent commits | **VIOLATED** — receipt issuance binds the current vocabulary (V1) |
+| E6 atomic publication under the interruption model | PARTIAL — five-stage injection absent; lock ordering an inspected risk |
+| E7 detection of source, index and manifest corruption | PARTIAL — two sub-invariants violated |
 | E8 clean-checkout reproduction | PARTIAL — no clean-checkout evidence retained |
 
-Limitations recorded, not repaired:
+Defects and limitations, recorded and not repaired:
 
-- **OD-1** — the manifest authenticates its generation summary and vocabulary
-  but not its own per-revision records. Under C1, an edit that points a revision
-  at another committed source passes every open-time check, and an ordinary query
+- **V1 / OD-5 (E5 violated)** — `_issue_receipt` writes the engine's current
+  vocabulary digest, while `verify_receipt` compares against the selected
+  generation's vocabulary-prefix digest. A receipt issued for a historical
+  generation after vocabulary growth is issued successfully and then fails its own
+  verification; `verify_all_receipts()` fails on that record. This needs no
+  corruption and no manifest edit. Mechanism confirmed at source; the API
+  counterexample is the independent audit's and was not executed here.
+- **V2 / OD-1 (E1, E4, E7)** — no commitment covers revision records, document
+  `reference` metadata or record order. Under C1 an edit that points a revision at
+  another committed source passes every open-time check, and an ordinary query
   returns spans that no longer slice the bytes `source_bytes` returns. A receipt
-  issued before the edit rejects it (`StaleEvidenceError`); the receipt is not
-  shown to verify incorrectly. This is a violation of the broader revision-binding
-  invariant under C1, not an absence of signing. Class B: known mechanism (hash
-  over a canonical record list) applied incompletely.
+  issued before the edit rejects it. Class B: a hash over canonical records,
+  applied incompletely.
 - **OD-2** — the five-stage crash injection cited in
   `docs/consolidation/engineering-capabilities.md` belongs to the round-119/129/130
   implementations, not to `cdg/engine.py`. Class C: missing test harness.
 - **OD-3** — the receipt log has no independent expected tail: a deleted suffix
   of valid records leaves an internally consistent chain. A committed head would
   need its own publication contract for receipts issued between commits.
+- **V3 / OD-6** — the writer lock is acquired after the manifest is loaded.
+  Inspected risk, not a demonstrated defect.
+- **V4 / OD-7** — a partial receipt tail after an interruption costs the log's
+  verifiability. Availability, not integrity; no recovery semantics are declared.
+- **OD-8** — malformed metadata is rejected through inconsistent paths.
 
 **No algorithmic gap was found.** No new algorithm is proposed, and no claim of
 novelty, performance, security or semantic truth is made.
@@ -66,12 +83,14 @@ novelty, performance, security or semantic truth is made.
 | --- | --- |
 | `protocol.json` | frozen contract, budget, exclusions, commands, stop criteria, decision |
 | `integrity-contract.md` | objects, invariants E1–E8, the selected invariant CV-1 |
-| `fault-model.md` | supported failures F1–F9, trust assumptions T1–T5, exclusions |
-| `guarantee-matrix.json` | the eight classifications with implementation, tests, evidence, limits and the recorded violated sub-invariant |
+| `fault-model.md` | supported failures F1–F13, trust assumptions T1–T5, exclusions |
+| `guarantee-matrix.json` | the eight classifications, the recorded violations V1–V4, and the three format identities |
 | `evidence-audit.md` | implementation and test references, coverage decision, executed commands, evidence retention, limits |
-| `algorithmic-gap-audit.md` | OD-1…OD-4 classes, reduction attempts, proposed repair scope |
+| `algorithmic-gap-audit.md` | OD-1…OD-8 classes, reduction attempts, expanded repair scope |
 | `decision.md` | disposition, stop criteria, why there is no algorithmic contribution, next action |
 | `review-response.md` | review round 1 findings B1–B5 and their corrections |
+| `independent-audit-findings.md` | the two independent audits, attributed and reconciled against the pinned source |
+| `proposed-assignments.md` | ENG-002 to ENG-007 specifications, proposals only |
 | `test_cross_component_evidence_binding.py` | the new three-case suite for CV-1 |
 | `evidence/` | raw test output, environment manifest, reproduction log and report |
 
@@ -155,6 +174,11 @@ implementation file consulted.
    does **not** exclude C1, inconsistent metadata without recomputation. OD-1 is
    a C1 defect and is recorded as a violation of the broader revision-binding
    invariant.
+4a. The independent audit's findings are recorded from the reviewer's relay of
+   them. I did not receive its scripts or its raw output, did not run its API
+   counterexample, and did not verify the prior-art bibliography. Where a
+   mechanism is stated as confirmed, it was confirmed by reading the pinned
+   source.
 5. Raw output was retained for the new suite, the integrated suite (both
    variants) and the reproduction entry point. The 26-test and 61-test runs have
    author-reported summaries only; `evidence-audit.md` §4 states this per run.

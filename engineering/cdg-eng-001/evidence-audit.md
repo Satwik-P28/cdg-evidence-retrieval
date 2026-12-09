@@ -73,6 +73,10 @@ Environment: see `evidence/environment.json` (CPython 3.12.3, Linux x86_64,
 SQLite 3.45.1, gcc 13.3.0, zstandard 0.25.0 in a local venv, native FTS5 extension
 built from the checksum-pinned SQLite 3.45.1 amalgamation).
 
+Round 2 note: no execution was added. The runs below are the original
+submission's runs, unchanged. The independent audits' findings are recorded in
+`independent-audit-findings.md` and are not part of this execution record.
+
 Reviewed correction (round 1, finding B3): this section used to quote `8.8 s`
 for run 2, which no retained artifact supports, and it referenced
 `evidence/reproduce-run.log` while that file was absent from the commit. Both are
@@ -113,6 +117,15 @@ retained output; it is withdrawn. The only retained timing is unittest's own
 No run was repeated to fill these gaps: this correction adds no execution. Where
 evidence is missing, the matrix and this file say so, and the affected guarantee
 (E8) is PARTIAL rather than VERIFIED.
+
+## 4.2 Independent evidence
+
+The two independent audits were produced outside this repository. Their findings
+are attributed and reconciled in `independent-audit-findings.md`. They are **not**
+part of this directory's execution record, and nothing here was rerun to support
+them. Limits, restated: no Antigravity scripts or raw output were available to me,
+its API counterexample was not reproduced, and the prior-art bibliography was not
+verified. The reviewer states the same limits for his own assessment.
 
 ## 5. Evidence limits
 
@@ -161,4 +174,15 @@ evidence is missing, the matrix and this file say so, and the affected guarantee
   would still leave receipts issued between commits uncovered.
 - **E8 (PARTIAL).** The documented entry point passed in the working tree; the
   clean-checkout form is not demonstrated and two runs have no retained output.
-- No other defect was found in E1–E5 under C0.
+- **V1 (E5, VIOLATED).** Receipt issuance binds the engine's current vocabulary
+  digest instead of the selected generation's. Confirmed by source inspection:
+  `_issue_receipt` writes `self._vocab_sha256`, while `verify_receipt` requires
+  the generation record's `vocab_sha256`. The API counterexample comes from the
+  independent audit and was not executed here. The committed receipt tests do not
+  cover it, because each issues at the then-current generation. The earlier
+  round-1 sentence "no other defect was found in E1–E5 under C0" was wrong and is
+  withdrawn.
+- **V3, V4, OD-8.** Load-before-lock ordering (inspected risk), partial receipt
+  tail (availability), and inconsistent malformed-metadata rejection (behaviour
+  consistency). All are recorded in the matrix and the gap audit; none is
+  repaired.

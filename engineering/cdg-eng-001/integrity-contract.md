@@ -4,6 +4,11 @@ Stage 0 contract. This document states the properties the implementation is
 supposed to have, precisely enough that a test can refute them. It is a contract
 for the code in `cdg/` at the pinned commit, not for the research record.
 
+Revision note (review round 2): the classifications now describe the system that
+exists, including its failures. E5 is VIOLATED. Every other executable guarantee
+is PARTIAL, with the reason written into the guarantee. Passing tests are not
+treated as coverage.
+
 ## 0. Operation classes
 
 Every guarantee below is claimed against a named operation class
@@ -16,8 +21,21 @@ Every guarantee below is claimed against a named operation class
   recomputes every commitment it can reach. Out of scope.
 
 C1 and C2 are different failure models. The absence of signatures rules out C2;
-it does not rule out C1. Where a guarantee is limited to uncorrupted manifest
-bindings, it is limited against C1, and the limit is written into the guarantee.
+it does not rule out C1. C0 includes ordinary calls that produce wrong state
+without any corruption at all: that is the class of V1.
+
+## 0.1 Three format identities
+
+These are not interchangeable version numbers:
+
+| Identity | Value at the pinned tree | What it covers |
+| --- | --- | --- |
+| manifest schema | `SCHEMA = 1` (`cdg/engine.py:114`) | manifest structure, generations, documents, vocabulary, source-store configuration |
+| receipt body schema | `SCHEMA = 1` (`cdg/receipts.py:26`) | receipt fields, receipt id, `prev` chain; engine id `cdg-engine/1` |
+| source and frame store format | none | no version field of its own; the layout is gated only by the manifest schema and the recorded `source_store` configuration |
+
+A change to any one of them is a separate compatibility decision. Review round 1
+finding B5 and review round 2 both depend on this distinction.
 
 ## 1. Objects
 
@@ -31,11 +49,14 @@ An archive is a directory containing `manifest.json`, `sources.pack` or
   `digest = SHA-256(canonical JSON of gid, sorted active, max_seq, vocab_sha256,
   vocab_count)`. Generations are dense, ordered and append-only.
 - **Revision** `r = (document_id, revision_id, seq, generation, source_sha256,
-  frame_sha256, n_tokens, deleted)`. A revision is *committed* when its `seq` is
-  at or below some generation's `max_seq`. A tombstone revision has
-  `deleted = true` and no source or frame digest.
+  source_map_sha256, frame_sha256, shared_sha256, n_tokens, deleted, language)`.
+  A revision is *committed* when its `seq` is at or below some generation's
+  `max_seq`. A tombstone revision has `deleted = true` and no source or frame
+  digest. The document record separately carries `reference`, the first live
+  revision, and the order in which revisions are written.
 - **Source bytes** of a live revision: the byte string whose SHA-256 is
-  `source_sha256`.
+  `source_sha256`. Note that this definition says nothing about which revision the
+  digest belongs to; binding that is OD-1.
 - **Byte span**: a half-open range `[start, end)` of source bytes.
 - **Scope**: `active(g)`, `all_history(g)` or `revision_range(start, end)`.
 - **Receipt** `R = (schema, receipt_id, prev, body)` with
@@ -49,7 +70,7 @@ An archive is a directory containing `manifest.json`, `sources.pack` or
 
 ## 2. Guarantees
 
-### E1 — Committed generation immutability
+### E1 — Committed generation immutability — PARTIAL
 
 For every committed `g` and every reader open on the same archive:
 `select(scope, g)` is a function of the archive bytes at the moment `g` was
@@ -59,20 +80,25 @@ published and does not change when later generations commit. A pinned
 Checkable form: a view taken at `g` returns identical revisions, counts and
 spans after a later commit and after a reopen.
 
-**Limit (C1).** The immutable object is the generation summary — `gid`, `active`,
-`max_seq`, vocabulary identity and the digest over them. The per-revision records
-inside `documents` are not bound by any commitment, so a C1 edit to a revision
-record changes what a query returns without changing the generation digest. E1 is
-claimed for C0 and for C1 edits to bound fields only; the revision-record limit is
-OD-1.
+**Why PARTIAL.** The immutable object is the generation summary: `gid`, `active`,
+`max_seq`, vocabulary identity and the digest over them. Nothing binds the
+revision records, the document-level `reference` field or the record order, so a
+C1 edit to any of them changes what a query returns without changing the
+generation digest (V2). The tested projection stability is real; the record-set
+stability is not claimed.
 
-### E2 — Byte-exact source reconstruction
+### E2 — Byte-exact source reconstruction — PARTIAL
 
 For every committed live revision `r`, `source_bytes(r.source_sha256) = b` with
 `SHA-256(b) = r.source_sha256`. No transcoding, normalisation or truncation is
 permitted. A reconstruction that fails its digest must raise, never return.
 
-### E3 — Bounded decoding of independently compressed frames
+**Why PARTIAL.** The digest contract holds for every requested digest. It does not
+establish that the digest belongs to the revision that names it, so "the
+revision's original bytes" is not guaranteed after a C1 edit (V2). A missing
+frame is also unrecoverable by design (OD-4).
+
+### E3 — Bounded decoding of independently compressed frames — PARTIAL
 
 In `source_mode` `whole` / `fixed` / `cdc`, every source is stored as
 independently compressed Zstandard frames with a checksummed frame map. A read
@@ -85,7 +111,13 @@ Checkable form (`fixed`, 512-byte frames): a 10-byte span of a 40,960-byte
 source reports at most two frames read, under 1024 bytes decompressed and under
 half the source read.
 
-### E4 — Oracle-equivalent lexical counts and byte spans
+**Why PARTIAL.** The bound is shown for one mode and one frame size, through
+internal counters rather than device-level observation, and it is a per-span
+frame-coverage bound, not a decode bound over a history. A span read explicitly
+does not authenticate the whole source, and the store format has no independent
+schema gate (§0.1).
+
+### E4 — Oracle-equivalent lexical counts and byte spans — PARTIAL
 
 For every revision and phrase, the engine's count equals the definition in §1,
 and the returned spans are exactly the byte ranges of the matched token runs,
@@ -93,15 +125,16 @@ where tokenisation is the declared `cdg-word-v1` tokenizer. Equivalence is
 checked against `cdg.oracle`, a second tokenizer implementation plus brute-force
 counting, and against a native FTS5 positional index.
 
-**Limit (C1).** The property is stated for the source that the revision record
+**Why PARTIAL.** The property is stated for the source that the revision record
 names. It does not authenticate that the named source is the revision's original
-source. The recorded counterexample (`test_rebinding_a_revision_source_is_caught_by_the_receipt_only`)
-edits the record so that `alpha/a1` names `a2`'s digest, recomputes nothing, and
-observes `find_matches` returning the old spans while `source_bytes` returns
-`b"blue red"`; the spans no longer slice the phrase, and the oracle agrees with
-the wrong bytes. This is OD-1 and it is outside E4's qualified scope.
+source, so the recorded counterexample applies: after a C1 rebinding,
+`find_matches` returns the old spans while `source_bytes` returns `b"blue red"`,
+and the oracle agrees with the wrong bytes (V2, `test_rebinding_a_revision_source_is_caught_by_the_receipt_only`).
+Independence is also partial: `oracle.spans()` takes production token objects, so
+span expectations reuse production offsets, and the direct native-parity
+assertions are narrow (`independent-audit-findings.md` §5).
 
-### E5 — Historical receipt replay after subsequent commits
+### E5 — Historical receipt replay after subsequent commits — VIOLATED
 
 After any number of later commits, `verify_receipt(R)` for a receipt issued at
 `g` must:
@@ -116,59 +149,80 @@ After any number of later commits, `verify_receipt(R)` for a receipt issued at
    every entry to agree with the recomputation and the revision record;
 5. reconstruct each entry's source bytes and verify their digest.
 
-Receipts are **consistency commitments, not signatures**. Anyone who can write
-the archive can write a new receipt log.
+**Precondition, and why the guarantee is VIOLATED.** The guarantee assumes that a
+receipt issued successfully is bound to the generation it claims. That premise is
+false: `Engine._issue_receipt` writes the engine's **current** vocabulary digest
+into the body, while `Engine.verify_receipt` compares it with the **selected
+generation's** vocabulary-prefix digest. Once the vocabulary grows, a receipt
+issued through `count_phrase(phrase, scope, receipt=True)` for a historical
+generation fails its own verification, and `verify_all_receipts()` fails on that
+record, so the complete log cannot be verified (V1, F11).
 
-**Log coverage (narrowed).** The `prev` chain plus per-record digests detects an
-edited body, a broken link, a reordering, and removal or alteration of an
-intermediate record. It does **not** detect deletion of a whole contiguous suffix
-of valid records: the remaining prefix is internally consistent and the chain has
-no independent expected tail. Detecting that needs an independently retained
-receipt id or a published head commitment, and neither exists (OD-3). A head
-committed per generation would still leave the receipts issued between two
-commits uncovered; that needs its own publication contract. E5 makes no claim
-about suffix deletion, and a receipt that rejects a C1 rebinding is correct
-behaviour, not a failure.
+The existing replay tests do not remove the counterexample: every committed
+receipt test issues at the then-current generation, and
+`test_wrong_generation_vocabulary_identity_is_rejected` forges a wrong digest to
+test the check rather than the issuance path. The API counterexample is the
+independent audit's, relayed by the reviewer; the mechanism is confirmed here by
+source inspection, not by a new execution (`independent-audit-findings.md` §3).
 
-### E6 — Atomic publication under the declared interruption model
+**Log coverage.** The `prev` chain plus per-record digests detects an edited body,
+a broken link, a reordering, and removal or alteration of an intermediate record.
+It does not detect deletion of a whole contiguous suffix. A partial trailing
+record after an interruption is rejected, which costs the verifiability of the log
+from that point: that is an availability limitation, not an integrity violation,
+because no recovery semantics are declared (V4). A head committed per generation
+would still leave receipts issued between two commits uncovered; that needs its
+own publication contract (OD-3).
+
+### E6 — Atomic publication under the declared interruption model — PARTIAL
 
 A commit either publishes generation `g+1` in full or leaves generation `g`
 authoritative. Readers see only committed generations. An interrupted append
 leaves an unreferenced tail, never a partially visible generation. See
 `fault-model.md`.
 
-### E7 — Detection of relevant source, index and manifest corruption
+**Why PARTIAL.** Only the manifest stage, the shared-blob stage and source tails
+are injected for `cdg/engine.py`; the documented five-stage injection belongs to
+other implementations (OD-2). The writer lock is acquired after the manifest is
+loaded, so two writers can both load the same state before either locks. That is
+an inspected risk (V3); no interleaving demonstrates wrong published state, and
+the single-writer assumption T2 carries it. Power loss is not modelled.
+
+### E7 — Detection of relevant source, index and manifest corruption — PARTIAL
 
 Corruption of a referenced source payload, of a frame, of the compressed frame
 map, of a vocabulary snapshot, or of a manifest field that the manifest itself
-authenticates (generation digest, vocabulary digest and prefix, active map,
-reference revision) must raise `CorruptionError` / `SchemaError` and must not be
-served as evidence.
+authenticates must raise `CorruptionError` / `SchemaError` and must not be served
+as evidence.
 
-The manifest does **not** authenticate its own per-revision records: only the
-generation summary, vocabulary identity and structural consistency are checked.
+**Why PARTIAL.** Two sub-invariants are violated:
 
-**Violated sub-invariant (C1).** Revision-record binding is violated. A C1 edit
-that points a live revision at another committed source digest passes every
-open-time check, because `_generation_digest` does not cover revision records and
-`_check_source_references` only requires each named source to exist with a
-matching mapping digest. Only `verify_receipt` rejects it, because the receipt
-embeds the source digest. This is OD-1 in `algorithmic-gap-audit.md`; it is why E7
-is PARTIAL rather than VERIFIED, and why the broader invariant is called violated
-under C1. Detection of a C2 writer is not claimed.
+1. **Revision-record binding (V2).** No commitment covers revision records,
+   document `reference` metadata or record order. A C1 edit that points a live
+   revision at another committed source digest passes every open-time check,
+   because `_generation_digest` does not cover revision records and
+   `_check_source_references` only requires the named source to exist with a
+   matching mapping digest. Only `verify_receipt` rejects it.
+2. **Vocabulary identity at issuance (V1).** The receipt path detects the
+   mismatch, but the engine itself creates it, so detection is not prevention.
 
-### E8 — Clean-checkout reproduction
+Malformed metadata currently surfaces through several exception types; a
+normalised rejection policy is proposed as ENG-006 and is not implemented. A
+partial receipt tail is a whole-log availability failure (V4), not a detection
+failure. A C2 writer is excluded and is not claimed to be detected.
+
+### E8 — Clean-checkout reproduction — PARTIAL
 
 The committed evidence in this directory must be reproducible from the pinned
 commit with the documented commands, in a clean worktree, with no uncommitted
 state and no data acquisition. See `README.md` §4.
 
-**Status: PARTIAL.** The retained run happened in the author's working tree with
-the untracked `engineering/cdg-eng-001/` directory present, and its own report
-records `90edf144… (dirty worktree)`. No fresh-clone run is retained, so the
-clean-checkout form of this guarantee is not demonstrated. The documented entry
-point itself ran successfully: exit 0, 9/9 required checks, 19 figures
-reproduced, one permitted omission.
+**Why PARTIAL.** The retained run happened in the author's working tree with the
+untracked `engineering/cdg-eng-001/` directory present, and its own report records
+`90edf144… (dirty worktree)`. No fresh-clone run is retained. Two runs (26 tests,
+61 tests) have summaries only, and the no-native artifact kept counts but not the
+failing case identities. The entry point itself passed: exit 0, 9/9 required
+checks, 19 figures reproduced, one permitted omission.
 
 ## 3. The selected cross-component invariant
 
@@ -185,8 +239,13 @@ certifies:
 4. `tokenize(b[start:end]) = phrase_tokens`, checked with the independent oracle;
 5. `count` equals the oracle count on `b`.
 
-CV-1 is the only invariant in this stage with new executable evidence; it is
-tested by `test_cross_component_evidence_binding.py` (three cases). It joins E1,
-E2, E4, E5 and E7. It is not satisfied by the union of the existing suites: no
-existing test verifies a receipt's spans against independently reconstructed
-source bytes after a later-generation replacement, a deletion and a reopen.
+CV-1 is tested by `test_cross_component_evidence_binding.py` (three cases). It
+joins E1, E2, E4, E5 and E7. It is not satisfied by the union of the existing
+suites: no other test verifies a receipt's spans against independently
+reconstructed source bytes after a later-generation replacement, a deletion and a
+reopen.
+
+**Scope of CV-1, stated after review round 2.** CV-1 issues its receipt at the
+current generation and then advances the archive, so it exercises replay, not
+issuance. It therefore does **not** cover V1, and it does not make E5 VERIFIED.
+Its value is the replay chain it certifies, not a clean bill of health.

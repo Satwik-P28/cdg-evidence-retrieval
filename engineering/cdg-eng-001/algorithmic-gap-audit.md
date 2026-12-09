@@ -7,30 +7,46 @@ Classes: **A** existing implementation defect; **B** known algorithm or data
 structure applied incorrectly or incompletely; **C** missing engineering
 integration; **D** potentially unresolved algorithmic problem.
 
-Revision note (review round 1): OD-1 is now recorded as a violation of the
-broader revision-binding invariant under fault class C1 (inconsistent metadata,
-commitments not recomputed), not as an absence of manifest signing. §2 also
-corrects the proposed repair: the earlier draft omitted fields, overlooked
-`_bind_legacy_source_mappings()`, and proposed an unconditional schema bump that
-would make existing archives unreadable.
+Revision notes. Round 1: OD-1 became a violation of the broader revision-binding
+invariant under fault class C1, not an absence of manifest signing; §2 corrected
+the repair sketch, which had omitted fields, overlooked
+`_bind_legacy_source_mappings()`, and proposed an unconditional schema bump.
+Round 2: the independent audit reports a defect that sits outside this ordering
+of priorities — a receipt issued for a historical generation binds the current
+vocabulary (OD-5, class C0, **E5 violated**), and it must be repaired before the
+expanded OD-1 work. OD-1 is also widened from one field to the whole uncommitted
+metadata set. New entries OD-6 to OD-8 record the load-before-lock risk, the
+receipt-tail recovery gap and manifest-validation inconsistency.
 
 ## 1. Summary
 
 | Finding | Guarantee | Class | Algorithmic? |
 | --- | --- | --- | --- |
-| OD-1 — the manifest does not authenticate its per-revision records | E7 (and the E1/E4 limits) | **B** | No |
+| OD-1 — the manifest does not authenticate its per-revision records or document metadata | E1, E4, E7 | **B** | No |
 | OD-2 — no five-stage crash injection for `cdg/engine.py` | E6 | **C** | No |
 | OD-3 — the receipt log has no independent expected tail | E5 (limit) | **B** | No |
 | OD-4 — a missing frame is unrecoverable | E2 (limit) | **A** (by design) | No |
+| **OD-5 — receipt issuance binds the current vocabulary, not the generation's** | **E5 (violated)** | **A** | No |
+| OD-6 — load-before-lock writer ordering | E6 (risk) | **C** | No |
+| OD-7 — interrupted receipt append has no recovery semantics | E5, E7 (limit) | **C** | No |
+| OD-8 — malformed metadata is rejected through inconsistent paths | E7 | **C** | No |
 
 **No category D finding exists.** The audit is negative on algorithmic novelty,
-which the mission states is an acceptable outcome.
+which the mission states is an acceptable outcome. The independent prior-art
+assessment reaches the same conclusion (`independent-audit-findings.md`).
+
+Priority is not the same as class. OD-5 is the smallest and the most damaging:
+class A, reachable through the supported API, and it falsifies a central
+precondition of E5. It therefore ranks first, ahead of the expanded OD-1 work.
 
 ## 2. OD-1 — manifest does not authenticate revision records
 
 **Statement.** `Engine._generation_digest` covers `gid`, sorted `active`,
 `max_seq`, `vocab_sha256` and `vocab_count`. It does not cover `documents` or any
-revision record, and it does not cover the document-level `reference` field.
+revision record. The uncommitted set is wider than one field: revision identity,
+`seq`, `generation`, `source_sha256`, `source_map_sha256`, `frame_sha256`,
+`shared_sha256`, `n_tokens`, `deleted`, `language`, the document-level
+`reference`, and the order of records inside a document.
 `Engine._load` validates revision records structurally and
 `_check_source_references` requires each live revision's source to be present
 with a matching mapping digest, but neither checks that the `source_sha256` in a
@@ -96,7 +112,9 @@ This replaces the earlier four-point sketch. It is a specification for a future,
 separately authorised repair. Nothing here is implemented, and `SCHEMA` is not
 changed in this stage.
 
-**(a) Canonical revision identity.** For a revision record `r`:
+**(a) Canonical revision identity.** Two canonical objects are needed, not one,
+because document metadata lives outside the revision records. For a revision
+record `r`:
 
 ```
 R(r) = SHA-256(canonical_json({
@@ -110,21 +128,45 @@ R(r) = SHA-256(canonical_json({
 ```
 
 The field set is exactly the fields `Engine._record_json` writes, plus
-`document_id` and the document-level `reference`, which the earlier draft
-omitted. `language` is included because `_record_json` writes it; a record that
-carries it and leaves it out of the commitment would repeat OD-1 on a different
-field. Absent values are committed as JSON `null`, not dropped, so field
-presence cannot be used to change the identity. The canonicaliser is the one the
-generation digest already uses. Adding, removing or reordering a field requires a
-new commitment schema.
+`document_id`. `language` is included because `_record_json` writes it; a record
+that carries it and leaves it out of the commitment would repeat OD-1 on a
+different field. Absent values are committed as JSON `null`, not dropped, so
+field presence cannot be used to change the identity. The canonicaliser is the
+one the generation digest already uses. Adding, removing or reordering a field
+requires a new commitment schema.
 
-**(b) Generation-prefix membership.** For generation `g`:
+For a document `d`:
+
+```
+D(d) = SHA-256(canonical_json({
+  "document_id",
+  "reference",                     # first live revision, or null
+  "revision_order"                 # revision ids in stored order
+}))
+```
+
+A root over a sorted revision list binds neither `reference` nor the stored
+order, so both are committed separately and then combined:
+
+```
+documents_root(g) = SHA-256(canonical_json(
+    sorted([{"document_id": …, "document_digest": D(d),
+             "revisions": [R(r) for r in d.revisions]}], key=document_id)
+))
+```
+
+**(b) Generation-prefix membership.** For generation `g`, the commitment is
+`documents_root` restricted to the committed prefix:
 
 ```
 revisions_root(g) = SHA-256(canonical_json(
-    sorted([R(r) for r in records if r["seq"] <= max_seq(g)], key=(document_id, revision_id))
+    documents_root over every document record whose revisions all have seq <= max_seq(g)
 ))
 ```
+
+Documents that hold a mix of committed and pending revisions are represented by
+their committed revisions plus their `reference`; the pending ones enter the next
+generation's root.
 
 Membership is the committed sequence prefix, not `record["generation"] == gid`:
 `max_seq` already defines which revisions are committed at `g`, and a revision's
@@ -138,7 +180,8 @@ formula is selected by `commitment_schema`: schema-1 generations keep the
 original five-field digest, schema-2 generations digest the same five fields plus
 `revisions_root`. Existing generation digests and existing receipt ids therefore
 stay byte-identical, and old receipts keep verifying under their original
-schema.
+schema. `commitment_schema` is a field of the **manifest** schema; it does not
+change the receipt body schema (§0.1 of `integrity-contract.md`).
 
 **(d) Mutable and legacy metadata.** `source_map_sha256` is the one record field
 that is mutated after creation: `_bind_legacy_source_mappings()` fills it in for
@@ -205,6 +248,21 @@ generation and leaves the earlier root unchanged); a migration-failure test
 (interrupted migration leaves the schema-1 archive readable); and a schema-1 read
 test through the compatibility path.
 
+**(i) Cross-archive identity — a semantic decision, not a defect.** Two archives
+with identical committed content currently produce identical generation digests.
+The repair must not add an archive identifier until the contract answers one
+question: does a generation digest identify equivalent committed content, or a
+particular archive instance? Identical commitments for identical content are not
+a cryptographic weakness. The decision belongs in the contract, and the repair
+then either keeps content identity or adds an explicit archive-scoped field with
+its own compatibility rule.
+
+**(j) The three format identities stay separate.** The manifest schema
+(`cdg/engine.py:114`), the receipt body schema (`cdg/receipts.py:26`) and the
+source/frame store format (no version field) are different compatibility
+decisions. A revision commitment changes the manifest; it need not change the
+receipt body or the store layout, and the specification must say so explicitly.
+
 **Out of scope for the repair:** signing, key management and any authenticity
 claim. A C2 writer can always rewrite a whole manifest consistently.
 
@@ -223,6 +281,26 @@ implementation. Repair scope: a subprocess suite that exits at each writer stage
 (source append, frame install, vocabulary snapshot, manifest write, post-publish)
 and asserts generation visibility, receipt replay and no orphan visibility. No
 algorithm.
+
+## 3.1 OD-5 — receipt issuance binds the current vocabulary (E5 violated)
+
+**Statement.** `Engine._issue_receipt` writes `"vocab_sha256": self._vocab_sha256`,
+the digest of the engine's current vocabulary. `Engine.verify_receipt` requires
+`body["vocab_sha256"] == generation_record["vocab_sha256"]`, the digest of the
+vocabulary prefix that existed at the selected generation. After vocabulary
+growth, a receipt issued for a historical generation carries the wrong digest and
+fails its own verification. `Engine.verify_all_receipts` then fails on that
+record, so the complete log is unverifiable.
+
+**Class A**, not B: the fix is to read the commitment from the selected
+generation record instead of from mutable engine state. No new mechanism, no new
+field, no new invariant. Full mechanism, test-coverage argument and acceptance
+list: `independent-audit-findings.md` §3 and ENG-002 in
+`proposed-assignments.md`.
+
+**Why it outranks OD-1.** It needs no corruption and no manifest edit, it is
+smaller, and it breaks the precondition of the replay guarantee rather than one
+field of its payload.
 
 ## 4. OD-3 — the receipt log has no independent expected tail
 
@@ -244,6 +322,38 @@ it, and what a reader does with receipts newer than the committed head — and t
 contract does not exist. So OD-3 is recorded as a known engineering gap, and no
 claim is made that a head field on its own solves suffix deletion.
 
+## 4.5 OD-6 — load-before-lock writer ordering
+
+**Statement.** The writer path loads the manifest and builds in-memory state
+before it acquires the `flock`. Two writers can therefore both load the same
+state and only then serialise. The tests show that a second writer fails once it
+reaches the lock; they do not start two writers from the same pre-lock state.
+
+**Class C.** An investigation, not a proven defect. Either a deterministic
+interleaving shows wrong published state and the ordering is repaired, or the
+result is a written negative and the risk stands with T2. ENG-004.
+
+## 4.6 OD-7 — interrupted receipt append
+
+**Statement.** A partial trailing receipt record makes the chain invalid, so the
+log stops being verifiable from that point. Nothing is corrupted and no complete
+receipt is lost.
+
+**Class C** and an availability question, not an integrity defect: no recovery
+behaviour is declared, so none can be violated. The work is to declare the
+semantics — detection only, or truncation of an unreferenced partial tail, with
+every complete receipt and identifier preserved — and then test it. ENG-005.
+
+## 4.7 OD-8 — inconsistent malformed-metadata rejection
+
+**Statement.** Malformed manifest metadata is rejected through several paths and
+exception types, and a field the reader does not understand can be carried
+without a decision. This is a behaviour-consistency gap, not a new guarantee.
+
+**Class C.** Normalise the rejection table: structural, digest and schema faults
+with one exception family and one message shape, and close silent-acceptance
+paths. ENG-006.
+
 ## 5. Questions that looked algorithmic and are not
 
 | Candidate question | Reduction |
@@ -252,12 +362,20 @@ claim is made that a head field on its own solves suffix deletion.
 | "Is there a cheaper bounded-decode layout than one frame per span?" | This is a storage/latency trade-off already measured in the research record (R29, R103, R148–R151) and not reopened here. No new bound is proposed. |
 | "Can a deletion compact the source store safely?" | Garbage collection with reference counting; known engineering, explicitly out of scope (no lease-aware collection is claimed). |
 | "Is an incremental (append-only) revision commitment needed?" | No. The manifest is rewritten in full per commit, so a flat hash over the canonical list is enough; persistent Merkle structures would be available if that ever changed. |
+| "Can a receipt be bound to a generation without storing the generation's vocabulary value?" | Yes, trivially: read the value from the generation record that is already selected. This is OD-5, an implementation defect, not an encoding problem. |
+| "Do two archives with identical content and identical generation digests need distinct identifiers?" | A contract question, not an algorithmic one. Answer it before changing the format (see §2.1 (i)); identical commitments for identical content are not a weakness. |
 
 ## 6. Conclusion
 
-The end-to-end contract holds within the declared fault model for E1–E5 under C0,
-with E1, E4, E5 carrying explicit classification limits, E6 and E7 PARTIAL, E7
-recording a violated sub-invariant (revision-record binding, OD-1) under C1, and
-E8 PARTIAL pending clean-checkout evidence. Every remedy found is a known
-mechanism applied incompletely. Nothing in this audit supports a new algorithm,
-and no such claim is made.
+No guarantee is fully verified. E5 is VIOLATED by OD-5, a class A defect through
+the supported API. E1, E2, E3, E4, E6, E7 and E8 are PARTIAL, and the reason is
+written into each entry rather than averaged away. Every remedy is a known
+mechanism applied incompletely, a missing test, or missing recovery semantics;
+none requires a new theorem, complexity bound or mechanism. Nothing in this audit
+supports a new algorithm, and no such claim is made.
+
+The three possible contributions stay separate: an original algorithm is **not**
+supported; an original integrated engineering artifact is **possible**, and is the
+thing this Stage 0 record is evidence about; an independently reproducible
+guarantee record is **not yet achieved**, and is the development objective behind
+ENG-007.

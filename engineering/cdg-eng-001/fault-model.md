@@ -4,13 +4,15 @@ This is the bounded fault model under which the guarantees in
 `integrity-contract.md` are claimed. Anything outside this list is not covered,
 and the guarantee matrix says so per entry.
 
-Revision note (review round 1): the earlier version of this file treated OD-1 as
-outside the fault model because the manifest is unsigned. That was wrong.
-Accidental metadata inconsistency and an adversary who can rewrite every
-commitment are different failure models, and a generation commitment can detect
-the first without defending against the second. §1.1 now separates the three
-operation classes, and §2 no longer uses the absence of signatures to exclude
-ordinary metadata inconsistency.
+Revision notes. Round 1: the earlier version treated OD-1 as outside the fault
+model because the manifest is unsigned. That was wrong: accidental metadata
+inconsistency and an adversary who can rewrite every commitment are different
+failure models, and a generation commitment can detect the first without
+defending against the second. Round 2 adds the failures reported by the
+independent audit: F11 (receipt issuance binds the current vocabulary), F12
+(load-before-lock ordering, an inspected risk) and F13 (partial receipt tail,
+an availability limitation). Round 2 also widens F10 from one field to the whole
+uncommitted metadata set.
 
 ## 1. Operation classes
 
@@ -25,6 +27,10 @@ the published one, so any field it covers cannot change unnoticed. Under C1 a
 field it does **not** cover can change unnoticed. That is a detectable-by-design
 gap in the commitment, not a signature problem.
 
+V1 (F11) is different again: it is **C0**. It needs no corruption and no edit. It
+is an ordinary API call that produces a receipt which the engine itself will
+reject.
+
 ## 1.1 Supported failures
 
 | # | Failure | Class | Covered by | Mechanism |
@@ -38,7 +44,10 @@ gap in the commitment, not a signature problem.
 | F7 | Edited receipt body; broken `prev` link; reordering; removal or alteration of an intermediate receipt record; a record whose id does not match its body | C0, C1 | E5 | Per-receipt digest, `prev` chain, structure validation, and full semantic recomputation at verify time |
 | F8 | Stale or wrong-generation evidence request | C0 | E5 | Receipt generation must exist, match its digest, and its scope must select exactly the recorded revisions |
 | F9 | Two writer processes on one archive root | C0 | E6 (partial) | POSIX `flock` with `LOCK_NB`; the second writer fails fast |
-| F10 | Inconsistent revision-record metadata: a `documents[…]` record edited so that it names another committed source digest, without recomputing any commitment | C1 | E7 (partial — see below) | No mechanism covers it. `Engine._generation_digest` does not bind revision records, so `_load` accepts the edit and an ordinary query serves the edited record. A receipt issued earlier rejects it (`StaleEvidenceError`). Recorded as OD-1 |
+| F10 | Inconsistent manifest metadata outside the generation digest: revision identity, `seq`, `generation`, source / source-map / frame / shared digests, `n_tokens`, deletion state, `language`, the document-level `reference` field, and record order | C1 | E1, E4, E7 (partial — see below) | No mechanism covers these fields. `Engine._generation_digest` binds only `gid`, sorted `active`, `max_seq` and vocabulary identity, so `_load` accepts an edit to any of them and an ordinary query serves what the record now names. A receipt issued earlier rejects the source-digest case. Recorded as OD-1 |
+| F11 | Receipt issued for a historical generation after the vocabulary grew | C0 | E5 (**violated**) | No mechanism covers it. `Engine._issue_receipt` writes the engine's current vocabulary digest into the receipt body, while `Engine.verify_receipt` compares it with the selected generation's vocabulary-prefix digest. The receipt is issued successfully and then fails its own verification; `verify_all_receipts()` fails on that record. Reported by the independent audit, mechanism confirmed by source inspection. Recorded as V1 |
+| F12 | Two writers that both load the manifest before either acquires the writer lock | C0 | E6 (partial) | Inspected risk only. The lock is acquired after the load, so both writers can base their work on the same state; no deterministic interleaving establishes incorrect published state, and none was attempted. Recorded as V3, assigned to ENG-004 as an investigation |
+| F13 | Interrupted append leaves a partial trailing receipt record | C0 | E5, E7 (limit) | The chain rejects the incomplete tail, so the log becomes unverifiable from that point. This is an availability and recovery limitation, not an integrity violation, because no recovery behaviour is declared. Recorded as V4, assigned to ENG-005 |
 
 ### F7 is narrower than "receipt-log truncation"
 
@@ -70,7 +79,9 @@ two generation commits, so it is not offered here as a repair for F7 (OD-3 in
   engineering-capabilities.md`: "no manifest signing"; receipts are "a
   consistency commitment, not a signature").
 - **T2 — The operator is one writer.** No multi-writer, distributed or
-  cross-process cache coherence is claimed.
+  cross-process cache coherence is claimed. The writer lock is acquired after the
+  manifest is loaded (F12, V3), so this assumption is load-bearing and is an
+  inspected risk, not a tested property.
 - **T3 — The filesystem honours `fsync` / `os.replace` ordering.** Power-loss
   durability is not demonstrated; only process interruption is.
 - **T4 — One deployment.** The archive is read by the same code version; a
@@ -102,11 +113,17 @@ two generation commits, so it is not offered here as a repair for F7 (OD-3 in
    stage touches only `cdg/` behaviour and the evidence in this directory.
 9. **Complete-suffix deletion of the receipt log** (see F7). Out of scope until
    an independent expected head exists.
+10. **Recovery from an interrupted receipt append** (F13). No recovery semantics
+    are declared, so an incomplete tail is an availability limitation, not a
+    violated integrity claim.
+11. **A second writer that reaches the lock after both writers have loaded**
+    (F12). The single-writer assumption T2 covers it; the ordering is a recorded
+    risk, not a claimed defect.
 
 ## 4. What a counterexample looks like
 
 A counterexample is valid if it uses a single writer, ordinary Python calls, and
-one of the failures F1–F10. The construction matters, because it decides which
+one of the failures F1–F13. The construction matters, because it decides which
 class the counterexample belongs to:
 
 - a counterexample that changes a byte covered by a stored commitment, without
@@ -116,5 +133,9 @@ class the counterexample belongs to:
   without recomputing anything, is also **C1**. If the guarantee claims to cover
   that field, the guarantee is violated. OD-1 is exactly this case, and the
   earlier version of this file wrongly filed it under C2;
+- a counterexample that uses only supported calls, with no corrupted byte and
+  no edited manifest, is **C0**. If it shows a claimed guarantee failing, that
+  guarantee is violated. V1 is this case: a receipt is issued successfully and
+  then fails to verify.
 - a counterexample that rewrites the manifest and recomputes every digest is
   **C2**, and demonstrates a documented non-capability, not a violation.

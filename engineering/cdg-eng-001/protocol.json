@@ -72,6 +72,14 @@
       "outcome": "CHANGES REQUIRED (B1-B5); OD-1 and category B accepted",
       "authorised_scope": "one bounded documentation correction inside engineering/cdg-eng-001/",
       "not_authorised": ["production code", "schema change", "test inversion", "new execution", "repair implementation", "Stage 1", "merge"]
+    },
+    {
+      "round": 2,
+      "inputs": ["independent Antigravity audit (reported, not reproduced here)", "independent Gemini prior-art assessment (reported, bibliography not verified here)"],
+      "outcome": "Stage 0 documentation correction remains the only authorised work; E5 reclassified VIOLATED; proposed order ENG-002 to ENG-007",
+      "authorised_scope": "revise the guarantee matrix, record the independent findings with attribution, add ENG-002 to ENG-007 specifications as proposals",
+      "not_authorised": ["historical receipt repair", "expanded OD-1 implementation", "schema change or migration", "other production repairs", "new algorithmic research", "additional test execution", "merge"],
+      "matrix_target": "E1 PARTIAL, E2 PARTIAL, E3 PARTIAL, E4 PARTIAL, E5 VIOLATED, E6 PARTIAL, E7 PARTIAL, E8 PARTIAL"
     }
   ],
   "closure_conditions": [
@@ -80,13 +88,15 @@
     {"id": "K3", "condition": "remaining question reduces to a known algorithmic result", "hit": true, "note": "all remaining remedies are category A/B/C engineering"},
     {"id": "K4", "condition": "question needs new data, paid resources or unavailable annotation", "hit": false},
     {"id": "K5", "condition": "execution budget exhausted", "hit": false},
-    {"id": "K6", "condition": "no substantive unresolved algorithmic gap remains", "hit": true}
+    {"id": "K6", "condition": "no substantive unresolved algorithmic gap remains", "hit": true},
+    {"id": "K7", "condition": "an independent audit reports a C0 defect that the passing suite does not cover", "hit": true, "note": "V1 pinned receipt vocabulary: E5 reclassified VIOLATED; small first repair proposed as ENG-002"}
   ],
   "decision": {
-    "stage0": "submitted with review round 1 corrections; acceptance withheld pending the next independent review; OD-1 is a C1 defect and a category B repair target",
-    "algorithmic_gap_audit": "negative: no category D problem identified",
-    "production_repair": "not performed and not approved; corrected specification in algorithmic-gap-audit.md section 2.1 (a)-(h)",
-    "schema_bump": "not approved unconditionally; acceptable only with a supported schema-1 read path, unchanged receipt ids and unchanged generation commitments",
+    "stage0": "submitted with review round 2 corrections; acceptance withheld pending the next independent review; E5 VIOLATED, E1-E4 and E6-E8 PARTIAL",
+    "algorithmic_gap_audit": "negative: no category D problem identified; independent prior-art assessment agrees",
+    "production_repair": "not performed and not approved; ENG-002 (pinned receipt vocabulary) proposed first, then ENG-003 (expanded revision commitments)",
+    "schema_bump": "not approved unconditionally; acceptable only with a supported schema-1 read path, unchanged receipt ids and unchanged generation commitments; manifest, receipt and store identities are separate decisions",
+    "evidence": "independent audit findings recorded with attribution; its counterexample not reproduced here; no execution added",
     "merge": "requires independent approval of the exact head"
   }
 }

@@ -1,5 +1,10 @@
 # CDG-ENG-001 — Response to independent review round 1
 
+> **Superseded on classification by review round 2.** This file is kept as the
+> record of what round 1 changed. Where it says E1 or E4 is VERIFIED, the current
+> classification is PARTIAL (`guarantee-matrix.json`, schema 3). Round 2 is
+> answered in `independent-audit-findings.md` and `proposed-assignments.md`.
+
 Reviewed head: `f84aa0423fcc5b64ea2979926f358e3516c42544`
 Reviewed tree: `9b9b588dfbb5590103cdc53832020a764b7c4578`
 Outcome: CHANGES REQUIRED (B1–B5). OD-1 accepted, category B confirmed, no
