@@ -72,7 +72,8 @@ turn (Goodman and Pollack, *Allowable Sequences and Order Types*, 1993). Sorting
 linear functional is the same object.
 
 Implication: the two-term case of this assignment is the projection order of points in `R^2`
-under a changing direction, i.e. an allowable sequence.
+under a changing direction, i.e. an allowable sequence, **when the average length does not
+change**. When it also changes, the document points move and this reduction does not apply.
 
 ## 4. Top-k sensitivity and stability
 

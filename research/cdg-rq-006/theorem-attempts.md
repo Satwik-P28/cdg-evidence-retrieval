@@ -62,14 +62,17 @@ every pair has the same critical average length: documents with `len = 2f - 3N/4
 `f = N+1, ..., 2N-1` (Theorem 5). All their `B` curves pass through one point, so a single
 replacement that moves `Λ` across that point reverses every pair.
 
-**Outcome.** `max I = C(N-1,2)` for one-term queries, attained. Two consequences:
+**Outcome.** `max I = C(N-1,2)` for one-term queries, attained for every `N ≡ 0 (mod 4)` with
+`N >= 8`. Two consequences:
 
-- No `o(N^2)` bound on `I` holds under the frozen contract, because the one-term query `a` is
-  inside the contract. That is the "subquadratic bound is impossible" branch.
+- No **uniform** `o(N^2)` bound on `I` holds under the frozen contract, because the one-term
+  query `a` is inside the contract. The maximum is `Theta(N^2)` along infinitely many `N`.
+  Exact attainability for every `N` is not established.
 - The bound is the **trivial** one. The assignment states that the trivial bound is not a
   contribution. Attainability is a pencil degeneracy of parametric sorting, and the tightness
-  of the trivial total is already stated by Abam and de Berg for kinetic sorting. So this is a
-  lemma, not a theorem.
+  of the trivial total number of crossings is already stated by Abam and de Berg for kinetic
+  sorting. That is a crossing-count statement, not a runtime statement. So this is a lemma,
+  not a theorem.
 
 The construction uses no IDF change at all, which also shows that the coupling of IDF changes
 is not needed for the worst case.
@@ -84,8 +87,11 @@ characterization than independent score intervals.
 when `<w_g, V(Λ_g)>` and `<w_{g+1}, V(Λ_{g+1})>` have opposite signs. At fixed `Λ` this is a
 half-plane (double-wedge) test on the weight vector.
 
-**Outcome.** The condition is exact, so it is strictly stronger than the interval bound, which
-gives only a superset. But the "strength" is the definition of comparing two linear
+**Outcome.** When the average length does not change, the condition is a double-wedge test on
+the weight vector and is exact, so it is strictly stronger than the interval bound, which gives
+only a superset. When the average length also changes, the document coefficients move, and the
+projection-order picture does not apply; the condition is the two-endpoint sign test and no
+reduction is claimed. In both cases the "strength" is the definition of comparing two linear
 functionals; it is not a new lemma. The coupling (both weights from the same `df` counts, both
 document coefficients from the same `Λ`) restricts the possible weight pairs to at most nine
 direction classes per mutation, and that restriction yields no new bound and no subquadratic
@@ -104,7 +110,7 @@ rank-certification work.
 |---|---|---|
 | one-term exact reversals (Lemmas 2–3) | kinetic sorting, one crossing per pair (Basch–Guibas–Hershberger; Abam–de Berg) | instance; no new lemma |
 | `max I = C(N-1,2)` (Theorem 5) | Abam–de Berg tight lower bounds for kinetic sorting; pencil as extremal instance | instance; trivial bound attained |
-| two-term exact condition (Lemma 4) | allowable sequences / arrangement of lines through the origin; projection order under a rotating direction | instance; the condition is the definition |
+| two-term exact condition (Lemma 4) | allowable sequences / arrangement of lines through the origin; projection order under a rotating direction | instance, and only at fixed average length |
 | historical BM25 scoring | Berberich et al. 2007; U et al. 2010; 2024 time-travel reproducibility | setting is prior art |
 | interval bound as a safe pruning device | WAND, MaxScore | baseline; the exact test only removes the superset |
 | ordering certificate for a frozen scorer | CDG formal-contract section 3; H19-E rank certificate | CDG already certifies a frozen ordering |

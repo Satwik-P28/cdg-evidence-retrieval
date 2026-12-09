@@ -20,13 +20,16 @@ The question has two published models and one trivial bound.
   through `Λ_g`. Each pair has at most one critical average length
   `Λ* = -3(f1λ2 - f2λ1)/(f1-f2)`, so a pair reverses at most once. That is a family of keys
   moving with one parameter, every pair crossing at most once.
-- **Two-term queries reduce to projection order.** The pair difference is
-  `<w_g, V(Λ_g)>`, a linear functional of the IDF vector at fixed `Λ`. A pair reverses exactly
-  when the two weight vectors lie on opposite sides of a line through the origin. That is an
-  allowable sequence.
-- **The worst case is the trivial bound.** `max I = C(N-1,2)`, attained by documents with
-  `len = 2f - 3N/4`: all `B` curves pass through one point, so one replacement that moves `Λ`
-  across that point reverses every pair. No `o(N^2)` bound exists under the frozen contract.
+- **Two-term queries reduce to projection order when the average length is fixed.** The pair
+  difference is `<w_g, V(Λ_g)>`, a linear functional of the IDF vector. At fixed `Λ` a pair
+  reverses exactly when `V` lies in the double wedge between the two lines through the origin
+  perpendicular to `w_g` and `w_{g+1}`; that is an allowable sequence. When `Λ` also changes,
+  the points move, and no projection-order reduction is claimed.
+- **The worst case is the trivial bound.** `max I = C(N-1,2)`, attained for every
+  `N ≡ 0 (mod 4)` with `N >= 8` by documents with `len = 2f - 3N/4`: all `B` curves pass
+  through one point, so one replacement of length `9N/4 + 1` that moves `Λ` across that point
+  reverses every pair. The maximum is `Theta(N^2)` along infinitely many `N`; no uniform
+  `o(N^2)` bound exists, and exact attainability for every `N` is not established.
 
 So the answer to the first half of the question is "yes, almost all pairs", and the answer to
 the second half is "yes, but the exact condition is the definition of a crossing". Nothing

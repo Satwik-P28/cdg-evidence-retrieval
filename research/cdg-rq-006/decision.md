@@ -14,22 +14,26 @@ statement is the trivial bound, attained.
   step is a set of pairs with `Λ*` in an interval. That is kinetic sorting of keys with one
   crossing per pair.
 - **Two-term queries.** `s_g(d1) - s_g(d2) = <w_g, V(Λ_g)>`, a linear functional of the IDF
-  vector at fixed `Λ`. The exact reversal condition is the sign test, equivalently a
-  double-wedge test in the plane. That is projection order under a rotating direction, i.e. an
-  allowable sequence.
-- **The bound.** `max I = C(N-1,2)` for one-term and two-term queries: the upper bound is
-  counting, and the construction `len = 2f - 3N/4` makes all critical values equal (all `B`
-  curves pass through one point), so one replacement that moves `Λ` across that point reverses
-  every pair. The bound is the trivial one, and the attainability is the pencil degeneracy of a
-  pseudoline arrangement.
+  vector. The exact reversal condition is the two-endpoint sign test. When `Λ` does not change,
+  the document points are fixed and the condition is a double-wedge test bounded by the two
+  lines perpendicular to `w_g` and `w_{g+1}`; that is projection order under a rotating
+  direction, i.e. an allowable sequence. When `Λ` also changes, the points move and no
+  projection-order reduction is claimed.
+- **The bound.** `max I = C(N-1,2)` for one-term and two-term queries, attained for every
+  `N ≡ 0 (mod 4)` with `N >= 8`: the upper bound is counting, and the construction
+  `len = 2f - 3N/4` makes all critical values equal (all `B` curves pass through one point), so
+  one replacement of length `9N/4 + 1` that moves `Λ` across that point reverses every pair.
+  The maximum is `Theta(N^2)` along infinitely many `N`; exact attainability for every `N` is
+  not established. The bound is the trivial one, and the attainability is the pencil degeneracy
+  of a pseudoline arrangement.
 
 ## Why
 
 Every kill condition applies:
 
 1. **Standard parametric sorting.** Single-term is kinetic sorting (Basch–Guibas–Hershberger;
-   Abam–de Berg's tight lower bounds). Two-term is projection order / allowable sequences
-   (Goodman–Pollack).
+   Abam–de Berg's tight bound on the total number of crossings). Two-term is projection order /
+   allowable sequences (Goodman–Pollack) when the average length does not change.
 2. **Historical BM25.** Berberich et al. 2007 establish time-dependent BM25 scoring over
    archive generations; U et al. 2010 establish durable top-k under replacement; the 2024
    time-travel paper states that statistic changes cause ranking changes.
@@ -48,17 +52,17 @@ coupling is not needed even for the extremal case.
 
 ## What was checked
 
-1. Derived the exact pairwise difference and the pair form (Lemma 1), and checked the sign law
-   against direct score computation: 7,952 nonzero comparisons, 0 mismatches.
+1. Derived the exact pairwise difference and the pair form (Lemma 1).
 2. Proved the single-term cancellation and the one-crossing structure (Lemmas 2–3).
-3. Built the extremal family and verified all `C(N-1,2)` reversals for `N = 4, 20` and variants
-   at `N = 3, 5, 6, 9, 100`.
-4. Derived the two-term exact condition (Lemma 4) and checked it numerically: 0 mismatches in
-   7,952 nonzero comparisons after correcting the per-term denominator.
+3. Built the extremal family and checked the crossing algebra: the critical value `9N/4` lies
+   strictly between `Λ_g = 9N/4 - 9/4 + 1/N` and `Λ_{g+1} = 9N/4 + 1/N`.
+4. Derived the two-term exact condition (Lemma 4), including the per-term denominator and the
+   fixed-length qualification.
 5. Compared each statement against the named published results (T5 table).
 
-The arithmetic checks were run in the shell as `python3 - <<PY` snippets. They are not the
-frozen enumeration and no file from them is committed.
+No numerical verification is claimed: the shell checks used during the pass were not committed,
+so their inputs cannot be inspected, and one of them used a replacement length different from
+the proof. The statements rest on the algebra.
 
 ## What remains unresolved
 
@@ -85,6 +89,16 @@ not a projection-order change: for example, a document pair whose order reverses
 `Λ` moves monotonically. That would break Lemma 3 and would show a structure beyond parametric
 sorting. No such pair exists under the frozen scoring, because Lemma 3 is proved from the score
 form itself.
+
+## Corrections after independent review
+
+| id | correction | where |
+|---|---|---|
+| C1 | replacement document length is `9N/4 + 1`, not `3N/4 + 1`; the old value left the average below the critical point | `proofs.md` Theorem 5 |
+| C2 | the filler token is `c`, not `b`, so the declared `f_b = 0` is correct; the vocabulary is `{a,b,c}`, not the binary vocabulary of the unrun experiment | `proofs.md` Theorem 5 |
+| C3 | the two-term projection-order reduction is claimed only at fixed average length, and the double-wedge boundary is the two lines perpendicular to `w_g` and `w_{g+1}` | `proofs.md` Lemma 4; `reduction-audit.md` 2.2 and R3 |
+| C4 | attainability is stated for `N ≡ 0 (mod 4)`, `N >= 8`; kinetic-sorting bounds are crossing-count statements, not runtime bounds; Lemma 3 separates the identically-zero pair form | `proofs.md` Lemma 3 and Theorem 5; `reduction-audit.md` 2.1 and R2 |
+| C5 | numerical verification claims withdrawn | `proofs.md`; `reduction-audit.md` 6; this file |
 
 ## Pins
 

@@ -93,7 +93,14 @@
     }
   ],
   "decision": "KILL",
-  "decision_reason": "Single-term queries reduce to kinetic sorting: IDF is a common positive factor and cancels, the key depends only on the average length, and each pair has at most one critical average length. Two-term queries reduce to projection order in the plane: the pair difference is a linear functional of the IDF vector at fixed average length. The worst case is the trivial bound C(N-1,2), attained by documents with len = 2f - 3N/4, so no o(N^2) bound exists. Historical BM25, score-bound pruning and CDG rank certification cover the rest. Every kill condition applies.",
+  "decision_reason": "Single-term queries reduce to kinetic sorting: IDF is a common positive factor and cancels, the key depends only on the average length, and each pair has at most one critical average length. Two-term queries reduce to projection order in the plane only when the average length does not change; otherwise the document coefficients move and the condition is a two-endpoint sign test. For every N divisible by 4 with N >= 8 the trivial bound C(N-1,2) is attained by documents with len = 2f - 3N/4 and a replacement of length 9N/4 + 1, so the maximum is Theta(N^2) along infinitely many N and no uniform o(N^2) bound exists. Historical BM25, score-bound pruning and CDG rank certification cover the rest. Every kill condition applies.",
+  "post_review_corrections": {
+    "C1": "replacement document length corrected to 9N/4 + 1; the earlier 3N/4 + 1 left the average below the critical value",
+    "C2": "filler token is c, so f_b = 0 holds; vocabulary {a,b,c}, not the binary vocabulary of the unrun experiment",
+    "C3": "two-term projection-order reduction claimed only at fixed average length; double-wedge boundary is the two lines perpendicular to the two weight vectors",
+    "C4": "attainability stated for N divisible by 4 with N >= 8; kinetic-sorting bounds treated as crossing-count statements, not runtime bounds; Lemma 3 case split",
+    "C5": "numerical verification claims withdrawn; the proof stands on the algebra"
+  },
   "experiment": {
     "run": false,
     "reason": "The literature and algebraic reduction gate did not survive, so the frozen falsification experiment is not authorized. No oracle, tests, counterexamples or results.json were produced."
