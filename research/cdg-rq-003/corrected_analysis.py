@@ -351,7 +351,6 @@ def main() -> int:
                 "families[*].f_vs_local_control.w128_speedup",
                 "gates_measured_here.G4_bytes.pass",
                 "gates_measured_here.G6_speed.*",
-                "cpu_seconds",
             ],
             "keys_not_superseded": [
                 "serialized_bytes",
@@ -366,8 +365,9 @@ def main() -> int:
             "reason": (
                 "results.json is the frozen run's recorded output. It is preserved as "
                 "evidence, and its derived W(128) figures are superseded here rather "
-                "than rewritten. Its field cpu_seconds is wall-clock elapsed time, not "
-                "CPU time."
+                "than rewritten. It carries no elapsed-time field: the 2,004.3 s figure "
+                "comes from the original author-reported execution record and is not a "
+                "field of the committed artifact (correction C3)."
             ),
         },
         "pooled_synthetic": synth,

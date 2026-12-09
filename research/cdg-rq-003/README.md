@@ -65,7 +65,7 @@ carries the corrected arithmetic and the SHA-256 of the unchanged frozen CSV.
 | `corrected-analysis.json` | the corrected analysis artifact: CSV SHA-256, the erroneous column, corrected tables |
 | `CORRECTIONS.md` | the repair record: B1–B8, each mapped to the file and line where it is fixed |
 | `measurements.csv` | one row per instance and arm, **unchanged** from the frozen run |
-| `results.json` | the frozen run's recorded aggregates; its derived `W(128)` figures are superseded by `corrected-analysis.json`, and its `cpu_seconds` field is wall-clock time |
+| `results.json` | the frozen run's recorded aggregates; its derived `W(128)` figures are superseded by `corrected-analysis.json`. It carries no elapsed-time field |
 | `environment.json` | interpreter, platform, frozen matrix |
 | `input-manifest.json` | frozen rules plus file and commit identifiers for committed data |
 | `claim-ledger.md` | every claim, its evidence, the counter qualifications, and what is refused |
@@ -82,7 +82,7 @@ does exist is in the test assertions, in `measurements.csv` and in
 ```bash
 cd research/cdg-rq-003
 
-# Stage 1: exhaustive correctness (1,950,750 distinct tests, 5,851,250 API calls)
+# Stage 1: exhaustive correctness (1,950,750 distinct tests, 5,852,250 API calls)
 python3 -m unittest test_sbc -v
 
 # Corrected analysis of the frozen CSV (does not rerun the benchmark)
@@ -98,7 +98,9 @@ python3 benchmark.py --limit 3 --reps 1 --out-dir /tmp/smoke
 Stage 1's mandatory sweep is 255 sequences x 255 sequences x 30 phrases = 1,950,750 distinct
 tests. The two supplementary sweeps re-test the same pairs and phrases under an empty
 alignment and under `L = 8`; their calls are repeat calls, not new coverage. The campaign
-totals are 5,851,250 API comparison calls and 1,950,750 distinct tests.
+totals are 3 x 1,950,750 = 5,852,250 API comparison calls over 1,950,750 distinct tests. Each
+test asserts its own 1,950,750, so the total is arithmetic over author-reported assertions;
+the reviewer did not re-execute the tests.
 
 Do not overwrite `measurements.csv`. It is the frozen evidence, and
 `corrected-analysis.py` refuses to run if its SHA-256 differs from

@@ -58,17 +58,21 @@ document sizes.
 | mandatory | sequences length 0..7 (255) x ordered pairs (65,025) x binary phrases length 1..4 (30), `L=4`, `difflib` alignment verified per region | 1,950,750 | 0 |
 | supplementary | same pairs and phrases, **empty alignment** (cancellation disabled) | 1,950,750 | 0 |
 | supplementary | same pairs and phrases, `L=8` (maximum length above every query length) | 1,950,750 | 0 |
-| **API comparison calls, total** | | **5,851,250** | **0** |
+| **API comparison calls, total** | | **5,852,250** | **0** |
 
-The comparison total needs its accounting stated (correction B6):
+The comparison total needs its accounting stated (corrections B6 and C1):
 
 - **Distinct (pair, phrase) tests: 1,950,750.** That is the mandatory sweep, and it is the
   only part that adds new inputs.
-- The two supplementary sweeps re-test the **same** 65,025 pairs and the **same** 30 phrases
-  under a different alignment and a different `L`. Their 3,901,500 calls are repeat calls on
-  already-covered inputs, not new coverage.
-- "5,851,250 comparisons, 0 mismatches" therefore counts API calls. It does not mean
-  5,851,250 distinct experiments.
+- **API comparison calls: 3 x 1,950,750 = 5,852,250.** The two supplementary sweeps re-test
+  the **same** 65,025 pairs and the **same** 30 phrases under a different alignment and a
+  different `L`, so their 3,901,500 calls are repeat calls on already-covered inputs, not new
+  coverage.
+- **Source of the count.** Each of the three tests asserts its own 1,950,750 in
+  `test_sbc.py`, so the aggregate is arithmetic over three author-reported assertions. The
+  reviewer did not re-execute the tests. The count is therefore **author-reported**, not an
+  independently executed test count. "5,852,250 comparisons, 0 mismatches" counts API calls
+  and does not mean 5,852,250 distinct experiments.
 
 Targeted tests (all passing): empty revisions both ways, identical revisions, repeated
 tokens, adjacent edits, overlapping edit neighbourhoods, full replacement, moved content,
@@ -93,10 +97,17 @@ support exactness; this is not an independent replication. G2 is
 480 synthetic instances and 12 committed-report runs, 3,444 arm-instance rows, 62,976
 distinct phrase queries (440,832 arm answers, 7 arms x 62,976), **0 mismatches**.
 
-**Time label (correction B6).** The run took 2,004.3 **wall-clock seconds** on a shared
-host, not 2,004.3 CPU-seconds. The frozen `results.json` field is named `cpu_seconds`; that
-name is wrong, and the value is wall-clock elapsed time. It is 33.4 minutes, inside the
-2-hour budget. No parameter, threshold or instance was changed after the run.
+**Time label (corrections B6 and C3).** The figure 2,004.3 seconds is the **original
+author-reported execution record** of the frozen run, taken from the local `bench.log`, which
+is not in this branch. The committed `results.json` contains **no** elapsed-time field: its
+keys are `breakdown_by_L`, `breakdown_by_density`, `breakdown_by_edit_type`, `edit_type_note`,
+`f_vs_control`, `families`, `gates_measured_here`, `git_family_status`, `rows`,
+`strongest_control` and `synthetic_pooled`. The harness code writes a field it calls
+`cpu_seconds` from `time.time()`, but that does not establish that the field survived into the
+committed artifact, and it did not. So the only supported statement is that the **reported**
+elapsed time was below two hours. Wall-clock time on a two-CPU host does not authenticate a
+CPU-hours budget, and this record does not claim that the 2-hour CPU budget was independently
+verified. No parameter, threshold or instance was changed after the run.
 
 ### Correction B1: the 128-fold query-batch multiplication
 
@@ -179,9 +190,14 @@ query than both and cheaper to build, which is why E2 wins on `W(128)`.
 | density 5% | +42.8% (larger) | -79.9% | 0.419x |
 | density 20% | +0.2% (larger) | -85.4% | 0.602x |
 
-E2 is the selected control at every slice, so one control column suffices. The proposed arm
-never beats it on amortized cost, and the shortfall grows as `L` falls. Its closest approach
-is `L=16` at 0.670x.
+E2 is the **globally selected control**: it has the smallest pooled `W(128)` over the whole
+synthetic matrix, and it is held fixed for the slice comparisons so that the slices stay
+comparable. It is **not** the fastest eligible arm inside every slice (correction C4). At
+`L=4` the plain signed trie E is faster than E2 (1.323619 s against 1.905582 s), so in that
+slice SBC is 0.325x against E2 and 0.226x against the fastest eligible structural control.
+Every other slice has E2 as the fastest eligible arm. The proposed arm never beats the fixed
+control on amortized cost, and the shortfall grows as `L` falls. Its closest approach is
+`L=16` at 0.670x.
 
 ### Committed-text family `round42-reports` (4 revision pairs x 3 values of L = 12 runs)
 
@@ -237,7 +253,7 @@ Statuses follow the independent review, with the correction made in this revisio
 | gate | criterion | status | evidence |
 |---|---|---|---|
 | G1 | explicit defensible algorithmic distinction | **PROVISIONAL** | `algorithm.md` "provisional originality", `prior-art.md`; no identical published contract found, which is not proof of novelty |
-| G2 | zero unresolved correctness mismatches | **SUPPORTED_BY_PROOF_AND_RECORDED_TESTS** | proof plus recorded tests: 1,950,750 distinct tests, 5,851,250 API calls, 0 mismatches; execution not independently repeated |
+| G2 | zero unresolved correctness mismatches | **SUPPORTED_BY_PROOF_AND_RECORDED_TESTS** | proof plus recorded tests: 1,950,750 distinct tests, 5,852,250 API calls (author-reported), 0 mismatches; execution not independently repeated |
 | G3 | proven construction or representation property | **PASS AFTER PROOF REPAIR** | repaired Lemma 5: `S <= 3A + 4(L-1)`; a size bound, not a time bound |
 | G4 | >= 20% pooled reduction in serialized size vs the strongest comparable control | **FAIL** | +16.8% *larger* than the corrected selected control E2; it is 54.6% smaller than E only |
 | G5 | >= 25% fewer materialized context tokens | **NARROWER METRIC SUPPORTED, ACCOUNTING CORRECTED** | 83.0% lower on the recorded counters, which are not a common work measure |
@@ -271,8 +287,8 @@ Statuses follow the independent review, with the correction made in this revisio
 ## What survives
 
 1. An exactness result supported by a written proof and by recorded exhaustive tests, with
-   no observed mismatch: 1,950,750 distinct tests, 5,851,250 API comparison calls, and
-   62,976 distinct Stage 2 phrase queries.
+   no observed mismatch: 1,950,750 distinct tests, 5,852,250 API comparison calls
+   (author-reported), and 62,976 distinct Stage 2 phrase queries.
 2. A representation-size property: the signed discrepancy support is representable in
    `S <= 3A + 4(L-1)` symbols, measured at 1.84 symbols per affected start against 10.82 for
    the per-context arms.

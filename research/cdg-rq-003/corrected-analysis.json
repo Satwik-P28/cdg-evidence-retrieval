@@ -1733,9 +1733,8 @@
       "families[*].strongest_control",
       "families[*].f_vs_local_control.w128_speedup",
       "gates_measured_here.G4_bytes.pass",
-      "gates_measured_here.G6_speed.*",
-      "cpu_seconds"
+      "gates_measured_here.G6_speed.*"
     ],
-    "reason": "results.json is the frozen run's recorded output. It is preserved as evidence, and its derived W(128) figures are superseded here rather than rewritten. Its field cpu_seconds is wall-clock elapsed time, not CPU time."
+    "reason": "results.json is the frozen run's recorded output. It is preserved as evidence, and its derived W(128) figures are superseded here rather than rewritten. It carries no elapsed-time field: the 2,004.3 s figure comes from the original author-reported execution record and is not a field of the committed artifact (correction C3)."
   }
 }

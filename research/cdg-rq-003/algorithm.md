@@ -134,17 +134,29 @@ and `L` symbols each.
 | step | cost | counted by `sbc.py`'s symbol counter? |
 |---|---|---|
 | alignment re-verification of every region | `Theta(V)` token comparisons | no |
-| raw slice copy per interval, `tuple(sequence[start:start+ell])` | `Theta(sum of ell_i)`, up to `A + 2p(L-1)` | no |
-| hashing `q_raw` blocks into the cancellation table | expected `Theta(sum of ell_i)` | no |
-| sorting the surviving blocks | `Theta(q log q)` comparisons of token tuples, worst case `O(q log q * L)` | no |
+| raw slice copy per interval, `tuple(sequence[start:start+ell])` | `Theta(sum_i ell_i)`, and `sum_i ell_i <= A + p(L-1)` | no |
+| hashing the raw blocks into the cancellation table | expected `Theta(sum_i ell_i)` | no |
+| sorting the surviving blocks | `O(q log q * ell_max)` symbol comparisons in the worst case, where `ell_max` is the longest surviving block | no |
 | concatenation of `S` symbols plus two separators per block | `Theta(S + 2q)` | yes, for the surviving part only |
 | suffix-automaton construction | expected `Theta(S + 2q)` | no |
 | weighted mass propagation | `Theta(S + 2q)` | no |
+| serialization, inside the timed constructor | `Theta(states + transitions)` writes, plus `O(sum_s d_s log d_s)` to sort each state's transitions | no |
 
-So the total build is `Theta(V + sum of ell_i + q log q * L + S)` in the worst case, and the proof of
-Lemma 5 bounds only `S`. A per-context arm pays `Theta(A * L)` instead. The comparison is a real
-asymptotic difference in the number of context symbols touched; it is **not** a proof of linear
-end-to-end construction time, and this campaign does not claim one.
+Two corrections to the earlier version of this table (correction C2):
+
+- **The sort cost is not bounded by `L`.** A surviving block is one interval slice, and its length
+  is `ell = min(stop + L - 1, n) - start`, which grows with the length of the affected interval, not
+  with the supported query length. Only the *query* is bounded by `L`. So the tuple-comparison cost
+  is `O(q log q * ell_max)`, and `ell_max` can be `Theta(n)`.
+- **Serialization is part of the timed constructor.** `sbc.py` builds the automaton and calls
+  `encode()` in the last two statements of `__init__`, and `encode()` sorts the transitions of every
+  state. That step was missing from the earlier table.
+
+So the build cost is the **sum of the components above**, with `ell_max`, `q`, `S` and the automaton
+size as parameters. It is not a single `Theta` in `S`, and the proof of Lemma 5 bounds only `S`. A
+per-context arm pays `Theta(A * L)` instead. The comparison is a real asymptotic difference in the
+number of context symbols touched; it is **not** a proof of linear end-to-end construction time, and
+this campaign does not claim one.
 
 ## Provisional originality: how the mechanism differs
 

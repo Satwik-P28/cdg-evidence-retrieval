@@ -37,7 +37,7 @@
       "pairs": "every ordered pair of those sequences (65025)",
       "phrases": "every binary phrase of length 1 through 4 (30)",
       "comparisons": 1950750,
-      "comparisons_note": "1,950,750 is both the number of API comparison calls and the number of distinct (pair, phrase) tests in the mandatory sweep. The two supplementary sweeps below re-test the same 65,025 pairs and the same 30 phrases under a different alignment and a different L, so their calls are repeat calls, not new coverage. The campaign total is 5,851,250 API calls over 1,950,750 distinct tests; quoting the total as a count of independent tests would overstate coverage (correction B6).",
+      "comparisons_note": "1,950,750 is both the number of API comparison calls and the number of distinct (pair, phrase) tests in the mandatory sweep. The two supplementary sweeps below re-test the same 65,025 pairs and the same 30 phrases under a different alignment and a different L, so their calls are repeat calls, not new coverage. The campaign total is 3 x 1,950,750 = 5,852,250 API calls over 1,950,750 distinct tests. The count is author-reported: each test asserts its own 1,950,750, and the reviewer did not re-execute the tests. Quoting the total as a count of independent tests would overstate coverage (corrections B6 and C1).",
       "phrase_max_length_L": 4,
       "alignment": "difflib.SequenceMatcher longest-matching-block alignment, each region re-verified token-identical before use",
       "oracle": "separately written brute-force overlapping-occurrence counter (oracle.py), never importing sbc.py",
@@ -167,7 +167,7 @@
       "B3: the encodings are not self-contained; common token-vocabulary dependency and per-arm reload requirements classified",
       "B4: repaired Lemma 5 (interior intervals have length L-1, not L) and separated representation size from construction time",
       "B5: qualified the materialized-symbol counters as arm-specific and not a measure of total work",
-      "B6: comparison accounting (5,851,250 API calls over 1,950,750 distinct tests), wall-clock instead of CPU labelling, and the disclosure that the raw logs are not committed",
+      "B6: comparison accounting (5,852,250 API calls over 1,950,750 distinct tests, author-reported), wall-clock instead of CPU labelling, and the disclosure that the raw logs are not committed",
       "B7: conclusions, gate statuses and permitted wording updated using the corrected arithmetic",
       "B8: originality qualified as provisional"
     ],
@@ -178,7 +178,28 @@
       "no metric definition beyond the qualification above",
       "measurements.csv is byte-for-byte unchanged"
     ],
-    "evidence": "corrected-analysis.json (carries the CSV SHA-256 and the erroneous column), CORRECTIONS.md"
+    "evidence": "corrected-analysis.json (carries the CSV SHA-256 and the erroneous column), CORRECTIONS.md",
+    "follow_up_review": {
+      "date": "2026-12-09",
+      "trigger": "Independent re-review of head ca60d68: negative result ACCEPTED, campaign KILL, primary performance arithmetic VERIFIED, five remaining corrections, merge disposition CHANGES REQUIRED",
+      "closed": ["B1", "B2", "B3", "B5", "B8"],
+      "partial": ["B4", "B7"],
+      "open": ["B6"],
+      "corrections": [
+        "C1: the exhaustive comparison total is 3 x 1,950,750 = 5,852,250, not 5,851,250; the count is author-reported, not independently executed",
+        "C2: construction cost is a list of components; sorting is O(q log q * ell_max) because a surviving block can hold more than L tokens, and serialization inside the timed constructor was missing",
+        "C3: 2,004.3 s is the original author-reported execution record; the committed results.json has no elapsed-time field, and the CPU budget is not claimed as independently verified",
+        "C4: E2 is the globally selected control, not the fastest eligible arm in every slice; at L=4 arm E is faster",
+        "C5: the PR body is replaced with the corrected summary and a supersession notice"
+      ],
+      "not_changed": [
+        "no benchmark rerun",
+        "no new data",
+        "no gate change",
+        "no measurement change",
+        "no algorithm change"
+      ]
+    }
   },
   "amendments": [
     {
