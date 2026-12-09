@@ -31,6 +31,18 @@ one code path, plus the issuance test matrix.
 
 **Required acceptance tests.**
 
+Case R is done first. Cases 1 to 5 use a **clean log**. Case 6 uses a separate
+**legacy-defect fixture**. The two fixtures are different logs, so no case
+contradicts another.
+
+- **R. Demonstrated regression, before and after the repair.** Against the pinned
+  pre-repair source, reproduce the exact API counterexample from
+  `independent-audit-findings.md` §3: commit generation 1, issue a receipt for
+  generation 1, add revisions so the vocabulary grows, commit generation 2, then
+  verify the generation-1 receipt. The receipt must be issued without error and
+  then fail verification with `StaleEvidenceError` (vocabulary digest disagrees
+  with its generation). The same test, unchanged, must pass against the corrected
+  source. A repair without this before-and-after pair is not accepted.
 1. Receipt issuance for the current generation still verifies.
 2. Receipt issuance for a historical generation **after vocabulary growth**
    verifies, immediately and after a reopen.
@@ -38,14 +50,35 @@ one code path, plus the issuance test matrix.
    commit yet) verifies for the generation that is current, and for a historical
    generation.
 4. Immediate verification of each issued receipt succeeds.
-5. `verify_all_receipts()` succeeds over the complete log, including the
-   historical-generation receipts.
-6. Historical invalid receipts are not silently rewritten, deleted or given
-   replacement identifiers: the fix must not touch existing receipt records, and
-   a pre-existing receipt that fails verification must still fail.
+5. `verify_all_receipts()` succeeds over the complete clean log: every receipt in
+   it was issued through the corrected implementation, and the
+   historical-generation receipts are included.
+6. **Legacy-defect fixture.** A pre-existing invalid receipt, written by the
+   pre-repair implementation for a historical generation, stays byte-identical:
+   same body, same receipt id, same `prev` link. The repair does not rewrite,
+   reorder, truncate or renumber it. It still fails verification with the same
+   error, and `verify_all_receipts()` still reports that record. This is the
+   report-only outcome the reviewer requires; it is not a case that asks the
+   corrected log to pass.
+
+**Explicit assertions.** Case R and case 2 must assert each of these directly,
+not infer them:
+
+- the receipt body's vocabulary digest equals the selected generation record's
+  vocabulary digest, for the current generation and for a historical one;
+- the historical generation's commitment (its `gid` and generation digest) and
+  the current generation's commitment are unchanged by issuing a receipt;
+- existing receipt bytes and identifiers are unchanged: no receipt record is
+  rewritten, reordered, deleted or given a new id, and the `prev` chain is
+  untouched;
+- no manifest schema, receipt body schema or store format value changes, no
+  migration runs, and no field is added to the receipt body;
+- verification behaviour outside the V1 path is unchanged: a valid receipt still
+  verifies, and an invalid receipt still fails.
 
 **Exclusions.** No change to the receipt body schema, no migration of existing
-logs, no signature or authenticity claim, no change to the generation digest.
+logs, no signature or authenticity claim, no change to the generation digest. The
+repair reads a value that the selected generation record already holds.
 
 **Open questions for the assignee.** Whether any existing archive already holds
 receipts that this defect made unverifiable, and if so whether the answer is

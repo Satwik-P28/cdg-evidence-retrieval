@@ -151,8 +151,9 @@ These are reads of the pinned tree, not executions.
 2. E1 and E4 are PARTIAL because their central binding precondition is V2, not
    because their tested cases failed.
 3. E2, E3, E6, E7 and E8 are PARTIAL for the stated coverage and limit reasons.
-4. Test success is not guarantee coverage: 177 passing integrated cases coexist
-   with V1 and V2.
+4. Test success is not guarantee coverage: 177 integrated cases collected, 176
+   passed and one skipped, coexist with V1 and V2. Complete-suffix deletion of
+   the receipt log is OD-3, not V4; V4 is the partial trailing record.
 5. The two independent reports strengthen the negative algorithmic conclusion.
    They do not create a category D problem, and they do not authorise
    implementation.

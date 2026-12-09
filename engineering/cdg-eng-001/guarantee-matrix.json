@@ -83,7 +83,7 @@
         "tests/integrated/test_compressed_store.py::test_historical_generation_and_reopen"
       ],
       "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
-      "result": "The historical generation stays readable and count-stable after a later commit and a reopen. No test makes a revision record change without a commitment change and observes the open.",
+      "result": "The historical generation stays readable and count-stable after a later commit and a reopen. The committed OD-1 characterisation test does exactly what this entry previously denied: it edits a revision record to name another committed source digest, recomputes no commitment, and the archive opens with no error. That is V2. An ordinary query then returns spans that disagree with source_bytes, while the receipt issued before the edit is rejected.",
       "limitations": "Immutability is demonstrated for the generation summary only. No commitment covers the revision record set, the document reference fields, or ordering (V2). A C2 writer is excluded.",
       "why_partial": "One sub-invariant of the stated guarantee, that a committed generation's record set is fixed, has no commitment and no negative test."
     },
@@ -149,7 +149,7 @@
         "tests/integrated/test_engine.py::test_ (span_bytes_exact assertion)"
       ],
       "evidence": ["evidence/integrated-suite-native.txt", "evidence/integrated-suite-no-native.txt"],
-      "result": "With the native extension: 177 tests, OK (skipped=1). Without it the two native contract cases fail closed.",
+      "result": "With the native extension: 177 tests collected, 176 passed, one skipped (OK). Without it the same 177 cases run and the two native contract cases fail closed.",
       "limitations": "Oracle independence was checked at source level and is partial: cdg/oracle.py imports nothing from cdg.tokenizer and implements its own tokenizer and brute-force count, but oracle.spans() takes production token objects, so span expectations reuse production token offsets. Native parity is an independent implementation (vendored phrasecount.c through FTS5 xInstCount) but the committed tests assert one instance-count case directly; the wider parity claim rests on the differential suite. Coverage of Unicode, very long phrases and the external corpus is limited: one case is skipped because it needs external data.",
       "why_partial": "The tested equivalence holds for the cases that exist, but the binding precondition is violated (V2), the span oracle is not fully independent, and native parity coverage is narrow."
     },
@@ -177,7 +177,7 @@
       ],
       "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
       "result": "Every committed receipt test passes. None of them issues a receipt for a historical generation after the vocabulary has grown, which is the case V1 describes. test_wrong_generation_vocabulary_identity_is_rejected tests the verification check with a forged digest, not issuance.",
-      "limitations": "Also: the receipt log has no independent expected tail (complete-suffix deletion undetected, V4); receipts are consistency commitments, not signatures; a C2 writer is excluded.",
+      "limitations": "Also: the receipt log has no independent expected tail, so complete-suffix deletion of valid records is undetected (OD-3). A partial trailing record is a different case and is not covered by that finding; it is an availability limitation (V4). Receipts are consistency commitments, not signatures; a C2 writer is excluded.",
       "why_violated": "The guarantee's central precondition is false for a supported call sequence. Success in the tested cases does not remove the counterexample."
     },
     {

@@ -155,18 +155,44 @@ documents_root(g) = SHA-256(canonical_json(
 ))
 ```
 
-**(b) Generation-prefix membership.** For generation `g`, the commitment is
-`documents_root` restricted to the committed prefix:
+**(b) Generation-prefix membership.** For generation `g`, the commitment is a
+root over the committed revision prefix **of each document**. It is not a root
+over the documents whose whole revision history happens to fall inside the
+prefix; that earlier construction dropped a document from an earlier generation
+as soon as the document received a later revision.
+
+For each document `d` that has at least one revision with `seq <= max_seq(g)`:
 
 ```
+P(g, d) = [r for r in d.revisions if seq(r) <= max_seq(g)]   # stored order kept
+
+D_hist(g, d) = SHA-256(canonical_json({
+  "document_id": d.document_id,
+  "reference": first live revision in P(g, d), or null,   # historical value
+  "revision_order": [revision_id(r) for r in P(g, d)]     # historical order
+}))
+
 revisions_root(g) = SHA-256(canonical_json(
-    documents_root over every document record whose revisions all have seq <= max_seq(g)
+    sorted([{"document_id": d.document_id, "document_digest": D_hist(g, d),
+             "revisions": [R(r) for r in P(g, d)]} for those documents],
+           key=document_id)
 ))
 ```
 
-Documents that hold a mix of committed and pending revisions are represented by
-their committed revisions plus their `reference`; the pending ones enter the next
-generation's root.
+The historical `reference` and the historical revision order are derived from
+the same prefix as the revision list. The root is therefore a function of the
+prefix alone, and it is reproducible on any later open. A document that receives
+a later revision keeps its earlier revisions in the earlier roots; the new
+revision enters only the later roots. A document with no revision in the prefix
+is absent from that root and enters at the generation that first commits one of
+its revisions.
+
+The alternative is allowed but must be chosen once: retain the document's
+`reference` and order as explicit per-generation metadata instead of deriving
+them from the prefix. Either the root is derived from the prefix, or the
+historical values are stored and committed. The repair must not do one for the
+revision list and the other for `reference`, because those two forms then
+answer the same question with different answers.
 
 Membership is the committed sequence prefix, not `record["generation"] == gid`:
 `max_seq` already defines which revisions are committed at `g`, and a revision's
@@ -184,31 +210,43 @@ schema. `commitment_schema` is a field of the **manifest** schema; it does not
 change the receipt body schema (§0.1 of `integrity-contract.md`).
 
 **(d) Mutable and legacy metadata.** `source_map_sha256` is the one record field
-that is mutated after creation: `_bind_legacy_source_mappings()` fills it in for
-pre-digest compressed records, and that method is called both by
+that is mutated after creation today: `_bind_legacy_source_mappings()` fills it
+in for pre-digest compressed records, and that method is called both by
 `migrate_legacy_source_mappings()` and inside `commit_generation()` before
-`_write_manifest()`. Rules for the repair:
+`_write_manifest()`. Four rules are fixed; the concrete representation is not.
 
-1. a record with `seq <= max_seq(g)` for any published generation is never
-   mutated in place;
-2. binding a legacy mapping must publish a new generation whose root commits the
-   now-bound records. The binding happens before that generation's root is
-   computed, so the new commitment describes the new state;
-3. `_bind_legacy_source_mappings()` must not run as a side effect of an unrelated
-   commit when it would change a record already committed by an earlier
-   generation. It either binds pending records only or refuses and requires an
-   explicit binding generation;
-4. a schema-1 generation keeps `revisions_root = null` and makes no claim about
+1. **Committed metadata is immutable.** A record with `seq <= max_seq(g)` for any
+   published generation is never edited in place. This holds for
+   `source_map_sha256` exactly as for every other field.
+2. **A change to a committed value needs its own representation or its own
+   commitment.** It is published either as a versioned object with its own
+   identity (a new revision record, or a versioned metadata record), or as a
+   separately committed binding record beside the original. The earlier root
+   then stays valid and still resolves to the value it committed.
+3. `_bind_legacy_source_mappings()` may bind records that are not committed yet.
+   It must not run as a side effect of an unrelated commit when it would change a
+   record already committed by an earlier generation; in that case it refuses and
+   requires an explicit binding publication.
+4. A schema-1 generation keeps `revisions_root = null` and makes no claim about
    revision binding. A root computed today is a commitment to the current state
    of the records; it does not prove that the records were historically correct.
 
+**Unresolved, and deliberately not specified here: the concrete legacy-binding
+representation.** Which of the two forms in rule 2 applies to
+`source_map_sha256`, how an earlier generation resolves its original value while
+a later one resolves the bound value, and whether the binding record is per
+revision or per document are all open. This needs ENG-003 design approval before
+any implementation. A gap that is named is safer than two rules that disagree.
+
 **(e) Frozen versus versioned.** Committed revision records are frozen: `seq` is
 assigned at `add_revision`/`add_deletion`, `generation` is assigned at
-publication and never rewritten afterwards, and any later change to metadata is
-published as a new generation with its own `binding_epoch`/root, not as an
-in-place edit. If such a versioned update ever becomes necessary, it must be
-specified with its own commitment, because a root over "current records" and a
-root over "records as published" answer different questions.
+publication and never rewritten, and a later change to any committed field goes
+through an explicitly versioned representation or a separately committed binding
+record, never an in-place edit (rule 2 above). A root over "records as published"
+and a root over "current records" answer different questions; this specification
+commits the published form, so a versioned update carries its own commitment
+instead of reinterpreting an earlier one. The concrete form of that versioned
+representation is unresolved and needs ENG-003 design approval.
 
 **(f) Validation and publication ordering.** The root is computed from the
 in-memory canonical records immediately before `_write_manifest()`. On open, the
@@ -243,8 +281,10 @@ undermine it.
 rebinding (the inverted characterisation test); a negative control that a
 consistent manifest still loads; unchanged receipt replay for schema-1
 generations; a prefix-extension test (publishing a later generation leaves the
-earlier root unchanged); a legacy-binding test (binding is published as its own
-generation and leaves the earlier root unchanged); a migration-failure test
+earlier root unchanged, including a document that later receives a new
+revision); a legacy-binding test (a binding published as its own commitment
+leaves the earlier root unchanged and still resolves the original value); a
+migration-failure test
 (interrupted migration leaves the schema-1 archive readable); and a schema-1 read
 test through the compatibility path.
 

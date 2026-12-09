@@ -114,3 +114,17 @@ as prerequisites for any future authorisation.
   in the commit.
 - OD-1 remains a recorded defect, not a repair. No code, schema, budget or
   experiment moved.
+
+## Superseded by review round 3
+
+Two bullets above describe rules that review round 3 replaced, so they are
+history, not current specification. Prefix membership is no longer taken over
+"every document record whose revisions all have seq <= max_seq(g)";
+`algorithmic-gap-audit.md` §2.1 (b) now defines the root over each document's
+committed revision prefix, with historical `reference` and order derived from
+that prefix. A legacy binding no longer "publishes its own generation" by
+rewriting committed records; §2.1 (d) and (e) now require committed metadata to
+stay immutable and leave the concrete binding representation unresolved for
+ENG-003 design approval. The ENG-002 acceptance list was also refined in review
+round 3: clean-log and legacy-defect fixtures are separated, and a
+demonstrated regression against the pre-repair source is required.
