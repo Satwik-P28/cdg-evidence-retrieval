@@ -79,6 +79,8 @@ the proof text; the second is a finite check. Neither was found.
   `aa02cc53d1a3c3f5abc5ad3b91c022bbb0c8d094`
 - Stage 0 artifacts commit: `f84ff7d82ab69ba0f782f8161756f9744e123990`, tree
   `cedcfedf916be6b17e3965595c5c788e68284ad6`
+- Alphabet-regime revision: `c9c5023ae7ede8ce4236ce51c6d6e2ba31c54a41`, tree
+  `9c6175cee17f505b91642700e0bc2a590c137487`
 - Branch head: the commit that adds this line. Its hash and tree are recorded in the PR body
   and in the Stage 0 report, because a file cannot contain the hash of the commit that
   contains it.
