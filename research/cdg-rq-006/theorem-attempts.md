@@ -93,9 +93,9 @@ only a superset. When the average length also changes, the document coefficients
 projection-order picture does not apply; the condition is the two-endpoint sign test and no
 reduction is claimed. In both cases the "strength" is the definition of comparing two linear
 functionals; it is not a new lemma. The coupling (both weights from the same `df` counts, both
-document coefficients from the same `Λ`) restricts the possible weight pairs to at most nine
-direction classes per mutation, and that restriction yields no new bound and no subquadratic
-guarantee. The quantitative two-term bound is also the trivial one: with the query `a OR b` on
+document coefficients from the same `Λ`) restricts the possible document-frequency change
+vectors to at most nine for a fixed starting collection; that is not nine universal projection
+directions. The restriction yields no new bound and no subquadratic guarantee. The quantitative two-term bound is also the trivial one: with the query `a OR b` on
 a collection where no document contains `b`, every `B_b` term is zero and the two-term scores
 equal the one-term scores, so Theorem 5 applies. A two-term instance in which both terms
 genuinely contribute and all pairs reverse was **not** constructed, and would not change the
@@ -116,16 +116,17 @@ rank-certification work.
 | ordering certificate for a frozen scorer | CDG formal-contract section 3; H19-E rank certificate | CDG already certifies a frozen ordering |
 
 **Outcome.** No candidate is distinct from a known result. The only exact statements are
-instances of standard parametric sorting and planar projection order, and the only quantitative
-statement is the trivial bound attained.
+instances of standard parametric sorting and, at fixed average length, planar projection order;
+the only quantitative statement is the trivial bound attained.
 
 ## Why the attempt stopped
 
 The kill gate names "reduces to standard parametric sorting, historical BM25, conventional
 score-bound pruning or existing CDG results". All four apply. Continuing would mean either
 building the two-term full-reversal instance (a variant of the same pencil construction, not a
-new theorem) or an incremental algorithm (which the kinetic-sorting lower bound already limits).
-Neither is authorised as a substitute, and neither would clear the acceptance gate.
+new theorem) or an incremental algorithm. Incremental maintenance complexity was not established
+and is outside this campaign's scope. Neither is authorised as a substitute, and neither would
+clear the acceptance gate.
 
 ## What was not done
 

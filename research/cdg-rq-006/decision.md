@@ -68,8 +68,8 @@ the proof. The statements rest on the algebra.
 
 - **U1.** A two-term instance in which both terms genuinely contribute to every document and
   all pairs reverse. Not constructed; it would not change the bound.
-- **U2.** An incremental maintenance algorithm for the reversed set. The kinetic-sorting lower
-  bound already limits any subquadratic maintenance guarantee; not a Stage 0 theorem.
+- **U2.** An incremental maintenance algorithm for the reversed set. Incremental maintenance
+  complexity was not established and is outside this campaign's scope.
 
 Neither is the assignment's target, and neither is a substantive new lemma.
 
@@ -121,7 +121,8 @@ form itself.
 - **New mathematical claim:** none survived. No novelty is claimed.
 - **Named existing result it extends:** none. The nearest results are Abam and de Berg's tight
   kinetic-sorting bounds (which already give the tightness of the trivial total) and the
-  allowable-sequence structure of projection order. No extension is claimed.
+  allowable-sequence structure of projection order at fixed average length. No extension is
+  claimed.
 - **Cheapest step that would falsify the kill:** exhibit a document pair whose order reverses
   twice while `Λ` moves monotonically, or a two-term reversal that is not a sign change of a
   linear functional of `w` at fixed `Λ`. Both are finite hand checks with three documents.

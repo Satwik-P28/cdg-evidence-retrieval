@@ -110,6 +110,6 @@ replacement, or an exact transition characterization in terms of IDF and `Λ`. T
 `I(g, g+1)` appears to be unnamed.
 
 That absence does not create a research gap: the structure that controls `I` is one-parameter
-kinetic sorting in the single-term case and planar projection order in the two-term case, both
-of which are published, and the trivial bound is attained. Naming a corollary is not a
-contribution.
+kinetic sorting in the single-term case and, when the average length does not change, planar
+projection order in the two-term case; both are published, and the trivial bound is attained.
+Naming a corollary is not a contribution.

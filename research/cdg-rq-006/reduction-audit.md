@@ -46,7 +46,7 @@ of crossings is tight, and their maintenance lower bounds hold in the kinetic-so
 Those bounds are model-dependent: quadratically many pair reversals do not by themselves imply
 quadratic time to produce a new sorted list for BM25, and no such time bound is claimed.
 
-### 2.2 Two terms: projection order in the plane
+### 2.2 Two terms: projection order in the plane at fixed average length
 
 From Lemma 4:
 
@@ -104,11 +104,14 @@ the interval bound, but only because the interval bound is a superset; it is the
 pair reversing.
 
 **(R4) The coupling adds no lemma.** The only coupling is that both weights are IDF values of
-the same generation and both document coefficients use the same `Λ`. This restricts the
-possible weight pairs to at most nine direction classes per mutation. No bound, no
-characterization and no impossibility statement follows from that restriction that is not
-already the planar projection-order statement. The worst-case construction of Theorem 5 uses no
-IDF change at all, so the coupling is not even needed for the extremal case.
+the same generation and both document coefficients use the same `Λ`. For a fixed starting
+collection, this restricts the possible document-frequency change vectors to at most nine,
+because each of the two frequencies can fall, stay or rise. Those are not nine universal
+projection directions: the weight pairs depend on the starting `df` values and on the IDF curve.
+No bound, no characterization and no impossibility statement follows from that restriction that
+is not already the projection-order statement at fixed average length. The worst-case
+construction of Theorem 5 uses no IDF change at all, so the coupling is not even needed for the
+extremal case.
 
 ## 5. What remains unresolved
 
@@ -123,9 +126,8 @@ terms genuinely contribute to every document and all pairs still reverse. That v
 not change the bound.
 
 **(U2) An incremental maintenance algorithm.** Computing the reversed set after a mutation
-without re-scoring all documents is an engineering question. The kinetic-sorting lower bound
-(A5) already shows that a subquadratic maintenance cost cannot give a significant speed-up in
-the general model, so no theoretical result is expected from this direction either.
+without re-scoring all documents was not analysed. Incremental maintenance complexity was not
+established and is outside this campaign's scope.
 
 ## 6. Verification limits
 
@@ -136,8 +138,9 @@ the general model, so no theoretical result is expected from this direction eith
 - The Berberich 2007 and SIGMOD 2010 papers were read only through publisher abstracts and
   search excerpts. Their statements here are limited to that material.
 - The Abam–de Berg result was read through its abstract and theorem statement. The reduction
-  uses only "each pair swaps `O(1)` times; the trivial total is tight; subquadratic maintenance
-  cannot help", which is what the abstract states.
+  uses only "each pair swaps `O(1)` times; the trivial total number of crossings is tight",
+  which is what the abstract states. Their maintenance bounds hold in their model; they are not
+  used here to limit any BM25 algorithm.
 - The FTS5 IDF clamp value `1e-6` was taken from the repository's declared FTS5 convention. If
   the clamp were a different **positive** constant the statements are unchanged; if it were
   exactly zero the cancellation lemma would fail for a clamped term. That case is excluded by
@@ -147,7 +150,7 @@ the general model, so no theoretical result is expected from this direction eith
 
 | kill condition | status |
 |---|---|
-| reduces to standard parametric sorting | **met** — single term is kinetic sorting (R1); two terms is projection order (R3) |
+| reduces to standard parametric sorting | **met** — single term is kinetic sorting (R1); two terms is projection order at fixed average length (R3) |
 | reduces to historical BM25 | **met** — A1, A2, A3 |
 | reduces to conventional score-bound pruning | **met** — A4; the exact test only removes the superset |
 | reduces to existing CDG results | **met** — A7, A8 |
