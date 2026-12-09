@@ -1,0 +1,81 @@
+{
+  "schema": "cdg-eng-001-protocol/1",
+  "campaign": "CDG-ENG-001",
+  "stage": 0,
+  "authorised_by": "independent reviewer directive, relayed 2026-12-09",
+  "frozen_utc": "2026-12-09T10:30:00Z",
+  "base": {
+    "repository": "Satwik-P28/cdg-evidence-retrieval",
+    "branch": "main",
+    "commit": "90edf144b9af7b9520c526653d242e2874b9ec7e",
+    "tree": "22a09875a6af8d1736862274156822ca5978b9f0",
+    "work_branch": "engineering/cdg-eng-001-integrity-contract"
+  },
+  "question": "For a committed archive generation, can CDG guarantee that every returned evidence span belongs to the requested generation and revision; corresponds exactly to the original source bytes; remains independently verifiable after subsequent archive mutations; and cannot silently become incorrect following a failure within the declared fault model?",
+  "guarantees": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
+  "classifications": {
+    "source_of_truth": "guarantee-matrix.json",
+    "allowed": ["VERIFIED", "PARTIAL", "UNVERIFIED", "VIOLATED", "OUT OF SCOPE"]
+  },
+  "selected_invariant": {
+    "id": "CV-1",
+    "name": "receipt-bound evidence after later-generation mutation and reopen",
+    "joins": ["E1", "E2", "E4", "E5", "E7"],
+    "test": "engineering/cdg-eng-001/test_cross_component_evidence_binding.py",
+    "cases": [
+      "test_receipt_binding_survives_replacement_deletion_and_reopen",
+      "test_controlled_payload_corruption_is_rejected_after_reopen",
+      "test_rebinding_a_revision_source_is_caught_by_the_receipt_only"
+    ]
+  },
+  "budget": {
+    "cpu_minutes_limit": 30,
+    "cpu_minutes_used_estimate": 1.1,
+    "new_corpus": false,
+    "external_data": false,
+    "paid_resources": false,
+    "network_use": [
+      "pip: zstandard==0.25.0 into a local virtual environment (pinned in requirements-repro.lock)",
+      "curl: sqlite-amalgamation-3450100.zip, SHA-256 5592243caf28b2cdef41e6ab58d25d653dfc53deded8450eb66072c929f030c4, build tool per docs/reproduction.md section 2"
+    ],
+    "spend": "0.00"
+  },
+  "execution": {
+    "interpreters": {
+      "system": "CPython 3.12.3",
+      "venv": "/tmp/venv-eng and /tmp/venv-repro, CPython 3.12.3 plus zstandard 0.25.0"
+    },
+    "commands": [
+      "python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v",
+      "SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-3450100 PYTHONPATH=.:tests/integrated python -m unittest discover -s tests/integrated -p 'test_*.py'",
+      "PYTHONPATH=.:tests/integrated python -m unittest discover -s tests/integrated -p 'test_*.py'",
+      "python3 -m unittest discover -s tests -p 'test_strict_evidence_integrity.py'",
+      "python3 -m unittest discover -s tests -p 'test_reproduce_runner.py'",
+      "CDG_REPRO_VENV=/tmp/venv-repro SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-3450100 ./scripts/reproduce.sh --json /tmp/cdg-reproduction.json"
+    ],
+    "raw_output": "evidence/"
+  },
+  "not_authorised": [
+    "production code repair",
+    "new algorithm or implementation of one",
+    "benchmark or comparative measurement",
+    "corpus or dataset acquisition",
+    "modification of research/ or experiments/ artifacts",
+    "force-push, rebase, repository rewrite, merge",
+    "scheduled workflow changes"
+  ],
+  "closure_conditions": [
+    {"id": "K1", "condition": "selected invariant already established by existing evidence", "hit": false},
+    {"id": "K2", "condition": "minimal counterexample identifies an ordinary implementation defect", "hit": true, "note": "OD-1 is a documented boundary, not a violation of a claimed guarantee; it is recorded, not repaired"},
+    {"id": "K3", "condition": "remaining question reduces to a known algorithmic result", "hit": true, "note": "all remaining remedies are category A/B/C engineering"},
+    {"id": "K4", "condition": "question needs new data, paid resources or unavailable annotation", "hit": false},
+    {"id": "K5", "condition": "execution budget exhausted", "hit": false},
+    {"id": "K6", "condition": "no substantive unresolved algorithmic gap remains", "hit": true}
+  ],
+  "decision": {
+    "stage0": "PASS with one recorded engineering boundary (OD-1)",
+    "algorithmic_gap_audit": "negative: no category D problem identified",
+    "production_repair": "not performed; proposed scope in algorithmic-gap-audit.md section 4",
+    "merge": "requires independent approval of the exact head"
+  }
+}
