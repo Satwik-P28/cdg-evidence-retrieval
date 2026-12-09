@@ -73,18 +73,39 @@ restricted to exact equality of both the token tuple and `v`.
 
 ## Lemma 5 (linear size of the block set)
 
-Every affected interval that touches neither document end has length at least `L`.
+> Correction B4. The frozen version of this lemma said every interior affected interval has length at
+> least `L`, and derived `p_mid <= A / L`. That is wrong by one: two regions that touch leave an
+> interior interval of `L - 1` starts. The lemma is repaired below, and the standard bound
+> `S <= 3A + 4(L - 1)` survives. The bound is a **representation-size** bound, not a bound on
+> construction time.
 
-Proof. Between two consecutive region interiors `[a_i, min(b_i,n) - L]` and
-`[a_{i+1}, min(b_{i+1},n) - L]` the affected interval is `[min(b_i,n) - L + 1, a_{i+1})`, of length
-`a_{i+1} - b_i + L >= L` because `a_{i+1} >= b_i`. The head interval is `[0, a_1)` and the tail interval is
-`[min(b_r,n) - L + 1, n)`; at most those two can be shorter. QED.
+Every affected interval that touches neither document end has length at least `L - 1`.
 
-Therefore, with `tail_i <= L - 1` and `p_mid <= A / L`:
+Proof. Take two consecutive regions with interiors `[rs_i, min(re_i,n) - L]` and
+`[rs_{i+1}, min(re_{i+1},n) - L]`, where `rs`/`re` are the region bounds in this sequence's own
+coordinates. The affected interval emitted between them is `[c, rs_{i+1})` where
+`c <= min(re_i,n) - L + 1`, because the cursor is never advanced past `re_i - L + 1`. Hence its length
+is at least `rs_{i+1} - (re_i - L + 1) = L - 1 + (rs_{i+1} - re_i) >= L - 1`, because regions are
+sorted and disjoint, so `rs_{i+1} >= re_i`. Equality is attained when two regions touch (`rs_{i+1} =
+re_i`): the starts `re_i - L + 1 .. re_i - 1` are `L - 1` starts whose windows cross the boundary, and
+they are all affected. Only the head interval `[0, rs_1)` and the tail interval
+`[min(re_r,n) - L + 1, n)` can be shorter. QED.
+
+Therefore, for `L >= 2`, with `tail_i <= L - 1` and `p_mid <= A / (L - 1)`:
 
 ```
-S = A + 2 * sum_i tail_i <= A + 2 * p_mid * (L - 1) + 4 * (L - 1) < 3A + 4(L - 1)
+S = A + 2 * sum_i tail_i <= A + 2 * p_mid * (L - 1) + 2 * 2 * (L - 1) <= 3A + 4(L - 1)
 ```
+
+The `p_mid * (L - 1)` term is at most `A`. The two end intervals contribute at most `L - 1` tail
+symbols each, doubled by the signed tail pair, which is the `4(L - 1)`. For `L = 1` every tail is
+empty, so `S = A` and the bound holds trivially. Note the inequality is now `<=`, not `<`, because the
+`L - 1` case attains the middle term exactly.
+
+What this does **not** say: it does not bound construction time. The build also pays the alignment
+verification, the raw per-interval slice copies, the hashing and sorting of the cancellation table, and
+the automaton construction over `S + 2q` symbols including separators. `algorithm.md` states those
+separately, and the symbol counter in `sbc.py` measures none of them.
 
 ## Theorem (exactness)
 
@@ -144,8 +165,11 @@ with weight `+1` (block weights are preserved by Lemma 4). Hence
 
 ## What is proved and what is only tested
 
-Proved above: exactness for every verified alignment (maximal or not), every `1 <= |P| <= L`, every
-document length including zero, and the linear size bound. Not proved: asymptotic speed claims (measured in
-Stage 2) and serialized-size claims (measured, with formats disclosed). Exactness does not depend on the
+Proved above: exactness for every verified alignment (maximal or not), every `1 <= |P| <= L`, and
+every document length including zero; and the linear **representation-size** bound of the repaired
+Lemma 5. Not proved: asymptotic speed claims (measured in Stage 2), total construction-time claims (the
+recorded counter does not measure them), and serialized-size claims (measured, with formats and shared
+dependencies disclosed). The size bound says nothing about the per-symbol constant that decides the
+amortized cost, and that constant is what failed G6. Exactness does not depend on the
 query distribution: no pruning, no aggregate-based elimination, and no assumption about the queried phrases
 is used anywhere.

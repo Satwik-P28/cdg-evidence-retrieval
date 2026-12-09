@@ -119,20 +119,37 @@ Not claimed: a suffix automaton, a weighted endpos aggregation, a signed prefix 
 text index, a relative suffix tree, a new compression algorithm, superiority over compressed self-indexes,
 or that the alignment (maximal equal runs) is new.
 
-Claimed as the distinction: the correction is a *signed multiset over maximal affected-start intervals*,
+Proposed as the distinction: the correction is a *signed multiset over maximal affected-start intervals*,
 built from the alignment complement, each interval consolidated into one token slice plus one signed tail
-slice, so that (i) construction touches Θ(A + pL) = Θ(A) symbols rather than Θ(A·L) per-context symbols,
-(ii) validity of an offset is carried by a subtractive tail pair instead of a per-context length or marker,
-and (iii) cancellation is applied to interval blocks before any query is evaluated. The avoided
-computational operation, relative to a conventional signed trie or signed n-gram dictionary, is *per-start
-context materialization, insertion and validity bookkeeping*.
+slice, so that (i) the surviving correction text holds `S <= 3A + 4(L-1)` symbols rather than `A·L`
+per-context symbols, (ii) validity of an offset is carried by a subtractive tail pair instead of a
+per-context length or marker, and (iii) cancellation is applied to interval blocks before any query is
+evaluated. The avoided computational operation, relative to a conventional signed trie or signed n-gram
+dictionary, is *per-start context materialization, insertion and validity bookkeeping*.
 
-## Stage 0 comparison verdict
+Correction B5 applies to (i): the surviving-symbol count is a representation-size statement, and the
+recorded arm counters behind it are not a common measure of construction work. The per-context arms still
+do their own insertion, comparison and copying work, and this campaign does not present the 83.0% figure
+as a reduction in total construction work.
 
-No cited work provides a signed discrepancy-region structure for exact phrase-count differences, so the
-mechanism is not equivalent to existing differential substring indexing. The Stage 0 gate on novelty is
-therefore passed with the statement in `algorithm.md`. Two residual risks are recorded, because they decide
-the later gates and must not be discovered after the measurement:
+## Stage 0 comparison verdict: provisional
+
+No cited work provides a signed discrepancy-region structure for exact phrase-count differences, so no
+cited work was found to be equivalent to the proposed mechanism. That is a statement about what this
+search found, not a proof of algorithmic novelty (correction B8). The Stage 0 gate is therefore recorded
+as **PROVISIONAL**, never as passed:
+
+- Absence of an identical published contract is not proof that none exists. The search covered six
+  families and the closest prior art named above, not the whole literature.
+- Every component of the mechanism is prior art: the alignment (maximal equal runs), subtractive counting
+  of valid offsets, and weighted suffix-link aggregation. The proposed contribution is their combination
+  over a signed, restricted support for one contract, and that is the most this document claims.
+- The closest structural prior art named here (Navarro's difference-parameterized document listing, and
+  differential inverted lists over near-copy collections) is close enough that a future reader could
+  argue for equivalence. The campaign does not settle that question.
+
+Two residual risks are recorded, because they decide the later gates and must not be discovered after the
+measurement:
 
 1. A path-compressed signed trie over the same affected contexts (arm E2) is the strongest conventional
    representation and may be *smaller in serialized bytes* than a weighted suffix automaton, even though it

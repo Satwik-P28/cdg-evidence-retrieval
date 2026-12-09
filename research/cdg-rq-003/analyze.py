@@ -4,6 +4,12 @@ The gate arithmetic lives in ``benchmark.evaluate``; this script reuses it and
 adds per-L and per-density breakdowns plus the second-strongest control (E2).
 It reads only the recorded CSV, so the numbers in the documents can be
 regenerated without rerunning the experiment.
+
+Warning: running this overwrites ``results.json``, which is the frozen run's
+recorded output.  The frozen file is preserved in git history and its derived
+``W(128)`` figures are superseded by ``corrected-analysis.json`` (see
+``CORRECTIONS.md``).  Use ``corrected_analysis.py`` for the corrected numbers;
+it writes a separate artifact and never touches ``results.json``.
 """
 
 from __future__ import annotations

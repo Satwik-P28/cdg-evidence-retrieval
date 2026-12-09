@@ -23,12 +23,24 @@ Arms
 
 Metric conventions (frozen in ``protocol.json``)
 ------------------------------------------------
-``materialized_tokens``: token symbols the representation copies, writes or
-compares while being built.
+These counters are arm-specific and are NOT a common measure of construction
+work (correction B5).  Read them as follows.
+
+``materialized_tokens``: for D and E, the ``A * L`` per-context token copies;
+for E2, the symbols compared plus the suffix labels copied during insertion;
+for A and B, nothing is recorded (they build no correction state); for F, the
+symbols of the surviving correction blocks after cancellation (see
+``sbc.SBC``), which excludes verification, raw slice copies, hashing and
+sorting.
 ``stored_tokens``: token symbols the serialized representation physically
 retains.
-``serialized_bytes``: length of the arm's own self-contained encoding of what
-it needs beyond the two token arrays and the alignment.
+``serialized_bytes``: length of the arm's own encoding of what it needs beyond
+the two token arrays and the alignment.  Correction B3: no encoding here is
+self-contained.  Every arm needs the pair's token vocabulary to interpret token
+ids and phrase ids; arm B needs the reference sequence and alignment for
+``cdg.SharedIndex``; arm C stores affected-start offsets and needs the source
+sequence to read windows.  D, E, E2 and F store token ids and need the
+vocabulary map, not the text.
 """
 
 from __future__ import annotations
@@ -413,6 +425,10 @@ class ArmE2:
             ):
                 context = tuple(sequence[start : start + L])
                 affected += 1
+                # Correction B5: this counts symbols compared against existing
+                # labels plus symbols copied into new labels.  It is a work-like
+                # counter, not the stored label total (``stored_tokens``), and it
+                # is not comparable with F's surviving-symbol counter.
                 materialized += self._insert(context, sign)
         aggregate = list(self.weight)
         order: list[int] = []

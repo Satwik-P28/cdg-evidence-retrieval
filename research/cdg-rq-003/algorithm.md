@@ -102,36 +102,63 @@ query(P):
 ## Complexity
 
 Let `A` be the number of affected starts over both sequences, `p` the number of affected intervals,
-`S` the number of symbols in the concatenated string (`SEP` excluded), and `m = |P|`.
+`q` the number of blocks that survive cancellation, `S` the number of symbols in the concatenated
+string (`SEP` excluded), `V` the total length of the verified equal regions, and `m = |P|`.
+
+Correction B4: the earlier version of this section gave one row for "construction time: `O(S)`
+expected" and concluded that construction is linear in the document pair. That conflated two different
+quantities: the **size of the representation** and the **time to build it**. They are separated below.
 
 | quantity | SBC (F) | signed prefix trie (E) | materialized dictionary (D) |
 |---|---|---|---|
-| materialized context tokens | `S = A + 2 * sum(tail_i)` | `A * L` | `A * L` |
-| construction time | `O(S)` expected | `O(A * L)` | `O(A * L)` |
+| representation size (symbols) | `S = A + 2 * sum(tail_i)` | `A * L` | `A * L` |
 | query time | `O(m)` | `O(m)` | `O(A)` |
-| space | `O(S)` | `O(A * L)` | `O(A * L)` |
+| space of the built structure | `O(S)` | `O(A * L)` | `O(A * L)` |
 
-**Proven bound (Lemma 5).** Every affected interval that does not touch a document end has length at
-least `L`, because consecutive region interiors are separated by at least `L` (an adjacent pair of regions
-leaves the gap `[re - L + 1, re)`, a gap of `g` tokens leaves `L + g`). At most two intervals touch an
-end. Since `tail_i <= L - 1`:
+**Proven size bound (repaired Lemma 5).** Every affected interval that does not touch a document end
+has length at least `L - 1`, not `L`: two regions that touch leave the `L - 1` starts
+`[re - L + 1, re)`, whose windows cross the boundary. With `p_mid <= A / (L - 1)` and
+`tail_i <= L - 1`, for `L >= 2`:
 
 ```
-S = A + 2 * sum(tail_i) <= A + 2 * (A / L) * (L - 1) + 4 * (L - 1) < 3A + 4(L - 1)
+S = A + 2 * sum(tail_i) <= A + 2 * p_mid * (L - 1) + 4 * (L - 1) <= 3A + 4(L - 1)
 ```
 
-So `S = O(A + L)` and `S <= 3A + 4(L - 1)`. Since `A <= |T| + |T'|`, construction is linear in the
-document pair even in the worst case (no equal regions: `p = 1`, `A = |T| + |T'|`, `S = O(|T| + |T'|)`).
-This is the structural property that a per-context representation cannot have: it needs one entry per
-affected start and `L` symbols each.
+So `S = O(A + L)` and `S <= 3A + 4(L - 1)`. Since `A <= |T| + |T'|`, the **representation** is
+`O(|T| + |T'| + L)`, including the worst case with no equal regions (`p = 1`, `A = |T| + |T'|`). This is
+the structural property a per-context representation cannot have: it needs one entry per affected start
+and `L` symbols each.
 
-## Why this is not a signed trie and not a differential substring index
+**Construction time is a different quantity, and it is not `O(S)`.** The build performs, in order:
+
+| step | cost | counted by `sbc.py`'s symbol counter? |
+|---|---|---|
+| alignment re-verification of every region | `Theta(V)` token comparisons | no |
+| raw slice copy per interval, `tuple(sequence[start:start+ell])` | `Theta(sum of ell_i)`, up to `A + 2p(L-1)` | no |
+| hashing `q_raw` blocks into the cancellation table | expected `Theta(sum of ell_i)` | no |
+| sorting the surviving blocks | `Theta(q log q)` comparisons of token tuples, worst case `O(q log q * L)` | no |
+| concatenation of `S` symbols plus two separators per block | `Theta(S + 2q)` | yes, for the surviving part only |
+| suffix-automaton construction | expected `Theta(S + 2q)` | no |
+| weighted mass propagation | `Theta(S + 2q)` | no |
+
+So the total build is `Theta(V + sum of ell_i + q log q * L + S)` in the worst case, and the proof of
+Lemma 5 bounds only `S`. A per-context arm pays `Theta(A * L)` instead. The comparison is a real
+asymptotic difference in the number of context symbols touched; it is **not** a proof of linear
+end-to-end construction time, and this campaign does not claim one.
+
+## Provisional originality: how the mechanism differs
 
 - A signed trie, a signed n-gram dictionary, and a path-compressed radix trie all need one insertion or
   comparison of an `L`-token context per affected start, and they must record a per-context length or
   offset range so that a short context is not matched by a long query. SBC does neither: it processes each
   affected interval once, in `O(valid_i + L)` symbol operations, and it encodes validity as a second
   signed copy of the interval tail.
+- **This distinction is provisional, not a proven novelty claim.** It rests on Stage 0 finding no
+  published contract for exact bounded-length phrase-count differences over a signed discrepancy region
+  (`prior-art.md`). Absence of a matching publication is not proof of algorithmic novelty. Each part of
+  the mechanism is known: the alignment complement, subtractive counting of valid offsets, and weighted
+  suffix-link aggregation are all prior art. What is not attributed to prior work here is the
+  combination and the restricted signed support, and that is the most this document asserts.
 - A relative suffix tree, a dynamic r-index, a dynamic RLZ index, and Navarro's edit-parameterized
   document-listing index all index the *whole* string (or the document collection) and answer
   count/locate/list/top-k for one revision. SBC indexes only the discrepancy support of one revision

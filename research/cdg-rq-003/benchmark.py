@@ -272,6 +272,16 @@ def committed_instances(limit: int | None, manifest: list | None = None):
 
 
 def time_queries(arm, phrases, reps: int) -> tuple[float, float]:
+    """Median and p90 wall time of one **whole batch** of ``len(phrases)`` queries.
+
+    The returned number is the cost of the entire batch (128 queries by
+    default), not a per-query cost.  Correction B1: the 2026-12-09 frozen run
+    multiplied this batch total by ``PHRASES_PER_INSTANCE`` again when it formed
+    ``w128_s``, so it charged 128 batches (16,384 queries) to a 128-query
+    budget.  The recorded ``measurements.csv`` keeps that column unchanged as
+    evidence; ``corrected-analysis.json`` recomputes the value from the recorded
+    components.
+    """
     times = []
     for _ in range(reps):
         start = time.perf_counter()
@@ -285,14 +295,22 @@ def time_queries(arm, phrases, reps: int) -> tuple[float, float]:
 def run_instance(instance, reps: int, rows: list[dict]) -> None:
     old, new = instance["old"], instance["new"]
     L = instance["L"]
+    # Correction B2: the two families are charged different alignment work.
+    # The synthetic generator emits an exact edit script, so only the cheap
+    # token-by-token *verification* is timed for it; the committed-text
+    # families have no edit script, so full ``difflib`` alignment construction
+    # is timed for them.  ``alignment_s`` is therefore an asymmetric charge and
+    # the synthetic and committed pools must not be compared on it.
     if instance["regions"] is None:
         start = time.perf_counter()
         regions = sbc_module.alignment_difflib(old, new)
         alignment_seconds = time.perf_counter() - start
+        alignment_mode = "difflib_computed"
     else:
         start = time.perf_counter()
         regions = sbc_module.verify_alignment(old, new, instance["regions"])
         alignment_seconds = time.perf_counter() - start
+        alignment_mode = "verified_from_generator"
     phrases = instance["phrases"]
     truth = [oracle.count_difference_fast(old, new, phrase) for phrase in phrases]
     for name in ARMS:
@@ -303,7 +321,7 @@ def run_instance(instance, reps: int, rows: list[dict]) -> None:
         for phrase, expected in zip(phrases, truth):
             if arm.query(phrase) != expected:
                 mismatches += 1
-        median, p90 = time_queries(arm, phrases, reps)
+        batch_median, batch_p90 = time_queries(arm, phrases, reps)
         # Amendment 1: the memory probe rebuild is also timed, and construction
         # time is the better of the two passes.  This is a noise reduction on a
         # shared host, applied before the frozen run, not a result change.
@@ -328,11 +346,18 @@ def run_instance(instance, reps: int, rows: list[dict]) -> None:
                 "requested_length": instance["meta"].get("requested_length", ""),
                 "seed": instance["meta"].get("seed", ""),
                 "arm": name,
+                "alignment_mode": alignment_mode,
                 "alignment_s": alignment_seconds,
                 "build_s": build_seconds,
-                "query_median_s": median,
-                "query_p90_s": p90,
-                "w128_s": alignment_seconds + build_seconds + PHRASES_PER_INSTANCE * median,
+                # Column name kept from the frozen run; the value is the median
+                # wall time of one full 128-phrase batch, not one query.
+                "query_median_s": batch_median,
+                "query_p90_s": batch_p90,
+                # Correction B1: the frozen run wrote
+                # ``+ PHRASES_PER_INSTANCE * median`` here, which multiplied an
+                # already-batched total by 128 again.  W(128) is one build plus
+                # one 128-phrase batch.
+                "w128_s": alignment_seconds + build_seconds + batch_median,
                 "mismatches": mismatches,
                 "materialized_tokens": stats["materialized_tokens"],
                 "stored_tokens": stats["stored_tokens"],
@@ -346,7 +371,7 @@ def run_instance(instance, reps: int, rows: list[dict]) -> None:
         )
         print(
             f"{instance['instance_id']:<44} arm {name:<2} "
-            f"build={build_seconds*1000:8.2f}ms q={median*1000:8.3f}ms "
+            f"build={build_seconds*1000:8.2f}ms batch={batch_median*1000:8.3f}ms "
             f"bytes={stats['serialized_bytes']:>9} tok={stats['materialized_tokens']:>9} "
             f"miss={mismatches}",
             flush=True,
@@ -354,6 +379,15 @@ def run_instance(instance, reps: int, rows: list[dict]) -> None:
 
 
 # ---------------------------------------------------------------- aggregates
+
+
+def w_of(row) -> float:
+    """Corrected W(128): shared alignment + build + one 128-phrase batch.
+
+    Computed from the recorded component columns, so the inflated ``w128_s``
+    column of the frozen CSV is never read.  Correction B1.
+    """
+    return row["alignment_s"] + row["build_s"] + row["query_median_s"]
 
 
 def pooled(rows, family=None, arms=ARMS, L=None):
@@ -380,9 +414,11 @@ def pooled(rows, family=None, arms=ARMS, L=None):
             },
         )
         entry["instances"] += 1
+        # ``build_s`` here is build plus the (asymmetric) alignment charge; see
+        # the note in ``run_instance``.  Correction B2.
         entry["build_s"] += row["build_s"] + row["alignment_s"]
         entry["query_median_s"] += row["query_median_s"]
-        entry["w128_s"] += row["w128_s"]
+        entry["w128_s"] += w_of(row)  # Correction B1
         entry["serialized_bytes"] += row["serialized_bytes"]
         entry["materialized_tokens"] += row["materialized_tokens"]
         entry["stored_tokens"] += row["stored_tokens"]
@@ -404,7 +440,8 @@ def per_instance_ratios(rows, control: str):
     for instance_id, arms in index.items():
         if "F" not in arms or control not in arms:
             continue
-        ratios.append(arms[control]["w128_s"] / arms["F"]["w128_s"] if arms["F"]["w128_s"] else 0.0)
+        f_cost = w_of(arms["F"])
+        ratios.append(w_of(arms[control]) / f_cost if f_cost else 0.0)
     ratios.sort()
     return ratios
 
@@ -527,7 +564,11 @@ def main() -> int:
         writer.writerows(rows)
 
     analysis = evaluate(rows)
-    analysis["cpu_seconds"] = time.time() - started
+    # Correction B6: this is wall-clock elapsed time on a shared host, not CPU
+    # time.  The frozen results.json field ``cpu_seconds`` is the same quantity
+    # under a wrong name.
+    analysis["elapsed_seconds"] = time.time() - started
+    analysis["elapsed_label"] = "wall-clock seconds on a shared host, not CPU time"
     analysis["rows"] = len(rows)
     with open(os.path.join(args.out_dir, "results.json"), "w", encoding="utf-8") as handle:
         json.dump(analysis, handle, indent=2, sort_keys=True)
@@ -536,7 +577,7 @@ def main() -> int:
     with open(os.path.join(args.out_dir, "input-manifest.json"), "w", encoding="utf-8") as handle:
         json.dump(manifest, handle, indent=2, sort_keys=True)
     print(json.dumps(analysis["gates_measured_here"], indent=2, sort_keys=True))
-    print(f"cpu_seconds={analysis['cpu_seconds']:.1f} rows={len(rows)}")
+    print(f"elapsed_s={analysis['elapsed_seconds']:.1f} (wall clock) rows={len(rows)}")
     return 0
 
 

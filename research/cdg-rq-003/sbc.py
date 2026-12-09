@@ -275,6 +275,10 @@ class SBC:
         self.L = L
         self.ref_length = len(ref)
         self.new_length = len(new)
+        # Correction B2: this re-verification runs inside F's timed build, and no
+        # other arm repeats it (the harness verified the same regions already).
+        # It compares every aligned token, Theta(sum of region lengths), and
+        # those comparisons are NOT counted in ``materialized_tokens`` below.
         self.regions = verify_alignment(ref, new, regions)
 
         affected = 0
@@ -316,6 +320,14 @@ class SBC:
         materialized = 0
         stored = 0
         tail_symbols = 0
+        # Correction B5: ``materialized`` counts only the symbols of the
+        # *surviving* correction blocks and their signed tails, after
+        # cancellation.  It does not count the raw per-interval slice copies at
+        # ``raw_blocks.append`` above, nor the tuple hashing and sorting of the
+        # cancellation table, nor the alignment verification, nor the automaton
+        # construction.  It is a representation-size counter, not a total-work
+        # counter, and it is not comparable with arm E2's compared-and-copied
+        # counter or with arms D/E's per-context A*L copies.
         for tokens, valid, weight in blocks:
             symbols.extend(tokens)
             weights.extend([weight] * len(tokens))
@@ -336,6 +348,11 @@ class SBC:
         self.stored_symbols = stored
         self.tail_symbols = tail_symbols
         self.correction_symbols = len(symbols)
+        # Correction B2: the automaton build and the serialization both run
+        # inside this timed constructor, so F's recorded construction time
+        # includes its serialization.  Arms C, D, E and E2 encode lazily in
+        # ``stats()``, outside their timed build, so the construction comparison
+        # is not matched.
         self.automaton = SuffixAutomaton(symbols, weights)
         self.serialized_bytes = len(self.encode())
 
@@ -352,10 +369,13 @@ class SBC:
     # -------------------------------------------------------- serialization
 
     def encode(self) -> bytes:
-        """Self-contained representation: states, signed masses, transitions.
+        """Encoding of the automaton: states, signed masses, transitions.
 
-        The automaton needs no copy of the correction text and no per-context
-        offset, which is what makes the serialized form independent of A*L.
+        Correction B3: this is not self-contained.  No arm stores the pair's
+        token vocabulary, so the integer token ids and the phrase ids can only
+        be interpreted with the same vocabulary map that the harness built for
+        the pair.  The automaton stores no copy of the correction text and no
+        per-context offset, which is the narrower claim that does hold.
         """
         automaton = self.automaton
         out = bytearray(self.MAGIC)

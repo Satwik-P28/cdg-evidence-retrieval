@@ -37,6 +37,7 @@
       "pairs": "every ordered pair of those sequences (65025)",
       "phrases": "every binary phrase of length 1 through 4 (30)",
       "comparisons": 1950750,
+      "comparisons_note": "1,950,750 is both the number of API comparison calls and the number of distinct (pair, phrase) tests in the mandatory sweep. The two supplementary sweeps below re-test the same 65,025 pairs and the same 30 phrases under a different alignment and a different L, so their calls are repeat calls, not new coverage. The campaign total is 5,851,250 API calls over 1,950,750 distinct tests; quoting the total as a count of independent tests would overstate coverage (correction B6).",
       "phrase_max_length_L": 4,
       "alignment": "difflib.SequenceMatcher longest-matching-block alignment, each region re-verified token-identical before use",
       "oracle": "separately written brute-force overlapping-occurrence counter (oracle.py), never importing sbc.py",
@@ -128,9 +129,9 @@
       "amortized cost W(Q) = T_build + Q * T_query at Q = 128"
     ],
     "metric_definitions": {
-      "materialized context tokens": "number of token symbols the correction representation physically copies, writes or compares while being constructed. A copy of a symbol is one token. Counting symbols that are only read at query time is not charged here (it appears in affected starts processed).",
+      "materialized context tokens": "arm-specific symbol counter, NOT a common measure of construction work (correction B5). A copy of a symbol is one token; symbols only read at query time are not charged here (they appear in affected starts processed). D and E count A*L per-context copies. E2 counts compared symbols plus copied suffix labels during insertion. F counts symbols of the correction blocks that survive cancellation plus their signed tails, and does NOT count alignment verification, the raw per-interval slice copies, tuple hashing, block sorting, or suffix-automaton construction. Cross-arm differences therefore qualify the metric and are not a measurement of total work.",
       "affected starts processed": "cumulative number of affected start windows the arm evaluates across the timed query loop",
-      "serialized correction bytes": "length in bytes of each arm's own self-contained serialization of its correction representation, produced by that arm's encoder; encoders are documented in baselines.py and sbc.py. Formats differ by arm; this is stated as a limitation.",
+      "serialized correction bytes": "length in bytes of each arm's own encoding of its correction state, produced by that arm's encoder; encoders are documented in baselines.py and sbc.py. The encodings are NOT self-contained (correction B3). Common source dependencies, without which no arm can interpret its own bytes: (1) the pair's token vocabulary, which maps integer token ids and phrase ids, and which no encoder stores; (2) the maximum phrase length L, which every encoder stores; (3) the per-arm format tag. Reload requirements: A stores nothing and needs both full token sequences; B reuses cdg.SharedIndex.encode() and needs the reference sequence and the same alignment; C stores affected-start offsets and needs the source sequence to read windows; D, E, E2 and F store token ids and need the vocabulary map, not the text. Formats differ by arm (SBC1, RDX1, TRI1, DNG1, CFC1, cdg-SharedIndex), so byte counts are a format-sensitive comparison; this is stated as a limitation.",
       "construction time": "best of two timed builds per instance (see amendment 1), no warm-up repetition",
       "query time": "median over 5 timing repetitions of the full 128-phrase loop",
       "W(Q)": "construction time plus 128 times the per-query median time",
@@ -147,7 +148,37 @@
       "G8_both_families": "the advantage is shown on both committed-text families"
     },
     "decision_rule": "PASS requires G1 through G8. KILL if G1, G2, G3, G7 or G8 fails, or if G4 and G5 and G6 all fail, or if the proposed arm is not better than the strongest control on any metric. INCOMPLETE if the frozen matrix cannot be run inside 2 CPU-hours or the committed-text families cannot be collected.",
-    "strongest_control_rule": "the control is the arm with the smallest pooled W(128) among {C, D, E, E2}; ties and disagreements are reported, never smoothed"
+    "strongest_control_rule": "the control is the arm with the smallest pooled W(128) among {C, D, E, E2}; ties and disagreements are reported, never smoothed",
+    "status_distinctions": {
+      "G8_evidence_collection": "INCOMPLETE — the second committed-text family (git-source) yielded zero pairs at the pinned commit, so the advantage was shown on one committed-text family only",
+      "overall_positive_hypothesis": "NOT ESTABLISHED — G4 and G6 fail against the corrected selected control, G8 evidence is missing",
+      "owner_research_continuation_decision": "KILL — the campaign does not continue",
+      "note": "These three are separate statuses. A single collapsed verdict is not permitted (correction B7). G1 is PROVISIONAL, not passed"
+    }
+  },
+  "post_run_corrections": {
+    "seq": 1,
+    "date": "2026-12-09",
+    "recorded_after_the_frozen_run": true,
+    "trigger": "Independent review of PR #163: negative-result verdict ACCEPT WITH CORRECTIONS; campaign continuation KILL; arithmetic soundness No",
+    "what_changed": [
+      "B1: the derived W(128) column; 128 * query_median_s became query_median_s, because query_median_s is already a full 128-query batch",
+      "B2: disclosed that F re-verifies the alignment and serializes inside its timed constructor while the other arms do neither, and that the two families are charged different alignment work; no claim of matched construction cost",
+      "B3: the encodings are not self-contained; common token-vocabulary dependency and per-arm reload requirements classified",
+      "B4: repaired Lemma 5 (interior intervals have length L-1, not L) and separated representation size from construction time",
+      "B5: qualified the materialized-symbol counters as arm-specific and not a measure of total work",
+      "B6: comparison accounting (5,851,250 API calls over 1,950,750 distinct tests), wall-clock instead of CPU labelling, and the disclosure that the raw logs are not committed",
+      "B7: conclusions, gate statuses and permitted wording updated using the corrected arithmetic",
+      "B8: originality qualified as provisional"
+    ],
+    "what_was_not_changed": [
+      "no benchmark execution",
+      "no threshold",
+      "no arm, instance, corpus, generator or phrase sampler",
+      "no metric definition beyond the qualification above",
+      "measurements.csv is byte-for-byte unchanged"
+    ],
+    "evidence": "corrected-analysis.json (carries the CSV SHA-256 and the erroneous column), CORRECTIONS.md"
   },
   "amendments": [
     {
