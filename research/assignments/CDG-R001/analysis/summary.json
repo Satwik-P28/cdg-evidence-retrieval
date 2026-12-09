@@ -1,0 +1,537 @@
+{
+  "estimator": "mean-of-instance-ratios (per protocol.md)",
+  "splits": {
+    "hotpotqa|heldout_pilot|2": {
+      "coaccess_selected": 0,
+      "expensive_side_share": null,
+      "instances_with_nonzero_I": 0,
+      "instances_with_nonzero_I_and_LP": [],
+      "max_abs_repro_diff": null,
+      "metrics": {
+        "B0_headroom": {
+          "max": 0.0105042228,
+          "mean": 0.0002997044483333333,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 60
+        },
+        "B1_storage_update": {
+          "n": 0
+        },
+        "B2_lp": {
+          "n": 0
+        },
+        "B_star": {
+          "max": 0.0105042228,
+          "mean": 0.0002997044483333333,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 60
+        },
+        "I_incremental_coaccess": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 60
+        },
+        "lp_gap_ratio": {
+          "n": 0
+        },
+        "ratio_B2_over_I": {
+          "n": 0
+        },
+        "t_B1_s": {
+          "n": 0
+        },
+        "t_B2_s": {
+          "n": 0
+        },
+        "t_enum_s": {
+          "n": 0
+        },
+        "t_exact_s": {
+          "n": 0
+        }
+      },
+      "nonzero_I_ratio_B2_over_I": [],
+      "recomputed_rows": 0,
+      "rows": 60,
+      "rows_with_B0_zero": 58,
+      "rows_with_B_star_zero": 58,
+      "share_B_star_beats_B0": null,
+      "share_beats_B0_where_B0_positive": 0.0,
+      "validity_violations_B1": 0,
+      "validity_violations_B2": 0
+    },
+    "qasper|heldout_pilot|2": {
+      "coaccess_selected": 1,
+      "expensive_side_share": null,
+      "instances_with_nonzero_I": 1,
+      "instances_with_nonzero_I_and_LP": [],
+      "max_abs_repro_diff": null,
+      "metrics": {
+        "B0_headroom": {
+          "max": 0.378297263,
+          "mean": 0.16015919967,
+          "median": 0.1734351891,
+          "min": 0.0,
+          "n": 60
+        },
+        "B1_storage_update": {
+          "n": 0
+        },
+        "B2_lp": {
+          "n": 0
+        },
+        "B_star": {
+          "max": 0.378297263,
+          "mean": 0.16015919967,
+          "median": 0.1734351891,
+          "min": 0.0,
+          "n": 60
+        },
+        "I_incremental_coaccess": {
+          "max": 0.006876089988,
+          "mean": 0.0001146014998,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 60
+        },
+        "lp_gap_ratio": {
+          "n": 0
+        },
+        "ratio_B2_over_I": {
+          "n": 0
+        },
+        "t_B1_s": {
+          "n": 0
+        },
+        "t_B2_s": {
+          "n": 0
+        },
+        "t_enum_s": {
+          "n": 0
+        },
+        "t_exact_s": {
+          "n": 0
+        }
+      },
+      "nonzero_I_ratio_B2_over_I": [],
+      "recomputed_rows": 0,
+      "rows": 60,
+      "rows_with_B0_zero": 4,
+      "rows_with_B_star_zero": 4,
+      "share_B_star_beats_B0": null,
+      "share_beats_B0_where_B0_positive": 0.0,
+      "validity_violations_B1": 0,
+      "validity_violations_B2": 0
+    },
+    "synthetic|dev|1.25": {
+      "coaccess_selected": 0,
+      "cost_sums_s": {
+        "bound_B2_with_enumeration": 41.836608,
+        "bound_over_exact": 1.3002140150504513,
+        "enumeration_only": 26.685528,
+        "exact_only": 5.491181,
+        "exact_with_enumeration": 32.176709,
+        "timing_rows": 500
+      },
+      "expensive_side_share": null,
+      "instances_with_nonzero_I": 0,
+      "instances_with_nonzero_I_and_LP": [],
+      "max_abs_repro_diff": 0.0,
+      "metrics": {
+        "B0_headroom": {
+          "max": 0.309750231483,
+          "mean": 0.055784427416556,
+          "median": 0.016643763042,
+          "min": 0.0,
+          "n": 500
+        },
+        "B1_storage_update": {
+          "max": 0.327224342842,
+          "mean": 0.0006544486856840001,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "B2_lp": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "B_star": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "I_incremental_coaccess": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "lp_gap_ratio": {
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "n": 1
+        },
+        "ratio_B2_over_I": {
+          "n": 0
+        },
+        "t_B1_s": {
+          "max": 1e-05,
+          "mean": 1.0099999999999999e-06,
+          "median": 1e-06,
+          "min": 0.0,
+          "n": 500
+        },
+        "t_B2_s": {
+          "max": 0.37675,
+          "mean": 0.03030216,
+          "median": 0.025263,
+          "min": 0.02118,
+          "n": 500
+        },
+        "t_enum_s": {
+          "max": 0.401256,
+          "mean": 0.053371056,
+          "median": 0.0479425,
+          "min": 0.030382,
+          "n": 500
+        },
+        "t_exact_s": {
+          "max": 0.050618,
+          "mean": 0.010982362,
+          "median": 0.008830000000000001,
+          "min": 0.003472,
+          "n": 500
+        }
+      },
+      "nonzero_I_ratio_B2_over_I": [],
+      "recomputed_rows": 500,
+      "rows": 500,
+      "rows_with_B0_zero": 217,
+      "rows_with_B_star_zero": 500,
+      "share_B_star_beats_B0": 0.566,
+      "share_beats_B0_where_B0_positive": 1.0,
+      "validity_violations_B1": 0,
+      "validity_violations_B2": 0
+    },
+    "synthetic|dev|2": {
+      "coaccess_selected": 1,
+      "cost_sums_s": {
+        "bound_B2_with_enumeration": 41.836857,
+        "bound_over_exact": 1.3002217535671532,
+        "enumeration_only": 26.685528,
+        "exact_only": 5.491181,
+        "exact_with_enumeration": 32.176709,
+        "timing_rows": 500
+      },
+      "expensive_side_share": null,
+      "instances_with_nonzero_I": 0,
+      "instances_with_nonzero_I_and_LP": [],
+      "max_abs_repro_diff": 0.0,
+      "metrics": {
+        "B0_headroom": {
+          "max": 0.3797428069,
+          "mean": 0.100631996420598,
+          "median": 0.074030146457,
+          "min": 0.0,
+          "n": 500
+        },
+        "B1_storage_update": {
+          "max": 0.327224342842,
+          "mean": 0.108148370788674,
+          "median": 0.1000953175315,
+          "min": 0.0,
+          "n": 500
+        },
+        "B2_lp": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "B_star": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "I_incremental_coaccess": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "lp_gap_ratio": {
+          "max": 1.156091799,
+          "mean": 1.0189970764952978,
+          "median": 1.0,
+          "min": 1.0,
+          "n": 319
+        },
+        "ratio_B2_over_I": {
+          "n": 0
+        },
+        "t_B1_s": {
+          "max": 1.3e-05,
+          "mean": 1.792e-06,
+          "median": 2e-06,
+          "min": 1e-06,
+          "n": 500
+        },
+        "t_B2_s": {
+          "max": 0.37675,
+          "mean": 0.030302658,
+          "median": 0.0252635,
+          "min": 0.021181,
+          "n": 500
+        },
+        "t_enum_s": {
+          "max": 0.401256,
+          "mean": 0.053371056,
+          "median": 0.0479425,
+          "min": 0.030382,
+          "n": 500
+        },
+        "t_exact_s": {
+          "max": 0.050618,
+          "mean": 0.010982362,
+          "median": 0.008830000000000001,
+          "min": 0.003472,
+          "n": 500
+        }
+      },
+      "nonzero_I_ratio_B2_over_I": [],
+      "recomputed_rows": 500,
+      "rows": 500,
+      "rows_with_B0_zero": 121,
+      "rows_with_B_star_zero": 500,
+      "share_B_star_beats_B0": 0.758,
+      "share_beats_B0_where_B0_positive": 1.0,
+      "validity_violations_B1": 0,
+      "validity_violations_B2": 0
+    },
+    "synthetic|heldout|1.25": {
+      "coaccess_selected": 0,
+      "cost_sums_s": {
+        "bound_B2_with_enumeration": 37.730543,
+        "bound_over_exact": 1.2990212688690193,
+        "enumeration_only": 24.116333,
+        "exact_only": 4.929029,
+        "exact_with_enumeration": 29.045362,
+        "timing_rows": 500
+      },
+      "expensive_side_share": null,
+      "instances_with_nonzero_I": 0,
+      "instances_with_nonzero_I_and_LP": [],
+      "max_abs_repro_diff": 0.0,
+      "metrics": {
+        "B0_headroom": {
+          "max": 0.325081772658,
+          "mean": 0.052464704798174,
+          "median": 0.0086434005615,
+          "min": 0.0,
+          "n": 500
+        },
+        "B1_storage_update": {
+          "max": 0.286234155175,
+          "mean": 0.0005724683103500001,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "B2_lp": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "B_star": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "I_incremental_coaccess": {
+          "max": 0.0,
+          "mean": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "lp_gap_ratio": {
+          "max": 1.026671267,
+          "mean": 1.026671267,
+          "median": 1.026671267,
+          "min": 1.026671267,
+          "n": 1
+        },
+        "ratio_B2_over_I": {
+          "n": 0
+        },
+        "t_B1_s": {
+          "max": 1e-06,
+          "mean": 9.8e-07,
+          "median": 1e-06,
+          "min": 0.0,
+          "n": 500
+        },
+        "t_B2_s": {
+          "max": 0.053771,
+          "mean": 0.02722842,
+          "median": 0.024805,
+          "min": 0.021356,
+          "n": 500
+        },
+        "t_enum_s": {
+          "max": 0.096598,
+          "mean": 0.048232666,
+          "median": 0.0459175,
+          "min": 0.032487,
+          "n": 500
+        },
+        "t_exact_s": {
+          "max": 0.048945,
+          "mean": 0.009858058,
+          "median": 0.007888,
+          "min": 0.00342,
+          "n": 500
+        }
+      },
+      "nonzero_I_ratio_B2_over_I": [],
+      "recomputed_rows": 500,
+      "rows": 500,
+      "rows_with_B0_zero": 232,
+      "rows_with_B_star_zero": 500,
+      "share_B_star_beats_B0": 0.536,
+      "share_beats_B0_where_B0_positive": 1.0,
+      "validity_violations_B1": 0,
+      "validity_violations_B2": 0
+    },
+    "synthetic|heldout|2": {
+      "coaccess_selected": 2,
+      "cost_sums_s": {
+        "bound_B2_with_enumeration": 37.730774,
+        "bound_over_exact": 1.299029221946003,
+        "enumeration_only": 24.116333,
+        "exact_only": 4.929029,
+        "exact_with_enumeration": 29.045362,
+        "timing_rows": 500
+      },
+      "expensive_side_share": null,
+      "instances_with_nonzero_I": 2,
+      "instances_with_nonzero_I_and_LP": [
+        "redundant-00108-main",
+        "mixed-00148-main"
+      ],
+      "max_abs_repro_diff": 0.0,
+      "metrics": {
+        "B0_headroom": {
+          "max": 0.388016325585,
+          "mean": 0.100222017974544,
+          "median": 0.07400731161,
+          "min": 0.0,
+          "n": 500
+        },
+        "B1_storage_update": {
+          "max": 0.348979109622,
+          "mean": 0.111114300595428,
+          "median": 0.102508538426,
+          "min": 0.0,
+          "n": 500
+        },
+        "B2_lp": {
+          "max": 0.022300541549,
+          "mean": 6.406831509999999e-05,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "B_star": {
+          "max": 0.022300541549,
+          "mean": 6.406831509999999e-05,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "I_incremental_coaccess": {
+          "max": 0.022300541549,
+          "mean": 6.406831509999999e-05,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 500
+        },
+        "lp_gap_ratio": {
+          "max": 1.193643507,
+          "mean": 1.0222636993467493,
+          "median": 1.0,
+          "min": 1.0,
+          "n": 323
+        },
+        "ratio_B2_over_I": {
+          "max": 1.0,
+          "mean": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "n": 2
+        },
+        "t_B1_s": {
+          "max": 0.000108,
+          "mean": 2.038e-06,
+          "median": 2e-06,
+          "min": 1e-06,
+          "n": 500
+        },
+        "t_B2_s": {
+          "max": 0.053771,
+          "mean": 0.027228882,
+          "median": 0.024806,
+          "min": 0.021356,
+          "n": 500
+        },
+        "t_enum_s": {
+          "max": 0.096598,
+          "mean": 0.048232666,
+          "median": 0.0459175,
+          "min": 0.032487,
+          "n": 500
+        },
+        "t_exact_s": {
+          "max": 0.048945,
+          "mean": 0.009858058,
+          "median": 0.007888,
+          "min": 0.00342,
+          "n": 500
+        }
+      },
+      "nonzero_I_ratio_B2_over_I": [
+        1.0,
+        1.0
+      ],
+      "recomputed_rows": 500,
+      "rows": 500,
+      "rows_with_B0_zero": 124,
+      "rows_with_B_star_zero": 498,
+      "share_B_star_beats_B0": 0.752,
+      "share_beats_B0_where_B0_positive": 1.0,
+      "validity_violations_B1": 0,
+      "validity_violations_B2": 0
+    }
+  }
+}
