@@ -1,0 +1,50 @@
+{
+  "cpu_count": 2,
+  "cwd": "/workspace/chats/5819eb1ad21c4d82641b0e2a/research/cdg-rq-003",
+  "git_base_commit": "1e2f829ebe1905972258d2da5fcac18565fe992c",
+  "git_base_tree": "aa02cc53d1a3c3f5abc5ad3b91c022bbb0c8d094",
+  "machine": "x86_64",
+  "matrix": {
+    "L": [
+      4,
+      8,
+      16
+    ],
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "E2",
+      "F"
+    ],
+    "densities": [
+      0.001,
+      0.01,
+      0.05,
+      0.2
+    ],
+    "edit_types": [
+      "insert",
+      "delete",
+      "replace",
+      "mixed"
+    ],
+    "lengths": [
+      4096,
+      16384
+    ],
+    "phrases_per_instance": 128,
+    "seeds": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ],
+    "timing_reps": 5
+  },
+  "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+}

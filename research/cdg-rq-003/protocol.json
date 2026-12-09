@@ -1,0 +1,218 @@
+{
+  "campaign": "CDG-RQ-003",
+  "title": "Exact temporal phrase-count differences via alignment-aware signed boundary cancellation",
+  "authored": "2026-12-09",
+  "status": "frozen-before-implementation",
+  "branch": "research/cdg-rq-003-signed-boundary-cancellation",
+  "pinned_base": {
+    "working_branch": "freebuff/5819eb1ad21c4d82641b0e2a",
+    "commit": "1e2f829ebe1905972258d2da5fcac18565fe992c",
+    "tree": "aa02cc53d1a3c3f5abc5ad3b91c022bbb0c8d094",
+    "commit_date": "2026-12-07T23:18:16-05:00",
+    "note": "This checkout's HEAD is the merge of PR #159 into main. The local ref refs/remotes/origin/main (09a41f5) is stale and is an ancestor of HEAD, so HEAD is main plus PR #159. Both the commit and the tree are recorded above and are the base of every measurement in this campaign.",
+    "unchanged_production_code": "cdg/ is read-only for this campaign; nothing under cdg/ or tests/ is modified."
+  },
+  "contract": {
+    "input": "two token sequences T and T' that are revisions of one document, plus a verified alignment between them, plus a maximum phrase length L",
+    "alignment": "a list of regions (a_i, b_i, v_i) with a_i < b_i <= |T|, v_i + (b_i - a_i) <= |T'|, strictly increasing in both sequences, and T[a_i:b_i] == T'[v_i:v_i+b_i-a_i] verified token by token",
+    "output": "for every phrase P with 1 <= |P| <= L, the exact value C_T'(P) - C_T(P), where C_U(P) counts starts i with U[i:i+|P|] == P and occurrences may overlap",
+    "not_returned": ["occurrence coordinates", "ranking", "byte spans", "approximations", "confidence values"],
+    "out_of_contract": "phrases with |P| > L are rejected by the proposed algorithm; the harness never queries them",
+    "tie_to_existing_cdg": "C_U(P) is the same overlapping-occurrence count used by cdg.oracle and cdg.temporal.count_bruteforce_revision"
+  },
+  "stages": [
+    {"id": "stage0", "name": "prior art, novelty statement, pseudocode, complexity, exactness outline", "budget_minutes": 60},
+    {"id": "stage1", "name": "implementation and exhaustive correction testing", "budget": "no fixed cap; exhaustive sweep is mandatory"},
+    {"id": "stage2", "name": "one bounded falsifying experiment", "budget_cpu_hours": 2}
+  ],
+  "stage0_kill_rules": [
+    "mechanism equivalent to existing differential substring indexing",
+    "the only new part is a trie with signed counts",
+    "no nameable computational operation avoided relative to a strong conventional implementation",
+    "exactness depends on the query distribution"
+  ],
+  "stage1": {
+    "exhaustive_sweep": {
+      "sequences": "every binary token sequence of length 0 through 7 (255 sequences)",
+      "pairs": "every ordered pair of those sequences (65025)",
+      "phrases": "every binary phrase of length 1 through 4 (30)",
+      "comparisons": 1950750,
+      "comparisons_note": "1,950,750 is both the number of API comparison calls and the number of distinct (pair, phrase) tests in the mandatory sweep. The two supplementary sweeps below re-test the same 65,025 pairs and the same 30 phrases under a different alignment and a different L, so their calls are repeat calls, not new coverage. The campaign total is 3 x 1,950,750 = 5,852,250 API calls over 1,950,750 distinct tests. The count is author-reported: each test asserts its own 1,950,750, and the reviewer did not re-execute the tests. Quoting the total as a count of independent tests would overstate coverage (corrections B6 and C1).",
+      "phrase_max_length_L": 4,
+      "alignment": "difflib.SequenceMatcher longest-matching-block alignment, each region re-verified token-identical before use",
+      "oracle": "separately written brute-force overlapping-occurrence counter (oracle.py), never importing sbc.py",
+      "kill": "any unexplained mismatch"
+    },
+    "supplementary_sweeps": [
+      {"id": "null-alignment", "phrase_max_length_L": 4, "alignment": "empty region list (no cancellation at all); the algorithm must reduce to a full signed window dictionary", "comparisons": 1950750},
+      {"id": "L8", "phrase_max_length_L": 8, "alignment": "difflib", "comparisons": 1950750, "note": "same 30 phrases of length 1..4; tests that L larger than every query length is handled"}
+    ],
+    "targeted_tests": [
+      "empty old revision and empty new revision",
+      "identical revisions",
+      "repeated-token documents (aaa...)",
+      "adjacent edits one token apart",
+      "overlapping edit neighbourhoods (edits closer than L)",
+      "full replacement",
+      "moved content (cut and paste elsewhere)",
+      "overlapping occurrences of the query phrase",
+      "zero-count queries (phrase absent from both revisions)",
+      "phrases longer than either revision",
+      "document endpoints: edits at position 0 and at the last token",
+      "truncated contexts at document end",
+      "serialisation round trip (encode/decode answers identically)",
+      "composition identity Delta(T1,T3) = Delta(T1,T2) + Delta(T2,T3) on a three-revision chain"
+    ]
+  },
+  "stage2": {
+    "arms": {
+      "A": "independent exact counting in both revisions: no correction representation; each query scans both revisions with a C-level substring search",
+      "B": "existing CDG alignment-based temporal counting: exact reference-occurrence enumeration plus cdg.temporal.SharedIndex.count for the new revision, used read-only and constructed directly from the shared verified alignment",
+      "C": "direct affected-window signed correction: per query, every affected start window is recomputed and compared; no consolidation, no index",
+      "D": "materialized signed n-gram difference dictionary: one L-context per affected start, identical contexts combined, zero weights dropped, query by linear prefix scan",
+      "E": "conventional compact signed prefix trie: one symbol per trie node, one path per affected context, signed subtree aggregates",
+      "E2": "stronger comparable control: path-compressed radix signed trie over the same affected contexts (edge labels are token slices)",
+      "F": "the proposed alignment-aware signed boundary cancellation algorithm (sbc.py)"
+    },
+    "equivalence_rule": "all arms receive the same pre-computed verified alignment; alignment construction is timed once per instance and charged to every arm's build total",
+    "data": {
+      "synthetic": {
+        "generator": "zipf_edit_v1",
+        "vocabulary": 512,
+        "zipf_alpha": 1.1,
+        "lengths": [4096, 16384],
+        "edit_densities_per_token": [0.001, 0.01, 0.05, 0.2],
+        "edit_types": ["insert", "delete", "replace", "mixed"],
+        "seeds": [11, 23, 37, 53, 71],
+        "instances": 480,
+        "generator_rule": "rng = random.Random(seed); base[i] = rng.choices(range(512), weights=[1/(k+1)**1.1], k=n); left to right, each position starts an edit site with probability density; insert adds one random token, delete removes one token, replace substitutes one token with a token different from the old one, mixed picks uniformly among the three from a dedicated rng; the edit script yields the alignment exactly"
+      },
+      "committed_reports": {
+        "family": "round42-reports",
+        "pairs": [["experiments/round-42/inputs/round24.md", "experiments/round-42/inputs/round25.md"], ["experiments/round-42/inputs/round25.md", "experiments/round-42/inputs/round26.md"], ["experiments/round-42/inputs/round26.md", "experiments/round-42/inputs/round27.md"], ["experiments/round-42/inputs/round27.md", "experiments/round-42/inputs/round28.md"]],
+        "tokenizer": "cdg-word-v1: NFKC casefold, alphanumeric runs [a-z0-9]+ in order of appearance, ids assigned per pair from the old revision then extended with tokens first seen in the new revision",
+        "truncation": "none; every file is shorter than 8192 tokens",
+        "alignment": "difflib.SequenceMatcher over token id lists, every region re-verified"
+      },
+      "git_history": {
+        "family": "git-source",
+        "repository": "this checkout only",
+        "base_commit": "1e2f829ebe1905972258d2da5fcac18565fe992c",
+        "paths": ["cdg/temporal.py", "cdg/model.py", "cdg/oracle.py"],
+        "revision_rule": "for each path, take the three most recent commits at or before the base commit that touch the path (git log --format=%H -3 <commit> -- <path>); pair them as (c1,c2) and (c2,c3) with c1 the oldest; file content is read with git show <commit>:<path>",
+        "pairs_per_path": 2,
+        "tokenizer": "cdg-word-v1, ids assigned per pair",
+        "truncation": "none needed; if a file exceeds 32768 tokens, the pair is excluded and recorded as excluded, not truncated"
+      },
+      "L_per_instance": [4, 8, 16],
+      "phrases_per_instance": 128,
+      "phrase_sampler": "sample_phrases_v1: rng = random.Random(seed*7919+1); for each of 128 phrases pick side in {old,new} uniformly, start uniformly in [0, len-1], length uniformly in 1..L; if start+length exceeds the side length, resample; the phrase is the token slice",
+      "timing_repetitions": 5
+    },
+    "frozen_matrix": {
+      "synthetic_instances": 480,
+      "committed_instances": 4,
+      "git_instances": 6,
+      "total_instances": 490,
+      "total_arm_runs": "490 instances x 3 L values for committed families, 480 synthetic runs already carry their L; every arm is built once per instance",
+      "note": "The matrix above is frozen. If the 2 CPU-hour budget is exceeded, the run is reported INCOMPLETE with the number of completed instances, and the configuration is not changed."
+    },
+    "metrics": [
+      "correctness mismatches against oracle.py",
+      "materialized context tokens",
+      "affected starts processed",
+      "serialized correction bytes",
+      "construction time",
+      "query time",
+      "peak working memory (tracemalloc peak)",
+      "cancellation rate (explanatory only)",
+      "amortized cost W(Q) = T_build + Q * T_query at Q = 128"
+    ],
+    "metric_definitions": {
+      "materialized context tokens": "arm-specific symbol counter, NOT a common measure of construction work (correction B5). A copy of a symbol is one token; symbols only read at query time are not charged here (they appear in affected starts processed). D and E count A*L per-context copies. E2 counts compared symbols plus copied suffix labels during insertion. F counts symbols of the correction blocks that survive cancellation plus their signed tails, and does NOT count alignment verification, the raw per-interval slice copies, tuple hashing, block sorting, or suffix-automaton construction. Cross-arm differences therefore qualify the metric and are not a measurement of total work.",
+      "affected starts processed": "cumulative number of affected start windows the arm evaluates across the timed query loop",
+      "serialized correction bytes": "length in bytes of each arm's own encoding of its correction state, produced by that arm's encoder; encoders are documented in baselines.py and sbc.py. The encodings are NOT self-contained (correction B3). Common source dependencies, without which no arm can interpret its own bytes: (1) the pair's token vocabulary, which maps integer token ids and phrase ids, and which no encoder stores; (2) the maximum phrase length L, which every encoder stores; (3) the per-arm format tag. Reload requirements: A stores nothing and needs both full token sequences; B reuses cdg.SharedIndex.encode() and needs the reference sequence and the same alignment; C stores affected-start offsets and needs the source sequence to read windows; D, E, E2 and F store token ids and need the vocabulary map, not the text. Formats differ by arm (SBC1, RDX1, TRI1, DNG1, CFC1, cdg-SharedIndex), so byte counts are a format-sensitive comparison; this is stated as a limitation.",
+      "construction time": "best of two timed builds per instance (see amendment 1), no warm-up repetition",
+      "query time": "median over 5 timing repetitions of the full 128-phrase loop",
+      "W(Q)": "construction time plus 128 times the per-query median time",
+      "correctness": "every one of the 128 phrases per instance is compared with oracle.py before any timing is used"
+    },
+    "gates": {
+      "G1_originality": "an explicit defensible algorithmic distinction that is not a signed trie with signed counts and not an existing differential substring index",
+      "G2_correctness": "zero unresolved mismatches across Stage 1 and Stage 2",
+      "G3_property": "a proven construction or representation property",
+      "G4_bytes": "at least 20% pooled reduction in serialized correction size against the strongest comparable control",
+      "G5_tokens": "at least 25% fewer materialized context tokens against the strongest comparable control",
+      "G6_speed": "at least 1.25x median amortized speedup at Q = 128 against the strongest comparable control",
+      "G7_bound": "exact fallback or a documented complexity bound under adversarial input",
+      "G8_both_families": "the advantage is shown on both committed-text families"
+    },
+    "decision_rule": "PASS requires G1 through G8. KILL if G1, G2, G3, G7 or G8 fails, or if G4 and G5 and G6 all fail, or if the proposed arm is not better than the strongest control on any metric. INCOMPLETE if the frozen matrix cannot be run inside 2 CPU-hours or the committed-text families cannot be collected.",
+    "strongest_control_rule": "the control is the arm with the smallest pooled W(128) among {C, D, E, E2}; ties and disagreements are reported, never smoothed",
+    "status_distinctions": {
+      "G8_evidence_collection": "INCOMPLETE — the second committed-text family (git-source) yielded zero pairs at the pinned commit, so the advantage was shown on one committed-text family only",
+      "overall_positive_hypothesis": "NOT ESTABLISHED — G4 and G6 fail against the corrected selected control, G8 evidence is missing",
+      "owner_research_continuation_decision": "KILL — the campaign does not continue",
+      "note": "These three are separate statuses. A single collapsed verdict is not permitted (correction B7). G1 is PROVISIONAL, not passed"
+    }
+  },
+  "post_run_corrections": {
+    "seq": 1,
+    "date": "2026-12-09",
+    "recorded_after_the_frozen_run": true,
+    "trigger": "Independent review of PR #163: negative-result verdict ACCEPT WITH CORRECTIONS; campaign continuation KILL; arithmetic soundness No",
+    "what_changed": [
+      "B1: the derived W(128) column; 128 * query_median_s became query_median_s, because query_median_s is already a full 128-query batch",
+      "B2: disclosed that F re-verifies the alignment and serializes inside its timed constructor while the other arms do neither, and that the two families are charged different alignment work; no claim of matched construction cost",
+      "B3: the encodings are not self-contained; common token-vocabulary dependency and per-arm reload requirements classified",
+      "B4: repaired Lemma 5 (interior intervals have length L-1, not L) and separated representation size from construction time",
+      "B5: qualified the materialized-symbol counters as arm-specific and not a measure of total work",
+      "B6: comparison accounting (5,852,250 API calls over 1,950,750 distinct tests, author-reported), wall-clock instead of CPU labelling, and the disclosure that the raw logs are not committed",
+      "B7: conclusions, gate statuses and permitted wording updated using the corrected arithmetic",
+      "B8: originality qualified as provisional"
+    ],
+    "what_was_not_changed": [
+      "no benchmark execution",
+      "no threshold",
+      "no arm, instance, corpus, generator or phrase sampler",
+      "no metric definition beyond the qualification above",
+      "measurements.csv is byte-for-byte unchanged"
+    ],
+    "evidence": "corrected-analysis.json (carries the CSV SHA-256 and the erroneous column), CORRECTIONS.md",
+    "follow_up_review": {
+      "date": "2026-12-09",
+      "trigger": "Independent re-review of head ca60d68: negative result ACCEPTED, campaign KILL, primary performance arithmetic VERIFIED, five remaining corrections, merge disposition CHANGES REQUIRED",
+      "closed": ["B1", "B2", "B3", "B5", "B8"],
+      "partial": ["B4", "B7"],
+      "open": ["B6"],
+      "corrections": [
+        "C1: the exhaustive comparison total is 3 x 1,950,750 = 5,852,250, not 5,851,250; the count is author-reported, not independently executed",
+        "C2: construction cost is a list of components; sorting is O(q log q * ell_max) because a surviving block can hold more than L tokens, and serialization inside the timed constructor was missing",
+        "C3: 2,004.3 s is the original author-reported execution record; the committed results.json has no elapsed-time field, and the CPU budget is not claimed as independently verified",
+        "C4: E2 is the globally selected control, not the fastest eligible arm in every slice; at L=4 arm E is faster",
+        "C5: the PR body is replaced with the corrected summary and a supersession notice"
+      ],
+      "not_changed": [
+        "no benchmark rerun",
+        "no new data",
+        "no gate change",
+        "no measurement change",
+        "no algorithm change"
+      ]
+    }
+  },
+  "amendments": [
+    {
+      "seq": 1,
+      "date": "2026-12-09",
+      "recorded_before_the_frozen_run": true,
+      "change": "Construction time is the better of two passes: the timed build and the memory-probe rebuild. Rationale: the shared host showed 2x swings between identical builds in the smoke probe, and best-of-2 removes upward timing noise without changing any arm, endpoint, threshold or analysis rule."
+    }
+  ],
+  "analysis_rules": {
+    "pooling": "pooled means are taken over all completed instances of a family, never over a favourable subset",
+    "medians": "the median of per-instance ratios is reported alongside the ratio of pooled totals",
+    "no_post_hoc_changes": "no parameter sweep, no enlarged corpus, no revised threshold after results are seen",
+    "failure_reporting": "a failed gate stays failed; the negative result is kept"
+  }
+}
