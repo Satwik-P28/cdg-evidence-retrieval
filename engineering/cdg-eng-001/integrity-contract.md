@@ -4,6 +4,21 @@ Stage 0 contract. This document states the properties the implementation is
 supposed to have, precisely enough that a test can refute them. It is a contract
 for the code in `cdg/` at the pinned commit, not for the research record.
 
+## 0. Operation classes
+
+Every guarantee below is claimed against a named operation class
+(`fault-model.md` §1):
+
+- **C0** — normal operation through the supported APIs, one writer.
+- **C1** — inconsistent metadata: bytes in `manifest.json` are wrong and the
+  commitments that would cover them are **not** recomputed. In scope.
+- **C2** — coordinated malicious rewriting: the actor edits the archive **and**
+  recomputes every commitment it can reach. Out of scope.
+
+C1 and C2 are different failure models. The absence of signatures rules out C2;
+it does not rule out C1. Where a guarantee is limited to uncorrupted manifest
+bindings, it is limited against C1, and the limit is written into the guarantee.
+
 ## 1. Objects
 
 An archive is a directory containing `manifest.json`, `sources.pack` or
@@ -44,6 +59,13 @@ published and does not change when later generations commit. A pinned
 Checkable form: a view taken at `g` returns identical revisions, counts and
 spans after a later commit and after a reopen.
 
+**Limit (C1).** The immutable object is the generation summary — `gid`, `active`,
+`max_seq`, vocabulary identity and the digest over them. The per-revision records
+inside `documents` are not bound by any commitment, so a C1 edit to a revision
+record changes what a query returns without changing the generation digest. E1 is
+claimed for C0 and for C1 edits to bound fields only; the revision-record limit is
+OD-1.
+
 ### E2 — Byte-exact source reconstruction
 
 For every committed live revision `r`, `source_bytes(r.source_sha256) = b` with
@@ -71,6 +93,14 @@ where tokenisation is the declared `cdg-word-v1` tokenizer. Equivalence is
 checked against `cdg.oracle`, a second tokenizer implementation plus brute-force
 counting, and against a native FTS5 positional index.
 
+**Limit (C1).** The property is stated for the source that the revision record
+names. It does not authenticate that the named source is the revision's original
+source. The recorded counterexample (`test_rebinding_a_revision_source_is_caught_by_the_receipt_only`)
+edits the record so that `alpha/a1` names `a2`'s digest, recomputes nothing, and
+observes `find_matches` returning the old spans while `source_bytes` returns
+`b"blue red"`; the spans no longer slice the phrase, and the oracle agrees with
+the wrong bytes. This is OD-1 and it is outside E4's qualified scope.
+
 ### E5 — Historical receipt replay after subsequent commits
 
 After any number of later commits, `verify_receipt(R)` for a receipt issued at
@@ -89,6 +119,17 @@ After any number of later commits, `verify_receipt(R)` for a receipt issued at
 Receipts are **consistency commitments, not signatures**. Anyone who can write
 the archive can write a new receipt log.
 
+**Log coverage (narrowed).** The `prev` chain plus per-record digests detects an
+edited body, a broken link, a reordering, and removal or alteration of an
+intermediate record. It does **not** detect deletion of a whole contiguous suffix
+of valid records: the remaining prefix is internally consistent and the chain has
+no independent expected tail. Detecting that needs an independently retained
+receipt id or a published head commitment, and neither exists (OD-3). A head
+committed per generation would still leave the receipts issued between two
+commits uncovered; that needs its own publication contract. E5 makes no claim
+about suffix deletion, and a receipt that rejects a C1 rebinding is correct
+behaviour, not a failure.
+
 ### E6 — Atomic publication under the declared interruption model
 
 A commit either publishes generation `g+1` in full or leaves generation `g`
@@ -106,13 +147,28 @@ served as evidence.
 
 The manifest does **not** authenticate its own per-revision records: only the
 generation summary, vocabulary identity and structural consistency are checked.
-Gap OD-1 in `algorithmic-gap-audit.md` is exactly this boundary.
+
+**Violated sub-invariant (C1).** Revision-record binding is violated. A C1 edit
+that points a live revision at another committed source digest passes every
+open-time check, because `_generation_digest` does not cover revision records and
+`_check_source_references` only requires each named source to exist with a
+matching mapping digest. Only `verify_receipt` rejects it, because the receipt
+embeds the source digest. This is OD-1 in `algorithmic-gap-audit.md`; it is why E7
+is PARTIAL rather than VERIFIED, and why the broader invariant is called violated
+under C1. Detection of a C2 writer is not claimed.
 
 ### E8 — Clean-checkout reproduction
 
 The committed evidence in this directory must be reproducible from the pinned
 commit with the documented commands, in a clean worktree, with no uncommitted
 state and no data acquisition. See `README.md` §4.
+
+**Status: PARTIAL.** The retained run happened in the author's working tree with
+the untracked `engineering/cdg-eng-001/` directory present, and its own report
+records `90edf144… (dirty worktree)`. No fresh-clone run is retained, so the
+clean-checkout form of this guarantee is not demonstrated. The documented entry
+point itself ran successfully: exit 0, 9/9 required checks, 19 figures
+reproduced, one permitted omission.
 
 ## 3. The selected cross-component invariant
 

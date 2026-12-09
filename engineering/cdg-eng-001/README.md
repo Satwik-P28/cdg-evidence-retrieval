@@ -3,8 +3,11 @@
 Stage 0 only: a contract, an implementation audit, one newly tested
 cross-component invariant, and a negative algorithmic-gap audit.
 
-- **Status:** Stage 0 complete, awaiting independent review. No production file
-  is changed. No repair, no Stage 1, no benchmark, no new research question.
+- **Status:** Stage 0 complete, corrected after independent review round 1
+  (findings B1–B5). No production file is changed. No repair, no Stage 1, no
+  benchmark, no new research question. The correction is documentation only:
+  no code, schema, test or execution change.
+- **Review response:** `review-response.md` maps each finding to its correction.
 - **Tested code:** `main` at `90edf144b9af7b9520c526653d242e2874b9ec7e`,
   tree `22a09875a6af8d1736862274156822ca5978b9f0`.
 - **This branch adds:** `engineering/cdg-eng-001/` only.
@@ -21,27 +24,38 @@ failure inside the declared fault model?
 
 ## 2. Result
 
+Bounded evidence classifications, not universal proofs. Operation classes:
+**C0** normal operation through the supported APIs; **C1** inconsistent metadata
+without recomputed commitments (in scope); **C2** coordinated malicious rewrite
+(out of scope).
+
 | Guarantee | Classification |
 | --- | --- |
-| E1 committed generation immutability | VERIFIED |
-| E2 byte-exact source reconstruction | VERIFIED |
-| E3 bounded decoding of independently compressed frames | VERIFIED |
-| E4 oracle-equivalent lexical counts and byte spans | VERIFIED |
-| E5 historical receipt replay after subsequent commits | VERIFIED |
+| E1 committed generation immutability | VERIFIED for C0, limited to uncorrupted manifest bindings |
+| E2 byte-exact source reconstruction | VERIFIED within tested digest-bound reconstruction cases |
+| E3 bounded decoding of independently compressed frames | VERIFIED for the stated frame-coverage contract |
+| E4 oracle-equivalent lexical counts and byte spans | VERIFIED for valid bindings, limited to uncorrupted manifest bindings |
+| E5 historical receipt replay after subsequent commits | VERIFIED within tested cases, with a narrowed log-truncation limit |
 | E6 atomic publication under the interruption model | PARTIAL |
-| E7 detection of source, index and manifest corruption | PARTIAL |
-| E8 clean-checkout reproduction | VERIFIED |
+| E7 detection of source, index and manifest corruption | PARTIAL, with the violated revision-binding sub-invariant recorded |
+| E8 clean-checkout reproduction | PARTIAL — no clean-checkout evidence retained |
 
-Two limitations are recorded, not repaired:
+Limitations recorded, not repaired:
 
 - **OD-1** — the manifest authenticates its generation summary and vocabulary
-  but not its own per-revision records. A local rewrite that points a revision at
-  another committed source is caught by a receipt (`StaleEvidenceError`) and not
-  by an ordinary query. Class B: known mechanism (hash root) applied
-  incompletely. This is also the documented boundary "no manifest signing".
+  but not its own per-revision records. Under C1, an edit that points a revision
+  at another committed source passes every open-time check, and an ordinary query
+  returns spans that no longer slice the bytes `source_bytes` returns. A receipt
+  issued before the edit rejects it (`StaleEvidenceError`); the receipt is not
+  shown to verify incorrectly. This is a violation of the broader revision-binding
+  invariant under C1, not an absence of signing. Class B: known mechanism (hash
+  over a canonical record list) applied incompletely.
 - **OD-2** — the five-stage crash injection cited in
   `docs/consolidation/engineering-capabilities.md` belongs to the round-119/129/130
   implementations, not to `cdg/engine.py`. Class C: missing test harness.
+- **OD-3** — the receipt log has no independent expected tail: a deleted suffix
+  of valid records leaves an internally consistent chain. A committed head would
+  need its own publication contract for receipts issued between commits.
 
 **No algorithmic gap was found.** No new algorithm is proposed, and no claim of
 novelty, performance, security or semantic truth is made.
@@ -53,10 +67,11 @@ novelty, performance, security or semantic truth is made.
 | `protocol.json` | frozen contract, budget, exclusions, commands, stop criteria, decision |
 | `integrity-contract.md` | objects, invariants E1–E8, the selected invariant CV-1 |
 | `fault-model.md` | supported failures F1–F9, trust assumptions T1–T5, exclusions |
-| `guarantee-matrix.json` | the eight classifications with implementation, tests, evidence and limits |
-| `evidence-audit.md` | implementation and test references, coverage decision, executed commands, limits |
+| `guarantee-matrix.json` | the eight classifications with implementation, tests, evidence, limits and the recorded violated sub-invariant |
+| `evidence-audit.md` | implementation and test references, coverage decision, executed commands, evidence retention, limits |
 | `algorithmic-gap-audit.md` | OD-1…OD-4 classes, reduction attempts, proposed repair scope |
 | `decision.md` | disposition, stop criteria, why there is no algorithmic contribution, next action |
+| `review-response.md` | review round 1 findings B1–B5 and their corrections |
 | `test_cross_component_evidence_binding.py` | the new three-case suite for CV-1 |
 | `evidence/` | raw test output, environment manifest, reproduction log and report |
 
@@ -89,9 +104,14 @@ SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-3450100 PYTHONPATH=.:tests/integrate
     /tmp/venv-eng/bin/python -m unittest discover -s tests/integrated -p 'test_*.py'
 ```
 
-Expected: `Ran 177 tests ... OK (skipped=1)`. Without `SQLITE3EXT_INCLUDE`
-the same 177 cases run and **2 fail by design** (native baseline required);
-that output is kept in `evidence/integrated-suite-no-native.txt`.
+Expected: `Ran 177 tests ... OK (skipped=1)`. The retained artifact records
+`Ran 177 tests in 7.010s` — that figure is the number of record. Without
+`SQLITE3EXT_INCLUDE` the same 177 cases run and **2 fail by design** (native
+baseline required); the retained artifact keeps the aggregate only
+(`FAILED (failures=2, skipped=1)`). The two cases are the native-baseline
+contract cases in `tests/integrated/test_baseline_contract.py`, which raise at
+its fail-closed branch when the runner is absent; the exact identities and
+tracebacks were not retained.
 
 **4.3 Strict evidence integrity and the reproduction runner's own tests:**
 
@@ -108,10 +128,14 @@ CDG_REPRO_VENV=/tmp/venv-repro SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-34501
 ```
 
 Expected: exit 0, `9/9 required checks passed`, 19 figures `REPRODUCED`, one
-permitted omission (the external BIPs corpus case). Raw output:
-`evidence/reproduce-run.log`; machine report: `evidence/reproduce-report.json`
+permitted omission (the external BIPs corpus case). Full raw output:
+`evidence/reproduce-run.log` (a `.log` file, so it is force-added past the
+repository's `*.log` ignore rule); machine report: `evidence/reproduce-report.json`
 (a compact extract: summary, environment, check statuses, figure statuses; the
-full report is regenerated by the same command).
+full report is regenerated by the same command). The log's own environment line
+records the checkout as `90edf144… (dirty worktree)`: this run happened in the
+author's working tree with the untracked `engineering/cdg-eng-001/` directory
+present, not in a fresh clone. E8 is therefore PARTIAL.
 
 **4.5 Environment:** `evidence/environment.json` records interpreter, platform,
 SQLite, gcc, `zstandard` version, base commit and tree, and the SHA-256 of every
@@ -122,13 +146,21 @@ implementation file consulted.
 1. The tested code is `main`, not this branch; this branch only adds the
    artifacts and the test.
 2. The evidence comes from the same author and machine. It is reproducible, not
-   independently replicated.
+   independently replicated. No clean-checkout run is retained (E8 PARTIAL).
 3. One integrated case is skipped (needs an external pinned Git clone). One
    reproduction figure is `MISSING ARTIFACT` (R30) and five need uncommitted
    data; none is used as evidence here.
-4. Receipts are consistency commitments, not signatures; the fault model excludes
-   a local writer who rewrites the manifest.
-5. No timing, throughput or storage measurement was taken in this stage.
+4. Receipts are consistency commitments, not signatures. The fault model excludes
+   a C2 writer that rewrites the archive **and** recomputes every commitment; it
+   does **not** exclude C1, inconsistent metadata without recomputation. OD-1 is
+   a C1 defect and is recorded as a violation of the broader revision-binding
+   invariant.
+5. Raw output was retained for the new suite, the integrated suite (both
+   variants) and the reproduction entry point. The 26-test and 61-test runs have
+   author-reported summaries only; `evidence-audit.md` §4 states this per run.
+6. One elapsed time is quoted: `7.010s` from the retained native-suite artifact.
+   The earlier `8.8 s` note had no retained raw output and is withdrawn.
+7. No performance, latency or storage measurement was taken in this stage.
 
 ## 6. What must not follow from this
 

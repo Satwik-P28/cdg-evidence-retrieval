@@ -64,18 +64,29 @@
     "force-push, rebase, repository rewrite, merge",
     "scheduled workflow changes"
   ],
+  "review_rounds": [
+    {
+      "round": 1,
+      "reviewed_head": "f84aa0423fcc5b64ea2979926f358e3516c42544",
+      "reviewed_tree": "9b9b588dfbb5590103cdc53832020a764b7c4578",
+      "outcome": "CHANGES REQUIRED (B1-B5); OD-1 and category B accepted",
+      "authorised_scope": "one bounded documentation correction inside engineering/cdg-eng-001/",
+      "not_authorised": ["production code", "schema change", "test inversion", "new execution", "repair implementation", "Stage 1", "merge"]
+    }
+  ],
   "closure_conditions": [
     {"id": "K1", "condition": "selected invariant already established by existing evidence", "hit": false},
-    {"id": "K2", "condition": "minimal counterexample identifies an ordinary implementation defect", "hit": true, "note": "OD-1 is a documented boundary, not a violation of a claimed guarantee; it is recorded, not repaired"},
+    {"id": "K2", "condition": "minimal counterexample identifies an ordinary implementation defect", "hit": true, "note": "OD-1 is a C1 defect: a violation of the broader revision-binding invariant, outside E7's narrower written claim; it is recorded, not repaired"},
     {"id": "K3", "condition": "remaining question reduces to a known algorithmic result", "hit": true, "note": "all remaining remedies are category A/B/C engineering"},
     {"id": "K4", "condition": "question needs new data, paid resources or unavailable annotation", "hit": false},
     {"id": "K5", "condition": "execution budget exhausted", "hit": false},
     {"id": "K6", "condition": "no substantive unresolved algorithmic gap remains", "hit": true}
   ],
   "decision": {
-    "stage0": "PASS with one recorded engineering boundary (OD-1)",
+    "stage0": "submitted with review round 1 corrections; acceptance withheld pending the next independent review; OD-1 is a C1 defect and a category B repair target",
     "algorithmic_gap_audit": "negative: no category D problem identified",
-    "production_repair": "not performed; proposed scope in algorithmic-gap-audit.md section 4",
+    "production_repair": "not performed and not approved; corrected specification in algorithmic-gap-audit.md section 2.1 (a)-(h)",
+    "schema_bump": "not approved unconditionally; acceptable only with a supported schema-1 read path, unchanged receipt ids and unchanged generation commitments",
     "merge": "requires independent approval of the exact head"
   }
 }

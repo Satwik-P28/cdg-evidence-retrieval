@@ -73,18 +73,46 @@ Environment: see `evidence/environment.json` (CPython 3.12.3, Linux x86_64,
 SQLite 3.45.1, gcc 13.3.0, zstandard 0.25.0 in a local venv, native FTS5 extension
 built from the checksum-pinned SQLite 3.45.1 amalgamation).
 
+Reviewed correction (round 1, finding B3): this section used to quote `8.8 s`
+for run 2, which no retained artifact supports, and it referenced
+`evidence/reproduce-run.log` while that file was absent from the commit. Both are
+fixed: the figure of record is the one in the artifact, and the log is now
+committed (force-added past the repository's `*.log` ignore rule). The log is
+byte-identical to the file the entry point wrote during the run (`/tmp/repro.log`,
+SHA-256 `78822b1c6c6f0b1042317c73c8f8eba413d1146ba51c48fe21741dbcbf9452fd`).
+
 | # | Command | Result | File |
 | --- | --- | --- | --- |
-| 1 | `python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v` | 3 tests, OK, exit 0 | `evidence/test-run.txt` |
-| 2 | `SQLITE3EXT_INCLUDE=… PYTHONPATH=.:tests/integrated python -m unittest discover -s tests/integrated -p 'test_*.py'` | 177 tests, OK (skipped=1), 8.8 s | `evidence/integrated-suite-native.txt` |
-| 3 | same command without `SQLITE3EXT_INCLUDE` | 177 tests, 2 failures (native baseline required, documented fail-closed), 1 skip | `evidence/integrated-suite-no-native.txt` |
-| 4 | `python3 -m unittest discover -s tests -p 'test_strict_evidence_integrity.py'` | 26 tests, OK | recorded in this file, run 2026-12-09 |
-| 5 | `python3 -m unittest discover -s tests -p 'test_reproduce_runner.py'` | 61 tests, OK | recorded in this file, run 2026-12-09 |
+| 1 | `python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v` | 3 tests, OK, exit 0, `Ran 3 tests in 0.036s` | `evidence/test-run.txt` |
+| 2 | `SQLITE3EXT_INCLUDE=… PYTHONPATH=.:tests/integrated python -m unittest discover -s tests/integrated -p 'test_*.py'` | 177 tests, OK (skipped=1), `Ran 177 tests in 7.010s` | `evidence/integrated-suite-native.txt` |
+| 3 | same command without `SQLITE3EXT_INCLUDE` | 177 tests, `FAILED (failures=2, skipped=1)`, `Ran 177 tests in 7.214s` | `evidence/integrated-suite-no-native.txt` |
+| 4 | `python3 -m unittest discover -s tests -p 'test_strict_evidence_integrity.py'` | 26 tests, OK (author-reported; no raw output retained; the reproduction log independently records `strict-integrity 26 collected, 26 passed` for its own invocation) | none |
+| 5 | `python3 -m unittest discover -s tests -p 'test_reproduce_runner.py'` | 61 tests, OK (author-reported; no raw output retained) | none |
 | 6 | `CDG_REPRO_VENV=/tmp/venv-repro SQLITE3EXT_INCLUDE=… ./scripts/reproduce.sh --json /tmp/cdg-reproduction.json` | exit 0, 9/9 required checks, 19 figures reproduced, 1 permitted omission | `evidence/reproduce-run.log`, `evidence/reproduce-report.json` |
 
 Run 3 is reported, not hidden: without the native extension the native contract
 tests fail by design and the run exits 1. Run 2 shows that the same 177 cases
 pass once the documented native build step is performed.
+
+The elapsed-time discrepancy is now settled in favour of the artifact. `8.8 s`
+was an author note taken from a different invocation and was never backed by
+retained output; it is withdrawn. The only retained timing is unittest's own
+`7.010s` for run 2 and `7.214s` for run 3.
+
+### 4.1 Evidence retention: complete output versus compact summary
+
+| Artifact | Retained form | What is complete | What is missing |
+| --- | --- | --- | --- |
+| `evidence/test-run.txt` | complete raw output | command, cwd, interpreter, verbatim unittest output, exit 0 | nothing material |
+| `evidence/integrated-suite-native.txt` | complete raw output | progress line, `Ran 177 tests in 7.010s`, `OK (skipped=1)`, the printed boundary-case count, exit 0 | the header records the interpreter as a relative `.venv python`; the virtual environment is not committed, and `evidence/environment.json` records its path (`engineering/.venv-eng/bin/python`) |
+| `evidence/integrated-suite-no-native.txt` | compact summary | both counts, the printed boundary-case count, exit 1 | the two failing test identities and their tracebacks were not captured. Code reading identifies them as the native-baseline contract cases in `tests/integrated/test_baseline_contract.py` that raise at the fail-closed branch when the runner is absent; that is an inference from source, not retained output |
+| `evidence/reproduce-run.log` | complete raw output | environment block, every check line, every figure line, summary, exit 0 | nothing material. Its own `git` line reads `90edf144… (dirty worktree)` |
+| `evidence/reproduce-report.json` | compact extract | summary, environment, check statuses, figure statuses | the full report written by the script (740,568 bytes at `/tmp/cdg-reproduction.json`) is not committed; the same command regenerates it |
+| runs 4 and 5 | author-reported summaries only | the counts above | no raw output at all |
+
+No run was repeated to fill these gaps: this correction adds no execution. Where
+evidence is missing, the matrix and this file say so, and the affected guarantee
+(E8) is PARTIAL rather than VERIFIED.
 
 ## 5. Evidence limits
 
@@ -98,21 +126,39 @@ pass once the documented native build step is performed.
 - **R30** is reported MISSING ARTIFACT by the reproduction entry point; five
   figures need data that is not committed. None of them is used as evidence
   here.
-- **No performance claim.** No timing was measured or compared.
+- **Not a clean checkout.** The reproduction report records `(dirty worktree)`:
+  the run happened in the author's tree with the untracked engineering directory
+  present, and no fresh-clone run is retained. E8 is PARTIAL for that reason.
+- **Incomplete retention in two runs.** The 26-test and 61-test runs have
+  summaries only, and the no-native suite kept its counts but not its failing
+  test identities. §4.1 lists this per artifact.
+- **No performance claim.** No timing was measured or compared; the two
+  unittest elapsed times are incidental and are not used as a measurement.
 
 ## 6. Findings
 
-- **OD-1 (E7, PARTIAL).** The manifest authenticates its generation summary and
-  vocabulary but not its per-revision records. A rewrite that points a revision
-  at another committed source passes every open-time check; the receipt path
-  rejects it (`StaleEvidenceError`), an ordinary query does not and returns spans
-  that no longer slice the bytes `source_bytes` returns. Reproduced by
+- **OD-1 (E7, PARTIAL; E1 and E4 limited).** The manifest authenticates its
+  generation summary and vocabulary but not its per-revision records. Under C1 —
+  inconsistent metadata with no recomputed commitment — an edit that points a
+  revision at another committed source passes every open-time check; an ordinary
+  query returns spans that no longer slice the bytes `source_bytes` returns, and
+  the independent oracle agrees with the wrong bytes. The receipt path rejects the
+  edit (`StaleEvidenceError`), so the receipt is **not** shown to verify
+  incorrectly; the defect is that ordinary retrieval accepts it. This is a
+  violation of the broader revision-binding invariant under C1, not an absence of
+  manifest signing, and C1 is inside the fault model. Reproduced by
   `test_rebinding_a_revision_source_is_caught_by_the_receipt_only`. Classified
-  category B in `algorithmic-gap-audit.md` (known hash-root mechanism applied
-  incompletely); not repaired in this stage.
+  category B in `algorithmic-gap-audit.md` (a hash over a canonical record list,
+  applied incompletely); not repaired in this stage.
 - **E6 (PARTIAL).** The crash-injection evidence cited for the current engine
   covers the manifest stage, the shared-blob stage and source tails. The
   five-stage claim in `docs/consolidation/engineering-capabilities.md` refers to
   the round-119/129/130 implementations. A five-stage injection suite for
   `cdg/engine.py` does not exist.
-- No defect was found in E1–E5 within the declared fault model.
+- **OD-3 (E5 limit).** The receipt log has no independent expected tail: an
+  edited body, a broken link, a reordering and an intermediate removal are
+  detected, a deleted contiguous suffix is not. A head committed per generation
+  would still leave receipts issued between commits uncovered.
+- **E8 (PARTIAL).** The documented entry point passed in the working tree; the
+  clean-checkout form is not demonstrated and two runs have no retained output.
+- No other defect was found in E1–E5 under C0.
