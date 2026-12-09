@@ -1,0 +1,27 @@
+# CDG-ENG-002 exact commands, run from the repository root.
+# Interpreter: /tmp/venv-eng002/bin/python (CPython 3.12.3, zstandard 0.25.0).
+
+# 1. Pre-repair: full suite against the unmodified base tree.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v
+# -> FAILED (failures=3, errors=2); case R fails on the wrong vocabulary digest.
+
+# 2. Pre-repair: case R alone.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v -k test_case_r
+# -> FAILED (failures=1).
+
+# 3. Pre-repair diagnosis script (stdin).
+/tmp/venv-eng002/bin/python -  < diagnosis script in this directory
+# -> body vocab digest equals the engine's current vocabulary, not the
+#    selected generation's; verify_receipt raises StaleEvidenceError.
+
+# 4. Apply the smallest production correction in cdg/engine.py::_issue_receipt.
+
+# 5. Post-repair: the same, unchanged suite.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v
+# -> Ran 7 tests, OK.
+
+# 6. Existing receipt regressions.
+PYTHONPATH=.:tests/integrated /tmp/venv-eng002/bin/python -m unittest discover -s tests/integrated -p 'test_receipts.py' -v
+# -> Ran 24 tests, OK.
+PYTHONPATH=.:tests/integrated /tmp/venv-eng002/bin/python -m unittest discover -s tests/integrated -p 'test_compact_shared.py' -v
+# -> Ran 10 tests, OK.

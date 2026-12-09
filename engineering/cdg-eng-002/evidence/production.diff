@@ -1,0 +1,17 @@
+diff --git a/cdg/engine.py b/cdg/engine.py
+index 38c8627..553cfe5 100644
+--- a/cdg/engine.py
++++ b/cdg/engine.py
+@@ -1710,7 +1710,11 @@ class Engine:
+             "phrase": phrase,
+             "phrase_tokens": list(tokens),
+             "tokenizer": tokenizer.fingerprint(),
+-            "vocab_sha256": self._vocab_sha256,
++            # Bind the selected generation's vocabulary commitment, not the
++            # engine's current (mutable) vocabulary.  A receipt for a historical
++            # generation must carry the digest that generation was published
++            # with, which is what verify_receipt compares against.
++            "vocab_sha256": self._generations[generation]["vocab_sha256"],
+             "results": results,
+             "total_count": sum(entry.count for entry in entries),
+             "issued_ns": self._clock(),
