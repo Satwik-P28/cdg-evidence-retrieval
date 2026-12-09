@@ -1,0 +1,103 @@
+{
+  "frozen_rules": {
+    "base_commit": "1e2f829ebe1905972258d2da5fcac18565fe992c",
+    "base_tree": "aa02cc53d1a3c3f5abc5ad3b91c022bbb0c8d094",
+    "git_paths": [
+      "cdg/temporal.py",
+      "cdg/model.py",
+      "cdg/oracle.py"
+    ],
+    "phrase_sampler": "sample_phrases_v1",
+    "report_pairs": [
+      [
+        "experiments/round-42/inputs/round24.md",
+        "experiments/round-42/inputs/round25.md"
+      ],
+      [
+        "experiments/round-42/inputs/round25.md",
+        "experiments/round-42/inputs/round26.md"
+      ],
+      [
+        "experiments/round-42/inputs/round26.md",
+        "experiments/round-42/inputs/round27.md"
+      ],
+      [
+        "experiments/round-42/inputs/round27.md",
+        "experiments/round-42/inputs/round28.md"
+      ]
+    ],
+    "revision_rule": "three most recent commits at or before the base commit that touch the path, paired oldest to newest",
+    "synthetic_generator": "zipf_edit_v1",
+    "tokenizer": "cdg-word-v1 (NFKC casefold, [a-z0-9]+)"
+  },
+  "git_family_status": "unavailable: cdg/temporal.py, cdg/model.py and cdg/oracle.py each have exactly one commit at the pinned base (e420d476), so the frozen 'three most recent commits, consecutive pairs' rule yields zero instances. The paths were not changed after the run; changing them would have been a post-hoc corpus change.",
+  "git_probe": {
+    "consecutive_pairs": 0,
+    "paths": [
+      "cdg/temporal.py",
+      "cdg/model.py",
+      "cdg/oracle.py"
+    ],
+    "revisions_found": {
+      "cdg/model.py": [
+        "e420d476662c0b74f99863749f0ab8b92b66e9ea"
+      ],
+      "cdg/oracle.py": [
+        "e420d476662c0b74f99863749f0ab8b92b66e9ea"
+      ],
+      "cdg/temporal.py": [
+        "e420d476662c0b74f99863749f0ab8b92b66e9ea"
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "new": {
+        "bytes": 11697,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round25.md",
+        "sha256": "feb6fe28079e05cd55344b9b77f0b6211881c48a968ad9583af0ecaf19b6a9e9"
+      },
+      "old": {
+        "bytes": 11535,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round24.md",
+        "sha256": "12a92f4f7ea9014418a17c45c24da7395d0a0472542c263b033dec6171455750"
+      }
+    },
+    {
+      "new": {
+        "bytes": 14037,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round26.md",
+        "sha256": "f89c345ca7cd4d8052a6c13493ff1914da92c7a364194750fa9c022ee43411bc"
+      },
+      "old": {
+        "bytes": 11697,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round25.md",
+        "sha256": "feb6fe28079e05cd55344b9b77f0b6211881c48a968ad9583af0ecaf19b6a9e9"
+      }
+    },
+    {
+      "new": {
+        "bytes": 12553,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round27.md",
+        "sha256": "8ccbcdd68a07afc3738d4270103c4a1616a775899721ed439323ed570e722e9b"
+      },
+      "old": {
+        "bytes": 14037,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round26.md",
+        "sha256": "f89c345ca7cd4d8052a6c13493ff1914da92c7a364194750fa9c022ee43411bc"
+      }
+    },
+    {
+      "new": {
+        "bytes": 14047,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round28.md",
+        "sha256": "716c6916b6cc8151caaf6228252dd732808cbb34716c42204410bf8d389380b3"
+      },
+      "old": {
+        "bytes": 12553,
+        "path": "/workspace/chats/5819eb1ad21c4d82641b0e2a/experiments/round-42/inputs/round27.md",
+        "sha256": "8ccbcdd68a07afc3738d4270103c4a1616a775899721ed439323ed570e722e9b"
+      }
+    }
+  ]
+}
