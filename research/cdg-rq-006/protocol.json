@@ -1,0 +1,115 @@
+{
+  "id": "CDG-RQ-006",
+  "title": "Tight Exact BM25 Rank-Transition Bounds Across Archive Generations",
+  "stage": 0,
+  "stage_name": "Theorem and prior-art reduction gate",
+  "frozen": true,
+  "base": {
+    "repository": "Satwik-P28/cdg-evidence-retrieval",
+    "branch": "main",
+    "commit": "09a41f540853eb07a70de58cde9aac5ebad146ff",
+    "tree": "c48153607ec187d01ed388c20f7e2255e3b0acd2"
+  },
+  "work_branch": "research/cdg-rq-006-bm25-rank-transitions",
+  "question": "Can changes in archive-wide BM25 statistics induce arbitrarily many ranking reversals among unchanged documents after a single document mutation, and can the reversals be characterized more tightly than independent score bounds permit?",
+  "target": "A tight, nontrivial bound on I(g,g+1) with a matching construction, or a necessary-and-sufficient transition characterization strictly stronger than independent score intervals and exploiting correlated statistic changes.",
+  "contract": {
+    "scorer": "positive-score BM25, FTS5-compatible, k1=1.2, b=0.75, clamped logarithmic IDF (floor 1e-6)",
+    "score": "sum_{t in Q} w_g(t) * (k1+1) * f_td / (f_td + k1*(1-b+b*len_d/avg_len_g))",
+    "mutation": "one-document replacement; document identities unchanged; |D| constant",
+    "queries": "one or two distinct terms",
+    "tie_break": "score descending, then document id ascending",
+    "target_quantity": "I(g,g+1) = number of unordered pairs of unchanged documents whose relative order changes"
+  },
+  "deliverables": {
+    "T1": "exact pairwise score-difference expressions before and after the mutation",
+    "T2": "single-term reversal characterization, IDF cancellation, length normalization",
+    "T3": "tight worst-case bound on I, or impossibility of a subquadratic bound",
+    "T4": "whether coupled statistics give a stronger transition characterization than independent score intervals",
+    "T5": "comparison against published results and CDG rank certification"
+  },
+  "kill_gate": [
+    "the theorem reduces to standard parametric sorting",
+    "the theorem reduces to historical BM25",
+    "the theorem reduces to conventional score-bound pruning",
+    "the theorem reduces to existing CDG results",
+    "no substantive theorem survives",
+    "the only evidence is finite ranking counterexamples"
+  ],
+  "acceptance": [
+    "tight rank-transition bound with matching upper and lower constructions",
+    "new necessary-and-sufficient transition characterization",
+    "nontrivial impossibility theorem ruling out a meaningful class of incremental ranking guarantees"
+  ],
+  "acceptance_note": "Finite enumeration alone cannot establish novelty. Stage 0 acceptance does not authorize Stage 1 or any benchmark.",
+  "sources": [
+    {
+      "id": "BBNW07",
+      "citation": "Berberich, Bedathur, Neumann, Weikum, A Time Machine for Text Search, SIGIR 2007, 519-526",
+      "used_for": "historical BM25 scoring over archive generations is prior art",
+      "read_directly": false
+    },
+    {
+      "id": "UMBB10",
+      "citation": "U, Mamoulis, Berberich, Bedathur, Durable Top-k Search in Document Archives, SIGMOD 2010",
+      "used_for": "rank changes under document replacement are published",
+      "read_directly": false
+    },
+    {
+      "id": "TT24",
+      "citation": "Reproducible Hybrid Time-Travel Retrieval in Evolving Corpora, arXiv:2411.04051 (2024)",
+      "used_for": "statistic changes cause ranking changes",
+      "read_directly": false
+    },
+    {
+      "id": "WAND",
+      "citation": "WAND (Broder et al. 2003); MaxScore (Turtle and Flood 1995; Strohman, Turtle, Croft 2005)",
+      "used_for": "independent score bounds give safe pruning, i.e. a superset of reversals",
+      "read_directly": false
+    },
+    {
+      "id": "ADB07",
+      "citation": "Abam, de Berg, Kinetic Sorting and Kinetic Convex Hulls, Computational Geometry 37 (2007) 16-26; Basch, Guibas, Hershberger, Data Structures for Mobile Data",
+      "used_for": "single-term reversals are kinetic-sorting crossings; the trivial total is tight; subquadratic maintenance cannot help",
+      "read_directly": false
+    },
+    {
+      "id": "GP93",
+      "citation": "Goodman, Pollack, Allowable Sequences and Order Types",
+      "used_for": "two-term reversals are projection-order changes under a rotating direction",
+      "read_directly": false
+    },
+    {
+      "id": "CDG-CONTRACT",
+      "citation": "research/paper/formal-contract.md section 3",
+      "used_for": "historical ranking is rebuild-equivalent FTS5 BM25 with deterministic tie-break",
+      "read_directly": true
+    },
+    {
+      "id": "CDG-RANK-CERT",
+      "citation": "H19-E rank certificate (living record); scorer strings in experiments/round-119/atomic_receipts.py and experiments/round-120/active_rank.py",
+      "used_for": "CDG already certifies ordering for a frozen scorer and corpus",
+      "read_directly": true
+    }
+  ],
+  "decision": "KILL",
+  "decision_reason": "Single-term queries reduce to kinetic sorting: IDF is a common positive factor and cancels, the key depends only on the average length, and each pair has at most one critical average length. Two-term queries reduce to projection order in the plane: the pair difference is a linear functional of the IDF vector at fixed average length. The worst case is the trivial bound C(N-1,2), attained by documents with len = 2f - 3N/4, so no o(N^2) bound exists. Historical BM25, score-bound pruning and CDG rank certification cover the rest. Every kill condition applies.",
+  "experiment": {
+    "run": false,
+    "reason": "The literature and algebraic reduction gate did not survive, so the frozen falsification experiment is not authorized. No oracle, tests, counterexamples or results.json were produced."
+  },
+  "unresolved": [
+    "U1: two-term instance with both terms genuinely contributing to every document and all pairs reversed (would not change the bound)",
+    "U2: incremental maintenance algorithm for the reversed set (limited by the kinetic-sorting lower bound)"
+  ],
+  "constraints": [
+    "historical evidence read-only",
+    "no production CDG file changes",
+    "no corpus acquisition",
+    "no paid resources",
+    "no repository rewrite or force-push",
+    "no scheduled workflow changes",
+    "one Code chat opens the PR",
+    "merge requires independent approval of the exact head"
+  ]
+}
