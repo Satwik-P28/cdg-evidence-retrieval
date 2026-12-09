@@ -1,0 +1,107 @@
+==> creating virtual environment: /tmp/venv-repro
+==> installing pinned requirements: requirements-repro.lock
+==> running reproduction checks
+Environment
+-----------
+  python                 3.12.3
+  python_implementation  CPython
+  platform               Linux-7.0.0-38-generic-x86_64-with-glibc2.39
+  machine                x86_64
+  sqlite                 3.45.1
+  sqlite_fts5            True
+  zstandard              0.25.0
+  numpy                  2.5.5
+  scipy                  1.18.1
+  compiler               gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  sqlite3ext_h           /tmp/sqlite-amalgamation-3450100/sqlite3ext.h
+  git                    90edf144b9af7b9520c526653d242e2874b9ec7e (dirty worktree)
+  lockfile               requirements-repro.lock
+  dependencies           version-pinned from requirements-repro.lock; hashes recorded=False
+
+Checks
+------
+  [    PASS    ] archive-arithmetic    47/47 checks PASS; all 19 deterministic sections (checks, byte totals, percentages, input inventory) equal research/validation/integrated-archive/independent-reconstruction.json; environment and availability excluded as host-dependent
+  [    PASS    ] governance-self-test  3 unit tests executed and passed (3 negative controls: bad, missing, ratio); 0 skipped
+  [    PASS    ] strict-integrity      26 collected, 26 passed, 0 failed, 0 unauthorised skips
+  [    PASS    ] edit-impact-audit     68 collected, 68 passed, 0 failed, 0 unauthorised skips
+  [    PASS    ] joint-evidence-audit  3 audit groups passed, 0 failed; recomputed overall mean headroom 0.124375 over 6 synthetic families and 2 pilot CSVs
+  [    PASS    ] round-32-benchmark    22 step records byte-identical to results.json (stored/written bytes, both arms, both modes); replace run: full rebuild 4,602,314 B vs CAS 1,174,447 B (-74.48%)
+  [    PASS    ] round-32-tests        9 collected, 9 passed, 0 failed, 0 unauthorised skips
+  [    PASS    ] joint-evidence-tests  72 collected, 72 passed, 0 failed, 0 unauthorised skips
+  [    PASS    ] integrated-native     177 collected, 176 passed, 0 failed, 0 unauthorised skips; permitted omission: test_external_corpus.ExternalCorpusTests.test_bips_clone_has_distinct_histories_and_exact_token_identity (requires the pinned BIPs Git clone under .scratch-pinned/bips (external data; acquisition is out of scope for this entry point)); extension built, loaded and count probe = 4
+  [MISS-ARTIFACT] round-30-inputs       R30 records 88,679 input bytes from five Round 29 research reports and no digest list, so no file in this checkout can be authenticated as those bytes. Byte-count equality is not identity -- five unrelated files of the same total size would satisfy it -- so the recorded 291,755 -> 197,547 B comparison remains unidentified and cannot be rebuilt
+
+Recorded figures
+----------------
+  REPRODUCED                     C1         220,334,630 -> 157,256,231 B (-28.63%)
+  REPRODUCED                     C1-attr    -62,668,800 B / -409,599 B / 0 B
+  REPRODUCED                     C2         payload 52,029,958 -> 51,804,679 B; frames 45,715 -> 41,535
+  REPRODUCED                     C3         77,308,655 -> 52,029,958 B (-32.6984%)
+  REPRODUCED                     C4         9 regression tests; 0 reconstruction mismatches
+  REPRODUCED                     C5         +2.2959% median, -7.6928% p95, -3.7929% batch, -17.10% ingestion
+  REPRODUCED                     C6         -43.16% / -37.02%
+  REPRODUCED                     C7         -1.32/-1.44 (anchor8), +1.11/+1.48 (prev8), -24.29/-19.57 (prev_budget)
+  REPRODUCED                     C8         -45.1113% AP; +1.4970% CLARK; 41,282 distinct content rows
+  REPRODUCED                     C9         -4.89% index bytes, 2.20x median / 4.44x p95 query time
+  REPRODUCED                     C10        214,888,975 B, -0.1399%, max decode 32.589655
+  REPRODUCED                     C12        CPython 1.2900% bytes / 1.1268% revisions; BIPs 0.1638% / 0.2532%; AP 44.4866%
+  REPRODUCED                     X1         R152 index 79,261,696 + 26,189,856 unallocated + payload = R151 total; 184,320 B policy gap
+  REPRODUCED                     X2         6 identities
+  REPRODUCED                     X3         182,743,823 B (-17.10% vs arm A)
+  REPRODUCED                     P0.2A      240 rows, 30,720 checks, S1 4.9993%, S4 66.5821%
+  REPRODUCED                     R32        1,174,447 B CAS vs 4,602,314 B full rebuild (74.5% less)
+  MISSING ARTIFACT               R30        291,755 -> 197,547 B (-32.3%), 18 queries
+  REPRODUCED                     R156       mean 12.44%; families 28.48/9.80/10.62/10.92/2.37%; QASPER/HotpotQA pilots
+  REPRODUCED                     R156x      72 tests
+  PARTIALLY VERIFIED             NATIVE     177 tests when the native extension is built
+  NOT REPRODUCIBLE WITHOUT DATA  R25        100 curated HotpotQA-derived questions
+  NOT REPRODUCIBLE WITHOUT DATA  R54-R59    R54 212 vs 168 at top 2; R59 187 vs 183, p=0.618
+  NOT REPRODUCIBLE WITHOUT DATA  R66-R79    R68 22 vs 24 exact matches, p=0.50; R72 F1 0.365; R76 F1 0.4590
+  NOT REPRODUCIBLE WITHOUT DATA  R107-R125  R108 130,129 B vs 187,580 B (QASPER); R112 native FTS5 3,084,288 B vs BARM-R 4,915,200 B
+  NOT REPRODUCIBLE WITHOUT DATA  ARCH       archive bytes, decode amplification, crash stages
+
+  R30: Round 30 contentless source index at 512-byte frames
+    - R30 records 88,679 input bytes from five Round 29 research reports and no digest list, so no file in this checkout can be authenticated as those bytes. Byte-count equality is not identity -- five unrelated files of the same total size would satisfy it -- so the recorded 291,755 -> 197,547 B comparison remains unidentified and cannot be rebuilt
+
+  NATIVE: Native positional FTS5 contract, rank/count parity, receipts (tests/integrated)
+    - assertion:tests collected = 177
+    - assertion:every executed case passed = 176
+    - assertion:unauthorised skips = []
+    - assertion:extension built and loaded = True
+
+  R25: R25 multihop evidence discovery: 46/100 vs 33/100 at top 2; 84/100 vs 62/100 at top 5
+    - requires the 100-question HotpotQA-derived source from OpenSPG/KAG blob 7dbdf068a437f0577043667ffee3a20f0a602154; bridge_probe.py requires --data and no dataset is committed. Acquisition is out of scope for this entry point.
+
+  R54-R59: Split-held-out HotpotQA retrieval, sentence budgets and mixture controls
+    - requires the SHA-locked official HotpotQA distractor dev corpus, downloaded transiently by the workflow and never committed.
+
+  R66-R79: Reader, RAGTruth and NLI verification rounds
+    - requires upstream datasets and pinned model weights (HotpotQA, RAGTruth, tinyroberta-squad2, nli-deberta, LettuceDetect); none are committed and model downloads are out of scope.
+
+  R107-R125: Posting-list codec and temporal index rounds
+    - requires the SHA-locked QASPER, SciFact and W3C Versions corpora plus the compiled native FTS5 extension; the result JSON is committed, the corpora are not.
+
+  ARCH: Rebuilding any committed archive (R129/R130/R142/R147-R155) from its corpus
+    - requires the authentic source trees (AP, CLARK, CPython, BIPs Git histories), which reconstruct.py records as absent, and the compiled FTS5 extension. Only the arithmetic restatement from committed JSON is reproduced here.
+
+Summary
+-------
+  required checks:  9/9 passed
+  permitted omissions: 1 declared (not verified): integrated-native (1 authorised skip)
+  record probe:     round-30-inputs -> MISSING ARTIFACT
+  figures:          19 reproduced, 1 missing artifact, 1 partially verified, 5 not reproducible without data
+
+Reproduction does not cover
+---------------------------
+  - Any archive rebuild: no generated SQLite archive and no authentic corpus is committed, so byte totals are restated, not re-executed.
+  - External dataset rounds (HotpotQA, RAGTruth, QASPER, SciFact, W3C Versions): acquisition and downloads are out of scope.
+  - Model-inference rounds (R66-R79): pinned weights are not committed and no CPU/GPU inference is run here.
+  - Timing and device behaviour: committed JSON holds summaries and, for round 32, per-step byte counts; latency arrays and warm/cold device I/O are host-dependent and are not re-measured.
+  - Environment metadata from the original runs (CPU model, OS build, Git version): only the current environment is recorded.
+  - GitHub Actions artifacts referenced by round reports: not reachable from a checkout and not fetched.
+  - One native case (the BIPs external-corpus contract) needs a pinned Git clone that is external data; it is reported as a permitted omission, never as a pass.
+
+report written to /tmp/cdg-reproduction.json
+
+RESULT: pass with permitted omissions -- 9/9 required checks passed; explicitly permitted but unverified: integrated-native (1 authorised skip). Those omissions are reported BLOCKED or PARTIALLY VERIFIED and are not evidence that the omitted contract holds.
+exit 0
