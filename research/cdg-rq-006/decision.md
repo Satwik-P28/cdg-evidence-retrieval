@@ -92,7 +92,10 @@ form itself.
 - Branch: `research/cdg-rq-006-bm25-rank-transitions`
 - Base: `main` at commit `09a41f540853eb07a70de58cde9aac5ebad146ff`, tree
   `c48153607ec187d01ed388c20f7e2255e3b0acd2`
-- Stage 0 artifacts commit: recorded in the section below after the commit.
+- Stage 0 artifacts commit: `b740e7735e07a9b4a011cbb25721eafdf5f4bd6c`, tree
+  `e831c25dc1bc86e08fad14c008da69b6028432da`
+- Branch head: the commit that adds this line. Its hash and tree are recorded in the PR body,
+  because a file cannot contain the hash of the commit that contains it.
 
 ## Closing statements
 
