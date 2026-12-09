@@ -66,7 +66,11 @@ the proof text; the second is a finite check. Neither was found.
 - Branch: `research/cdg-rq-005-attractor-repair`
 - Base: `main` at commit `1e2f829ebe1905972258d2da5fcac18565fe992c`, tree
   `aa02cc53d1a3c3f5abc5ad3b91c022bbb0c8d094`
-- Stage 0 artifacts commit and branch head: recorded in the section below after the commit.
+- Stage 0 artifacts commit: `f84ff7d82ab69ba0f782f8161756f9744e123990`, tree
+  `cedcfedf916be6b17e3965595c5c788e68284ad6`
+- Branch head: the commit that adds this line. Its hash and tree are recorded in the PR body
+  and in the Stage 0 report, because a file cannot contain the hash of the commit that
+  contains it.
 
 ## Closing statements
 
