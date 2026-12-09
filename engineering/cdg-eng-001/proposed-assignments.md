@@ -35,14 +35,31 @@ Case R is done first. Cases 1 to 5 use a **clean log**. Case 6 uses a separate
 **legacy-defect fixture**. The two fixtures are different logs, so no case
 contradicts another.
 
-- **R. Demonstrated regression, before and after the repair.** Against the pinned
-  pre-repair source, reproduce the exact API counterexample from
-  `independent-audit-findings.md` §3: commit generation 1, issue a receipt for
-  generation 1, add revisions so the vocabulary grows, commit generation 2, then
-  verify the generation-1 receipt. The receipt must be issued without error and
-  then fail verification with `StaleEvidenceError` (vocabulary digest disagrees
-  with its generation). The same test, unchanged, must pass against the corrected
-  source. A repair without this before-and-after pair is not accepted.
+- **R. Demonstrated regression, before and after the repair.** One test, used
+  unchanged in both runs. It must fail against the pinned pre-repair source and
+  pass against the corrected source. The sequence is:
+  1. commit generation 1, holding a known query match;
+  2. add a revision that contains tokens the vocabulary has not seen before, and
+     commit generation 2;
+  3. assert that generation 2's vocabulary digest differs from generation 1's,
+     so the defect is reachable;
+  4. **now** issue a new receipt whose scope explicitly targets generation 1, that
+     is, a historical receipt issued after the vocabulary grew;
+  5. verify that newly issued historical receipt immediately.
+
+  The critical point is step 4: the receipt is issued **after** generation 2
+  exists, not before it. A receipt issued for generation 1 while generation 1 is
+  current is an ordinary replay case; it carries the right digest by accident and
+  reproduces nothing.
+
+  Pre-repair, step 4 writes the current vocabulary digest into the receipt body,
+  so step 5 fails with `StaleEvidenceError` (vocabulary digest disagrees with its
+  generation). Post-repair, step 4 writes generation 1's vocabulary digest, so
+  step 5 succeeds. The test asserts correct historical binding and successful
+  verification. It must not assert `StaleEvidenceError` as the expected result:
+  an expectation of failure cannot also be the acceptance condition for the fix.
+  Case 6 is where a pre-existing invalid receipt is kept failing. A repair
+  without this before-and-after pair is not accepted.
 1. Receipt issuance for the current generation still verifies.
 2. Receipt issuance for a historical generation **after vocabulary growth**
    verifies, immediately and after a reopen.

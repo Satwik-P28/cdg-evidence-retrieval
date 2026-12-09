@@ -85,7 +85,7 @@
       "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
       "result": "The historical generation stays readable and count-stable after a later commit and a reopen. The committed OD-1 characterisation test does exactly what this entry previously denied: it edits a revision record to name another committed source digest, recomputes no commitment, and the archive opens with no error. That is V2. An ordinary query then returns spans that disagree with source_bytes, while the receipt issued before the edit is rejected.",
       "limitations": "Immutability is demonstrated for the generation summary only. No commitment covers the revision record set, the document reference fields, or ordering (V2). A C2 writer is excluded.",
-      "why_partial": "One sub-invariant of the stated guarantee, that a committed generation's record set is fixed, has no commitment and no negative test."
+      "why_partial": "Revision-record binding is violated by the committed V2 characterization test. Other metadata-binding failure cases remain incompletely tested."
     },
     {
       "id": "E2",

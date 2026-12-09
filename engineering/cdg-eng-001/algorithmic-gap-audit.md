@@ -119,7 +119,6 @@ record `r`:
 ```
 R(r) = SHA-256(canonical_json({
   "document_id",          # outer key in manifest.documents
-  "document_reference",   # the document-level "reference" field
   "revision_id", "seq", "generation",
   "source_sha256", "source_map_sha256",
   "frame_sha256", "shared_sha256",
@@ -135,6 +134,15 @@ field presence cannot be used to change the identity. The canonicaliser is the
 one the generation digest already uses. Adding, removing or reordering a field
 requires a new commitment schema.
 
+The document-level `reference` field is **not** in `R(r)`. It is committed only
+through `D_hist(g, d)` in (b), which takes the value from the historical prefix.
+If `R(r)` also carried the current document-level reference, the root would no
+longer be a function of the prefix alone: a later document revision could change
+an earlier generation's root. ENG-003 must resolve and validate the historical
+reference consistently, so that the value a generation's root commits, the value
+the engine serves for that generation and the value the record set implies are
+the same.
+
 For a document `d`:
 
 ```
@@ -144,6 +152,10 @@ D(d) = SHA-256(canonical_json({
   "revision_order"                 # revision ids in stored order
 }))
 ```
+
+`D(d)` is the current-state form. The root in (b) uses the per-generation form
+`D_hist(g, d)`, which takes both the reference and the order from the committed
+revision prefix rather than from the current document.
 
 A root over a sorted revision list binds neither `reference` nor the stored
 order, so both are committed separately and then combined:
