@@ -53,8 +53,10 @@
     {
       "id": "AFI23",
       "citation": "Akagi, Funakoshi, Inenaga, Sensitivity of string compressors and repetitiveness measures, Information and Computation 291, 104999 (2023)",
-      "used_for": "AS_edit(gamma,n) = Omega(sqrt(n)) lower bound, as stated in Theorem 3.1 of arXiv:2506.22778",
-      "read_directly": false
+      "used_for": "AS_edit(gamma,n) = Omega(sqrt(n)) lower bound, as stated in Theorem 3.1 of arXiv:2506.22778; over the alphabet of its construction, which grows with the parameter (one distinct separator character per term), not over binary strings",
+      "read_directly": false,
+      "alphabet_regime": "non-binary, grows with the parameter",
+      "uniform_in_n": false
     },
     {
       "id": "FSNI25",
@@ -69,7 +71,7 @@
     }
   ],
   "decision": "KILL",
-  "decision_reason": "The target bound is a corollary of published results. Lemma 2 of arXiv:2506.22778 constructs Gamma' = Gamma union A union {i} from an arbitrary attractor Gamma, so the retention constraint costs nothing and r <= |A| + 1 = O(sqrt(n)). The 2023 Omega(sqrt(n)) additive-sensitivity lower bound plus the counting bound gives R(n) = Omega(sqrt(n)). Kill condition 1 is met.",
+  "decision_reason": "Kill condition 1 is met: Lemma 2 of arXiv:2506.22778 constructs Gamma' = Gamma union A union {i} from an arbitrary attractor Gamma, so the retention constraint costs nothing and r <= |A| + 1 = O(sqrt(n)) over binary strings. The 2023 Omega(sqrt(n)) lower bound is over an alphabet that grows with the parameter, so it gives R_A(n) = Omega(sqrt(n)) and not a binary lower bound. The binary statement R(n) = Theta(sqrt(n)) is therefore not fully settled by the cited literature; the kill does not depend on it.",
   "tiny_oracle": {
     "run": false,
     "reason": "The literature gate did not survive, so the assignment does not authorize the solver. No oracle.py, verify.py, test_oracle.py, counterexamples.json or results.json was produced."
@@ -82,7 +84,9 @@
     "no scheduled workflow change",
     "no reopening of CDG-RQ-003 or CDG-RQ-004"
   ],
+  "alphabet_regime_note": "R(n) is frozen over binary strings in this protocol. The cited 2023 lower bound is not a binary statement, so the binary lower bound was not independently established and is not claimed.",
   "unresolved": [
+    "U0: binary lower bound not established; the 2023 construction uses a growing alphabet",
     "U1: exact constant and lower-order term (not a meaningful target)",
     "U2: parameterized bound r <= f(gamma(T), n) better than gamma(T) + O(sqrt(n)) and 2 sqrt(n) + 3 (not attempted to proof, not the target)",
     "U3: infinite separation family with r = omega(gamma' - gamma) (not constructed, moot)",

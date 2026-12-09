@@ -73,19 +73,22 @@ built a fresh attractor `Γ'` of `T'` with `|Γ'| <= γ(T) + O(√n)` but `Γ �
 would only be `|Γ| + O(√n) = γ(T) + O(√n)`, which is not `O(√n)` when `γ(T)` is large. The
 proof does not do that: it starts from `Γ` and adds. So the constraint costs nothing.
 
-## Theorem B (repair lower bound, corollary of Theorem 3.1 of arXiv:2506.22778, attributed to Akagi et al. 2023)
+## Theorem B (repair lower bound in the 2023 alphabet regime, corollary of Theorem 3.1 of arXiv:2506.22778, attributed to Akagi et al. 2023)
+
+Write `R_A(n)` for `R(n)` taken over strings whose alphabet is the alphabet of the 2023 construction. That alphabet is **not** binary: the construction uses one distinct separator character per term, so the alphabet size grows with the parameter.
 
 There is a constant `c > 0` such that, for infinitely many `n`,
 
 ```
-R(n) >= c √n.
+R_A(n) >= c √n.
 ```
 
 ### Proof
 
 By Theorem 3.1 of the cited paper (Akagi, Funakoshi, Inenaga, Inf. Comput. 291, 2023),
-`AS_sub(γ, n) = Ω(√n)`. So there is `c > 0` and, for infinitely many `n`, a string `T` of
-length `n` and a substitution giving `T'` with
+`AS_sub(γ, n) = Ω(√n)`. That statement concerns strings over the alphabet of the
+construction. So there is `c > 0` and, for infinitely many `n`, a string `T` of length `n`
+over that alphabet and a substitution giving `T'` with
 
 ```
 γ(T') - γ(T) >= c √n.
@@ -98,13 +101,31 @@ r(T, T', Γ) >= γ(T') - |Γ| = γ(T') - γ(T) >= c √n.
 ```
 
 The bound holds for every minimum attractor of that `T`, so it holds for the maximum over `Γ`.
-Hence `R(n) >= c √n` for infinitely many `n`. ∎
+Hence `R_A(n) >= c √n` for infinitely many `n`.
 
-## Corollary C (the target)
+This is **not** a bound on `R(n)`, which is defined over binary strings. A binary lower bound
+was not established in this pass. ∎
 
-`R(n) = Θ(√n)`.
+## Corollary C (what the two theorems give, and what they do not)
 
-Proof. Theorem B gives `R(n) = Ω(√n)`; Theorem A gives `R(n) <= ⌊√n⌋ + ⌈√n⌉ + 2 = O(√n)`. ∎
+For binary strings, Theorem A gives the **upper half** of the target:
+
+```
+R(n) <= ⌊√n⌋ + ⌈√n⌉ + 2 = O(√n),
+```
+
+with an explicit construction that keeps `Γ`.
+
+Theorem B gives the lower half only over the alphabet of the 2023 construction:
+
+```
+R_A(n) >= c √n.
+```
+
+It does not give `R(n) = Ω(√n)` over binary strings. Therefore the binary statement
+`R(n) = Θ(√n)` is **not** established by these two results. What is established is the binary
+upper bound `R(n) = O(√n)` and the non-binary lower bound `R_A(n) = Ω(√n)`. The binary lower
+bound was not independently established here.
 
 ## Remarks
 
@@ -115,8 +136,8 @@ Proof. Theorem B gives `R(n) = Ω(√n)`; Theorem A gives `R(n) <= ⌊√n⌋ + 
    starts from an attractor, so this is not a restriction in practice.
 3. **Theorem A is stronger than (E2).** (E2) gives `r <= γ(T')`, which can be `Θ(n / log n)`.
    Theorem A gives `r <= 2√n + 3` for every `T`. The improvement is the published Lemma 2.
-4. **Theorem B is exactly (E1) applied to the published lower-bound family.** No new argument
-   is used.
+4. **Theorem B is exactly (E1) applied to the published lower-bound family, in that family's
+   alphabet.** No new argument is used, and no binary lower-bound family was constructed.
 5. **Both theorems hold for insertions and deletions too**, because the cited Lemma 1 and
    Theorem 3.1 are stated for all three edit types. This assignment restricts to substitutions,
-   so the restriction is not used.
+   so the restriction is not used. Theorem B is still only in the 2023 alphabet.

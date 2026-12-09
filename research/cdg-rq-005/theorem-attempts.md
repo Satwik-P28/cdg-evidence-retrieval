@@ -25,11 +25,14 @@ arbitrary attractor `Γ` and returns `Γ ∪ A ∪ {i}`. So the strongest implie
 r(T, T', Γ) <= ⌊√n⌋ + ⌈√n⌉ + 2      for every attractor Γ of T,
 ```
 
-and with the lower bound, `R(n) = Θ(√n)`.
+and, with the lower bound in the 2023 alphabet, `R_A(n) = Θ(√n)`. The binary `Θ` does not
+follow from these results.
 
 **Outcome.** Derived, and it reduces to known results. The derivation is Theorem A and
 Theorem B of `proofs.md`. The strongest implied bound is `|Γ| + O(√n)`, which for a minimum
-`Γ` is `γ(T) + O(√n)`; the target `R(n) = Θ(√n)` follows. No new lemma was needed.
+`Γ` is `γ(T) + O(√n)`; the binary upper bound `R(n) = O(√n)` follows. The lower bound follows
+only in the alphabet regime of the 2023 construction, so `R(n) = Θ(√n)` over binary strings
+does not follow. No new lemma was needed.
 
 ## T2 — Constructive augmentation theorem
 
@@ -85,8 +88,10 @@ new computational improvement not obtained from general hitting set.
 
 **Attempted.**
 
-*Matching lower bound.* `R(n) >= c√n` follows from the 2023 family plus the counting bound
-(Theorem B). It matches Theorem A up to constants. This is a known lower bound, not a new one.
+*Matching lower bound.* `R_A(n) >= c√n` follows from the 2023 family plus the counting bound
+(Theorem B), and matches Theorem A up to constants. This is a known lower bound, not a new
+one. It holds only over the alphabet of the 2023 construction, so it is not a binary matching
+lower bound.
 
 *Parameter-dependent bound.* The published bound is in `n` only. Two immediate bounds bracket
 a parameterized version: `r <= γ(T) + O(√n)` and `r <= 2√n + 3`. A bound of the form

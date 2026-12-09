@@ -21,12 +21,15 @@ The target is true and already implied by published results.
   starts from an arbitrary attractor `Γ` of `T` and constructs `Γ' = Γ ∪ A ∪ {i}` with
   `|A| = O(√n)`. The construction preserves `Γ`, so it is a repair, not just a fresh attractor.
   Explicitly, `r(T, T', Γ) <= ⌊√n⌋ + ⌈√n⌉ + 2`.
-- **Lower bound.** Theorem 3.1 of the same paper (Akagi, Funakoshi, Inenaga, Inf. Comput. 291,
-  2023) gives `AS_sub(γ, n) = Ω(√n)`. With the counting bound `r >= γ(T') - γ(T)`, this gives
-  `R(n) = Ω(√n)`.
+- **Lower bound, in the 2023 alphabet regime only.** Theorem 3.1 of the same paper (Akagi,
+  Funakoshi, Inenaga, Inf. Comput. 291, 2023) gives `AS_sub(γ, n) = Ω(√n)`. With the counting
+  bound `r >= γ(T') - γ(T)`, this gives `R_A(n) = Ω(√n)` — over the alphabet of that
+  construction, which uses one distinct separator character per term and is not binary.
 
-So `R(n) = Θ(√n)` is a corollary. The assignment's first kill condition is met: the existing
-sensitivity proof preserves the original witness set and gives the bound.
+So the binary upper bound `R(n) = O(√n)` is a corollary. The binary statement
+`R(n) = Θ(√n)` is **not** fully settled by the cited literature: the lower bound is not
+established for binary strings. The assignment's first kill condition is met: the existing
+sensitivity proof preserves the original witness set and gives the (upper) bound.
 
 ## Files
 
@@ -53,9 +56,10 @@ It does not survive.
 
 ## What remains open
 
-Only the parameterized refinement: a bound `r <= f(γ(T), n)` better than both `γ(T) + O(√n)`
-and `2√n + 3`. It is not the assignment's target and was not attempted to proof. See
-`reduction-audit.md` section 5, item U2.
+Two items. First, the binary lower bound is not established by the cited literature, because the
+2023 construction is not binary (U0). Second, a parameterized refinement `r <= f(γ(T), n)`
+better than both `γ(T) + O(√n)` and `2√n + 3` is not settled (U2); it is not the assignment's
+target and was not attempted to proof. See `reduction-audit.md` section 5.
 
 ## Base
 

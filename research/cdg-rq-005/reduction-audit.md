@@ -22,7 +22,7 @@ attempted before this check, because the check decides whether new mathematics i
 | # | Result applied | Exact statement | What it implies for `R(n)` | Settles the target? |
 |---|---|---|---|---|
 | A1 | Kempa–Prezza, STOC 2018 | definition of attractor and `γ` | fixes the object | definition only |
-| A2 | Akagi–Funakoshi–Inenaga, Inf. Comput. 291 (2023), as stated in Theorem 3.1 of arXiv:2506.22778 | `AS_edit(γ, n) = Ω(√n)` for `edit ∈ {sub, ins, del}` | with the counting bound (E1): `R(n) >= Ω(√n)` | yes, lower half |
+| A2 | Akagi–Funakoshi–Inenaga, Inf. Comput. 291 (2023), as stated in Theorem 3.1 of arXiv:2506.22778 | `AS_edit(γ, n) = Ω(√n)` for `edit ∈ {sub, ins, del}`, over the alphabet regime of its construction (one distinct separator character per term, so the alphabet grows with the parameter) | with the counting bound (E1): `R_A(n) >= Ω(√n)` over that alphabet; **no binary lower bound** | lower half only outside the binary regime |
 | A3 | Fujie–Shibata–Nakashima–Inenaga, arXiv:2506.22778, Lemma 1 | there is `A` with `|A| = O(√n)` covering every substring of `T'` that has an occurrence in `T` through the edit position | supplies the augmentation set | yes, ingredient |
 | A4 | same, Lemma 2 | for **any** attractor `Γ` of `T`, `Γ' = Γ ∪ A ∪ {i}` is an attractor of `T'` | `r(T, T', Γ) <= |A| + 1 = O(√n)` **for every `Γ`** | yes, upper half |
 | A5 | same, Theorem 3.2 | `AS_edit(γ, n) = O(√n)` | weaker than A4 for this problem; A4 is the constrained form | superseded by A4 |
@@ -62,23 +62,21 @@ Derivation: apply Lemma 1 to get `A`; `A` covers `S_1`, `{i}` covers `S_2`, and 
 so the `Γ`-stabbing occurrence of `T` survives in `T'`. This is Lemma 2 with the constant made
 explicit.
 
-**Lower bound (Theorem B).** For a constant `c > 0` and infinitely many `n`,
+**Lower bound (Theorem B), in the 2023 alphabet regime only.** For a constant `c > 0` and infinitely many `n`,
 
 ```
-R(n) >= c √n.
+R_A(n) >= c √n,
 ```
 
-Derivation: take the 2023 `Ω(√n)` additive-sensitivity family; for any minimum `Γ` of its `T`,
-the counting bound gives `r >= γ(T') - γ(T) = Ω(√n)`.
+where `R_A(n)` is the same maximum over strings whose alphabet is the alphabet of the 2023 construction. Derivation: take the 2023 `Ω(√n)` additive-sensitivity family; for any minimum `Γ` of its `T`, the counting bound gives `r >= γ(T') - γ(T) = Ω(√n)`. The construction uses a distinct separator character per term, so its alphabet is not binary and it does not give a binary lower bound. The bound is also for infinitely many lengths, not uniformly for all sufficiently large `n`.
 
-**Conclusion.** `R(n) = Θ(√n)` follows from A2 and A4. It is not a conjecture; it is a
-corollary of two published results, and the upper-bound construction already satisfies the
-retention constraint.
+**Conclusion.** The repair upper bound `r <= ⌊√n⌋ + ⌈√n⌉ + 2` follows from A4 for binary strings: the upper-bound construction already satisfies the retention constraint. The lower half does not transfer: A2 is not a binary statement. So the binary target `R(n) = Θ(√n)` is **not** fully settled by the cited literature. The kill does not depend on this. Kill condition 1 is about the upper bound and the retention of `Γ`, and both hold.
 
 ## 5. What remains unresolved
 
-The audit must name the statement that is still open. Four candidates were examined. None is
-the assignment's target, and none is a substantive new lemma.
+The audit must name the statements that are still open. One concerns the target itself; four more were examined, and none is a substantive new lemma.
+
+**(U0) The binary lower bound.** A2 holds over the alphabet regime of the 2023 construction, which uses a growing collection of separator characters. It does not give `R(n) = Ω(√n)` for binary strings, and no binary lower-bound family was constructed in this pass. So the binary lower half of the target is not established. This is a limit of the citation, not a new line of work: the assignment forbids constructing a new family here.
 
 **(U1) The exact constant and the lower-order term.** Theorem A gives about `2√n`; Theorem B
 gives an unspecified `c`. Closing the constant is a different question. It is not a meaningful
@@ -97,8 +95,9 @@ with any mathematical content, and it is not the assignment's target.
 `γ' - γ = o(γ')`, i.e. an edit that barely changes `γ` while the fixed `Γ` is badly aligned
 with `T'`. No such family was constructed in this pass. The trivial family `T = a^n` gives
 `r = 1` and `γ' - γ = 0`, a ratio of `1/0`, not an asymptotic separation; the 2023 lower-bound
-family has `r = Θ(γ' - γ)`. This question is **not** the target, and the assignment says a
-separation matters only if the target bound is false. It is not false.
+family does not give a separation either, as far as this pass determined. This question is
+**not** the target, and the assignment says a separation matters only if the target bound were
+false. The binary upper bound is published, so it is not false.
 
 **(U4) The algorithmic question (T4).** The repair problem is exactly minimum hitting set with
 preselected elements: the universe is `Substr(T')`, the sets are `W(P) = ∪{[l, r] : T'[l..r] = P}`,
@@ -120,6 +119,13 @@ the `O(√n)` bound, which is A4. This is kill condition 3.
 - The conclusion would be overturned only if Lemma 2's construction did **not** contain `Γ`.
   The proof text says it does, in three places (statement of the proof, the displayed
   `Γ' = Γ ∪ A ∪ {i}`, and the size `|Γ| + O(√n)`).
+- **Alphabet regime.** The 2023 lower bound is a statement over an alphabet that grows with
+  the parameter, because the construction uses one distinct separator character per term. The
+  RQ-005 protocol freezes `R(n)` over binary strings. The lower bound is therefore carried
+  only in the alphabet regime of its construction, and the binary lower bound is not claimed.
+- **Uniformity.** The 2023 lower bound is stated for infinitely many lengths. A bound that
+  holds uniformly for all sufficiently large `n` is a different statement, and is not claimed
+  here.
 
 ## 7. Kill-gate mapping
 

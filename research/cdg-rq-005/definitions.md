@@ -59,6 +59,8 @@ substitutions. The assignment's target is the statement
 R(n) = Θ(√n).
 ```
 
+**Alphabet regime.** `R(n)` is defined over binary strings. The published lower bound of Akagi, Funakoshi and Inenaga (2023) uses a construction with one distinct separator character per term, so its alphabet grows with the parameter. That construction is therefore not a binary construction, and it does not give a binary lower bound. When the lower bound is used in this record, it is used only over the alphabet of that construction. The binary lower bound was not independently established.
+
 ## 6. Elementary bounds
 
 Two bounds hold by definition and are not contributions:

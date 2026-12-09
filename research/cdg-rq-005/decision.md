@@ -4,11 +4,16 @@
 
 **KILL.**
 
-The target statement `R(n) = Θ(√n)` is true, and it is already implied by published results.
 The upper-bound construction of the 2025 additive-sensitivity paper is witness-preserving: it
 starts from an arbitrary attractor `Γ` of `T` and returns `Γ ∪ A ∪ {i}` with `|A| = O(√n)`.
+So the constrained repair bound `r <= ⌊√n⌋ + ⌈√n⌉ + 2` is a corollary, not an open question.
+That statement is over binary strings, because it uses only `T` and `n`.
+
 The lower bound is the 2023 `Ω(√n)` additive-sensitivity family plus the elementary counting
-bound. So the constrained repair bound is a corollary, not an open question.
+bound. That family uses an alphabet that grows with the parameter, so it gives
+`R_A(n) = Ω(√n)` in that alphabet and **not** a binary lower bound. The binary statement
+`R(n) = Θ(√n)` is therefore not fully settled by the cited literature. The kill does not
+depend on this: kill condition 1 is about the upper bound and the retention of `Γ`.
 
 ## Why
 
@@ -17,10 +22,12 @@ The assignment's first kill condition is met exactly:
 > the existing sensitivity proof already preserves the original witness set and gives the bound
 
 Lemma 2 of arXiv:2506.22778 is stated for an arbitrary attractor `Γ` and concludes
-`Γ' = Γ ∪ A ∪ {i}`. The retention constraint costs nothing. The second kill condition is also
-met: the tight bound follows from a known lower bound (2023) plus an existing constructive
-upper bound (2025). The third is met as well: the repair problem is minimum hitting set with
-preselected elements, the same problem as computing `γ`.
+`Γ' = Γ ∪ A ∪ {i}`. The retention constraint costs nothing. The second kill condition is met
+in the alphabet regime of the 2023 construction: there the tight bound follows from a known
+lower bound (2023) plus the existing constructive upper bound (2025). It is **not** claimed for
+binary strings, because the 2023 construction is not binary. The third is met as well: the
+repair problem is minimum hitting set with preselected elements, the same problem as
+computing `γ`.
 
 ## What was checked
 
@@ -29,20 +36,24 @@ preselected elements, the same problem as computing `γ`.
 2. Confirmed that Lemma 2's proof starts from `Γ` and adds, rather than building a fresh
    attractor. This is the decisive check.
 3. Wrote the two implications out as proofs (`proofs.md`, Theorems A and B) with explicit
-   constants: `r <= ⌊√n⌋ + ⌈√n⌉ + 2`, and `R(n) >= c√n`.
+   constants: `r <= ⌊√n⌋ + ⌈√n⌉ + 2` over binary strings, and `R_A(n) >= c√n` in the 2023
+   alphabet.
 4. Checked the four deliverables (`theorem-attempts.md`): T1 and T2 are corollaries, T3 was
    attempted and not constructed (and is moot), T4 is the definition of the problem.
 
 ## What remains unresolved
 
-Four items, none of them the target and none a substantive new lemma:
+One item concerns the target itself, and four more were examined; none of the four is a
+substantive new lemma:
 
+- **U0.** The binary lower bound. Not established: the 2023 construction uses a growing
+  alphabet. Not pursued, because the assignment forbids constructing a new family here.
 - **U1.** The exact constant and lower-order term. Not a meaningful target.
 - **U2.** A parameterized bound `r <= f(γ(T), n)` better than both `γ(T) + O(√n)` and
   `2√n + 3`. The only item with mathematical content. Not attempted to proof, and not the
   assignment's target.
 - **U3.** An infinite separation family with `r = ω(γ' - γ)`. Not constructed. Moot, because
-  the target bound is true.
+  the binary upper bound is already published.
 - **U4.** An algorithm other than hitting set with preselected elements. None exists; the
   problem is the same NP-hard hitting set.
 
@@ -80,8 +91,10 @@ the proof text; the second is a finite check. Neither was found.
 - **New mathematical claim:** none survived. No new claim is asserted.
 - **Exact existing result that most nearly implies the target:** Lemma 2 of Fujie, Shibata,
   Nakashima and Inenaga, *Tight Additive Sensitivity on LZ-style Compressors and String
-  Attractors*, arXiv:2506.22778 (2025), together with Theorem 3.1 of the same paper
-  (Akagi, Funakoshi, Inenaga, Inf. Comput. 291, 2023) for the lower bound.
+  Attractors*, arXiv:2506.22778 (2025), which gives the binary upper bound. Theorem 3.1 of the
+  same paper (Akagi, Funakoshi, Inenaga, Inf. Comput. 291, 2023) gives the lower bound only in
+  the alphabet regime of its construction.
+- **Binary `Θ(√n)`:** not established. The upper half is binary; the lower half is not.
 - **Cheapest step that would falsify the claim:** exhibit one string `T`, one substitution and
   one minimum attractor `Γ` with `r(T, T', Γ) > ⌊√n⌋ + ⌈√n⌉ + 2`. An exhaustive check over
   binary strings of length up to 8 would settle it in seconds.

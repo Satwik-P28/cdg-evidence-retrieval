@@ -30,7 +30,9 @@ AS_edit(γ, n) = Ω(√n)      for edit ∈ {sub, ins, del}.
 
 That statement is Theorem 3.1 of the 2025 preprint, attributed there to this paper.
 
-Used here for: the lower bound on `R(n)`, through the counting bound (E1).
+**Alphabet regime of this lower bound.** The construction behind the bound uses a distinct separator character per term, so its alphabet grows with the parameter. The statement is about strings over that alphabet. It is **not** a binary statement and does not give a binary lower bound. The bound is also stated for infinitely many lengths; a bound that holds uniformly for all sufficiently large `n` is a different statement.
+
+Used here for: the lower bound on `R_A(n)` (the same maximum over the alphabet of that construction), through the counting bound (E1). Not used as a binary lower bound.
 
 **Note on the assignment's premise.** The assignment states the known sensitivity bound as
 `γ(T') <= γ(T)(1+o(1))`. That is a *multiplicative* statement. The published multiplicative
@@ -46,7 +48,8 @@ String Attractors*, arXiv:2506.22778 (28 June 2025).** Proves
 AS_edit(γ, n) = O(√n)      for edit ∈ {sub, ins, del},
 ```
 
-which with the 2023 lower bound gives `AS_edit(γ, n) = Θ(√n)`.
+which with the 2023 lower bound gives `AS_edit(γ, n) = Θ(√n)` over the alphabet regime of that
+construction. The lower half is not binary.
 
 The proof is the decisive part for this assignment, because it is **witness-preserving**:
 
@@ -68,7 +71,7 @@ constraint the repair problem imposes.
 **Kociumaka, Navarro, Prezza, *Towards a definitive measure of repetitiveness*, LATIN 2020,
 pp. 207–219.** `γ(T) = O(n / log n)` for every string, and this is tight up to constants.
 
-Used here for: the comparison of magnitudes. `R(n) = Θ(√n)` is much smaller than the largest
+Used here for: the comparison of magnitudes. The `√n` scale is much smaller than the largest
 possible `γ`, so the repair bound is not a restatement of "the attractor is small".
 
 ## 5. Neighbouring measures, for contrast
