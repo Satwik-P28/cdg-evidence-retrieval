@@ -1,20 +1,15 @@
 name: CDG bounded development selector discovery
 
 on:
-  # R292's modeled objective has an exact analytic optimum (merged PR #107).
-  # Retain one weekly legacy checkpoint renewal, not hourly discovery.
-  # Manual dispatch still supports historical reproduction; never reuse old
-  # holdout or interpret the maintenance run as a new scientific result.
-  schedule:
-    - cron: '23 4 * * 1'
+  # R292's modeled objective has an exact analytic optimum (merged PR #107), so
+  # discovery is stopped. maintenance-plan.md section 3.1 recommends PAUSE for
+  # this workflow's schedule, and section 3.2 allows no automatic run for a
+  # retired discovery experiment: the weekly cron and the push/pull_request
+  # triggers are removed because every one of them ran the budget-80
+  # seed-specific search below, not just a checkpoint renewal.
+  # Manual dispatch still supports historical reproduction; never reuse the old
+  # holdout or interpret a maintenance run as a new scientific result.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/cdg-current-research.yml'
-  pull_request:
-    branches: [main]
-    paths: ['.github/workflows/cdg-current-research.yml', 'scripts/memoized_selector_search.py', 'scripts/kernel_vector_selector_search.py', 'scripts/verify_selector_ledger.py']
 
 permissions:
   contents: read
@@ -44,7 +39,7 @@ jobs:
       - name: Install research dependencies
         run: python -m pip install --disable-pip-version-check zstandard==0.25.0 rapidfuzz==3.14.3
       - name: Validate score reuse against original search on matched fixed-cost development inputs
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           set -euo pipefail
