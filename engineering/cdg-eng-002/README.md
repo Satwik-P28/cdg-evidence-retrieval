@@ -33,8 +33,15 @@ vocabulary **prefix** that existed at the selected generation. Once the
 vocabulary grew, a receipt issued for an earlier generation could never verify,
 and `verify_all_receipts()` failed on that record.
 
-The scope is narrow: issuance for the generation that is current is unaffected,
-which is why the committed receipt tests passed.
+**The precise condition.** The defect occurs whenever the selected generation's
+vocabulary commitment differs from the engine's mutable vocabulary digest. That
+is not only historical issuance: an uncommitted revision that adds new tokens
+changes the mutable digest while the selected generation stays current, and
+issuance for that current generation then fails as well (case 3). Ordinary
+current-generation issuance with no pending vocabulary growth was unaffected,
+which is why the committed receipt tests passed. The production correction
+covers both failure modes, because it reads the selected generation's commitment
+in every case.
 
 ## 3. Pre-repair reproduction
 
@@ -59,9 +66,12 @@ Case R fails on the wrong commitment itself, before verification, and the
 diagnosis shows the body took the engine's current digest. The failure is caused
 by the incorrect vocabulary commitment, not by a test artefact.
 
-Pre-repair results by case: case 1 (current generation) passed, which confirms
-the defect is historical-only; cases 2 and 3 failed on the body digest; cases 4
-and 5 raised `StaleEvidenceError` from verification; case 6 passed.
+Pre-repair results by case: case 1 (current generation, no pending vocabulary)
+passed, which shows the ordinary current-generation path was unaffected; cases 2
+and 3 failed on the body digest; cases 4 and 5 raised `StaleEvidenceError` from
+verification; case 6 passed. Case 3 is the second failure mode: the selected
+generation is current, but uncommitted vocabulary growth has already moved the
+engine's mutable digest.
 
 ## 4. Correction
 
@@ -91,13 +101,18 @@ The test file is identical in the pre-repair and post-repair runs.
 | 5 | `verify_all_receipts()` succeeds over a clean log of 3 receipts | ERROR | ok |
 | 6 | A legacy-defect receipt stays byte-identical and still fails | ok | ok |
 
+Case 6 in this file is the weaker form. The strengthened preservation checks are
+in the separate file described in §5.1.
+
 - Post-repair suite: `evidence/postrepair-suite.txt` — 7 tests, OK, exit 0.
 - Existing receipt regressions: `evidence/existing-receipts.txt` — 24 tests, OK.
   `evidence/existing-receipts-compact-shared.txt` — 10 tests, OK.
 
 Case R also asserts, directly, that neither the historical nor the current
 generation commitment changes when a receipt is issued, and that the receipt log
-grows by exactly one record with its earlier bytes unchanged.
+grows by exactly one record with its earlier bytes unchanged. Case R starts on a
+fresh archive, so that prefix is empty and the check says nothing about existing
+receipt records. §5.1 covers a nonempty prefix.
 
 Case 6 is a separate fixture, not part of the clean log in case 5. It reproduces
 the body the pre-repair release wrote (current vocabulary digest for a historical
@@ -108,6 +123,27 @@ its own record and not a duplicate id; every field verification reads is
 otherwise unchanged. **The fixture is constructed, not recovered from a real
 archive.** No existing archive was inspected for receipts that V1 already made
 unverifiable.
+
+### 5.1 Strengthened preservation evidence (review round 2)
+
+The original test file and its outputs are unchanged, so the before-and-after
+evidence above stays valid. The preservation checks that review round 2 asked
+for are in a separate file:
+
+- `test_pinned_receipt_vocabulary_preservation.py`
+- `evidence/postrepair-preservation.txt` — 2 tests, OK, exit 0.
+
+`test_case_6_strengthened_legacy_defect_preservation` keeps the complete raw
+`receipts.log` bytes and the legacy receipt object, then, after a later commit
+and a reopen, asserts that the whole log is byte-identical, that the reopened
+record has the same body, receipt id and `prev` link, that individual
+verification still raises the vocabulary-specific `StaleEvidenceError`, and that
+`verify_all_receipts()` still rejects the log.
+
+`test_existing_receipt_bytes_survive_new_issuance` first builds a nonempty valid
+receipt-log prefix, then issues another receipt and asserts that the earlier
+bytes are preserved exactly and that exactly one record was added. This is the
+check that case R cannot make on a fresh archive.
 
 ## 6. What this does not claim
 
@@ -126,6 +162,11 @@ unverifiable.
   compatibility argument is structural: the receipt body schema, the receipt id
   construction and the existing generation digests are untouched, and
   `verify_receipt` is unchanged.
+- The pre-repair diagnosis script was passed to the interpreter on standard
+  input and was **not retained**. `evidence/prerepair-diagnosis.txt` is retained
+  output whose original script is missing. It is not reconstructed here, and no
+  reconstructed script is presented as the executed source. The case R
+  reproduction does not depend on it.
 
 ## 7. Budget
 
