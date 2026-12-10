@@ -1,0 +1,76 @@
+test_case_1_current_generation_issuance_verifies (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_1_current_generation_issuance_verifies) ... ok
+test_case_2_historical_issuance_verifies_immediately_and_after_reopen (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_2_historical_issuance_verifies_immediately_and_after_reopen) ... FAIL
+test_case_3_pending_vocabulary_changes_verify (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_3_pending_vocabulary_changes_verify) ... FAIL
+test_case_4_each_issued_receipt_verifies_immediately (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_4_each_issued_receipt_verifies_immediately) ... ERROR
+test_case_5_verify_all_receipts_over_clean_log (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_5_verify_all_receipts_over_clean_log) ... ERROR
+test_case_6_legacy_defect_receipt_is_preserved_and_still_fails (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_6_legacy_defect_receipt_is_preserved_and_still_fails) ... ok
+test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies) ... FAIL
+
+======================================================================
+ERROR: test_case_4_each_issued_receipt_verifies_immediately (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_4_each_issued_receipt_verifies_immediately)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 202, in test_case_4_each_issued_receipt_verifies_immediately
+    self.assertTrue(self.engine.verify_receipt(result.receipt_id)["verified"])
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/cdg/engine.py", line 1751, in verify_receipt
+    raise StaleEvidenceError("receipt vocabulary digest disagrees with its generation")
+cdg.errors.StaleEvidenceError: receipt vocabulary digest disagrees with its generation
+
+======================================================================
+ERROR: test_case_5_verify_all_receipts_over_clean_log (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_5_verify_all_receipts_over_clean_log)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 208, in test_case_5_verify_all_receipts_over_clean_log
+    self.assertEqual(self.engine.verify_all_receipts(), 3)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/cdg/engine.py", line 1860, in verify_all_receipts
+    self.verify_receipt(receipt)
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/cdg/engine.py", line 1751, in verify_receipt
+    raise StaleEvidenceError("receipt vocabulary digest disagrees with its generation")
+cdg.errors.StaleEvidenceError: receipt vocabulary digest disagrees with its generation
+
+======================================================================
+FAIL: test_case_2_historical_issuance_verifies_immediately_and_after_reopen (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_2_historical_issuance_verifies_immediately_and_after_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 165, in test_case_2_historical_issuance_verifies_immediately_and_after_reopen
+    self.assert_body_digest(receipt, self.historical)
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 93, in assert_body_digest
+    self.assertEqual(
+AssertionError: '47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b' != 'b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6'
+- 47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b
++ b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6
+ : the receipt must carry the selected generation's vocabulary digest
+
+======================================================================
+FAIL: test_case_3_pending_vocabulary_changes_verify (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_3_pending_vocabulary_changes_verify)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 182, in test_case_3_pending_vocabulary_changes_verify
+    self.assert_body_digest(current_receipt, self.current)
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 93, in assert_body_digest
+    self.assertEqual(
+AssertionError: '6b15317ef339382b898481af604dae6aad7208171f6e4ef860c4c3abce9de4c0' != '47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b'
+- 6b15317ef339382b898481af604dae6aad7208171f6e4ef860c4c3abce9de4c0
++ 47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b
+ : the receipt must carry the selected generation's vocabulary digest
+
+======================================================================
+FAIL: test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 130, in test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies
+    self.assert_body_digest(receipt, self.historical)
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 93, in assert_body_digest
+    self.assertEqual(
+AssertionError: '47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b' != 'b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6'
+- 47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b
++ b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6
+ : the receipt must carry the selected generation's vocabulary digest
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.177s
+
+FAILED (failures=3, errors=2)
+EXIT=1

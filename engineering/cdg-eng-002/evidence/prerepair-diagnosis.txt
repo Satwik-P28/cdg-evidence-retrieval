@@ -1,0 +1,13 @@
+historical generation index      : 1
+historical generation digest     : cea0a5f0b6a6e65b45428ab184441833e80ffa5238a47a5553427620b4bf3642
+historical generation vocab_count: 4
+generation record vocab_sha256   : b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6
+recomputed prefix digest         : b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6
+engine current vocabulary digest : 47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b
+issued receipt body vocab_sha256 : 47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b
+
+body == selected generation  ? False
+body == engine current vocab ? True
+body == recomputed prefix    ? False
+
+verify_receipt: StaleEvidenceError: receipt vocabulary digest disagrees with its generation
