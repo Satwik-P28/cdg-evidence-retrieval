@@ -31,7 +31,7 @@ unchanged.
 | Claim | Where | Why it stays |
 | --- | --- | --- |
 | R32: 1,174,447 B vs 4,602,314 B (74.5% less) | README, FOCUS brief, dossier | A storage result against a control that is explicitly described as rebuilding everything, and labelled as such in all three places. |
-| R30: 291,755 → 197,547 B (32.3%) | README | Measured on five local documents with 18 query comparisons; already says "Not novel indexing". |
+| R30: 291,755 → 197,547 B (32.3%) | README | **Historical reported measurement, not a reproduced finding.** The arithmetic is correct against the committed results file, but the five input reports are neither committed nor hash-authenticated, so no file in this checkout can be identified as those bytes; the reproduction runner classifies the experiment as a missing artifact. It stays out of the claim ledger until the inputs are authenticated. Already says "Not novel indexing". |
 | R25: 46/100 vs 33/100 at top 2 | README, dossier | Closed-world HotpotQA-derived set; the Python full-corpus reproducer is explicitly noted as not independently run. |
 | R110: 224.84 → 106.00 ms decoder time | README | A self-comparison against its own previous decoder, and the same sentence says it "remained roughly four times slower than scalar varint". Not a superiority claim. |
 | R52: 178 → 31 µs cached hot-trace lookup | README | An intra-implementation change with unchanged cache pages; timing is labelled as a short warm sample. |
