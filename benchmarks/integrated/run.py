@@ -13,8 +13,10 @@ Usage::
 
 ``CDG_FTS_EXTENSION`` points at a prebuilt ``phrasecount.so``;
 ``SQLITE3EXT_INCLUDE`` points at a directory containing ``sqlite3ext.h`` so the
-vendored extension can be compiled.  Without either, the FTS5 arm is reported
-as blocked rather than replaced.
+vendored extension can be compiled.  A build produced by
+``scripts/build_fts_extension.sh`` in ``.tools/fts5/phrasecount.so`` is
+discovered automatically.  Without any of these, the FTS5 arm is reported as
+blocked rather than replaced.
 """
 
 from __future__ import annotations
@@ -51,12 +53,15 @@ PROTOCOL = HERE / "protocol.json"
 DEFAULT_REPEATS = 9
 EXTENSION_ENV = "CDG_FTS_EXTENSION"
 INCLUDE_ENV = "SQLITE3EXT_INCLUDE"
+BUILT_EXTENSION = ROOT / ".tools" / "fts5" / "phrasecount.so"
 
 
 def extension_path(work: Path) -> Path | None:
     configured = os.environ.get(EXTENSION_ENV)
     if configured and Path(configured).exists():
         return Path(configured)
+    if BUILT_EXTENSION.exists():
+        return BUILT_EXTENSION
     include = os.environ.get(INCLUDE_ENV)
     candidates = [include, "/usr/include", "/usr/local/include", "/usr/include/sqlite3"]
     header_dir = next(

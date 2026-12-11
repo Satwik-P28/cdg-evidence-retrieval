@@ -35,7 +35,7 @@ CDG does not have.
 | Historical rank replay against an advanced archive | `experiments/round-119/tests/`, `round-129/`, `round-151/` | Stored cutoffs re-issued after later appends, finalization and reopen; commitment and reconstruction checks must still pass |
 | Overlapping phrase counts, not `highlight()` ranges | `tests/integrated/test_baseline_contract.py` | Contract test plus a deliberate negative |
 | Fault injection at each of five writer stages | `experiments/round-129/`, `round-130/`, `round-119/` | Subprocess `os._exit(77)` at the named stage, then generation, audit, origin, visibility and readability checks |
-| Native FTS5 prerequisite fails closed | `tests/integrated/` | 2 tests fail without the compiled extension; intentional |
+| Native FTS5 prerequisite fails closed | `tests/integrated/` | Built with `scripts/build_fts_extension.sh` (pinned SQLite 3.45.1 amalgamation, checksum verified); without it 2 tests fail by design, and CI runs the suite with `CDG_REQUIRE_NATIVE=1` |
 
 ## Deliberate non-capabilities
 
