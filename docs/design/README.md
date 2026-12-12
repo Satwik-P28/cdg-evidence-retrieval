@@ -29,14 +29,17 @@ proposal written.
 That is a statement about the comprehensive solution. It is **not** proof that every
 bounded mitigation needs a revision-root change: narrower options exist and are not
 ruled out by this note. The most relevant bounded option is a **cross-component
-consistency check** on the query path: re-tokenize the byte slices that the returned
-spans point at and confirm that they yield the requested phrase for the source that
-`source_bytes` returns for the same revision. That detects D1's incorrect binding at
-query time, without a revision-root change; it makes the query path as strict as the
-receipt path already is. Per-record verification reports and a store-format version
-gate are useful for adjacent problems but do not directly mitigate D1's incorrect
-source binding. What a bounded check cannot do is make an edited revision record
-detectable **at open**, or reject it before a query runs; only a commitment does that.
+consistency check**: re-tokenize the byte slices that the returned spans point at and
+confirm that they yield the requested phrase for the source that `source_bytes`
+returns for the same revision. That detects the demonstrated D1 disagreement between
+returned spans and returned bytes, and it can run during a query or during archive
+loading, without a revision-root change. It does **not** establish comprehensive
+revision-record integrity: re-tokenizing returned spans does not establish original
+revision identity, receipt completeness, or the other checks `verify_receipt` makes,
+and it does not bind the record set for later readers. Per-record verification
+reports and a store-format version gate are useful for adjacent problems but do not
+directly mitigate D1's incorrect source binding. The comprehensive answer stays a
+commitment that covers the revision-record set.
 
 What any such design will have to settle, recorded so the decision is not lost:
 

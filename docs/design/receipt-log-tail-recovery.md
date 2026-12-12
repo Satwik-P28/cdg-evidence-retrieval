@@ -60,7 +60,7 @@ Three edits, no new module, no new dependency.
 
 ### 2.1 The semantics that must be fixed before any code
 
-The first two drafts of this design had five defects that this section corrects, all
+The first three drafts of this design had six defects that this section corrects, all
 found by review:
 
 - round 1: it truncated before validating the retained prefix, so a corrupted prefix
@@ -73,7 +73,10 @@ found by review:
 - round 2: the default writable behaviour was stated in prose but absent from the
   code path, and the flags it tested were never initialised;
 - round 2: re-termination left the parsed state undefined and could replay records
-  into already populated containers.
+  into already populated containers;
+- round 3: an object-only parser would have sent a complete non-object JSON value
+  (`[]`, `"invalid"`, `null`, `123`) to the truncation category, because "not an
+  object" was treated as "not JSON".
 
 The corrected policy has **three tail categories, three quantities and one ordering
 rule**.
@@ -93,8 +96,22 @@ one of these. There is no catch-all fourth case, and "invalid" is never treated 
 | # | Category | Test | Policy |
 | --- | --- | --- | --- |
 | 1 | **Structurally valid complete receipt**, valid chain position, unique identity | parses as a JSON object; passes `validate_structure`; `receipt_id == digest_object(body)`; `prev` equals the last complete id; the id is not already present | **Preserve, never delete.** Read-only: count `undelimited_tail_bytes`, refuse verification, change nothing. Writable with repair: restore the one missing delimiter. |
-| 2 | **Complete but invalid** | parses as a JSON object, but the id digest, the `prev` link, the identity uniqueness or the structure check fails | **Reject without mutation**, in every mode, including with repair enabled. A complete invalid record is a corruption finding, not an interruption. Removing it would launder a tampered or damaged record. |
-| 3 | **Incomplete fragment** | does not parse as a JSON object at all, so it cannot be interpreted as a record under any reading | **Eligible for explicit truncation**, only after the prefix validated, only when the caller asked. Read-only: count `torn_tail_bytes`, refuse verification, change nothing. |
+| 2 | **Complete but invalid** | parses as a **complete JSON value** (object, array, string, number or `null`), but is not a valid receipt: not an object, wrong fields, `receipt_id != digest_object(body)`, `prev` wrong, or the identity already present | **Reject without mutation**, in every mode, including with repair enabled. A complete invalid record or non-receipt is a corruption finding, not an interruption. Removing it would launder a tampered or damaged record. |
+| 3 | **Incomplete fragment** | does **not** parse as a complete JSON value — it is cut off before the value closes, for example `{"body":` or a truncated object | **Eligible for explicit truncation**, only after the prefix validated, only when the caller asked. Read-only: count `torn_tail_bytes`, refuse verification, change nothing. |
+
+**Parse failure is not structure failure.** The category decision is made in two
+steps, in this order: (1) does the suffix parse as a complete JSON value at all; (2)
+if it does, does it validate as a receipt. Only a failure at step (1) is category 3.
+A success at step (1) followed by a failure at step (2) is always category 2, so
+`[]`, `"invalid"`, `null` and `123` are rejected, never truncated. An object-only
+parser would conflate the two steps and break the policy.
+
+**Check order inside step (2).** Structure, then the id digest, then identity
+uniqueness, then the predecessor link. Uniqueness comes before the predecessor check
+on purpose: a byte-for-byte copy of an earlier record passes the digest check by
+construction, and its `prev` points to the record before the original rather than to
+the current tail. The uniqueness check is the one that catches it, and the rejection
+message must name duplicate identity.
 
 **What category 3 does not prove.** An unparseable suffix is *consistent with* an
 interrupted append. It is not proof of one: other damage produces the same bytes.
@@ -161,10 +178,15 @@ class ReceiptLog:
             return
 
         # 2. Classify the suffix into exactly one of three categories.
-        candidate = self._parse_json_object(suffix)        # None if not an object
-        if candidate is None:
-            return self._unresolved(3, len(suffix), len(body))   # incomplete fragment
+        #    Step 1: does it parse as a COMPLETE JSON VALUE (any type)?
+        parsed, candidate = self._parse_json_value(suffix)
+        if not parsed:
+            # No complete JSON value -> the record was cut off (category 3).
+            return self._unresolved(3, len(suffix), len(body))
 
+        #    Step 2: it is a complete JSON value; is it a valid receipt?
+        #    Non-object values ([] / "invalid" / null / 123) fail here, so they
+        #    are category 2 and are rejected, never truncated.
         verdict = self._validate_complete_record(candidate, receipts, by_id)
         if verdict is not None:
             # Category 2: complete but invalid. Reject, never truncate, in every
@@ -176,8 +198,8 @@ class ReceiptLog:
         return self._unresolved(1, len(suffix), len(body))
 
     def _unresolved(self, category: int, nbytes: int, prefix_bytes: int) -> None:
-        # The candidate was validated before this point. No mutation happens for
-        # categories 1 and 2 unless repair was explicitly requested.
+        # Reached only for categories 1 and 3; category 2 raised above and never
+        # gets here. No mutation happens unless repair was explicitly requested.
         if category == 1:
             if self.writable and self.repair:
                 self._append_delimiter()                   # add b"\n" only
@@ -198,8 +220,8 @@ open without `repair` raises `ReceiptVerificationError` naming both outstanding 
 counts, in `__init__`, before the caller can use the log. The file is unchanged.
 
 Re-termination order, which the first draft left undefined: the candidate is
-validated first — structure, id digest, `prev`, unique identity — and **only then**
-is the delimiter appended. Parsed state is never replayed into populated containers:
+validated first — structure, id digest, identity uniqueness, then `prev` — and **only
+then** is the delimiter appended. Parsed state is never replayed into populated containers:
 `_parse_and_chain` returns fresh `(receipts, by_id)` and `_install` assigns them, and
 the re-terminated record is added by `_insert_last_record` against the already-parsed
 last id. That is why a duplicate-identity check on the candidate cannot fail after the
@@ -329,14 +351,19 @@ None on disk, with one intended behaviour change.
    Writable with repair: the file grows by exactly one byte, the record bytes are
    unchanged, `reterminated_records == 1`, `recovered_tail_bytes == 0`, and
    `verify_chain()` returns 2. Nothing is removed.
-9. **Category 2, undelimited complete record with an invalid identity** — three
-   variants, each with the final `\n` removed: (i) the body edited so
-   `digest_object(body) != receipt_id`; (ii) `prev` changed to a wrong predecessor;
-   (iii) `receipt_id` copied from an earlier record so the identity repeats. For each
-   variant, assert for a read-only open, a default writable open and a writable open
-   with `repair_receipt_tail=True`: the open raises `ReceiptVerificationError`, the
-   file is byte-identical, and the undelimited bytes are **still present**. A repair
-   must not launder a corrupted complete record.
+9. **Category 2, undelimited complete values that are not valid receipts** — each
+   variant has the final `\n` removed. For every variant, assert for a read-only
+   open, a default writable open and a writable open with
+   `repair_receipt_tail=True`: the open raises `ReceiptVerificationError`, the file is
+   byte-identical, and the trailing bytes are **still present**. A repair must not
+   launder a corrupted complete record and must not delete a complete JSON value.
+   - (i) the body edited so `digest_object(body) != receipt_id`;
+   - (ii) `prev` changed to a wrong predecessor;
+   - (iii) a byte-for-byte copy of an earlier complete record appended as the tail, so
+     the digest check passes by construction; assert the rejection names a duplicate
+     identity, which is what the check order in §2.1 provides;
+   - (iv) complete non-object JSON values: `[]`, `"invalid"`, `null` and `123`. These
+     parse as JSON, so they are category 2, not category 3.
 10. Crash injection: patch the log's file handle so that `append` writes a strict
     prefix of the line and then raises; assert the receipt id was not returned, reopen
     read-only (opens, verification refused), reopen writable with repair (succeeds),

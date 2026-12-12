@@ -224,25 +224,42 @@ change, per the convention already used in
    recorded as "not reproduced" and the design's claim narrows to the source-level
    argument in §1.1. This phase must not be written as "assert `StorageError`".
 
-   **Phase B, after the change.** A acquires the lock first, then loads and pauses.
-   While A holds the lock, B's open must be refused with `StorageError` — B cannot
-   both be refused and commit, and it is not asked to. A then commits and closes.
-   A third writer C opens and must observe A's newly published generation **together
-   with the preserved history**: generation 2 still present, its digest unchanged, and
-   its committed revisions still resolvable.
+   **Phase B, after the change.** Before the interleaving starts, record generation
+   1's commitment: its `gid`, its generation digest, and the committed revision ids
+   that `Scope.active(1)` selects. A then acquires the lock, loads generation 1 and
+   pauses. While A holds the lock, B's open must be refused with `StorageError` — B
+   cannot both be refused and commit, and it is not asked to. B's refused attempt must
+   introduce no committed state: no new generation, no manifest change and no new
+   source tail. A then commits **its own** generation 2; the test records A's
+   generation 2 commitment (`gid`, digest and selected revisions). A closes.
+   A third writer C opens and must observe all three facts:
+
+   - **A's generation 2**, exactly as A recorded it — this is the newly published
+     state, not history;
+   - **generation 1 unchanged** — same `gid`, same digest, same selected revisions,
+     still readable through `Scope.active(1)`; this is the history the test exists to
+     preserve, and it is captured before the interleaving starts;
+   - **no generation from B** — the refused attempt left nothing behind.
 
    Use a hook around `_load` (a patched `Engine._load` or a test subclass) for the
    pause, and `run_child` (already used at `test_persistence.py:145`) or a separate
    process for the competing writer, since two `Engine` objects in one process also
    contend on `flock`.
 7. `test_competing_initialiser_adopts_the_published_archive` — the initialisation
-   race, made deterministic. Writer A is paused **before it acquires the lock**, on a
-   root that does not exist yet. Writer B then fully initialises the same root and
-   releases its lock. A resumes and must **adopt** the published archive: it must not
-   write generation 0 over it, and it must not pass merely by being refused while B
-   still holds its lock. Assert preservation of the winner's state — the manifest
-   bytes B wrote, B's generation 0 digest, B's vocabulary snapshot and B's committed
-   records — and assert that the final archive contains exactly one generation 0.
+   race, made deterministic, with a winning state that can be told apart from a fresh
+   empty one. Writer A is paused **before it acquires the lock**, on a root that does
+   not exist yet. Writer B then initialises the same root, adds a distinctive revision
+   (unique document id, revision id and source string), commits generation 1, and
+   releases its lock. The distinctive revision is required because an empty generation
+   0 has a deterministic commitment: without it, re-creating an equivalent empty
+   archive could reproduce the same generation 0 digest while taking the wrong branch.
+   A resumes and must **adopt** the published archive: it must not write generation 0
+   over it, and it must not pass merely by being refused while B still holds its lock.
+   Assert preservation of the winner's state — the manifest bytes B wrote, B's
+   generation 0 and generation 1 commitments (gid and digest), and B's committed
+   records — and assert that the final archive contains exactly one generation 0, that
+   A added no generation of its own, and that B's distinctive revision is still
+   readable through A and through a fresh open afterwards.
    A version that only rejects a competing writer while the winner holds the lock
    does not satisfy this test, because it never exercises the decision that was taken
    before the lock.
