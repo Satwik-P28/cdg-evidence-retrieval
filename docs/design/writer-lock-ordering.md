@@ -211,23 +211,41 @@ change, per the convention already used in
    same root and expect success. This is the release path that does not exist today
    and that the wider `try` introduces.
 6. `test_stale_state_interleaving_is_excluded` — the synchronised regression for the
-   interleaving itself, not only for exception precedence. Use a controllable pause:
-   patch `Engine._load` (or inject a hook) so that writer A signals after its load and
-   waits; while A is paused, start writer B on the same root and let it commit and
-   close; release A and let it commit. Assert **mutual exclusion at the load step**:
-   with the fix, B's open must fail with `StorageError` while A holds the lock, and a
-   writer that starts after B commits must load generation 2, not generation 1.
-   Construct the child-writer side with `run_child` (already used at
-   `test_persistence.py:145`) or a thread with its own `Engine`, since two `Engine`
-   objects in one process also contend on `flock`. The test must fail on the current
-   tree in the way that V3 describes (the paused writer commits from stale state) and
-   pass after the change.
-7. `test_competing_initialiser_adopts_the_published_archive` — two writers open the
-   same non-existent root concurrently. Both attempt initialisation; exactly one
-   wins, and the loser either takes the existing-manifest branch and adopts
-   generation 0 written by the winner, or reports `StorageError`. Assert that the
-   final archive has exactly one generation 0, one vocabulary snapshot and one
-   manifest, and that the loser never overwrote the winner's generation digest.
+   interleaving itself, not only for exception precedence. Build it in two phases and
+   let the parent test **measure** the outcome instead of predicting it.
+
+   **Phase A, the current tree (characterisation).** Pause writer A *after* it has
+   loaded generation 1 and *before* it takes the lock. While A is paused, let writer
+   B commit generation 2 and close. Resume A and let its commit run. Record what
+   happened: (i) A published state that dropped generation 2, or (ii) A failed to
+   preserve B's committed state, or (iii) A refused to commit. The assertion is that
+   one of these is recorded and printed, **not** that a named exception occurs, because
+   the exact outcome is not known before execution. If none occurs, the run is
+   recorded as "not reproduced" and the design's claim narrows to the source-level
+   argument in §1.1. This phase must not be written as "assert `StorageError`".
+
+   **Phase B, after the change.** A acquires the lock first, then loads and pauses.
+   While A holds the lock, B's open must be refused with `StorageError` — B cannot
+   both be refused and commit, and it is not asked to. A then commits and closes.
+   A third writer C opens and must observe A's newly published generation **together
+   with the preserved history**: generation 2 still present, its digest unchanged, and
+   its committed revisions still resolvable.
+
+   Use a hook around `_load` (a patched `Engine._load` or a test subclass) for the
+   pause, and `run_child` (already used at `test_persistence.py:145`) or a separate
+   process for the competing writer, since two `Engine` objects in one process also
+   contend on `flock`.
+7. `test_competing_initialiser_adopts_the_published_archive` — the initialisation
+   race, made deterministic. Writer A is paused **before it acquires the lock**, on a
+   root that does not exist yet. Writer B then fully initialises the same root and
+   releases its lock. A resumes and must **adopt** the published archive: it must not
+   write generation 0 over it, and it must not pass merely by being refused while B
+   still holds its lock. Assert preservation of the winner's state — the manifest
+   bytes B wrote, B's generation 0 digest, B's vocabulary snapshot and B's committed
+   records — and assert that the final archive contains exactly one generation 0.
+   A version that only rejects a competing writer while the winner holds the lock
+   does not satisfy this test, because it never exercises the decision that was taken
+   before the lock.
 8. `test_read_only_open_takes_no_lock_and_creates_none` — remove `LOCK`, open
    read-only, assert `_lock_handle is None` and that `LOCK` does not reappear; assert
    two concurrent readers both open.
