@@ -27,7 +27,7 @@ research question. This file applies the reopening test that the review implies:
 > computational problem, (iii) the nearest prior art, and (iv) the exact point where the known
 > reduction fails.
 
-No candidate met all four. Section 6 records the two triggers that would change this verdict.
+No candidate met all four. Section 6 records the two currently identified potential triggers that would change this verdict.
 
 ---
 
@@ -39,12 +39,12 @@ recomputed here.
 
 | # | Campaign | What it asked | What it established | Why it closed | Record |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **Co-access compression** (Phase 0.1 joint-evidence oracle, R156, with the compact/shared storage line) | Does optimising the *joint* choice of evidence layout and evidence selection — where evidence that is read together is stored together — beat a strong acquisition-blind layout under a declared cost `J = λ_s·S + Σ_q C + λ_u·U`? | Modelled headroom exists, but it belongs to frame granularity and read amplification, not to co-access structure. Matched-format arm B (budget factor 2): mean headroom **10.042701%**, of which the co-access increment is **0.003203 pp**, non-zero on **2/1,000** instances. The stronger native-format arm C reports **3.0114%** and **exactly zero** incremental co-access. HotpotQA is **0.0062%** in the corrected experiment and **0.030%** after the matched-format ablation. The falsification gate is not passed. The compact/shared storage line does reduce durable bytes (**31.5%** on bips) but at **2.05×** p50 query cost, and the learned selector did not beat constant "compact everything". | The named mechanism is worth nothing measurable, and layout grouping is prior art. The remainder is a storage/latency trade-off, which is a policy choice, not an algorithmic result. | [`docs/consolidation/research-index.md`](../../docs/consolidation/research-index.md) §2.2, §3; [`research/rounds/round-156/report.md`](../rounds/round-156/report.md); [`research/campaigns/freebuff-cdg-003/results.md`](../campaigns/freebuff-cdg-003/results.md) |
-| 2 | **Cheap co-access optimization bounds** (CDG-R001) | Is there a *valid*, *nontrivial* and *cheap* upper bound on the co-access headroom `I`, rather than the exact 15-layout evaluation? | Three frozen bounds were derived and tested: the headroom envelope `B0`, a storage/update floor `B1`, and the LP-relaxation floor `B2`, with the admitted certificate `B* = min(B0, B2)`. Validity passed (0 violations in 2,000 instance-rows, 0 in 18,000 query-layout checks). But `B2` equals `I` to all recorded digits on the held-out split (`B*/I = 1.00`), `B* < B0` on only **75.2%** of held-out rows, and the bound costs **1.30×** the exact evaluation (**≈1.44×** once the exact `J_conv` term it also needs is charged). | The three-part test fails on cost and on prior art: the relaxation is the textbook LP relaxation of weighted set cover, applied as a max-plus substitution over three alternatives, and the exact quantity is already computed in seconds. A bound that is exact and more expensive is not a bound. | `research/assignments/CDG-R001/decision.md` — branch `research/cdg-r001-coaccess-bound`, commit `a029ca2`, not on `main` |
+| 1 | **Co-access compression** (Phase 0.1 joint-evidence oracle, R156, with the compact/shared storage line) | Does optimising the *joint* choice of evidence layout and evidence selection — where evidence that is read together is stored together — beat a strong acquisition-blind layout under a declared cost `J = λ_s·S + Σ_q C + λ_u·U`? | Modelled headroom exists, but it belongs to frame granularity and read amplification, not to co-access structure. Matched-format arm B (budget factor 2): mean headroom **10.042701%**, of which the co-access increment is **0.003203 pp**, non-zero on **2/1,000** instances. The stronger native-format arm C reports **3.0114%** and **exactly zero** incremental co-access. HotpotQA is **0.0062%** in the corrected experiment and **0.030%** after the matched-format ablation. The falsification gate is not passed. The compact/shared storage line does reduce durable bytes (**31.5%** on bips) but at **2.05×** p50 query cost, and the learned selector did not beat constant "compact everything". | The named mechanism shows no measurable advantage on the tested workloads under the frozen acceptance criteria, and layout grouping is prior art. That conclusion is bounded to those workloads and those criteria. The remainder is a storage/latency trade-off, which is a policy choice, not an algorithmic result. | [`docs/consolidation/research-index.md`](../../docs/consolidation/research-index.md) §2.2, §3; [`research/rounds/round-156/report.md`](../rounds/round-156/report.md); [`research/campaigns/freebuff-cdg-003/results.md`](../campaigns/freebuff-cdg-003/results.md) |
+| 2 | **Cheap co-access optimization bounds** (CDG-R001) | Is there a *valid*, *nontrivial* and *cheap* upper bound on the co-access headroom `I`, rather than the exact 15-layout evaluation? | Three frozen bounds were derived and tested: the headroom envelope `B0`, a storage/update floor `B1`, and the LP-relaxation floor `B2`, with the admitted certificate `B* = min(B0, B2)`. Validity passed (0 violations in 2,000 instance-rows, 0 in 18,000 query-layout checks). But `B2` equals `I` to all recorded digits on the held-out split (`B*/I = 1.00`), `B* < B0` on only **75.2%** of held-out rows, and the bound costs **1.30×** the exact evaluation (**≈1.44×** once the exact `J_conv` term it also needs is charged). | The bound is mathematically valid. It fails the second and third parts of the three-part test, usefulness and cost, and its mechanism is prior art: the relaxation is the textbook LP relaxation of weighted set cover, applied as a max-plus substitution over three alternatives, and the exact quantity is already computed in seconds. An exact bound that costs more than the exact evaluation it bounds has no use, but it remains a valid bound. | `research/assignments/CDG-R001/decision.md` — branch `research/cdg-r001-coaccess-bound`, commit `a029ca2`, not on `main` |
 | 3 | **Cross-version verifiable retrieval** (CDG-RQ-002) | Does content-equivalence-level proof reuse — one verified fact shared across snapshots, with per-snapshot activation and ranking state proved — offer anything beyond established persistent authenticated indexes? | No. Every block of the proposed verification object is an instance of an established mechanism: content-addressed leaves in a persistent authenticated dictionary (ISC 2001; Crosby–Wallach 2009/2011), a signed per-snapshot manifest carrying the active set and `df`/`IDF` (Pang–Mouratidis, PVLDB 2008; RFC 6962/9162 signed heads), the Pang–Mouratidis threshold completeness proof at the cutoff, and Merkle multiproof aggregation for the two-level commitment. No residual proof obligation, assumption or bound was left over, and the shareable part is not the dominant verification cost. | Stage 0's criterion was reducibility, not a count of publications. The composition adds no new obligation, so the programme closed immediately and no implementation was written. | `research/assignments/CDG-RQ-002/decision.json`, `mechanism.md`, `prior-art.md` — branch `research/cdg-rq-002-stage0`, commit `1c21bf7`, not on `main` |
 | 4 | **Signed boundary cancellation** (CDG-RQ-003) | Given two revisions and a verified alignment, can a compact *signed* context representation answer **exact phrase-count differences** for every phrase length `1..L` more efficiently than recomputing the affected windows, with cancellation before query evaluation? | Exactness held (1,950,750 distinct tests, 5,852,250 API calls, 0 mismatches, author-reported), and a size bound survived repair (`S ≤ 3A + 4(L−1)`, a representation bound, not a time bound). But the representation is **+16.8% larger** than the corrected selected control (the path-compressed radix trie), and the corrected amortised cost at 128 queries is **0.511× pooled** and **0.389× median** against that control, and **0.177×** against direct recomputation, which stores nothing. On four committed report pairs it is 51.0% smaller and 1.074× faster, still below the 1.25× gate and still slower than direct counting. | G4 and G6 failed and the second committed-text family could not be collected (G8 incomplete). The mechanism does not pay for itself at 128 queries on documents of at most 16,384 tokens, and the failure ordering is monotone in `L` and edit density, so there is no unexplained regime to chase. | [`research/cdg-rq-003/decision.md`](../cdg-rq-003/decision.md), `corrected-analysis.json` |
 | 5 | **Minimum sufficient evidence** (CDG-RQ-004) | What is the minimum evidence that is sufficient for an exact query contract, what is its lower bound, when is it computable exactly, and does greedy fail? | A certificate characterisation (every occurrence fully revealed, every non-occurrence blocked by one revealed mismatch), counting and structural lower bounds, an exact `O(n·2^L)` windowed DP for one phrase, and the greedy counterexample `T = aabaaaa, P = bbb` (greedy 3, optimum 2). All machine-checked on binary instances of length at most 8. | Every item landed on a known result: certificate complexity, standard counting/adversary bounds, the standard bounded-reach covering DP, and the classic set-cover greedy gap. General obligations reduce to set cover. The only non-reducible object — joint two-revision evidence, where a revealed position in one revision certifies a position in the other — is the closed SBC line, and the assignment forbids reopening it. No tight lower bound was obtained. | `research/cdg-rq-004/stage0-decision.md` — branch `research/cdg-rq-004-minimum-sufficient-evidence`, commit `a761e9f`, not on `main` |
-| 6 | **String-attractor repair** (CDG-RQ-005) | Fix `T`, a minimum attractor `Γ`, and one substitution giving `T'`. Is the least number `r(T,T',Γ)` of added positions `Θ(√n)`? | The upper bound is a corollary of Lemma 2 of Fujie, Shibata, Nakashima and Inenaga, arXiv:2506.22778 (2025): the construction starts from an arbitrary `Γ` and returns `Γ ∪ A ∪ {i}`, so it *preserves* `Γ` and gives `r ≤ ⌊√n⌋ + ⌈√n⌉ + 2`. The lower bound holds only in the growing-alphabet regime of the 2023 construction, so binary `Θ(√n)` is not established (and the kill does not depend on it). | The retention-constrained problem is minimum hitting set with preselected elements, which is the same NP-hard problem as computing `γ`. The target statement is true and already published, so no new lemma or algorithm exists. | [`research/cdg-rq-005/decision.md`](../cdg-rq-005/decision.md), `proofs.md` |
+| 6 | **String-attractor repair** (CDG-RQ-005) | Fix `T`, a minimum attractor `Γ`, and one substitution giving `T'`. Is the least number `r(T,T',Γ)` of added positions `Θ(√n)`? | The upper bound is a corollary of Lemma 2 of Fujie, Shibata, Nakashima and Inenaga, arXiv:2506.22778 (2025): the construction starts from an arbitrary `Γ` and returns `Γ ∪ A ∪ {i}`, so it *preserves* `Γ` and gives `r ≤ ⌊√n⌋ + ⌈√n⌉ + 2`. The **upper bound** is established, as a corollary of that lemma. The **lower bound** holds only in the growing-alphabet regime of the 2023 construction, so binary `Θ(√n)` is not established. This pass did not find the unrestricted `Θ(√n)` target statement stated or proved as a published theorem, and makes no such claim; the kill does not depend on the lower bound either way. | The retention-constrained problem is minimum hitting set with preselected elements, which is the same NP-hard problem as computing `γ`, so no new algorithm is available. The upper bound is a corollary of a published construction, so no new lemma is available. The question is therefore not new. | [`research/cdg-rq-005/decision.md`](../cdg-rq-005/decision.md), `proofs.md` |
 | 7 | **BM25 rank-transition mathematics** (CDG-RQ-006) | How many document-pair rank reversals can successive generations of a shifting collection produce, and can the transition set be characterised exactly? | For single-term queries the IDF cancels and each pair reverses at most once, so the problem is kinetic sorting with one crossing per pair. For two-term queries the difference is a linear functional of the IDF vector, so at fixed average length the condition is a double-wedge test, i.e. projection order / an allowable sequence. The maximum number of reversals is the trivial counting bound `C(N−1,2)`, attained for `N ≡ 0 (mod 4)`, `N ≥ 8` by making every critical value equal. | All five kill conditions apply: standard parametric sorting, historical BM25 (Berberich et al. 2007; U et al. 2010), conventional score-bound pruning, CDG's own frozen scorer contract, and no substantive theorem — the tight bound is the trivial bound attained, and the exact reversal condition is the definition of comparing two scores. | [`research/cdg-rq-006/decision.md`](../cdg-rq-006/decision.md) |
 
 Two facts about the record are used later and are stated here once. First, the two receipt forms
@@ -72,7 +72,7 @@ creates. No candidate was derived from a technique read in the literature.
 | P5 A generation is published atomically and the store survives an interruption at a named writer stage | `engineering-capabilities.md` #5 | C1 |
 | P6 Query cost and retained bytes are both charged over a collection that keeps changing | README; `research-index.md` §2 | C2, C6 |
 
-The five properties are the whole input. C6 is the only candidate that also touches P3 and P6
+The six properties are the whole input. C6 is the only candidate that also touches P3 and P6
 together, and it is the one that looked most promising before the reduction was attempted.
 
 ---
@@ -91,12 +91,9 @@ Heads exist only as generation digests, published at commit time; they do not ch
 Adversary class C1 (inconsistent metadata, commitments not recomputed) is in scope; C2 (coordinated
 rewrite with recomputation) is out. Define: a verifier state `V` is `k`-truncation-sound if no
 admissible operation can remove the last `k` receipts, and leave every check that `V` can run
-passing. Problem: for which `(V, k)` is truncation sound, when heads are published only at
-generation commits and receipts are issued asynchronously between them?
+passing. Read `k` as the number of removed receipts. Then `k = 0` is the vacuous case, because no operation can remove the last zero receipts, so the interesting case is `k ≥ 1`. Problem: for which `(V, k)`, `k ≥ 1`, is removal detected, when heads are published only at generation commits and receipts are issued asynchronously between them?
 
-**(b) Strongest existing baseline.** Publish a head per receipt, or per fixed batch: then
-`k = 0` by construction, at the cost of one published commitment per batching unit. The present
-implementation publishes none between commits.
+**(b) Strongest existing baseline.** Publish a head per receipt, or per fixed batch, at the cost of one published commitment per batching unit. Two limits apply to this baseline. A commitment per batch detects no removal inside a batch that has not been published yet, so receipts issued after the newest published commitment stay exposed. And even a commitment per receipt works only for a verifier that holds, or can independently recover, the expected commitment; a commitment that can only be read from the log itself proves nothing about the log. The present implementation publishes nothing between commits.
 
 **(c) Nearest prior art.** Crosby and Wallach, *Efficient Data Structures for Tamper-Evident
 Logging*, USENIX Security 2009, §2 (security model), §3 (history tree), §8 — free at
@@ -116,47 +113,44 @@ commitment exists for the suffix.
 **(d) Mechanism.** CDG's heads are *content* commitments (a generation digest over the active set),
 not *log-position* commitments. A generation digest says nothing about how many receipts exist.
 
-**(e) Path.** The path is a publication-cadence theorem: with per-commit heads only,
-`k ≥ 1` is unavoidable, and the only escape is a commitment for the interval. That is a statement
-about publication, not about a data structure, and its proof is an indistinguishability argument
-over two execution histories that differ only in the unpublished suffix.
+**(e) Path.** The path is a publication-cadence argument, and it separates three classes. For a receipt covered by an independently retained commitment, the expected value is available and removal is detected by a comparison. For a receipt issued after the latest such commitment, the two execution histories that differ only in that suffix are indistinguishable to `V`, so removal is not detected. For the verifier's ability to obtain the expected commitment, nothing in the log helps: the commitment must arrive by a path outside the log. The first and second classes are decided by an indistinguishability argument over two histories; the third is a retrieval-policy question. None of it is a data-structure result.
 
 **(f) Falsification.** Exhibit a verifier state that detects deletion of the last receipt issued
 after the newest published head, without any additional published commitment. Any such state would
 have to record something outside the log, which is a head by another name.
 
-**(g) One-week plan.** None is justified. The problem is decided by the indistinguishability
-argument in a day, and the remedy is ENG-004's publication contract.
+**(g) One-week plan.** None is justified. The problem is decided by the indistinguishability argument in a day, and the remaining part is a decision about publication cadence and about how a verifier obtains the expected commitment. That is a contract decision, not research. This document assigns no obligation to ENG-004 or to any other engineering record.
 
 ### C2 — Retention of frames under a live receipt population
 
 **(a) Problem.** Frames `F` are content-addressed. A generation `g` maps each revision to the set
 of frames that cover its bytes. Receipts `Q = {(g, rev, [a,b))}` arrive over time. A retained set
 `K ⊆ F` of total size `B` keeps a receipt live iff every frame covering its range is in `K` and
-verifies. Problem: choose `K` to maximise the number of live receipts. Offline: a 0/1 budgeted
-maximum-coverage program. Online: a competitive ratio against that offline optimum, with the
-receipt sequence unknown.
+verifies. The requirement is conjunctive: a receipt counts only when **every** frame that covers it is retained, so a single retained frame is not enough. This is therefore not ordinary budgeted maximum coverage, where any one chosen element satisfies a demand. Problem: choose `K` to maximise the number of live receipts. For receipts `q ∈ Q` with covering frame sets `F_q`, the offline problem is the integer programme
 
-**(b) Strongest existing baseline.** Retain everything (the present behaviour: a missing frame is unrecoverable, and lease-aware collection is absent). At small `B` the honest baseline is "retain the newest generation only", which makes every older receipt dead.
+```
+maximise    Σ_{q ∈ Q} y_q
+subject to  Σ_{f ∈ F_q} x_f ≥ |F_q| · y_q      for every q ∈ Q
+            Σ_{f ∈ F} size(f) · x_f ≤ B
+            x_f ∈ {0,1}    for every f ∈ F
+            y_q ∈ {0,1}    for every q ∈ Q
+```
+
+so `y_q = 1` forces every frame of `q` to be retained. Online: a competitive ratio against that offline optimum, with the receipt sequence unknown. No equivalence to a named coverage problem and no complexity result is claimed here.
+
+**(b) Strongest existing baseline.** Retain everything (the present behaviour: a missing frame is unrecoverable, and lease-aware collection is absent). At small `B` the honest baseline is "retain the newest generation only". It does not necessarily invalidate every older receipt, because frames shared with the retained generation may still cover some of them, but it invalidates most.
 
 **(c) Nearest prior art.** Pang and Mouratidis, *Authenticating the Query Results of Text Search
 Engines*, PVLDB 1(1), 2008, §3.2–3.3 and §5 — free at
 <http://www.vldb.org/pvldb/vol1/1453875.pdf>. They authenticate a result against a *signed snapshot
 of the index* and prove completeness down to a score cutoff using a chain of Merkle trees over
-prefixes of the inverted lists. The freshness/versioning goal is also named as a separate
-verification goal in the survey by Zhang, Dong and Wang, arXiv:1808.08313 (abstract read only;
-full text not opened). **Where it does not apply:** these systems define validity against the
-*current* signed snapshot; the question here is the opposite — how much *superseded* state must be
-kept so that a claim about an old snapshot stays checkable. Neither paper treats retention as the
-decision variable.
+prefixes of the inverted lists. **Where it does not apply:** Pang and Mouratidis define validity against the *current* signed snapshot; the question here is the opposite — how much *superseded* state must be kept so that a claim about an old snapshot stays checkable. The paper does not treat retention as the decision variable.
 
 **(d) Mechanism.** CDG's frames are shared across generations, so the cost of keeping one receipt
 alive is not a page but the union of frames it touches, and that union can serve receipts from
 several generations. The accounting is a union, not a sum.
 
-**(e) Path.** The offline optimum is a coverage program, so an exact algorithm is not expected; the
-plausible contribution is a competitive online rule for the special case where ranges nest within a
-generation. That would be a policy result on a new objective.
+**(e) Path.** The offline problem is the integer programme above, and its conjunctive constraint removes the usual coverage relaxations, so neither an exact algorithm nor a constant-factor approximation follows from the coverage literature. The plausible contribution would be a competitive online rule for the special case where ranges nest within a generation. This pass establishes neither a hardness result nor an approximation guarantee, so no novel algorithmic contribution is demonstrated.
 
 **(f) Falsification.** A receipt population on which the natural greedy rule (retain the frames
 that keep the most live receipts per byte) is beaten by more than a constant factor by a rule that
@@ -172,39 +166,30 @@ the week would produce a simulation, which is exactly the class of result the ow
 **(a) Problem.** A span receipt is `r = (g, d, [a,b))`. State at time `t` is
 `S_t = (manifests, retained sources, retained frames)`. Soundness: if `accept(r, S_t)` then the
 bytes served for `r` equal the bytes committed at generation `g` for source `d` in `[a,b)`.
-The implemented rule is `g = generation(manifest(S_t))`. Define the candidate weak condition
-`C* = (d retained) ∧ (every covering frame verifies against d) ∧ (0 ≤ a < b ≤ len(source(d)))`.
-Problem: is `C*` sufficient, and is it the weakest such condition?
+The implemented rule is `g = generation(manifest(S_t))`. Three different properties must be kept apart, because the earlier draft of this file ran them together:
 
-**(b) Strongest existing baseline.** The implemented generation-equality rule, which is strictly
-stronger than `C*` whenever a later generation still retains the named source.
+- **content identity** — the retained bytes are the bytes that hash to `d`;
+- **range integrity** — the bytes served for `[a,b)` are the committed bytes for that range;
+- **historical generation membership** — generation `g` committed digest `d` for that source at that range.
+
+The earlier draft proposed `C* = (d retained) ∧ (every covering frame verifies against d) ∧ (0 ≤ a < b ≤ len(source(d)))` as a candidate weakest condition, and claimed it was sufficient. **That claim is withdrawn.** `C*` does not establish historical generation membership: a state can satisfy `C*` while the named generation never committed `d` for that source, and no digest collision is needed for that, because `d` can come from a later generation or from a different source. `C*` also does not establish range integrity for the complete source, because hashing the frames of the requested range yields the digest of that range only, not the digest of the whole source; the whole-source digest needs complete reconstruction or an authenticated range mechanism. Problem: which conditions are necessary and sufficient for each of the three properties, given the state `S_t`?
+
+**(b) Strongest existing baseline.** The implemented generation-equality rule. It settles content identity, range integrity and historical generation membership together, whenever the reader's manifest still names the receipt's generation.
 
 **(c) Nearest prior art.** Pang and Mouratidis (citation above), which authenticate a returned
 result against a signed index snapshot, and RFC 9162 §§2.1.2–2.1.4, which authenticate a leaf
-against a signed head by inclusion, with consistency between heads. **Where it does not apply:**
-both bind a claim to a commitment that the publisher *currently* signs. Neither answers whether a
-claim about a committed historical object remains sound after the publisher moves on, because in
-both systems the verifier asks about the current head.
+against a signed head by inclusion, with consistency between heads. **Where it does not apply:** with this correction, the gap is not the one the earlier draft named. RFC 9162 §2.1.4 defines consistency proofs between two tree heads, an older advertised head and a newer one, and §5.3 and §8.1.5 use them exactly for a client that already holds an older head; a verifier is not restricted to the current head. Pang and Mouratidis likewise name archived integrity proofs for later audit trails. Soundness of a claim about a committed historical object after the publisher moves on is therefore covered prior art, not an open problem. What neither supplies is a rule for a store that keeps superseded bytes but no superseded manifest. CDG needs that to be a contract over retained state, and the general form of it is the persistent authenticated dictionary reduction that CDG-RQ-002 already performed.
 
 **(d) Mechanism.** The receipt names a *content* digest, and the store verifies that digest over
 the exact bytes. Byte identity is therefore determined by the retained object, not by the position
 of the reader's manifest. Generation equality is an access-control and bookkeeping rule, not the
 source of the soundness.
 
-**(e) Path.** A three-line soundness proof: if `d` is retained and the frames covering `[a,b)`
-reconstruct a byte string whose SHA-256 is `d`, then the returned bytes equal the committed bytes
-because the commit bound that same digest to that revision. The only work left is a monotonicity
-lemma: `C*` is weaker than equality, and is the weakest condition expressible over the retained
-state.
+**(e) Path.** The earlier draft called this a three-line proof, on the ground that the commit bound the same digest to the revision. That step silently assumed the historical manifest, which is precisely what the contract must supply, so the proof does not hold. With it removed, each property needs its own mechanism: an authenticated historical manifest binds `(generation, source, digest)` for membership, and an authenticated range digest, or complete reconstruction, is needed for range integrity of the whole source. Both mechanisms are instances of the persistent authenticated dictionary reduction recorded in C5 and closed in CDG-RQ-002. No new theorem remains. The open part is a contract decision about which of the three properties the store promises, and over what retained state.
 
-**(f) Falsification.** A state where `d` is retained, every covering frame verifies, and the span
-still slices bytes that differ from the committed bytes. This requires a digest collision or an
-accounting error, so it is a bug hunt, not a hypothesis.
+**(f) Falsification.** A state in which a receipt is accepted and the bytes returned for its range differ from the bytes the named generation committed for that source. With `C*` withdrawn, this does not need a digest collision: a state that satisfies `C*` but not historical generation membership already shows why the contract must authenticate the historical binding. Such a state would be a contract or accounting defect, not a hypothesis about a new algorithm.
 
-**(g) One-week plan.** Not justified. The theorem is an implication over one lookup and one digest
-check; the interesting content is a *contract decision* about what the store promises, and
-ENG-001 §6 forbids merging or porting the two receipt forms without a separately approved scope.
-Pursuing it would produce an engineering change dressed as research.
+**(g) One-week plan.** Not justified. Once the historical binding is in place, the remaining statement is one lookup and one digest check; the interesting content is a *contract decision* about what the store promises, and ENG-001 §6 forbids merging or porting the two receipt forms without a separately approved scope. Pursuing it would produce an engineering change dressed as research.
 
 ### C4 — Composite evidence bundle across the two receipt granularities
 
@@ -220,20 +205,15 @@ sound and already non-transferable, because each form binds its own fields.
 **(c) Nearest prior art.** Pang and Mouratidis §3.3.2 build an embedded Merkle tree over the
 entries of each block of an inverted list and then a hash chain over blocks, signing only the first
 block's digest: nesting one commitment inside another is their construction. RFC 9162 §2.1.4
-supplies aggregation and consistency between commitments. **Where it does not apply:** their
-nested commitment authenticates one kind of object (list entries) against one signed root. A second
-root with a different advance rule is not covered, but it also needs nothing new: the two roots are
-combined by a hash over both.
+supplies aggregation and consistency between commitments. **Where it does not apply:** their nested commitment authenticates one kind of object (list entries) against one signed root. A second root with a different advance rule is not covered. RFC 9162 §2.1.4 does express a second root's advance as a consistency check between an older head and a newer one, but that link does not make a combined object sound: combining two commitments cannot establish the soundness of either component.
 
 **(d) Mechanism.** The two forms have incompatible tolerances: the span form demands generation
 equality, the rank form tolerates a newer archive. A bundle would have to state which tolerance
 applies to which half.
 
-**(e) Path.** The only visible theorem is a conjunction: soundness of the bundle is soundness of
-each half plus injective binding of the pair, which a hash over the two canonical bodies gives.
+**(e) Path.** The visible statement is a conditional conjunction, not a theorem about hashing. If both component receipts are independently valid under their own verification contracts, and if both halves are verified explicitly, then bundle soundness follows from a hash that binds the pair. Three conditions are assumptions here, not results: a domain-separated and unambiguous encoding of the two canonical bodies, so that no two distinct claim pairs encode to the same input; collision resistance of the hash; and separate verification of both halves, because one hash over two bodies cannot make a false half true. A hash over two canonical bodies is not injective, so any binding claim is conditional on the first two conditions.
 
-**(f) Falsification.** A bundle that verifies while one half is false. That would be a binding bug
-in a two-field hash, not a research finding.
+**(f) Falsification.** A bundle that verifies while one half is false. That would be a binding bug or an encoding ambiguity in a two-field hash, not a research finding.
 
 **(g) One-week plan.** Not justified. It adds no obligation, and a combined object would invite
 exactly the reading that
@@ -290,16 +270,11 @@ cutoffs under deletions. The CDG records that come closest are CDG-RQ-006 (rank 
 CDG-RQ-003 (phrase-count differences). **Where it does not apply:** neither the external paper nor
 the closed campaigns treats the cutoff as the query variable with deletes in the prefix.
 
-**(d) Mechanism.** The count over a prefix is a sum of per-revision constants, and a deletion is a
-point update; the paper's completeness proof is about postings order, not about prefix aggregation.
+**(d) Mechanism.** The count over a prefix is a sum of per-revision contributions, and a deletion is a point update on the deleted revision's contribution. This holds while earlier revisions are deleted, not edited in place. A mutation of an earlier position would change a contribution that the prefix already summed, and it would need a different treatment that this pass did not develop. The paper's completeness proof is about postings order, not about prefix aggregation.
 
-**(e) Path.** A prefix-sum structure with point updates answers `count` in `O(log n)`; the
-first-crossing query needs the maximum of the prefix sums in each segment, which a segment tree
-stores, also `O(log n)`. The path therefore ends in a standard range aggregate, not a new
-algorithm.
+**(e) Path.** For a fixed query, with per-event count contributions available, a segment tree over the revision order answers this. Each segment stores its total contribution and its maximum prefix sum, merged as `total = total_L + total_R` and `maxpre = max(maxpre_L, total_L + maxpre_R)`. A prefix sum is then a standard descent, and the first crossing of a threshold is found by a logarithmic search guided by `maxpre`. This is an upper bound: it bounds time and state from above. Three limits apply. Per-query occurrence counting, which produces the contributions, is outside the logarithmic bound and dominates the cost. Persistence adds storage that is not accounted for here. And nothing in the construction is a minimum-state characterisation, so the minimum-state part of the question stays open.
 
-**(f) Falsification.** A lower bound showing that no `O(log n)` structure exists for the
-first-crossing form. That would contradict the segment-tree construction, so it is not open.
+**(f) Falsification.** A lower bound on the state needed to answer the first-crossing form exactly, showing that the segment tree over-retains. The construction bounds time and state from above, so a lower bound would not contradict it. No such bound was sought here, and it is standard lower-bound work of the kind CDG-RQ-004 already covers.
 
 **(g) One-week plan.** Not justified. The construction is a standard range tree, and the
 mechanism-level comparison to the closed count-difference line would reopen CDG-RQ-003 by
@@ -313,16 +288,14 @@ Every candidate is killed by the owner's own criteria, not by taste.
 
 | Candidate | Killed because | Rule applied |
 | --- | --- | --- |
-| C1 receipt-log completeness | Truncation detection requires a commitment for the unpublished suffix; the only lever is publication cadence, and the guarantee is already stated by audited-log work. No theorem survives that is not the indistinguishability argument. | Collapses to a known result; the remedy is engineering (ENG-004). |
-| C2 retention under live receipts | Needs a receipt-use trace that does not exist (no real read or edit history; synthetic-only claims are refused), and the objective is a retention metric rather than a new structure. | Needs a new dataset; advantage is only a metric choice. |
+| C1 receipt-log completeness | Removal inside an unpublished batch, or for a verifier that cannot obtain the expected commitment, is not reachable by any property of the log. The only levers are publication cadence and a retrieval path for the expected commitment, and the audited-log work already states the requirement. No theorem survives that is not the indistinguishability argument. | Collapses to a known result; the open part is a contract and retrieval-policy decision. |
+| C2 retention under live receipts | The necessary empirical evidence is unavailable: no receipt-use trace exists (no real read or edit history; synthetic-only claims are refused). The objective is budgeted selection with conjunctive requirements, and this pass establishes no novel algorithmic contribution for it, only an upper-bound construction and a policy question. | Needs a new dataset; no novel algorithmic contribution established. The prior art is not claimed to be a complete reduction. |
 | C3 span-receipt portability | The soundness condition is one lookup plus one digest check; the creative content is a contract decision, and ENG-001 forbids porting one form's rule onto the other. | Collapses to a known result; it is a repair, not research. |
-| C4 composite evidence bundle | A hash over two canonical bodies; nesting is Chain-MHT applied twice, and the bundle adds no obligation while implying the two forms compose. | Collapses to a known result; contradicts a documented boundary. |
+| C4 composite evidence bundle | A hash over two canonical bodies, whose binding is conditional on an unambiguous encoding and on collision resistance; nesting is Chain-MHT applied twice; bundle soundness needs two independently valid receipts and adds no obligation, while the bundle implies that the two forms compose. | Collapses to a known result; contradicts a documented boundary. |
 | C5 cross-generation identity class | Identical to CDG-RQ-002, which closed by exact reduction. No materially new question. | Reopens a closed campaign. |
-| C6 exact historical answers | Prefix aggregates with point updates, plus a segment tree for first crossing. The comparison to the closed count-difference line changes the object, not the question. | Collapses to a known result; reopens closed territory. |
+| C6 exact historical answers | A segment tree with point updates for first crossing: an upper-bound construction for a fixed query over an append-only deletion history, which leaves per-query occurrence counting outside the logarithmic bound and leaves the minimum-state question open. The comparison to the closed count-difference line changes the object, not the question. | Collapses to a known result; reopens closed territory. |
 
-Two further points about the kill list. First, no candidate was killed for being "merely
-engineering" without naming the engineering record that owns it; C1 is ENG-004, C3 is the receipt
-contract decided in ENG-001 §6, and C4 is the same boundary. Second, no candidate was killed for
+Two further points about the kill list. First, each candidate that reduces to engineering names the existing record whose boundary it approaches: C1 is adjacent to the receipt-tail work that ENG-004 covers, and C3 and C4 are the receipt contract decided in ENG-001 §6. This document adds no obligation to those records, changes no engineering sequence, and does not claim that any of them is already sufficient for receipt-tail completeness. Second, no candidate was killed for
 being hard. The kills are reductions, missing data, or closed-line violations, each stated.
 
 ---
@@ -332,28 +305,18 @@ being hard. The kills are reductions, missing data, or closed-line violations, e
 **None.** No candidate survived, so a design note is not written. Writing one for a killed
 candidate would give it a status the evidence does not support.
 
-**Decision.** The programme stays closed for algorithm discovery. Maintenance and reproducibility
-continue. The correct next actions are the ones already recorded: the ENG-003 revision commitments,
-ENG-004 receipt-tail recovery semantics, and the reproducibility items — each under its own
-approval, none of them a research question.
+**Decision.** The programme stays closed for algorithm discovery. Maintenance and reproducibility continue. This document adds no obligation to any engineering record and changes no established engineering sequence. Each record already in place, and its owner, decides its own scope under its own approval.
 
 ---
 
 ## 6. What would change this verdict
 
-Two triggers, and only two, would justify a new Stage 0:
+There are two currently identified potential triggers. They are not a closed list of all possible evidence, and neither one is a promise that a new Stage 0 would follow.
 
-1. **A counterexample to C3's soundness implication.** A state in which the named source is
-   retained, every covering frame verifies, and `source_span` still returns bytes that differ from
-   the bytes committed at the named generation. That would be a demonstrated limitation of the
-   exact-reconstruction guarantee, and it would need a precise mechanism before any question is
-   written.
-2. **A real receipt-use trace from a deployed store.** A trace of issued receipts with arrival
-   times, generations and ranges — not a synthetic generator — would give C2 content. It would
-   still need a new frozen protocol, and it would still be a measurement campaign, so the owner
-   would have to authorise it explicitly. Under the current rules it is not admissible.
+1. **A reproducible violation of the declared exact-reconstruction contract.** A state in which a receipt is accepted and the bytes returned for its range differ from the bytes the named generation committed for that source, with historical generation membership established independently and the applicable failure model stated. The earlier draft phrased this trigger as a counterexample to C3's soundness implication, which leaned on the withdrawn `C*` condition, so it is restated here against the contract CDG actually declares. A violation would justify engineering triage under the existing records. It would not by itself justify algorithmic research.
+2. **A real receipt-use trace from a deployed store.** A trace of issued receipts with arrival times, generations and ranges — not a synthetic generator — would give C2 content. It is a prerequisite for reconsidering C2, not evidence of novelty: acquiring a trace would not establish that C2's objective has a novel algorithmic contribution, and the four-part reopening test would still have to be satisfied. Under the current rules such a trace is not admissible without owner authorisation.
 
-Neither trigger exists. Nothing in this document asserts that either is likely.
+Neither trigger exists. Neither trigger authorises acquisition of data, implementation, experimentation or the reopening of any campaign. Any future Stage 0 needs independent review against the four-part reopening test and explicit authorisation from the owner. Nothing in this document asserts that either trigger is likely.
 
 ---
 
@@ -367,7 +330,8 @@ a reader can check the claim against the same text.
 | Crosby, Wallach. *Efficient Data Structures for Tamper-Evident Logging.* USENIX Security 2009. <https://www.usenix.org/legacy/event/sec09/tech/full_papers/crosby.pdf> | §§1–3, the space/time trade-off section, §7, §8 | C1 |
 | RFC 9162, *Certificate Transparency Version 2.0.* <https://www.rfc-editor.org/rfc/rfc9162.html> | §§1.3, 2.1.2–2.1.4, 4.1, 4.5, 4.10, 5.1–5.6 | C1, C3, C4 |
 | Pang, Mouratidis. *Authenticating the Query Results of Text Search Engines.* PVLDB 1(1), 2008. <http://www.vldb.org/pvldb/vol1/1453875.pdf> | Abstract, §3.2, §3.3.1–3.3.2, §5, and the performance paragraph on authentication overhead | C2, C3, C4, C6 |
-| Zhang, Dong, Wang. *Integrity Authentication for SQL Query Evaluation on Outsourced Databases: A Survey.* arXiv:1808.08313. <https://arxiv.org/abs/1808.08313> | Abstract only | C2 (the freshness goal), named as a pointer only |
+
+The survey by Zhang, Dong and Wang, arXiv:1808.08313, was cited in the earlier draft for a freshness goal. Its full text was never opened, and a reviewer could not retrieve it. The citation is therefore removed, and no claim in this file depends on it.
 
 **Not opened, therefore not relied on:** any paper on erasure coding or repair (the line is outside
 CDG's declared scope and no repair capability exists), any paper on persistence or range
@@ -386,7 +350,5 @@ the record and on the data limitation, both stated.
 
 1. **Accept the negative.** No new algorithmic question was found under the stated test, and the
    programme stays closed for discovery.
-2. **Confirm the disposition of the engineering items.** C1 and C3 are owned by ENG-004 and by the
-   receipt contract in ENG-001 §6. They are not research and were not started here.
-3. **Authorise nothing from this document.** There is no Stage 1, no protocol, no dataset, no
-   schema change, and no revision root. Any future Stage 0 needs one of the two triggers in §6.
+2. **Note the boundary of this document.** C1 is adjacent to the receipt-tail work that ENG-004 covers, and C3 touches the receipt contract in ENG-001 §6. This document starts no work on either, assigns no new obligation to either record, and does not claim that either is already sufficient for receipt-tail completeness.
+3. **Authorise nothing from this document.** There is no Stage 1, no protocol, no dataset, no schema change, and no revision root. A future Stage 0 needs one of the two currently identified potential triggers in §6, independent review against the four-part reopening test, and explicit authorisation from you.
