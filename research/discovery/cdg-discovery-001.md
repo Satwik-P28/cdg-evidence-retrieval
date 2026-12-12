@@ -276,9 +276,7 @@ the closed campaigns treats the cutoff as the query variable with deletes in the
 
 **(f) Falsification.** A lower bound on the state needed to answer the first-crossing form exactly, showing that the segment tree over-retains. The construction bounds time and state from above, so a lower bound would not contradict it. No such bound was sought here, and it is standard lower-bound work of the kind CDG-RQ-004 already covers.
 
-**(g) One-week plan.** Not justified. The construction is a standard range tree, and the
-mechanism-level comparison to the closed count-difference line would reopen CDG-RQ-003 by
-substituting a data structure for a representation — a change of object, not a new question.
+**(g) One-week plan.** Not justified. The construction is a standard range tree that bounds time and state from above, and the mechanism-level comparison to the closed count-difference line would reopen CDG-RQ-003 by substituting a data structure for a representation — a change of object, not a new question.
 
 ---
 
@@ -290,7 +288,7 @@ Every candidate is killed by the owner's own criteria, not by taste.
 | --- | --- | --- |
 | C1 receipt-log completeness | Removal inside an unpublished batch, or for a verifier that cannot obtain the expected commitment, is not reachable by any property of the log. The only levers are publication cadence and a retrieval path for the expected commitment, and the audited-log work already states the requirement. No theorem survives that is not the indistinguishability argument. | Collapses to a known result; the open part is a contract and retrieval-policy decision. |
 | C2 retention under live receipts | The necessary empirical evidence is unavailable: no receipt-use trace exists (no real read or edit history; synthetic-only claims are refused). The objective is budgeted selection with conjunctive requirements, and this pass establishes no novel algorithmic contribution for it, only an upper-bound construction and a policy question. | Needs a new dataset; no novel algorithmic contribution established. The prior art is not claimed to be a complete reduction. |
-| C3 span-receipt portability | The soundness condition is one lookup plus one digest check; the creative content is a contract decision, and ENG-001 forbids porting one form's rule onto the other. | Collapses to a known result; it is a repair, not research. |
+| C3 span-receipt portability | The candidate condition `C*` is not sufficient, and no sound replacement avoids the historical manifest and the authenticated range digest that the CDG-RQ-002 reduction already covers. The creative content is a contract decision, and ENG-001 forbids porting one form's rule onto the other. | Collapses to a known result; it is a repair, not research. |
 | C4 composite evidence bundle | A hash over two canonical bodies, whose binding is conditional on an unambiguous encoding and on collision resistance; nesting is Chain-MHT applied twice; bundle soundness needs two independently valid receipts and adds no obligation, while the bundle implies that the two forms compose. | Collapses to a known result; contradicts a documented boundary. |
 | C5 cross-generation identity class | Identical to CDG-RQ-002, which closed by exact reduction. No materially new question. | Reopens a closed campaign. |
 | C6 exact historical answers | A segment tree with point updates for first crossing: an upper-bound construction for a fixed query over an append-only deletion history, which leaves per-query occurrence counting outside the logarithmic bound and leaves the minimum-state question open. The comparison to the closed count-difference line changes the object, not the question. | Collapses to a known result; reopens closed territory. |
