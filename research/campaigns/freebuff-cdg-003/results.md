@@ -1,10 +1,15 @@
-# CDG-FB-003 — integration, independent verification and adaptive selection
+# CDG-FB-003 — integration, author-reported verification and adaptive selection
 
 Status: **negative on the 1.25x / 20% target; exactness, storage and migration
 results are author-reported, not independently reproduced.** This report records
 what was measured, not what was hoped for. Claims about confirmation, statistics
 and cost accounting are downgraded in `reconciliation-addendum.md`
 (CDG-FB-003-R1); read that addendum first.
+
+This text is at CDG-FB-003-R2. The R2 change is documentation only: no
+measurement artifact, production file, policy, threshold or acceptance
+criterion changed. The static reconciliation and the R1 blocker closure are in
+`reconciliation-r2.md`.
 
 Starting evidence commit: `44c86326af2a8c2fea1b73f6a412e041bc7c8d86`.
 
@@ -29,8 +34,12 @@ Starting evidence commit: `44c86326af2a8c2fea1b73f6a412e041bc7c8d86`.
 - Added an isolated per-arm subprocess harness recording build, reopen, update,
   peak/steady RSS, sampled peak temporary disk, durable bytes, p50/p95/p99,
   warm/cold (`posix_fadvise`) runs, cache accounting and exactness checks.
-- Added safe migration of legacy compressed source mappings to
-  `source_map_sha256`, with idempotence and interrupted-publication tests.
+- Added migration of legacy compressed source mappings to
+  `source_map_sha256`. It publishes applicable bindings for eligible non-deleted
+  compressed-source records through atomic manifest replacement. The retained
+  interruption test injects a failure before publication and checks that the
+  previous manifest remains unchanged; failures during or after replacement,
+  concurrent migration and power loss are not established.
 - Retained minimized counterexamples from the rejected boundary-candidate
   shortcut; one is a regression test.
 
@@ -43,9 +52,11 @@ Starting evidence commit: `44c86326af2a8c2fea1b73f6a412e041bc7c8d86`.
   active scope only: counts and exact byte spans against `cdg.oracle`. The
   all-history checks quoted here come from the adaptive harness, not from that
   file.
-- Feature-equivalent bips: 180 active-scope arm/query checks (3 arms x 60
-  queries), 0 failures, including exact byte-span equality across CDG, native
-  FTS5 and the R300 gap cursor.
+- Common-operation bips baseline: 180 active-scope arm/query cases (3 arms x
+  60 queries), 0 failures. Each case checks per-revision counts and exact byte
+  spans against the independent oracle before timing. That is 180 arm/query
+  cases, not 180 scalar assertions, and the artifact keeps the count and the
+  empty failure list, not per-query check records.
 - Model fitting read `dev_docs` only and policy choice read `bips` only. The
   confirmation families were evaluated more than once, twice before the final
   policy was chosen; they are repository-disjoint, repeatedly evaluated
@@ -70,7 +81,9 @@ The same ordering holds for `dev_docs` and `peps` (see `span-bench.json`).
 
 ## Isolated compact retrieval (warm, reference cache on)
 
-Five randomized paired blocks; every arm in its own process.
+Five sequentially executed blocks per arm, each in its own process, with
+randomized query order inside each block. Arm order was not randomized or
+interleaved; block-index ratios are descriptive.
 
 | family | arm | p50 | p95 | p99 | durable bytes | storage vs positional |
 |---|---|---:|---:|---:|---:|---:|
@@ -129,9 +142,11 @@ reduction) is derived in `pareto.json`:
 | fixed (0.10) | 2.434x | 31.45% |
 
 All-compact, GBDT, ridge and the other Lagrangian prices were dominated on
-this validation run. The frontier shows the selection is a genuine
-latency/storage trade-off point, not that it generalizes; confirmation is the
-test of that.
+this validation run. The observed frontier places `lagrangian_2` at the lowest
+measured latency and a 31.17% storage reduction. `analytic` and `fixed` differ
+by four durable bytes (781,383 and 781,379), so one run does not show a stable
+underlying latency/storage frontier. Generalization is addressed only by the
+repeated out-of-family evaluation below, not by this frontier.
 
 Out-of-family families (repository-disjoint and **repeatedly evaluated**; they
 were not used for model fitting or final policy selection, but earlier
@@ -140,27 +155,33 @@ not untouched prospective confirmation):
 
 | family | policy | compact revisions | p50 ratio | p95 | p99 | storage vs positional |
 |---|---|---:|---:|---:|---:|---:|
-| peps (17 rev) | positional | 0 | 1.00x | 0.0334 | 0.0791 | — |
+| peps (17 rev) | positional | 0 | 1.00x | 0.0386 | 0.0836 | — |
 | peps | fixed (0.10) | 13/17 | **2.38x** | 0.0661 | 0.1154 | **27.7% lower** |
 | peps | selected (`lagrangian_2`) | 13/17 | 2.31x | 0.0680 | 0.1140 | 27.5% lower |
 | peps | all compact | 13/17 | 2.45x | 0.0908 | 0.1327 | 27.7% lower |
-| rfcs (100 rev) | positional | 0 | 1.00x | 0.0337 | 0.0746 | — |
-| rfcs | fixed (0.10) | 51/100 | **3.25x** | 0.0891 | 0.1252 | **16.2% lower** |
+| rfcs (100 rev) | positional | 0 | 1.00x | 0.0354 | 0.0793 | — |
+| rfcs | fixed (0.10) | 51/100 | **3.24x** | 0.0891 | 0.1252 | **16.2% lower** |
 | rfcs | selected (`lagrangian_2`) | 96/100 | 3.22x | 0.0829 | 0.1215 | 31.9% lower |
 | rfcs | all compact | 96/100 | 3.23x | 0.0864 | 0.1197 | 32.0% lower |
 
-`fixed`, `selected` and `all_compact` compacted the identical subset on every
-out-of-family revision: 13/17 on peps and 96/100 on rfcs. That is every revision
-that can be compact, because the first revision of each of the four documents
-has no reference. On rfcs the selected/fixed block-total ratio was
-0.964, 95% CI [0.945, 0.983], at 31.88% vs 16.15% storage reduction. Keeping 49
-full frames showed no measurable latency benefit in this comparison. On peps the
-three decision-identical arms differed by up to 6.0% in p50 (selected 0.04401 ms
-vs all-compact 0.04666 ms) and gave a selected/all-compact block-total ratio of
-0.893 (95% CI [0.855, 0.964]); that difference cannot be a representation effect
-and marks the noise floor of a five-block, sequentially executed run. The rfcs
-selected/all-compact ratio was 0.998 [0.979, 1.019]. The learned policy did
-**not demonstrate an advantage** over the constant all-compact control, and
+Representation counts differ by family and by policy (`adaptive-confirm.json`,
+`families.*.evaluations.*.representations`). On peps all three policies recorded
+13 compact and 4 full revisions. On rfcs `selected` and `all_compact` each
+recorded 96 compact and 4 full, while `fixed` recorded 51 compact and 49 full.
+These are matching aggregate counts. Exact revision-level decision identity is
+an inference from the implementation and the eligibility conditions (the first
+revision of each document has no reference), not a retained per-revision
+decision trace. On rfcs the selected/fixed block-total ratio was 0.964, 95% CI
+[0.945, 0.983], at 31.88% vs 16.15% storage reduction. Keeping 49 full frames
+showed no measurable latency benefit in this comparison. On peps the three arms
+recorded the same aggregate counts and differed by up to 6.0% in p50 (selected
+0.04401 ms vs all-compact 0.04666 ms), with a selected/all-compact block-total
+ratio of 0.893 (95% CI [0.855, 0.964]). Matching representation counts mean that
+interval cannot be read as a representation effect. The experiment does not
+isolate configuration effects from measurement variation and does not establish
+a calibrated noise floor. The rfcs selected/all-compact ratio was 0.998
+[0.979, 1.019]. The learned policy did **not demonstrate an advantage** over the
+constant all-compact control under the reported measurement conditions, and
 learning was not shown to be necessary. No equivalence margin was set or
 tested, so this is a failure to demonstrate superiority, not proof of
 equivalence.
@@ -171,15 +192,18 @@ training rows was 0.036-0.037 ms; stored models were 848 B (ridge) and 3,247 B
 (GBDT), and model bytes sit inside the durable total (the manifest carries the
 model). Cost accounting is **partial**: the update figure comes from a constant
 compact engine without the policy, and target construction (37 rows, two stores
-per document) and the 11-candidate configuration search (10,582 ms of builds)
-are not charged to any reported total. See `reconciliation-addendum.md`
-section 8.
+per document) and the candidate search over 11 evaluated configurations,
+including two controls, are not charged to any reported total. The 10,582 ms
+figure is the sum of the reported `build_ms` values for those 11 configurations,
+not a complete configuration-search wall-clock cost. See
+`reconciliation-addendum.md` section 8.
 
-The final rule, threshold, model and Lagrangian price were not changed after the
-final confirmation run. That statement covers the final pair only: selection and
-confirmation artifacts were rewritten together in `cd58149`, `3b2ae7a` and
-`812ec6a`, so earlier confirmation results existed before the final policy was
-chosen. No clean, single-access prospective confirmation is claimed.
+The confirmation implementation consumes an existing selection file. The final
+committed selection and confirmation artifacts agree. Their exact execution
+chronology is not independently established: selection and confirmation
+artifacts were rewritten together in `cd58149`, `3b2ae7a` and `812ec6a`, so
+earlier confirmation results existed before the final policy was chosen. No
+clean, single-access prospective confirmation is claimed.
 
 ## Equivalent-baseline target
 
@@ -199,25 +223,28 @@ Strongest equivalent baseline (`zstd_varint` span table for FTS5 and gap):
 | arm | count p50 | count-speed vs CDG | durable bytes | durable vs CDG |
 |---|---:|---:|---:|---:|
 | CDG positional | 0.01831 ms | 1.00x | 567,606 | — |
-| native FTS5 + zstd spans | 0.02081 ms | 1.137x slower | 588,290 | 3.52% larger |
+| native FTS5 + zstd spans | 0.02081 ms | 1.137x slower | 588,290 | 3.64% larger |
 | R300 gap + zstd spans | 0.02906 ms | 1.587x slower | 531,692 | 6.33% smaller |
 
 A separate run with the weaker `bitpacked` span table gave CDG 0.01866 ms /
 567,606 B, FTS5 0.01942 ms / 657,920 B and gap 0.03272 ms / 601,322 B.
 Per-query p50 gives CDG a **1.14x** speed advantage over the strongest FTS5
-arm; paired block totals give a mean 1.40x (95% CI [1.20, 1.79], inflated by
-one slow FTS5 block) and a median 1.20x. Neither estimate reaches 1.25x at the
-lower end of a defensible interval. CDG is **3.5% smaller** than FTS5.
+arm; the descriptive block-index bootstrap gives a mean 1.40x (95% CI
+[1.20, 1.79]) and a median 1.20x. The mean is sensitive to the unusually slow
+second FTS5 block (block ratio 2.16576); the median is not. All three observed
+estimates stay below 1.25x. They are descriptive statistics from five
+sequentially executed blocks, not a calibrated interval. CDG is **3.5%
+smaller** than FTS5 (FTS5 is 3.64% larger than CDG).
 Against the gap arm the result is a trade-off, not dominance: CDG is **1.587x
 faster** and **6.75% larger**, while the gap arm is **6.33% smaller** and
-slower. The acceptance target of 1.25x retrieval speed and 20% lower storage is
-therefore **not achieved**.
+slower. The stated target of 1.25x active-scope phrase-count speed and 20% lower
+durable storage is therefore **not achieved**.
 
 The compact representation stores 31.45% fewer durable bytes than the same CDG
 positional store in the isolated `bips` run (781,380 B vs 1,139,870 B;
 `isolated.json`), and 82.86% fewer serialized-index bytes in the adaptive
-validation run (74,178 B vs 432,666 B; `adaptive-select.json`). Its retrieval is
-slower; it is not a free trade. The 63.2% figure that appeared here came from
+validation run (74,178 B vs 432,666 B; `adaptive-select.json`). Its active-scope
+count latency is higher; it is not a free trade. The 63.2% figure that appeared here came from
 the earlier CDG-002 campaign (`freebuff-cdg-002/shared.json`, `bips`: 567,472 B
 positional to 208,982 B compact shared + CDC), a different workload,
 configuration and denominator. It is not a CDG-003 measurement.
@@ -315,5 +342,5 @@ not a claim that confirmation was opened only once.
 GitHub Actions cannot be dispatched or observed from this workspace (no
 authenticated `gh`). `actionlint` is clean locally, the same native build and
 test commands pass locally, and the workflow file is committed for hosted
-execution. Hosted CI status is therefore **unknown**, not claimed green. This
-also blocks merge clearance: no hosted run has been observed.
+execution. No hosted CI run has been observed for this evidence revision;
+status is not claimed green. This also blocks merge clearance.

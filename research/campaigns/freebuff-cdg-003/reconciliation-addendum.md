@@ -6,6 +6,10 @@ representation was changed. No confirmation family was read again. Every number
 below is read or re-derived from an artifact committed at evidence revision
 `c74eb25ea167a2b351a11a9e9f3189023397a442`.
 
+Revised by CDG-FB-003-R2, documentation only. The R1 blocker closure table and
+the full correction ledger are in `reconciliation-r2.md`; every number below was
+re-checked against `c74eb25` for R2.
+
 This addendum answers the independent review of `c74eb25`. It corrects one
 wrong comparison in the author handoff (FB003-B1), downgrades the confirmation
 classification (B2), corrects the statistical interpretation (B3, B4, B6), scopes
@@ -64,7 +68,7 @@ larger". That is wrong. It is slower and smaller. With `zstd_varint` spans
 | arm | count p50 (ms) | p50 ratio to CDG | durable bytes | durable vs CDG |
 |---|---:|---:|---:|---:|
 | CDG positional | 0.018313 | 1.000 | 567,606 | — |
-| native FTS5 + zstd spans | 0.020813 | 1.137x slower | 588,290 | 3.52% larger |
+| native FTS5 + zstd spans | 0.020813 | 1.137x slower | 588,290 | 3.64% larger |
 | R300 gap + zstd spans | 0.029060 | **1.587x slower** | 531,692 | **6.33% smaller** |
 
 CDG is 6.75% larger than the gap arm; the gap arm is 6.33% smaller than CDG
@@ -97,6 +101,7 @@ the query-cache row) are read directly from the artifacts named beside them in
 | CDG speed over FTS5 | 1.137x | derived | `fts5.p50 / cdg.p50` |
 | CDG speed over gap | 1.587x | derived | `gap.p50 / cdg.p50` |
 | CDG storage vs FTS5 | 3.52% smaller | derived | `1 - 567606/588290` |
+| FTS5 storage vs CDG | 3.64% larger | derived | `588290/567606 - 1` |
 | CDG storage vs gap | 6.75% larger | derived | `567606/531692 - 1` |
 | paired mean / median FTS5 vs CDG | 1.402 / 1.204, CI [1.1996, 1.7873] | `paired-ci.json` | `equiv_latency_ratio.fts5_vs_cdg` |
 | paired mean / median gap vs CDG | 1.648 / 1.623, CI [1.6149, 1.6807] | same | `equiv_latency_ratio.gap_vs_cdg` |
@@ -146,9 +151,9 @@ evaluated at least three times, and at least twice **before** the final
 target accounting ("Charge shared bytes only to the compact arm") and target
 extraction, and the artifact differences are consistent with that: the
 PEPS/RFCS selected arm moved from 8/17 and 33/100 compact revisions to 13/17 and
-96/100, and PEPS storage reduction moved from 18.3% to 27.5%. The 8 -> 13 change
-is an accounting change in `_marginal_bytes_at`, which originally charged the
-shared blob to both arms.
+96/100, and PEPS storage reduction moved from 18.3% to 27.5%. The commit message
+for the accounting change names `_marginal_bytes_at`, which originally charged
+the shared blob to both arms.
 
 Consistency with the commit messages is not evidence of independence. Nothing
 in the repository records who looked at the confirmation output, or when,
@@ -158,10 +163,11 @@ between runs. Therefore:
   evaluated out-of-family results**.
 - It must **not** be described as untouched prospective confirmation, a single
   confirmation access, or a preregistered holdout.
-- The claim "the selection file was written before the confirmation command was
-  run" is true for the final pair only. It is misleading about the campaign,
-  because two earlier confirmation artifacts already existed when the final
-  selection was written.
+- The confirmation implementation consumes an existing selection file. The
+  final committed selection and confirmation artifacts agree, but their exact
+  execution chronology is not independently established. Two earlier
+  confirmation artifacts already existed when the final selection was
+  committed.
 
 Model fitting used `dev_docs` only and policy choice used `bips` only, as the
 code shows. That narrower statement survives.
@@ -191,26 +197,29 @@ Three corrections follow.
    FTS5 blocks. The bootstrap interval describes resampling of five matched
    block-index ratios only. There is no interleaving, no arm-order
    randomisation and no cross-run replication.
-2. **Five blocks is the whole sample.** No interval based on five blocks can
-   establish a small superiority claim.
-3. **The PEPS interval is miscalibrated as a representation effect.** On PEPS,
-   `fixed`, `selected` and `all_compact` all store exactly 13 compact and 4 full
-   revisions (`adaptive-confirm.json`, `representations`). Only the first
-   revision of each of the four documents cannot be compact, so the three arms
-   made the identical decision on every revision and built the same store
-   contents apart from manifest metadata. Their p50 values were 0.04527,
-   0.04401 and 0.04666 ms, and `selected/all_compact` was 0.8934 with CI
-   [0.8548, 0.9641] — an interval that excludes 1.0 for two arms that stored the
-   same thing. That difference cannot be a representation effect. It is
-   configuration overhead or measurement variance, and it shows the five-block
-   interval is narrower than the true noise floor. The same caution applies to
-   the equivalent-baseline intervals and to the first block of RFCS positional
-   (18.26 ms against 1.21-1.34 ms later), which inflates the FTS5/CDG mean
-   ratio relative to the median.
+2. **Five blocks is the whole sample, and the bootstrap resamples those five
+   block-index ratios.** It does not estimate run-to-run variation. This
+   experiment's replication and uncontrolled arm order do not support a small
+   superiority or equivalence claim. That is a limit of this experiment, not a
+   universal rule about five-block designs.
+3. **The PEPS comparison shows that an interval can exclude 1.0 without a
+   representation difference.** On PEPS, `fixed`, `selected` and `all_compact`
+   each recorded 13 compact and 4 full revisions
+   (`adaptive-confirm.json`, `families.peps.evaluations.*.representations`) and
+   identical serialized index sizes of 134,909 bytes. Their p50 values were
+   0.045267, 0.044011 and 0.046662 ms, and `selected/all_compact` was 0.8934
+   with CI [0.8548, 0.9641]. The matching aggregate counts are directly
+   observed; exact revision-level decision identity is an inference from the
+   implementation and eligibility conditions, not a retained decision trace.
+   The interval cannot be read as a representation effect, but the experiment
+   does not isolate configuration effects from measurement variation and does
+   not establish a calibrated noise floor. Separately, the BIPs FTS5/CDG mean is
+   sensitive to its unusually slow second FTS5 block (block ratio 2.16576); that
+   is a different experiment from the PEPS comparison.
 
 Consequently the result is a **failure to demonstrate** a selected-policy
 advantage, not a demonstration of equivalence. No equivalence margin was set or
-tested. The defensible statements are: the selected policy did not show an
+tested. The supported statements are: the selected policy did not show an
 advantage over the all-compact control on the measured out-of-family workloads;
 learning was not shown to be necessary; and a constant all-compact policy
 reproduces the decisions.
@@ -263,7 +272,7 @@ Traced through `cdg/adaptive.py`, `cdg/engine.py` and
 | serialized model state | **yes, in durable bytes** | the model is written into the manifest (`engine._manifest`), and `lagrangian_2` durable bytes 784,628 exceed `all_compact` 781,380 by 3,248 B, matching `model_bytes` 3,247 |
 | update latency of the selected policy | **no** | `update_cost_ms` was measured on a constant compact engine built without a policy; it includes no policy decision |
 | target construction (two stores per document, 3 timing repetitions per query, 37 rows) | **no total** | only the feature-extraction subtotal is recorded |
-| candidate configuration search | **not aggregated** | 11 candidate policies; their `build_ms` sum to 10,582 ms on validation, reconstructable from `validation_evaluations.*.build_ms`, but never reported as a cost |
+| candidate configuration search | **not aggregated** | 11 evaluated configurations including two controls; their reported `build_ms` values sum to 10,582 ms on validation, reconstructable from `validation_evaluations.*.build_ms`. That is a sum of build durations, not a complete search wall-clock cost, and it is never charged to a reported total |
 
 So the accounting is **partial**. Training, inference, model bytes, feature
 extraction and compact update cost are recorded; the selected policy's own
@@ -275,10 +284,16 @@ are charged is supported.
 
 Implementation (`cdg/engine.py`, `cdg/compressed_store.py`, `cdg/cli.py`):
 
-- `migrate_legacy_source_mappings` refuses pending revisions, binds every
-  committed record lacking `source_map_sha256` to the store's own mapping digest,
-  and publishes once through `_write_manifest`, which uses `_atomic_write`
-  (write-then-`os.replace`). A failed publish leaves the previous manifest.
+- `migrate_legacy_source_mappings` refuses pending revisions and binds eligible
+  non-deleted compressed-source records that lack `source_map_sha256` to the
+  store's own mapping digest. It publishes applicable bindings through atomic
+  manifest replacement (`_write_manifest` / `_atomic_write`,
+  write-then-`os.replace`). The retained interruption test injects a failure
+  before publication and checks that the previous manifest remains unchanged.
+  Failures during or after replacement, concurrent migration and power-loss
+  behaviour are not established by that test. Deleted records are skipped, so
+  migration covers eligible non-deleted compressed-source records, not every
+  committed record that lacks the digest.
 - The digest is `sha256` over the canonical JSON of the source record
   (`{"source", "mode", "length", "frames"}`), keyed by nothing. It is an
   integrity binding to the store's own index, **not authentication**: an actor
@@ -307,7 +322,7 @@ is claimed.
 |---|---|---|
 | status line | "positive on ... reproducibility" | author-reported exactness and migration; not independently reproduced |
 | exactness bullets | every timed arm checked on active and all-history scopes | `cohort_equiv.py` checks the active scope only; all-history checks come from the adaptive harness |
-| exactness bullets | selection file written before confirmation | true only for the final pair; two earlier confirmation artifacts existed |
+| exactness bullets | selection file written before confirmation | the implementation consumes an existing selection file; the final artifacts agree but execution chronology is not established |
 | confirmation heading | "never used for ... policy selection" | repository-disjoint and repeatedly evaluated out-of-family |
 | rfcs paragraph | keeping full frames "bought no measurable latency" | no measurable latency benefit was detected |
 | rfcs paragraph | all-compact "equally good" | no advantage demonstrated; no equivalence margin |
@@ -396,9 +411,9 @@ version control and were not available for this audit.
 
 ## 12. What remains blocked for the owner
 
-1. Hosted CI is **unknown**. No authenticated `gh` exists in this workspace, so
-   the workflow was not run or observed. Merge clearance still needs a green
-   hosted run.
+1. **No hosted CI run has been independently verified for this evidence
+   revision.** No authenticated `gh` exists in this workspace, so the workflow
+   was not run or observed. Merge clearance still needs a green hosted run.
 2. Independent execution of the 174 tests, the 100,000-comparison randomized
    campaign and the 180 oracle checks has not happened. All are author-reported.
 3. The confirmation families cannot be certified as prospective without external
@@ -407,8 +422,8 @@ version control and were not available for this audit.
 4. Per-query timing rows and per-query oracle records do not exist for
    `bips`; numerical reproduction is limited to block totals and aggregates.
 5. Statistical superiority and equivalence claims are blocked by sequential arm
-   execution, five blocks and the PEPS calibration example. An interleaved,
-   order-randomised rerun would be required.
+   execution, five blocks and the PEPS matching-representation example. An
+   interleaved, order-randomised rerun would be required.
 6. True page-cache-cold and power-loss behaviour remain untested. Only
    `posix_fadvise` and process-interruption semantics exist.
 7. Migration has integrity binding, not authentication; concurrent migration and
@@ -419,12 +434,15 @@ version control and were not available for this audit.
    only.
 10. The cohort manifest is internally disjoint, but its revision digests were
     not recomputed against the pinned upstream clones (not present).
-11. Reconciliation covers the principal figures; p95/p99 and span-codec rows
-    are copied from artifacts, not independently re-derived.
-12. This reconciliation commit must be published on the branch before an
+11. R2 re-checked every table cell against the artifacts, but per-query rows are
+    unavailable, so p95/p99 and span-codec rows cannot be re-derived from raw
+    samples.
+12. The R2 documentation revision must be published on the branch before an
     independent reviewer can read it.
 
 ## 13. Provisional register entry
 
 The following wording is entered in `research/campaign-register.md` as a
-**provisional** negative-result entry, not a certified final result.
+**provisional** negative-result entry, not a certified final result. The entry
+is maintained in `research/campaign-register.md` and is not duplicated here, so
+there is one source of truth.

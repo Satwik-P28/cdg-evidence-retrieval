@@ -6,15 +6,17 @@ selects the policy and any Lagrange price.  Confirmation families are evaluated
 by a separate command, but they were evaluated more than once during the
 campaign, twice before the final policy was chosen; treat them as
 repository-disjoint, repeatedly evaluated out-of-family results, never as
-untouched prospective confirmation.  A selector never changes retrieval
-semantics: every policy's counts are checked against the independent oracle
-before timing.
+untouched prospective confirmation.  Before any timing, each policy's
+active-scope and all-history per-revision counts are checked against the
+independent oracle; byte spans are not checked here (the equivalent-baseline
+harness checks spans on the active scope).
 
 Measured per non-reference revision:
 
-* exact compact/full byte ratio (shared blob versus positional frame, each plus
-  record overhead);
-* exact compact/positional count-latency ratio on a one-document active scope;
+* measured compact/full byte ratio (shared blob versus positional frame, each
+  plus record overhead; a byte-accounting estimate, not a physical measurement);
+* measured compact/positional count-latency ratio on a one-document active
+  scope;
 * alignment feature extraction cost.
 
 The five requested candidates are fixed threshold, analytic cost, ridge,
@@ -23,7 +25,9 @@ all-compact stores are reported as controls.  Training, inference, feature
 extraction and stored-model bytes are recorded, and model bytes sit inside the
 durable total through the manifest.  Cost accounting is still partial: the
 selected policy's update overhead, target construction and the candidate search
-are not charged to any reported total.
+over 11 evaluated configurations including two controls are not charged to any
+reported total.  The 10,582 ms figure is the sum of the reported ``build_ms``
+values, not a complete search wall-clock cost.
 """
 
 from __future__ import annotations

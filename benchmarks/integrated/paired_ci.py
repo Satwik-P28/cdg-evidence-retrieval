@@ -9,9 +9,12 @@ This does **not** control machine-level drift.  Arms ran sequentially, each in
 its own subprocess: the outer loop finished one arm before starting the next,
 so all CDG blocks ran before all FTS5 blocks and then all gap blocks.  Matching
 indices only align a block's position inside its own arm's run.  Five blocks is
-the whole sample, and on PEPS the interval excludes 1.0 for three arms whose
-stored representations are identical, so these intervals are descriptive and
-must not carry a superiority or equivalence claim.
+the whole sample.  On PEPS the three policy arms recorded the same aggregate
+representation counts, and the selected/all-compact interval still excludes 1.0.
+That shows an interval can exclude 1.0 without a representation difference; it
+does not isolate configuration effects from measurement variation and does not
+establish a calibrated noise floor.  Treat these intervals as descriptive: they
+carry no superiority or equivalence claim.
 """
 
 from __future__ import annotations

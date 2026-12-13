@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Feature-equivalent arms on a frozen cohort family.
+"""Common-operation arms on a frozen cohort family.
 
 This is the cohort-bound counterpart of ``equiv_run.py``.  It builds CDG,
 native FTS5 and the R300 gap cursor over exactly the same pinned revisions and
