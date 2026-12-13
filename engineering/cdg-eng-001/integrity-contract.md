@@ -127,10 +127,13 @@ checked against `cdg.oracle`, a second tokenizer implementation plus brute-force
 counting, and against a native FTS5 positional index.
 
 **Why PARTIAL.** The property is stated for the source that the revision record
-names. It does not authenticate that the named source is the revision's original
-source, so the recorded counterexample applies: after a C1 rebinding,
-`find_matches` returns the old spans while `source_bytes` returns `b"blue red"`,
-and the oracle agrees with the wrong bytes (V2, `test_rebinding_a_revision_source_is_caught_by_the_receipt_only`).
+names, and no commitment authenticates that the named source is the revision's
+original source (V2). The binding check refuses the rebinding before any span is
+served: opening hashes the bytes of every source a live revision names, and the
+first read of a revision compares its recorded token texts and byte spans with
+what the declared tokenizer produces for those bytes. That check is a
+consistency test, not a commitment: the manifest and the frame are both
+writable, so an editor who also rewrites the frame passes it (C2, out of scope).
 Independence is also partial: `oracle.spans()` takes production token objects, so
 span expectations reuse production offsets, and the direct native-parity
 assertions are narrow (`independent-audit-findings.md` §5).
@@ -189,16 +192,20 @@ map, of a vocabulary snapshot, or of a manifest field that the manifest itself
 authenticates must raise `CorruptionError` / `SchemaError` and must not be served
 as evidence.
 
-**Why PARTIAL.** Two sub-invariants are violated:
+**Why PARTIAL.** One sub-invariant is violated and one earlier violation is
+repaired:
 
 1. **Revision-record binding (V2).** No commitment covers revision records,
    document `reference` metadata or record order. A C1 edit that points a live
-   revision at another committed source digest passes every open-time check,
-   because `_generation_digest` does not cover revision records and
-   `_check_source_references` only requires the named source to exist with a
-   matching mapping digest. Only `verify_receipt` rejects it.
-2. **Vocabulary identity at issuance (V1).** The receipt path detects the
-   mismatch, but the engine itself creates it, so detection is not prevention.
+   revision at another committed source digest is refused, not served: open
+   hashes the bytes of every source a live revision names, and the first read of
+   a revision compares its token texts and byte spans with the declared
+   tokenizer, so a rebound revision never returns a span. The check is still a
+   consistency test, not a commitment: it does not cover record order or the
+   other record fields, and an editor who also rewrites the frame passes it (C2).
+2. **Vocabulary identity at issuance (V1).** Repaired by ENG-002:
+   `_issue_receipt` writes the selected generation's vocabulary digest, so the
+   engine no longer creates the mismatch that only the receipt path detected.
 
 Malformed metadata currently surfaces through several exception types; a
 normalised rejection policy is proposed as ENG-006 and is not implemented. A
@@ -241,5 +248,6 @@ reopen.
 
 **Scope of CV-1, stated after review round 2.** CV-1 issues its receipt at the
 current generation and then advances the archive, so it exercises replay, not
-issuance. It therefore does **not** cover V1, and it does not make E5 VERIFIED.
-Its value is the replay chain it certifies, not a clean bill of health.
+issuance. It therefore does **not** cover V1. E5 is VERIFIED by the separate
+ENG-002 repair (see §E5), not by this test. Its value is the replay chain it
+certifies, not a clean bill of health.

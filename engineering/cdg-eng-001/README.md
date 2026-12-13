@@ -33,18 +33,18 @@ Bounded evidence classifications, not universal proofs. Operation classes:
 without recomputed commitments (in scope); **C2** coordinated malicious rewrite
 (out of scope).
 
-**No guarantee is fully verified.** The matrix reports what the system does,
-including its failures.
+**Only E5 is fully verified.** The matrix reports what the system does, including
+its limits.
 
 | Guarantee | Classification |
 | --- | --- |
-| E1 committed generation immutability | PARTIAL — revision-record binding violated (V2) |
-| E2 byte-exact source reconstruction | PARTIAL — digest contract holds, revision binding does not |
+| E1 committed generation immutability | PARTIAL — revision records are not committed (V2) |
+| E2 byte-exact source reconstruction | PARTIAL — digest contract holds; revision binding is a read-time check |
 | E3 bounded decoding of independently compressed frames | PARTIAL — one mode, one frame size, internal counters |
-| E4 oracle-equivalent lexical counts and byte spans | PARTIAL — binding counterexample recorded |
-| E5 historical receipt replay after subsequent commits | **VIOLATED** — receipt issuance binds the current vocabulary (V1) |
+| E4 oracle-equivalent lexical counts and byte spans | PARTIAL — a rebound source is refused on read, but the check is not a commitment |
+| E5 historical receipt replay after subsequent commits | **VERIFIED** — ENG-002 binds issuance to the selected generation's vocabulary (V1 repaired) |
 | E6 atomic publication under the interruption model | PARTIAL — five-stage injection absent; lock ordering an inspected risk |
-| E7 detection of source, index and manifest corruption | PARTIAL — two sub-invariants violated |
+| E7 detection of source, index and manifest corruption | PARTIAL — revision-record binding is checked, not committed (V2) |
 | E8 clean-checkout reproduction | PARTIAL — no clean-checkout evidence retained |
 
 Defects and limitations, recorded and not repaired:

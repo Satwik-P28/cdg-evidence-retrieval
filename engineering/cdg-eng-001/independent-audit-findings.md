@@ -42,7 +42,7 @@ pinned source, not by executing a reproduction.
 | — | Native baseline parity | — | E4 | Source-checked: independent implementation, narrow direct assertions | matrix E4 |
 | — | Test success is not guarantee coverage | — | all | Accepted; this is why the matrix is now mostly PARTIAL | §4 |
 
-## 3. V1 — pinned receipt vocabulary (highest production priority)
+## 3. V1 — pinned receipt vocabulary (repaired by ENG-002)
 
 **Mechanism, from the pinned source.**
 
@@ -146,8 +146,9 @@ These are reads of the pinned tree, not executions.
 
 ## 6. Consequence for this record
 
-1. E5 is VIOLATED. The earlier E5 VERIFIED classification is withdrawn; the
-   passing replay tests do not address the issuance path.
+1. E5 is VERIFIED after the ENG-002 repair. The round-2 withdrawal was correct
+   for the pinned tree; the issuance path now binds the selected generation's
+   vocabulary, so a historical receipt verifies after the vocabulary grows.
 2. E1 and E4 are PARTIAL because their central binding precondition is V2, not
    because their tested cases failed.
 3. E2, E3, E6, E7 and E8 are PARTIAL for the stated coverage and limit reasons.
