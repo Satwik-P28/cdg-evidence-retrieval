@@ -183,14 +183,14 @@ class EvidenceBindingCase(unittest.TestCase):
     # ------------------------------------------------------------------ test 3
 
     def test_rebinding_a_revision_source_is_caught_by_the_receipt_only(self):
-        """Characterisation of a known gap (CDG-ENG-001 OD-1).
+        """Inverted characterisation of a known gap (CDG-ENG-001 OD-1).
 
         A manifest-level rebinding of a committed revision's ``source_sha256`` to
-        another committed source is accepted at open.  The receipt path rejects
-        it, but an ordinary query returns spans that no longer slice the bytes
-        ``source_bytes`` returns.  The manifest is not signed and this local
-        rewrite is outside the documented trust boundary; the test nevertheless
-        pins the exact behaviour so the gap cannot be closed silently.
+        another committed source used to be accepted at open, and an ordinary
+        query then returned spans that no longer sliced the bytes
+        ``source_bytes`` returns.  This test pinned that behaviour so the gap
+        could not be closed silently; CDG-REP-001 closes it, so the pinned
+        behaviour is now the rejection instead of the wrong spans.
         """
         receipt_id = self._build_generation_one()
         reader = self._mutate_and_reopen(receipt_id)
@@ -198,26 +198,9 @@ class EvidenceBindingCase(unittest.TestCase):
 
         self._rebind_alpha_a1_to_a2_source()
 
-        rebound = Engine(self.root, write=False)  # no integrity error at open
-        self.addCleanup(rebound.close)
-
-        with self.assertRaises(StaleEvidenceError):
-            rebound.verify_receipt(receipt_id)
-
-        match = next(
-            item
-            for item in rebound.find_matches(PHRASE, Scope.active(generation=1))
-            if item.document_id == "alpha"
-        )
-        source = rebound.source_bytes(match.source_sha256)
-        self.assertEqual(source, A2)  # the rebound bytes, not the original
-        self.assertEqual(match.byte_spans, EXPECTED_SPANS[("alpha", "a1")])
-        self.assertFalse(
-            all(
-                oracle.tokenize_reference(source[start:end]) == GREEN
-                for start, end in match.byte_spans
-            )
-        )
+        with self.assertRaises(CorruptionError):
+            rejected = Engine(self.root, write=False)
+            self.addCleanup(rejected.close)
 
 
 if __name__ == "__main__":

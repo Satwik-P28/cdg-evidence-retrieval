@@ -321,6 +321,7 @@ class Engine:
                     writable=self.write, referenced_sources=referenced_sources
                 )
                 self._check_source_references()
+                self._check_revision_source_binding()
             except Exception:
                 if self._lock_handle is not None:
                     self._lock_handle.close()
@@ -579,6 +580,48 @@ class Engine:
                     )
             committed.add(digest)
         self._committed_sources = committed
+
+    def _check_revision_source_binding(self) -> None:
+        """Bind every live revision record to the source bytes it names.
+
+        The generation digest covers generation summaries, not revision records,
+        so a C1 edit can point a live revision at another committed source and
+        still satisfy every other open-time check (OD-1, V2).  The recorded token
+        layout must be the layout the declared tokenizer produces for the bytes
+        that ``source_sha256`` names; otherwise a query returns spans that do
+        not slice those bytes.
+
+        A frame that cannot be decoded is not judged here: it is still rejected
+        when it is read, exactly as before this check existed.
+        """
+        spans_by_source: dict[str, tuple[tuple[int, int], ...]] = {}
+        for record in self._records.values():
+            if record["deleted"]:
+                continue
+            digest = record["source_sha256"]
+            source_spans = spans_by_source.get(digest)
+            if source_spans is None:
+                source_spans = tuple(
+                    (token.start, token.end)
+                    for token in tokenizer.tokenize(self._sources.get(digest))
+                )
+                spans_by_source[digest] = source_spans
+            key = f"{record['document_id']}/{record['revision_id']}"
+            if record["n_tokens"] != len(source_spans):
+                raise CorruptionError(
+                    f"revision {key} records {record['n_tokens']} tokens but source "
+                    f"{digest} has {len(source_spans)}"
+                )
+            if record["frame_sha256"] is None:
+                continue
+            try:
+                frame = self._frame(record)
+            except (CorruptionError, SchemaError):
+                continue
+            if tuple(frame.spans) != source_spans:
+                raise CorruptionError(
+                    f"revision {key} spans do not slice the bytes of source {digest}"
+                )
 
     def _bind_legacy_source_mappings(self) -> int:
         """Bind pre-digest compressed records to their canonical frame maps.

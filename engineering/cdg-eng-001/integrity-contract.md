@@ -5,8 +5,9 @@ supposed to have, precisely enough that a test can refute them. It is a contract
 for the code in `cdg/` at the pinned commit, not for the research record.
 
 Revision note (review round 2): the classifications now describe the system that
-exists, including its failures. E5 is VIOLATED. Every other executable guarantee
-is PARTIAL, with the reason written into the guarantee. Passing tests are not
+exists, including its failures. E5 is VERIFIED at `000b276`, where the ENG-002
+repair is merged. Every other executable guarantee is PARTIAL, with the reason
+written into the guarantee. Passing tests are not
 treated as coverage.
 
 ## 0. Operation classes
@@ -134,7 +135,7 @@ Independence is also partial: `oracle.spans()` takes production token objects, s
 span expectations reuse production offsets, and the direct native-parity
 assertions are narrow (`independent-audit-findings.md` §5).
 
-### E5 — Historical receipt replay after subsequent commits — VIOLATED
+### E5 — Historical receipt replay after subsequent commits — VERIFIED
 
 After any number of later commits, `verify_receipt(R)` for a receipt issued at
 `g` must:
@@ -149,21 +150,14 @@ After any number of later commits, `verify_receipt(R)` for a receipt issued at
    every entry to agree with the recomputation and the revision record;
 5. reconstruct each entry's source bytes and verify their digest.
 
-**Precondition, and why the guarantee is VIOLATED.** The guarantee assumes that a
-receipt issued successfully is bound to the generation it claims. That premise is
-false: `Engine._issue_receipt` writes the engine's **current** vocabulary digest
-into the body, while `Engine.verify_receipt` compares it with the **selected
-generation's** vocabulary-prefix digest. Once the vocabulary grows, a receipt
-issued through `count_phrase(phrase, scope, receipt=True)` for a historical
-generation fails its own verification, and `verify_all_receipts()` fails on that
-record, so the complete log cannot be verified (V1, F11).
-
-The existing replay tests do not remove the counterexample: every committed
-receipt test issues at the then-current generation, and
-`test_wrong_generation_vocabulary_identity_is_rejected` forges a wrong digest to
-test the check rather than the issuance path. The API counterexample is the
-independent audit's, relayed by the reviewer; the mechanism is confirmed here by
-source inspection, not by a new execution (`independent-audit-findings.md` §3).
+**Why the guarantee is VERIFIED.** The guarantee assumes that a receipt issued
+successfully is bound to the generation it claims. That premise holds at
+`000b276`: the ENG-002 repair makes `Engine._issue_receipt` write the **selected
+generation's** vocabulary digest into the body, which is the digest
+`Engine.verify_receipt` compares against. A receipt issued through
+`count_phrase(phrase, scope, receipt=True)` for a historical generation therefore
+verifies after the vocabulary grows, and `verify_all_receipts()` accepts the log
+(V1, F11).
 
 **Log coverage.** The `prev` chain plus per-record digests detects an edited body,
 a broken link, a reordering, and removal or alteration of an intermediate record.
