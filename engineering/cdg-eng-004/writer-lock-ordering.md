@@ -12,7 +12,9 @@ branch adds this file and nothing else.
 | Branch | `research/cdg-eng-004-writer-lock-ordering` |
 | Draft PR | #171, kept draft |
 | First head reviewed | `61172d2741d5b481a20a76772aadf749ae492eba` |
-| Review disposition | **CHANGES REQUIRED**: six blocking findings (ENG004-B1 to B6); design acceptance, implementation clearance and merge clearance withheld |
+| First review (`61172d2`) | **CHANGES REQUIRED**: six blocking findings, ENG004-B1 to B6 |
+| Second review (`499e40e`) | **CHANGES REQUIRED**: B1, B2, B3 and B6 closed; B4 and B5 partially closed; three remaining findings, R2-B1 to R2-B3. A1 and A8 remain recommended; production repair and merge clearance withheld |
+| Head after this revision | the commit that adds this paragraph; the PR shows the exact SHA |
 | Files | `engineering/cdg-eng-004/writer-lock-ordering.md` only |
 | Executed | Nothing. No test, probe, counterexample or measurement |
 
@@ -34,6 +36,27 @@ does not classify it as a violation, and it does not raise any guarantee.
 | **B5** Receipt recovery promises exceed available evidence | §3.4 (seven conditions; no "last fsync" claim), T8, A7 |
 | **B6** Acceptance-test authorisation is incomplete | §5 T1-T17, A5 (now names all of them) |
 
+The second review closed B1, B2, B3 and B6 at design level and did not reopen
+them. Its three remaining findings are closed here:
+
+| Finding | Where this revision closes it |
+| --- | --- |
+| **R2-B1** Incorrect interruption boundary | §1.8 (three outcome states), §2.2, §2.3, T10 |
+| **R2-B2** Overgeneralized rollback | §1.8 (failure attribution table; persisted state separated from in-memory state), T10 |
+| **R2-B3** JSON completeness is not record completeness | §3.4 (framing-aware R3), §2.10 (qualified verification success), T7, T8 |
+
+Test conditions from the second review are applied in §5: T1 (actual lock
+ownership), T2 (capture A's generation before resuming B), T3 (literal source
+bytes and unchanged receipt identity), T4 (a mutation that preserves the head
+generation digest), T5 (mandatory receipt), T6 (real termination and lock
+ownership), T7 (the specific exception), T9 (raw and compressed stores), T10
+(rewritten), T11 (validity established first), T14 (retained failed instance).
+
+The B2 clarification is applied in §1.6: for a fresh archive the expected state
+is manifest absence until the initial publication. The B3 clarification is
+applied in §1.7 and T14: the failed constructor instance stays referenced
+while reacquisition is attempted.
+
 Documentation corrections applied, in the reviewer's order:
 
 1. §1.1: the non-POSIX refusal is stated for writable opens that need `fcntl`,
@@ -53,9 +76,10 @@ Documentation corrections applied, in the reviewer's order:
 8. §6.1: missing five-stage coverage is stated as a coverage limitation for this
    engine, not as a contradiction of evidence from other implementations.
 
-Two claims from the first head are withdrawn: that fresh-root initialisation is
-safe by ordering (§1.3), and that recovery can establish "the last fsynced
-append" (§3.4).
+Three claims from earlier heads are withdrawn: that fresh-root initialisation
+is safe by ordering (§1.3), that recovery can establish "the last fsynced
+append" (§3.4), and that the return of `os.replace` is the interruption
+boundary (§1.8).
 
 ---
 
@@ -224,9 +248,13 @@ revision-root commitment: nothing new is stored.
   value becomes the digest of the bytes just written. Without advancement, a
   writer's second legitimate commit would compare against its first read and
   reject itself. Two consecutive commits by one writer must succeed (T15).
-- A failed commit **before** `os.replace` leaves the expected value unchanged.
-  A failed commit **at or after** `os.replace` must advance it to the published
-  bytes before any retry (§1.8).
+- For a fresh archive the expected state is **manifest absence** until the
+  initial publication. The comparison is then "the manifest is still absent",
+  not "the bytes equal X". After the initial replacement, the expected value
+  becomes the bytes just written. This is the review's B2 clarification.
+- A failed commit whose replacement did not occur leaves the expected value
+  unchanged. A commit whose replacement is established must advance it to the
+  published bytes before any retry (§1.8).
 
 This is a defensive runtime comparison under the single-writer locking model. It
 is not a security guarantee against an uncooperative writer. A writer that
@@ -259,31 +287,62 @@ Required structure for both branches:
 Read-only opens keep their current behaviour: no lock, no cleanup obligation.
 
 The regression for this is T14: force a constructor failure in each of those
-five places, then open a valid writer on the same root. A leaked `flock` on the
-failed engine's descriptor makes the second open fail, so the test is decisive.
+five places, then open a valid writer on the same root **while keeping a
+reference to the failed instance**. A leaked `flock` on the failed engine's
+descriptor makes the second open fail, so the test is decisive. Without that
+reference, garbage collection could close the descriptor and hide the missing
+explicit cleanup (review clarification on B3).
 
-### 1.8 The publication point and failures before and after it (B4)
+### 1.8 The replacement boundary and failure attribution (B4, R2-B1, R2-B2)
 
-The publication point is the successful return of `os.replace` inside
-`_atomic_write` (`cdg/engine.py:134`). The directory `fsync` that follows
-(`:139-142`) is durability ordering, and it can raise after the file has already
-been replaced. `commit_generation` catches every exception around
-`_bind_legacy_source_mappings()` and `_write_manifest()` and rolls the in-memory
-generation list back (`:966-981`). The rollback does not know whether the
-replacement happened.
+`_atomic_write` writes a temporary, fsyncs it, calls `os.replace`
+(`cdg/engine.py:134`), then fsyncs the directory (`:139-142`). The authoritative
+event is **the replacement itself**, not the return of the call to the process.
 
-| Failure point | Persisted state | In-memory state after the current handler | Permitted behaviour |
-| --- | --- | --- | --- |
-| Before `os.replace` (payload, vocab, temporary write, `fsync` of the temporary, or the replacement itself raising) | Old manifest | Rolled back to the previous generation | Retry is allowed. Pending revisions are kept (`:978`). The old manifest stays authoritative. |
-| At or after `os.replace` (for example the directory `fsync` at `:140` raising) | **New manifest** | Rolled back to the previous generation (`:976-981`) | The commit is published. The writer must not continue with rolled-back state. It must re-read the manifest under the lock and adopt the published generation, or refuse and close. The expected value (§1.6) advances to the published bytes. |
+**Outcome states.**
+
+| State | Manifest on disk | What it means |
+| --- | --- | --- |
+| Before the replacement occurs | *n* | The old manifest is authoritative |
+| During the replacement, outcome unknown | *n* or *n+1* | A process killed while the replacement is in flight may leave either. Atomic replacement prevents a mixed manifest; it does not make the call's return the boundary |
+| After the replacement is established | *n+1* | The new manifest is authoritative |
+
+For a **live** process the attribution is narrower. An exception raised by
+`os.replace` means the call returned an error, so the replacement did not
+occur. An exception after `os.replace` returned, such as the directory `fsync`
+at `:140`, means the replacement is established. A **process death** during the
+call is the outcome-unknown case, and recovery simply reads whichever manifest
+is present.
+
+**Failure attribution.** The first draft grouped payload, vocabulary and
+manifest failures together and said all of them invoke the rollback handler.
+The code does not support that. The handler (`:966-981`) covers only
+`_bind_legacy_source_mappings()` and `_write_manifest()` (`:969-970`).
+
+| Failure | Where | Persisted manifest | Handler ran? | Writer state after the exception |
+| --- | --- | --- | --- | --- |
+| Payload install | `add_revision`, `:858-870` (`_sources.put` at `:868`) | Unchanged; the record is registered only at `:889-894` | No | No pending record was added. Orphan blobs remain, unreferenced |
+| Vocabulary publication | `commit_generation`, `:939-940`, before `try` at `:966` | Unchanged | No | Generation list unchanged; pending revisions kept; `_vocab_dirty` still set |
+| Temporary write or fsync of the temporary | `_atomic_write`, `:129-133`, inside the handler | Unchanged | Yes | Rolled back to *n*; pending kept (`:978`) |
+| `os.replace` returns an error | `:134` | Unchanged, because the call failed | Yes | Rolled back to *n*; retry only after the consistency check |
+| Directory `fsync` raises | `:139-142` | **n+1**, established | Yes | Rolled back to *n*, which now disagrees with the file |
+| Process death during `os.replace` | `:134` | *n* or *n+1*, unknown | Not applicable | No live state; recovery reads the file |
+
+**Required rule.** Persisted-state guarantees and in-memory exception handling
+are separate obligations. A retry is permitted only when the writer has
+established that its in-memory state is consistent with the persisted head.
+"The manifest has not advanced" is not sufficient: in the payload and
+vocabulary cases the handler never ran, and in the post-replacement case it ran
+wrongly. Before any retry the writer must either re-read the manifest under the
+lock and reconcile, or refuse and close.
 
 A writer that rolls back in memory while the manifest has advanced will reuse
 `gid = n+1` on its next commit (`:941`), which is the same gid collision as
 §1.5. So this boundary is not cosmetic.
 
 This section makes no power-loss claim, and it does not introduce a five-stage
-fault model. It states what a live process must do when an exception arrives
-after its own replacement succeeded.
+fault model. It states what a live process must do, and what recovery must
+assume, around its own replacement.
 
 ### 1.9 The exact meaning of "last committed"
 
@@ -314,15 +373,15 @@ implemented.
 | # | Failure | Current behaviour | State the system must recover to |
 | --- | --- | --- | --- |
 | 2.1 | Crash after payload install, before the manifest replace | Manifest stays at *n*. Installed blobs and snapshots are content-addressed and unreferenced (`cdg/engine.py:940-970`). | Generation *n* is the served state. Pending revisions are absent and must be re-added. Orphan blobs are ignored, never served (`_require_committed_source`, `cdg/engine.py:1869-1873`). Receipts unchanged. |
-| 2.2 | Crash during the manifest replace, before `os.replace` returns | `manifest.json.tmp` may remain; `manifest.json` is still *n*. The temporary is ignored on open (`tests/integrated/test_persistence.py:128`). | Generation *n*. A retry may publish *n+1*. |
-| 2.3 | Exception at or after `os.replace` (directory `fsync`) | The manifest is *n+1*, but `commit_generation` rolls the in-memory state back to *n* (`cdg/engine.py:966-981`). | *n+1* is published. The live writer must adopt it or refuse and close (§1.8). It must not commit again from rolled-back state. |
+| 2.2 | Process killed during the replacement (`os.replace` in flight) | Outcome unknown: `manifest.json` is *n* or *n+1*. A temporary may remain and is ignored on open (`tests/integrated/test_persistence.py:128`). | *n* or *n+1*, whichever is present, taken as authoritative after a full open-time revalidation (§3.2). Never a mixed manifest. |
+| 2.3 | Exception after the replacement is established (directory `fsync` at `cdg/engine.py:140`) | The manifest is *n+1*, but `commit_generation` rolls the in-memory state back to *n* (`:966-981`). | *n+1* is published. The live writer must adopt it or refuse and close (§1.8). It must not commit again from rolled-back state. |
 | 2.4 | Process kill (`SIGKILL`) at any point | Same files as 2.1/2.2/2.3. The kernel releases the `flock` when the descriptor closes; no lock state is stored in the file (`cdg/engine.py:752-767`). | Same as 2.1-2.3, plus: the next writer acquires the lock without manual cleanup. No test covers this today (T6). |
 | 2.5 | Partial write to `sources.pack` | A trailing record that no committed revision references is ignored on read and truncated by the next writable open (`cdg/source_store.py:117-124`, `:127-132`); compressed equivalent in `cdg/compressed_store.py:147-197`, `:297-302`. | The committed prefix is preserved. A referenced record is never forgiven: its absence or digest mismatch is `CorruptionError` (`cdg/engine.py:560`). Truncation must happen only while holding `LOCK` (§1.3 step 3). |
 | 2.6 | Two writers at once, both reaching the lock | The second fails fast with `StorageError` and mutates nothing (`tests/integrated/test_persistence.py:145` and `:166`). | Writer A continues unchanged. B must reopen after A closes. |
 | 2.7 | Two writers serialised by a stale load (existing root) | **Designed, not executed.** B publishes at `gid = n+1` from stale memory (`cdg/engine.py:941`, `:970`), replacing A's generation. See §5.1. | A's committed generation, its revision records and its receipts survive. B either adopts the newer head and publishes *n+2*, or refuses. No `gid` is reused. |
 | 2.8 | Two writers serialised on the fresh-root decision | **Designed, not executed.** B saw no manifest at `:306`, takes the lock at `:333` after A finished, and writes generation zero at `:366`. See §5.1 variant. | The first published archive survives. B adopts it or refuses. No second generation-zero manifest is written. |
 | 2.9 | Interrupted receipt append | A partial last line makes `ReceiptLog._load` raise (`cdg/receipts.py:150-153`). `ReceiptLog` is constructed for read-only and writable engines alike (`cdg/engine.py:314`), so the archive cannot be opened at all. | Every complete record present on disk is preserved; invalid complete records are rejected; only the incomplete suffix is handled, under a separately authorised policy (§3.4). |
-| 2.10 | Crash after the manifest replace, before the receipt append | The generation is visible; no receipt exists for it. | Generation *n+1* is served. The log is shorter by one record. `verify_all_receipts()` (`cdg/engine.py:1860-1865`) passes; no record claims the missing receipt. Receipt issuance is not part of the commit. |
+| 2.10 | Crash after the manifest replace, before the receipt append | The generation is visible; no receipt exists for it. | Generation *n+1* is served. The log is shorter by one record. `verify_all_receipts()` (`cdg/engine.py:1860-1865`) passes **only if every retained receipt already verifies**. The missing receipt does not itself introduce a failure; a pre-existing unverifiable receipt, such as the V1 legacy case, still fails. Receipt issuance is not part of the commit. |
 
 ---
 
@@ -418,17 +477,33 @@ The format cannot support that. A complete line can be on disk without a
 completed `fsync`, and nothing in the receipt records whether the append
 finished. The requirement is withdrawn.
 
-The recovery contract has seven conditions. None is implemented, and the
-implementation belongs to ENG-005 (A7).
+The recovery contract has seven conditions. None is implemented. Condition R3
+is framing-aware: the log is newline-delimited, and JSON validity does not
+decide whether deletion is permissible. The implementation belongs to ENG-005
+(A7).
 
-- **R1** Every complete receipt record present on disk survives byte-for-byte,
-  with the same `receipt_id`, body and `prev` link.
-- **R2** A complete record that fails structure validation is rejected and left
-  in place. It is not rewritten and not truncated.
-  `validate_structure` (`cdg/receipts.py:83-137`) decides this.
-- **R3** Only an **incomplete suffix** — bytes that are not a complete JSON value
-  — is eligible for removal, and only under a separately authorised policy.
-  Reject-only is the default in the meantime.
+- **R1** Every **newline-terminated** record present on disk survives
+  byte-for-byte, with the same `receipt_id`, body and `prev` link. The log is
+  newline-delimited; `_load` rejects a nonempty log without a terminating
+  newline before it parses any JSON (`cdg/receipts.py:150-153`).
+- **R2** A newline-terminated record that fails JSON parsing or structure
+  validation is preserved and rejected. It is a complete framed record. It is
+  never rewritten, reordered or deleted. `validate_structure`
+  (`cdg/receipts.py:83-137`) decides this.
+- **R3** Deletion eligibility is decided by framing, not by JSON validity. The
+  current log has four categories, and only the last can ever be considered for
+  removal, under a separately authorised policy:
+
+  | Case | Current behaviour | Recovery permission |
+  | --- | --- | --- |
+  | Valid receipt JSON, newline-terminated | Accepted (`cdg/receipts.py:150-169`) | Preserve |
+  | Invalid JSON or invalid structure, newline-terminated | Rejected (`:155-169`) | Preserve and reject; **never delete** |
+  | Valid receipt JSON, **no** terminating newline | Rejected (`:151-153`) | Preserve by default; a future policy must address this case explicitly. It may be a complete record whose terminator was lost |
+  | Truncated JSON, no terminating newline | Rejected (`:151-153`) | Potentially eligible for a separately authorised deletion, only after the policy is written |
+
+  An empty newline-terminated line is a complete framed record that fails
+  validation, so it is preserved and rejected, not deleted.
+  Reject-only remains the default in the meantime.
 - **R4** Recovery makes **no claim** that the retained log equals the last
   synchronised append. The append path (`cdg/receipts.py:175-189`) writes, flushes
   and fsyncs, but the record carries no completion marker, so recovery cannot
@@ -515,20 +590,20 @@ until the ordering or recovery rule exists).
 
 | # | Test name | Intent, one line | Status |
 | --- | --- | --- | --- |
-| T1 | `test_manifest_selection_and_state_load_happen_under_the_lock` | The existence decision, the initialise decision and `_load` all occur after the writable lock is held. | needs implementation; central invariant; **must be in A5** |
-| T2 | `test_stale_writer_cannot_replace_a_committed_generation` | The existing-root interleaving leaves A's generation published and makes B refuse or extend it. Deterministic synchronisation, bounded waits, independently captured prior manifest bytes. | needs implementation; **fails on current code if the gap is real** |
-| T3 | `test_stale_writer_attempt_preserves_the_prior_generation` | After a stale attempt, A's historical query, exact source bytes, receipt identity and receipt verification survive a reopen. | needs implementation |
-| T4 | `test_commit_refuses_when_the_persisted_manifest_changed_under_it` | A commit refuses when the complete manifest bytes changed under it, including a change that leaves the head generation digest identical; the file stays byte-identical; a later writer can commit. | needs implementation |
-| T5 | `test_fresh_root_initialisation_race_cannot_publish_generation_zero` | The B1 interleaving must end with A's archive intact; B adopts it or refuses; no second generation-zero manifest. | needs implementation; **current-code expectation corrected** |
-| T6 | `test_killed_writer_releases_the_lock` | A child that provably holds the lock is killed; the parent reacquires, and the persisted state equals the last published manifest. | needs implementation |
-| T7 | `test_partial_receipt_tail_blocks_both_open_modes` | Read-only and writable opens both raise, with the expected exception, and the archive bytes are unchanged. | provable now (`cdg/receipts.py:151-153`, `cdg/engine.py:314`); test absent |
-| T8 | `test_receipt_tail_recovery_contract` | Complete records survive byte-for-byte, invalid complete records are rejected in place, only an incomplete suffix is eligible under a separate policy, and semantic failures stay failures. | needs ENG-005, not ENG-004 |
-| T9 | `test_tail_truncation_requires_the_lock_for_raw_and_compressed_stores` | The rule covers `source_frames.pack` and the frame index, not only `sources.pack`. | partially existing (`tests/integrated/test_persistence.py:145`, `:199`); compressed cases need implementation |
-| T10 | `test_manifest_replacement_failure_boundaries` | A failure before `os.replace` keeps generation *n* and permits retry; a failure at or after it makes the writer adopt *n+1* or refuse, never reuse rolled-back state. | partially existing (`tests/integrated/test_persistence.py:111`, `:128`); after-replacement case needs implementation |
-| T11 | `test_receipt_for_a_replaced_generation_is_rejected` | A previously valid receipt whose generation binding later differs is rejected, not rebound. | provable now (`cdg/engine.py:1750-1751`); test absent |
+| T1 | `test_manifest_selection_and_state_load_happen_under_the_lock` | The existence decision, the initialise decision and `_load` all occur while the writer actually holds the OS lock. Instrument lock ownership, not function-call order. | needs implementation; central invariant; **must be in A5** |
+| T2 | `test_stale_writer_cannot_replace_a_committed_generation` | The existing-root interleaving leaves A's generation published and makes B refuse or extend it. Deterministic synchronisation, bounded waits, and A's published generation captured after A commits and before B resumes. | needs implementation; **fails on current code if the gap is real** |
+| T3 | `test_stale_writer_attempt_preserves_the_prior_generation` | After a stale attempt, A's historical queries, its literal source bytes compared with the original input, and its unchanged receipt identity survive a reopen. | needs implementation |
+| T4 | `test_commit_refuses_when_the_persisted_manifest_changed_under_it` | A commit refuses when the complete manifest bytes changed under it, using a mutation that **preserves the head generation digest**; the modified file is preserved byte-for-byte; a later writer can commit. | needs implementation |
+| T5 | `test_fresh_root_initialisation_race_cannot_publish_generation_zero` | The B1 interleaving must end with A's archive intact; B adopts it or refuses; no second generation-zero manifest. A's receipt is mandatory in this fixture. | needs implementation; **current-code expectation corrected** |
+| T6 | `test_killed_writer_releases_the_lock` | A child is confirmed to hold the lock before termination and is confirmed dead after it; the parent reacquires, and the persisted state equals the last published manifest. | needs implementation |
+| T7 | `test_partial_receipt_tail_blocks_both_open_modes` | Read-only and writable opens both raise the specific receipt exception, and the relevant archive bytes are unchanged. | provable now (`cdg/receipts.py:151-153`, `cdg/engine.py:314`); test absent |
+| T8 | `test_receipt_tail_recovery_contract` | Framing-aware recovery: newline-terminated records survive, invalid complete records are preserved and rejected, and only a non-terminated truncated record is ever eligible for an authorised policy. | **weak; blocked on the §3.4 contract; ENG-005 only** |
+| T9 | `test_tail_recovery_requires_the_lock_for_raw_and_compressed_stores` | Both losing-writer non-mutation and authorised tail recovery are exercised for `sources.pack`, `source_frames.pack` and the frame index. | partially existing (`tests/integrated/test_persistence.py:145`, `:199`); compressed cases need implementation |
+| T10 | `test_replacement_failure_attribution` | Five cases: payload failure in `add_revision`; vocabulary failure before the handler; temporary-write failure inside it; `os.replace` returning an error; directory `fsync` raising after establishment. Assert persisted state and writer-state consistency separately, and forbid retry from inconsistent state. | needs implementation; the current tests cover only the manifest stage (`tests/integrated/test_persistence.py:111`, `:128`) |
+| T11 | `test_receipt_for_a_replaced_generation_is_rejected` | Establish that the receipt verified before the change, then require rejection after its generation binding differs. | provable now (`cdg/engine.py:1750-1751`); test absent |
 | T12 | `test_reopen_matches_an_independently_captured_expected_state` | Reopen is compared with manifest bytes and generation digests captured before the attempt, not with the surviving manifest alone. | needs implementation |
 | T13 | `test_verify_all_receipts_contract_is_unchanged` | Invalid receipts are still rejected, valid historical receipts still verify, and no record is dropped. | needs implementation as a guard |
-| T14 | `test_constructor_failure_releases_the_lock` | A forced failure in `_load`, `ReceiptLog`, the source store, `_write_vocab` or `_write_manifest` releases the lock, and a later writer acquires it. | needs implementation (B3) |
+| T14 | `test_constructor_failure_releases_the_lock` | A forced failure in `_load`, `ReceiptLog`, the source store, `_write_vocab` or `_write_manifest` releases the lock, and a later writer acquires it while the failed instance stays referenced. | needs implementation (B3) |
 | T15 | `test_two_consecutive_commits_by_one_writer_are_accepted` | The expected value advances after publication, so a writer's second commit is not rejected by its first read. | needs implementation (B2) |
 | T16 | `test_previously_published_generation_prefix_is_unchanged` | Every earlier generation record and digest stays byte-identical after a normal commit and after a refused stale attempt. | needs implementation |
 | T17 | `test_paused_writer_harness_does_not_hang_after_the_repair` | The harness fails loudly when its synchronisation point becomes unreachable; a timeout is a harness failure, not evidence that the repair works. | needs implementation with T2 |
@@ -732,9 +807,11 @@ at this head. None has been done.
 | A9 | Preserve historical capability documentation and record its implementation-specific coverage limits (§6.1). | DEFER |
 | A10 | Merge this note. | **REFUSED at this head** |
 
-No implementation clearance is requested at this head. A2, A3, A4 and A5 are the
-design conditions that must be accepted before an implementation scope is
-proposed. A1 and A8 produce the evidence that A6 needs.
+Both recommendations stand after the second review, which withheld production
+repair and merge clearance. No implementation clearance is requested at this
+head. A2, A3, A4 and A5 are the design conditions that must be accepted before
+an implementation scope is proposed. A1 and A8 produce the evidence that A6
+needs.
 
 ---
 
@@ -748,6 +825,14 @@ proposed. A1 and A8 produce the evidence that A6 needs.
   That claim is withdrawn (§3.4, B5).
 - It does not claim that head-generation-digest equality is a sufficient
   expected-state comparison. Complete manifest bytes are required (§1.6, B2).
+- It does not claim that the return of `os.replace` is the interruption
+  boundary, or that a crash before its return leaves generation *n*. The
+  three-state boundary replaces that claim (§1.8, R2-B1).
+- It does not claim that a payload or vocabulary failure invokes the commit
+  rollback handler. Persisted state and in-memory state are separate
+  obligations (§1.8, R2-B2).
+- It does not claim that JSON validity decides whether a receipt-log record may
+  be deleted. Framing decides that (§3.4, R2-B3).
 - It does not classify V3 as a violation. V3 stays an inspected risk.
 - It does not propose a schema, a revision root, a stored expected-head field or
   a new generation field.
