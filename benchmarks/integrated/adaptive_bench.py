@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Constrained representation selection experiment (CDG-FB-003, P4).
 
-The frozen cohort is split by repository: development fits models, validation
-selects the policy and any Lagrange price, and confirmation is opened only by a
-separate command after the selection file is written.  A selector never changes
-retrieval semantics: every policy's counts are checked against the independent
-oracle before timing.
+The frozen cohort is split by repository: development fits models and validation
+selects the policy and any Lagrange price.  Confirmation families are evaluated
+by a separate command, but they were evaluated more than once during the
+campaign, twice before the final policy was chosen; treat them as
+repository-disjoint, repeatedly evaluated out-of-family results, never as
+untouched prospective confirmation.  A selector never changes retrieval
+semantics: every policy's counts are checked against the independent oracle
+before timing.
 
 Measured per non-reference revision:
 
@@ -16,8 +19,11 @@ Measured per non-reference revision:
 
 The five requested candidates are fixed threshold, analytic cost, ridge,
 gradient-boosted trees and a Lagrangian policy.  Constant positional and
-all-compact stores are reported as controls.  Training, feature extraction,
-inference and stored-model bytes are charged explicitly.
+all-compact stores are reported as controls.  Training, inference, feature
+extraction and stored-model bytes are recorded, and model bytes sit inside the
+durable total through the manifest.  Cost accounting is still partial: the
+selected policy's update overhead, target construction and the candidate search
+are not charged to any reported total.
 """
 
 from __future__ import annotations

@@ -72,8 +72,12 @@ artifact supports, and it is limited to count latency and durable bytes on
 
 ## 3. Reconciled numbers
 
-Every headline figure in `results.md` and where it comes from. Fields are JSON
-paths under `research/campaigns/freebuff-cdg-003/`.
+The principal figures in `results.md` and where they come from. Fields are JSON
+paths under `research/campaigns/freebuff-cdg-003/`. These are the figures that
+carry the target, the dominance question and the statistical claims. The
+remaining rows (p95/p99, span-codec bytes and reopen decode times, update costs,
+the query-cache row) are read directly from the artifacts named beside them in
+`results.md`.
 
 | reported | value | artifact | field / denominator |
 |---|---:|---|---|
@@ -323,7 +327,65 @@ git show <commit>:research/campaigns/freebuff-cdg-003/adaptive-confirm.json
 The bootstrap re-derivation used `benchmarks/integrated/paired_ci.py`'s
 `bootstrap_ratio` unchanged (seed 20261203, 20,000 resamples) on the
 `block_totals_ms` arrays already in `adaptive-confirm.json` and
-`equiv-bips-zstd.json`. It wrote no new artifact and read no corpus.
+`equiv-bips-zstd.json`. It wrote no new artifact and read no corpus. The exact
+recomputation:
+
+```python
+import json, random, statistics
+from pathlib import Path
+
+def bootstrap_ratio(numerator, denominator, seed=20261203, rounds=20000):
+    ratios = [a / b for a, b in zip(numerator, denominator)]
+    rng = random.Random(seed)
+    draws = []
+    for _ in range(rounds):
+        sample = [ratios[rng.randrange(len(ratios))] for _ in ratios]
+        draws.append(statistics.fmean(sample))
+    draws.sort()
+    return {
+        "blocks": len(ratios),
+        "mean_ratio": statistics.fmean(ratios),
+        "median_ratio": statistics.median(ratios),
+        "ci95": [draws[int(0.025 * rounds)], draws[int(0.975 * rounds) - 1]],
+    }
+
+root = Path("research/campaigns/freebuff-cdg-003")
+conf = json.loads((root / "adaptive-confirm.json").read_text())
+for family, payload in conf["families"].items():
+    e = payload["evaluations"]
+    for num, den in (("selected", "fixed"), ("selected", "all_compact"),
+                     ("all_compact", "fixed")):
+        print(family, num, den,
+              bootstrap_ratio(e[num]["block_totals_ms"], e[den]["block_totals_ms"]))
+
+eq = json.loads((root / "equiv-bips-zstd.json").read_text())["families"]["bips"]["timings"]
+print(bootstrap_ratio(eq["fts5"]["block_totals_ms"], eq["cdg"]["block_totals_ms"]))
+print(bootstrap_ratio(eq["gap"]["block_totals_ms"], eq["cdg"]["block_totals_ms"]))
+```
+
+This prints the eight rows of the table above. It matches `paired-ci.json`
+except for IEEE-754 last-digit differences in the printed floats.
+
+## 11a. Cohort hash and leakage audit
+
+Static check of `cohort.json` only; no upstream clone was read, so the revision
+digests are not recomputed against the pinned repositories.
+
+- Manifest status: `frozen before adaptive model fitting`; schema 1.
+- Splits: development `dev_docs`; validation `bips`; confirmation `peps` and
+  `rfcs`.
+- Revisions and unique source digests: `bips` 32/32, `dev_docs` 13/13, `peps`
+  17/17, `rfcs` 100/100.
+- Pairwise source-digest intersection across all six family pairs: **0**.
+  `overlap.shared_source_digests_across_splits` is 0.
+- Shared queries removed before freezing: 3 development, 1 validation, 0
+  confirmation. Each family has its own `query_set_sha256`.
+- Base commits are distinct repositories: `78255e0` (bips), `44c8632`
+  (dev_docs, this repository), `11c90dd` (peps), `3413cff` (rfcs).
+
+Limit: this proves the manifest is internally disjoint. It does not prove the
+recorded digests match upstream bytes, because the pinned clones are outside
+version control and were not available for this audit.
 
 ## 12. What remains blocked for the owner
 
@@ -348,6 +410,12 @@ The bootstrap re-derivation used `benchmarks/integrated/paired_ci.py`'s
    construction and configuration search are not charged to any reported total.
 9. `shared_bench.py` cache ablation still runs in one process and is exploratory
    only.
+10. The cohort manifest is internally disjoint, but its revision digests were
+    not recomputed against the pinned upstream clones (not present).
+11. Reconciliation covers the principal figures; p95/p99 and span-codec rows
+    are copied from artifacts, not independently re-derived.
+12. This reconciliation commit must be published on the branch before an
+    independent reviewer can read it.
 
 ## 13. Provisional register entry
 

@@ -79,7 +79,7 @@ Five randomized paired blocks; every arm in its own process.
 | bips | positional | 0.0181 ms | 0.0285 | 0.0311 | 1,139,870 | — |
 | bips | compact | 0.0370 ms | 0.0479 | 0.0574 | 781,380 | **31.5% lower** |
 
-p50 ratios: 1.66x on development, 2.05x on validation. The paired block-total
+p50 ratios: 1.65x on development, 2.05x on validation. The paired block-total
 median ratios are 1.48x on development (bootstrap 95% CI [1.41x, 1.55x]) and
 1.85x on bips ([1.74x, 1.87x]); the p50 view is more conservative than the
 block-total view here. The 2x p50 target is narrowly missed on validation in
@@ -149,11 +149,10 @@ not untouched prospective confirmation):
 | rfcs | selected (`lagrangian_2`) | 96/100 | 3.22x | 0.0829 | 0.1215 | 31.9% lower |
 | rfcs | all compact | 96/100 | 3.23x | 0.0864 | 0.1197 | 32.0% lower |
 
-The selected Lagrangian policy made the same representation decision as
-all-compact on the out-of-family families: 13/17 on peps and 96/100 on rfcs. On
-peps `fixed`, `selected` and `all_compact` all stored the identical 13 compact
-and 4 full revisions, because only the first revision of each of the four
-documents cannot be compact. On rfcs the selected/fixed block-total ratio was
+`fixed`, `selected` and `all_compact` compacted the identical subset on every
+out-of-family revision: 13/17 on peps and 96/100 on rfcs. That is every revision
+that can be compact, because the first revision of each of the four documents
+has no reference. On rfcs the selected/fixed block-total ratio was
 0.964, 95% CI [0.945, 0.983], at 31.88% vs 16.15% storage reduction. Keeping 49
 full frames showed no measurable latency benefit in this comparison. On peps the
 three decision-identical arms differed by up to 6.0% in p50 (selected 0.04401 ms

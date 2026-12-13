@@ -38,17 +38,11 @@ and execution review.
 
 ### Why this entry is provisional
 
-- Hosted CI has not been observed.
-- The 174 tests, 100,000 randomized comparisons and 180 oracle checks are
-  author-reported; no independent execution exists.
-- PEPS and RFCS were evaluated at least three times, twice before the final
-  policy was selected. They are repository-disjoint, repeatedly evaluated
-  out-of-family results, not prospective confirmation.
-- Arms ran sequentially; five blocks per comparison; no interleaved rerun.
-- Per-query timing rows for the equivalent-baseline run are unavailable.
-- Migration provides integrity binding, not authentication.
-- Adaptive cost accounting is partial (selected-policy update overhead, target
-  construction and configuration search are not charged to a reported total).
+There is no hosted CI run, no independent execution of the tests or oracle
+checks, and no single-access prospective confirmation; the confirmation families
+were evaluated at least three times, twice before the final policy was selected.
+The full list of open items is in
+`research/campaigns/freebuff-cdg-003/reconciliation-addendum.md` section 12.
 
 Superseding evidence must be a new revision with new artifacts. This entry must
 not be upgraded in place.
