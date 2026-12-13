@@ -147,8 +147,9 @@ check that case R cannot make on a fresh archive.
 
 ## 6. What this does not claim
 
-- **E5 is not upgraded.** The guarantee matrix keeps E5 VIOLATED until a
-  reviewer records the repair and reclassifies it. Repairing V1 does not remove
+- **E5 is upgraded by this repair.** The guarantee matrix records E5 VERIFIED,
+  reclassified at `8e7cafa` on the strength of the repair merged at `000b276`
+  (annotation, 2026-12-13, on top of `7b89694`). Repairing V1 does not remove
   the other E5 limitations: the receipt log still has no independent expected
   tail (OD-3), a partial trailing record is still an availability limitation
   (V4), receipts are still consistency commitments and not signatures, and a C2

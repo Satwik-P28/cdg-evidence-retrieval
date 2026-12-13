@@ -134,6 +134,15 @@ first read of a revision compares its recorded token texts and byte spans with
 what the declared tokenizer produces for those bytes. That check is a
 consistency test, not a commitment: the manifest and the frame are both
 writable, so an editor who also rewrites the frame passes it (C2, out of scope).
+
+**Cost of the check.** The open-time half is linear in corpus bytes, because it
+hashes every source a live revision names. Measured at this head, an open cost
+0.0085 s per MB on a quiet run and 0.012–0.030 s per MB on a repeat run under
+load over archives of 0.25–4.0 MB, so a 120 MB archive costs roughly 1–4 s. A
+user does not notice the check at small sizes and does notice it in the hundreds
+of megabytes. A bounded cheaper form exists: defer the digest to the first read
+of each source, or commit a source root and check only the sources a query
+touches. It is **not implemented**; the shipped check stays corpus-linear.
 Independence is also partial: `oracle.spans()` takes production token objects, so
 span expectations reuse production offsets, and the direct native-parity
 assertions are narrow (`independent-audit-findings.md` §5).

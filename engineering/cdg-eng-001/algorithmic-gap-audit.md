@@ -345,15 +345,18 @@ implementation. Repair scope: a subprocess suite that exits at each writer stage
 and asserts generation visibility, receipt replay and no orphan visibility. No
 algorithm.
 
-## 3.1 OD-5 — receipt issuance binds the current vocabulary (E5 violated)
+## 3.1 OD-5 — receipt issuance bound the current vocabulary (E5 repaired — VERIFIED)
 
-**Statement.** `Engine._issue_receipt` writes `"vocab_sha256": self._vocab_sha256`,
+**Statement.** `Engine._issue_receipt` wrote `"vocab_sha256": self._vocab_sha256`,
 the digest of the engine's current vocabulary. `Engine.verify_receipt` requires
 `body["vocab_sha256"] == generation_record["vocab_sha256"]`, the digest of the
 vocabulary prefix that existed at the selected generation. After vocabulary
-growth, a receipt issued for a historical generation carries the wrong digest and
-fails its own verification. `Engine.verify_all_receipts` then fails on that
-record, so the complete log is unverifiable.
+growth, a receipt issued for a historical generation carried the wrong digest and
+failed its own verification. `Engine.verify_all_receipts` then failed on that
+record, so the complete log was unverifiable. Annotation, 2026-12-13, on top of
+`7b89694`: the defect is repaired by ENG-002, merged at `000b276`, so issuance
+now writes the selected generation's digest and E5 is VERIFIED in
+`guarantee-matrix.json`.
 
 **Class A**, not B: the fix is to read the commitment from the selected
 generation record instead of from mutable engine state. No new mechanism, no new

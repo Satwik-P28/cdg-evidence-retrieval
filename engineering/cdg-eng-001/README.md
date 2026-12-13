@@ -49,13 +49,15 @@ its limits.
 
 Defects and limitations, recorded and not repaired:
 
-- **V1 / OD-5 (E5 violated)** — `_issue_receipt` writes the engine's current
-  vocabulary digest, while `verify_receipt` compares against the selected
-  generation's vocabulary-prefix digest. A receipt issued for a historical
-  generation after vocabulary growth is issued successfully and then fails its own
-  verification; `verify_all_receipts()` fails on that record. This needs no
-  corruption and no manifest edit. Mechanism confirmed at source; the API
-  counterexample is the independent audit's and was not executed here.
+- **V1 / OD-5 (E5 repaired — VERIFIED)** — annotation, 2026-12-13, on top of
+  `7b89694`: `_issue_receipt` writes the selected generation's vocabulary-prefix
+  digest, which is the digest `verify_receipt` compares against, so a receipt
+  issued for a historical generation verifies (ENG-002, merged at `000b276`).
+  Before the repair it wrote the engine's current vocabulary digest; such a
+  receipt was issued successfully and then failed its own verification, and
+  `verify_all_receipts()` failed on that record. This needed no corruption and no
+  manifest edit. Mechanism confirmed at source; the case now runs as
+  `engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py::test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies`.
 - **V2 / OD-1 (E1, E4, E7)** — no commitment covers revision records, document
   `reference` metadata or record order. Under C1 an edit that points a revision at
   another committed source passes every open-time check, and an ordinary query
