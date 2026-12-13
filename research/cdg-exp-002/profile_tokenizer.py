@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """CDG-EXP-002: paired, interleaved timing of two tokenizers on the same path.
 
-One process measures both arms on the same store, on the same host, in the same
-run:
+The engine has no tokenizer switch, so the harness installs a per-instance
+replacement for ``Engine._phrase`` on both arms (`harness.install`).  One process
+measures both arms on the same store, on the same host, in the same run:
 
-* arm A  ``Engine(...)``                      — ``cdg.tokenizer.tokenize_phrase``
-* arm B  ``Engine(..., phrase_tokenizer=...)`` — ``cdg.tokenizer_fast.tokenize_phrase``
+* arm A  harness phrase step -> ``cdg.tokenizer.tokenize_phrase``
+* arm B  harness phrase step -> ``cdg.tokenizer_fast.tokenize_phrase``
 
 Every timed query is a triple ``(A, B, A2)`` where ``A2`` is the default arm run
 a second time.  ``A/B`` gives the paired speedup and ``A/A2`` gives the null
@@ -39,6 +40,7 @@ sys.path.insert(0, str(ROOT / "benchmarks" / "integrated"))
 
 from cdg import Engine, Scope, tokenizer  # noqa: E402
 from cdg import tokenizer_fast  # noqa: E402
+from harness import install  # noqa: E402
 from load_corpus import load_corpus  # noqa: E402
 
 SEED = 20261203
@@ -172,15 +174,19 @@ def main(argv=None) -> int:
         builder.close()
 
         engine_a = Engine(root, write=False, source_mode="cdc", source_frame_size=4096)
-        engine_b = Engine(
-            root,
-            write=False,
-            source_mode="cdc",
-            source_frame_size=4096,
-            phrase_tokenizer=tokenizer_fast.tokenize_phrase,
-        )
+        engine_b = Engine(root, write=False, source_mode="cdc", source_frame_size=4096)
         if engine_a._vocab_list != engine_b._vocab_list:
             raise SystemExit("the two engines opened different vocabularies")
+
+        # The replacement must reproduce the engine's own phrase step first.
+        reference = Engine(root, write=False, source_mode="cdc", source_frame_size=4096)
+        install(engine_a, tokenizer.tokenize_phrase)
+        install(engine_b, tokenizer_fast.tokenize_phrase)
+        for phrase in queries:
+            expected = reference._phrase(phrase)
+            if engine_a._phrase(phrase) != expected or engine_b._phrase(phrase) != expected:
+                raise SystemExit(f"harness phrase step differs from the engine: {phrase!r}")
+        reference.close()
 
         # Warm both frame caches so every timed call is the warm steady state the
         # CDG-EXP-001 decomposition measured.

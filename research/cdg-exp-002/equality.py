@@ -7,9 +7,13 @@ exactly zero mismatches:
 * token **text** and token **id** sequences of all corpus revisions
   (documents, 30 revisions, through the store's own vocabulary index);
 * token **text** and token **id** sequences of all queries (61 phrases);
-* the oracle check on counts and byte spans, run twice: once on an engine using
-  the default tokenizer, once on an engine using the candidate through the
-  ``phrase_tokenizer`` flag.
+* the harness replacement for ``Engine._phrase`` against the engine's own
+  ``_phrase``, for both tokenizers, all 61 queries;
+* the oracle check on counts and byte spans, run twice: once on a plain engine,
+  once on an engine whose phrase step the harness has swapped to the candidate;
+* ``find_matches`` byte spans, plain engine against the swapped engine;
+* ``cdg/engine.py`` byte-identical to the base commit, so the default path is
+  unchanged by this experiment.
 
 The corpus is the committed CDG-EXP-001 corpus, copied byte-identically, and is
 checked against its own manifest digests before it is used.
@@ -20,7 +24,9 @@ Usage:
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 import sys
 import tempfile
 import time
@@ -34,29 +40,27 @@ sys.path.insert(0, str(ROOT / "benchmarks" / "integrated"))
 import cdg.oracle as oracle  # noqa: E402
 from cdg import Engine, Scope, tokenizer  # noqa: E402
 from cdg import tokenizer_fast  # noqa: E402
-from corpus import Corpus, Revision, _active_keys  # noqa: E402
+from harness import install  # noqa: E402
 from load_corpus import load_corpus  # noqa: E402
 
 DATA = HERE / "data"
 OUT = HERE / "results" / "equality.json"
+BASE_COMMIT = "000b276847fecc9d7f82fe0c10f170e776eee028"
 
 
-def build_store(root: Path, corpus: Corpus, tokenize_phrase=None) -> tuple[Engine, int, float]:
+def open_engine(root: Path, corpus, install_tokenizer=None) -> tuple[Engine, int, float]:
     started = time.perf_counter_ns()
-    engine = Engine(
-        root,
-        write=True,
-        source_mode="cdc",
-        source_frame_size=4096,
-        phrase_tokenizer=tokenize_phrase,
-    )
+    engine = Engine(root, write=True, source_mode="cdc", source_frame_size=4096)
     for revision in corpus.revisions:
         engine.add_revision(revision.document_id, revision.revision_id, revision.source)
     generation = engine.commit_generation()
-    return engine, generation, (time.perf_counter_ns() - started) / 1e6
+    build_ms = (time.perf_counter_ns() - started) / 1e6
+    if install_tokenizer is not None:
+        install(engine, install_tokenizer)
+    return engine, generation, build_ms
 
 
-def oracle_check(engine: Engine, corpus: Corpus, generation: int) -> dict:
+def oracle_check(engine: Engine, corpus) -> dict:
     """The CDG-FB-003 exactness check: per-document counts and byte spans."""
 
     queries = list(corpus.queries)
@@ -102,6 +106,23 @@ def oracle_check(engine: Engine, corpus: Corpus, generation: int) -> dict:
     }
 
 
+def engine_source_check() -> dict:
+    """The engine file must be the base commit's file, byte for byte."""
+
+    base = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{BASE_COMMIT}:cdg/engine.py"],
+        check=True,
+        capture_output=True,
+    ).stdout
+    current = (ROOT / "cdg" / "engine.py").read_bytes()
+    return {
+        "base_commit": BASE_COMMIT,
+        "base_sha256": hashlib.sha256(base).hexdigest(),
+        "current_sha256": hashlib.sha256(current).hexdigest(),
+        "identical": base == current,
+    }
+
+
 def main() -> int:
     corpus, manifest = load_corpus(DATA)
     queries = list(corpus.queries)
@@ -113,17 +134,16 @@ def main() -> int:
 
     with tempfile.TemporaryDirectory(prefix="cdg-exp002-eq-") as temporary:
         root = Path(temporary)
-
-        default_engine, generation, build_ms = build_store(root, corpus)
-        candidate_engine, candidate_generation, candidate_build_ms = build_store(
+        plain, generation, build_ms = open_engine(root, corpus)
+        candidate, candidate_generation, candidate_build_ms = open_engine(
             root / "candidate", corpus, tokenizer_fast.tokenize_phrase
         )
         if generation != candidate_generation:
             raise SystemExit("two stores disagree on the generation id")
-        if default_engine._vocab_list != candidate_engine._vocab_list:
+        if plain._vocab_list != candidate._vocab_list:
             raise SystemExit("the two stores built different vocabularies")
 
-        index = default_engine._vocab_index
+        index = plain._vocab_index
         revision_rows = []
         revision_mismatches = 0
         for revision in corpus.revisions:
@@ -166,31 +186,38 @@ def main() -> int:
                 }
             )
 
-        # The flag must reach the same measurement inside the engine, not only in
-        # the module-level call used above.
-        engine_phrase_mismatches = 0
-        for phrase in queries:
-            _tokens, default_ids = default_engine._phrase(phrase)
-            _tokens2, candidate_ids = candidate_engine._phrase(phrase)
-            if tuple(default_ids) != tuple(candidate_ids):
-                engine_phrase_mismatches += 1
+        # The harness replacement must reproduce the engine's own ``_phrase``
+        # exactly, for both tokenizers, before it is used to time anything.
+        replica_mismatches = {"default": 0, "candidate": 0}
+        reference = Engine(root, write=False, source_mode="cdc")
+        for name, function in (
+            ("default", tokenizer.tokenize_phrase),
+            ("candidate", tokenizer_fast.tokenize_phrase),
+        ):
+            probe = install(Engine(root, write=False, source_mode="cdc"), function)
+            for phrase in queries:
+                if probe._phrase(phrase) != reference._phrase(phrase):
+                    replica_mismatches[name] += 1
+            probe.close()
+        reference.close()
 
-        default_oracle = oracle_check(default_engine, corpus, generation)
-        candidate_oracle = oracle_check(candidate_engine, corpus, candidate_generation)
+        plain_oracle = oracle_check(plain, corpus)
+        candidate_oracle = oracle_check(candidate, corpus)
 
-        # Byte-span equality of the two engines, query by query.
         span_mismatches = 0
         for phrase in queries:
             left = {
                 (match.document_id, match.revision_id): tuple(sorted(match.byte_spans))
-                for match in default_engine.find_matches(phrase, Scope.active())
+                for match in plain.find_matches(phrase, Scope.active())
             }
             right = {
                 (match.document_id, match.revision_id): tuple(sorted(match.byte_spans))
-                for match in candidate_engine.find_matches(phrase, Scope.active())
+                for match in candidate.find_matches(phrase, Scope.active())
             }
             if left != right:
                 span_mismatches += 1
+
+    engine_source = engine_source_check()
 
     result = {
         "corpus": {
@@ -200,6 +227,7 @@ def main() -> int:
             "queries": len(queries),
             "tokens_total": sum(len(revision.tokens) for revision in corpus.revisions),
         },
+        "engine_source": engine_source,
         "revisions": {
             "checked": len(revision_rows),
             "mismatches": revision_mismatches,
@@ -210,17 +238,17 @@ def main() -> int:
             "mismatches": query_mismatches,
             "rows": query_rows,
         },
-        "engine_phrase_token_ids": {
+        "harness_phrase_replica": {
             "checked": len(queries),
-            "mismatches": engine_phrase_mismatches,
+            "mismatches": replica_mismatches,
         },
         "find_matches_byte_spans": {
             "checked": len(queries),
             "mismatches": span_mismatches,
         },
-        "oracle_default_tokenizer": default_oracle,
-        "oracle_candidate_tokenizer": candidate_oracle,
-        "build_ms_default": build_ms,
+        "oracle_plain_engine": plain_oracle,
+        "oracle_candidate_via_harness": candidate_oracle,
+        "build_ms_plain": build_ms,
         "build_ms_candidate": candidate_build_ms,
     }
 
@@ -230,23 +258,27 @@ def main() -> int:
     ok = (
         revision_mismatches == 0
         and query_mismatches == 0
-        and engine_phrase_mismatches == 0
+        and replica_mismatches["default"] == 0
+        and replica_mismatches["candidate"] == 0
         and span_mismatches == 0
-        and default_oracle["count_failures"] == 0
-        and default_oracle["span_failures"] == 0
+        and plain_oracle["count_failures"] == 0
+        and plain_oracle["span_failures"] == 0
         and candidate_oracle["count_failures"] == 0
         and candidate_oracle["span_failures"] == 0
-        and default_oracle["queries_checked"] == len(queries)
+        and plain_oracle["queries_checked"] == len(queries)
         and candidate_oracle["queries_checked"] == len(queries)
+        and engine_source["identical"]
     )
     print(
         f"revisions {len(revision_rows)}/{len(revision_rows)} ids, "
         f"queries {len(query_rows)}/{len(query_rows)} ids, "
-        f"engine phrase ids {len(queries) - engine_phrase_mismatches}/{len(queries)}, "
-        f"oracle default {len(queries) - default_oracle['count_failures']}/{len(queries)} "
-        f"spans {len(queries) - default_oracle['span_failures']}/{len(queries)}, "
+        f"harness replica default {len(queries) - replica_mismatches['default']}/{len(queries)} "
+        f"candidate {len(queries) - replica_mismatches['candidate']}/{len(queries)}, "
+        f"oracle plain {len(queries) - plain_oracle['count_failures']}/{len(queries)} "
+        f"spans {len(queries) - plain_oracle['span_failures']}/{len(queries)}, "
         f"oracle candidate {len(queries) - candidate_oracle['count_failures']}/{len(queries)} "
-        f"spans {len(queries) - candidate_oracle['span_failures']}/{len(queries)}",
+        f"spans {len(queries) - candidate_oracle['span_failures']}/{len(queries)}, "
+        f"engine.py identical to base {engine_source['identical']}",
         file=sys.stderr,
     )
     print("EQUAL" if ok else "MISMATCH", file=sys.stderr)

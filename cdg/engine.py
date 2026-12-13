@@ -54,7 +54,7 @@ import time
 from collections import Counter
 from bisect import bisect_left, bisect_right
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence
 
 from . import tokenizer
 from .errors import (
@@ -211,7 +211,6 @@ class Engine:
         source_level: int = 3,
         limits: Limits | None = None,
         clock=time.time_ns,
-        phrase_tokenizer: Callable[[str], tuple[str, ...]] | None = None,
     ):
         if not isinstance(frame_block_size, int) or isinstance(frame_block_size, bool) or frame_block_size < 0:
             raise ValueError("frame_block_size must be a non-negative int")
@@ -234,9 +233,6 @@ class Engine:
                 raise ValueError("compact_threshold must be in [0, 1]")
         if source_mode is not None and source_mode not in ("raw",) + SOURCE_MODES:
             raise ValueError(f"source_mode must be raw or one of {SOURCE_MODES}")
-        if phrase_tokenizer is not None and not callable(phrase_tokenizer):
-            # Opt-in only: the default is None and keeps ``tokenizer.tokenize_phrase``.
-            raise ValueError("phrase_tokenizer must be callable or None")
         if not isinstance(source_frame_size, int) or isinstance(source_frame_size, bool):
             raise ValueError("source_frame_size must be an int")
         if not isinstance(source_level, int) or isinstance(source_level, bool):
@@ -256,7 +252,6 @@ class Engine:
         self._lock_handle = None
         self._closed = False
         self._frame_cache: dict[str, Frame] = {}
-        self._phrase_tokenizer = phrase_tokenizer
         self._shared_cache: dict[str, SharedIndex] = {}
         self._shared_postings_cache: dict[str, dict[int, tuple[int, ...]]] = {}
         self._local_span_cache: dict[str, tuple[tuple[int, int], ...]] = {}
@@ -1320,10 +1315,7 @@ class Engine:
     def _phrase(self, phrase: str) -> tuple[tuple[str, ...], tuple[int, ...]]:
         if not isinstance(phrase, str):
             raise TypeError("phrase must be str")
-        if self._phrase_tokenizer is None:
-            tokens = tokenizer.tokenize_phrase(phrase)
-        else:
-            tokens = self._phrase_tokenizer(phrase)
+        tokens = tokenizer.tokenize_phrase(phrase)
         if not tokens:
             raise InvalidQuery("phrase contains no token under the declared tokenizer")
         if len(tokens) > self._limits.max_phrase_tokens:

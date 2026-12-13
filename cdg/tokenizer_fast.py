@@ -1,8 +1,11 @@
 """Opt-in faster phrase tokenizer, token-identical to ``cdg-word-v1``.
 
-This module is experiment CDG-EXP-002.  It is **not** imported by the engine
-unless a caller passes ``Engine(..., phrase_tokenizer=tokenize_phrase)``, so the
-default tokenizer and the default query path are unchanged.
+**Experiment module, not part of the engine.**  Nothing in ``cdg`` imports this
+module and the engine has no switch for it.  It is reached only from the
+CDG-EXP-002 harness (``research/cdg-exp-002/harness.py``), which installs it on
+one engine instance for a measurement.  CDG-EXP-002 measured it at 1.188x on the
+paired ``count_phrase`` ratio, under the 1.25x bar, so it stays out of the
+production path.
 
 The rule is the same one :mod:`cdg.tokenizer` implements:
 
@@ -26,8 +29,8 @@ from __future__ import annotations
 
 import unicodedata
 
-from .errors import TokenizationError
-from .tokenizer import WORD_CATEGORIES
+from cdg.errors import TokenizationError
+from cdg.tokenizer import WORD_CATEGORIES
 
 TOKENIZER_ID = "cdg-word-v1"
 
