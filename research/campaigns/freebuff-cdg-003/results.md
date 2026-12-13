@@ -109,8 +109,7 @@ Cache ablation on bips (same five-block workload):
 `posix_fadvise` is not a privileged global page-cache flush; it is reported as
 a conservative cold-file hint. The warm and cold rows come from
 `isolated.json` and `isolated-bips-cold.json`; their paired block ratios are
-1.85x warm (95% CI [1.74, 1.87]) and 1.75x cold ([1.69, 1.84]) against
-positional, with 31.4% lower durable bytes. The query-cache row is a different
+1.85x warm (95% CI [1.74, 1.87]) and 1.75x cold ([1.69, 1.84]) against positional, with 31.45% lower durable bytes. The query-cache row is a different
 engine configuration from `shared-bench.json` and is not directly comparable
 to the other two rows. Peak RSS is sampled after the timed workload; span
 decode timing is measured after closing and reopening the SQLite span table,
@@ -128,7 +127,9 @@ blob). Selection was done only on `dev_docs` (fit) and `bips` (policy choice).
 The rule was: minimum durable bytes among policies whose active-count p50 was at
 most 2x positional on validation. Lagrangian with shadow price 2 met the bound
 at 1.905x and 31.2% storage reduction; the fixed threshold measured 2.434x and
-the other learned policies 2.025x-2.686x. Selection chose `lagrangian_2`. The
+the other storage-reducing learned policies 2.025x-2.686x (`lagrangian_4` is
+excluded: it compacted nothing and reduced durable bytes by -0.7%). Selection
+chose `lagrangian_2`. The
 result is noisy at the 2x boundary, so confirmation is reported in full and no
 single winner is claimed.
 
@@ -231,10 +232,11 @@ A separate run with the weaker `bitpacked` span table gave CDG 0.01866 ms /
 Per-query p50 gives CDG a **1.14x** speed advantage over the strongest FTS5
 arm; the descriptive block-index bootstrap gives a mean 1.40x (95% CI
 [1.20, 1.79]) and a median 1.20x. The mean is sensitive to the unusually slow
-second FTS5 block (block ratio 2.16576); the median is not. All three observed
-estimates stay below 1.25x. They are descriptive statistics from five
-sequentially executed blocks, not a calibrated interval. CDG is **3.5%
-smaller** than FTS5 (FTS5 is 3.64% larger than CDG).
+second FTS5 block (block ratio 2.16576); the median is not. The p50 and the
+median are below 1.25x; the mean is 1.40x and its interval spans [1.20, 1.79].
+These are descriptive statistics from five sequentially executed blocks, not a
+calibrated interval. CDG is **3.5% smaller** than FTS5 (FTS5 is 3.64% larger
+than CDG).
 Against the gap arm the result is a trade-off, not dominance: CDG is **1.587x
 faster** and **6.75% larger**, while the gap arm is **6.33% smaller** and
 slower. The stated target of 1.25x active-scope phrase-count speed and 20% lower

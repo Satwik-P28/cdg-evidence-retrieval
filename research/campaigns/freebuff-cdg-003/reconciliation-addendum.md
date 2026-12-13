@@ -222,7 +222,7 @@ advantage, not a demonstration of equivalence. No equivalence margin was set or
 tested. The supported statements are: the selected policy did not show an
 advantage over the all-compact control on the measured out-of-family workloads;
 learning was not shown to be necessary; and a constant all-compact policy
-reproduces the decisions.
+reproduces the aggregate representation counts and the measured outcome.
 
 ## 6. Data that no longer exists (FB003-B4)
 
@@ -437,8 +437,8 @@ version control and were not available for this audit.
 11. R2 re-checked every table cell against the artifacts, but per-query rows are
     unavailable, so p95/p99 and span-codec rows cannot be re-derived from raw
     samples.
-12. The R2 documentation revision must be published on the branch before an
-    independent reviewer can read it.
+12. The R2 documentation revision is published on `research/cdg-fb-003-r1` for
+    independent review.
 
 ## 13. Provisional register entry
 
