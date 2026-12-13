@@ -48,6 +48,13 @@ This addendum and the corrected `results.md` were written at a later revision.
 The digests above identify the reviewed evidence revision `c74eb25`, not the
 reconciliation revision; the corrected prose changes no artifact and no number.
 
+Publication. The reconciliation is published on `research/cdg-fb-003-r1`; the
+branch tip that carries this note is the publication head. The chat branch `freebuff/6f1f2d6c0382beb73a39b972` exists locally.
+When checked, origin's ref of that name pointed to `12e9c75`, a history with no
+merge base with `c74eb25` that does not contain it; no remote ref contained the
+evidence revision. The new branch carries `c74eb25` as an ancestor, so a
+reviewer can fetch both revisions from one ref.
+
 ## 2. FB003-B1 — the gap arm is a trade-off, not a dominated arm
 
 The earlier author handoff said the R300 gap arm was "neither faster nor
