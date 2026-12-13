@@ -1,9 +1,17 @@
 #!/usr/bin/env python3
-"""Paired block bootstrap CIs for the committed CDG-FB-003 artifacts.
+"""Block-index bootstrap CIs for the committed CDG-FB-003 artifacts.
 
-Each input already stores per-block totals.  Resampling blocks (not individual
-queries) keeps machine-level drift paired across arms and avoids pretending
-that thousands of within-block queries are independent replicates.
+Each input stores five block totals per arm.  Resampling matched block indices
+(not individual queries) avoids pretending that thousands of within-block
+queries are independent replicates.
+
+This does **not** control machine-level drift.  Arms ran sequentially, each in
+its own subprocess: the outer loop finished one arm before starting the next,
+so all CDG blocks ran before all FTS5 blocks and then all gap blocks.  Matching
+indices only align a block's position inside its own arm's run.  Five blocks is
+the whole sample, and on PEPS the interval excludes 1.0 for three arms whose
+stored representations are identical, so these intervals are descriptive and
+must not carry a superiority or equivalence claim.
 """
 
 from __future__ import annotations
