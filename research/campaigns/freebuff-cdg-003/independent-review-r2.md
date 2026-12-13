@@ -48,16 +48,21 @@ are unchanged, and independently verified the bootstrap arithmetic.
 ## Three editorial notes
 
 The reviewer listed three minor precision points and said none blocks
-acceptance. All three are applied in the administrative commit that carries this
-file:
+acceptance:
 
-1. `paired_ci.py` referred to thousands of within-block queries. The cohort
-   blocks contain about 60 queries. The docstring now says "roughly 60".
-2. `adaptive_bench.py` said validation happens before any timing. Store
-   construction is timed separately, so validation happens before query timing.
-3. `results.md` and `reconciliation-addendum.md` used variants of "reproduces
-   the result". The constant control shows a similar observed outcome. This is
-   not independent reproduction or demonstrated equivalence.
+> paired_ci.py:5-6 refers to thousands of within-block queries when the cohort
+> blocks contain about 60 queries. adaptive_bench.py:9 says validation occurs
+> before any timing, when strictly it occurs before query timing because store
+> construction is timed separately. results.md:281 and
+> reconciliation-addendum.md:225 use variants of reproduces the result, which
+> should be read as similar observed outcomes from the constant control, not
+> independent reproduction or demonstrated equivalence. These are precision
+> issues, not defects.
+
+All three are applied in the administrative commit that carries this file. The
+docstring now says "roughly 60". Validation is placed before query timing, with
+store construction timed separately. Both prose locations now describe a similar
+observed outcome, not independent reproduction or demonstrated equivalence.
 
 ## Authorised register wording
 

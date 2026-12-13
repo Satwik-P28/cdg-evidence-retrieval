@@ -44,8 +44,9 @@ engineering decision.
   `f91a66af0d844068cefda9cbee3c5cf323684706`). It is unchanged by the R2 repair
   and by this register entry.
 - Accepted documentation revision:
-  `68470bfda9a8ce08adf08a4b113c5aeb44c9a20a`. The later administrative commit
-  records this acceptance only.
+  `68470bfda9a8ce08adf08a4b113c5aeb44c9a20a`. A later administrative commit
+  attaches the review and applies the reviewer's three editorial precision
+  points; it changes no measurement artifact.
 - Attached independent review:
   `research/campaigns/freebuff-cdg-003/independent-review-r2.md`.
 - Reconciliation: `research/campaigns/freebuff-cdg-003/reconciliation-addendum.md`;
