@@ -14,6 +14,7 @@ branch adds this file and nothing else.
 | First head reviewed | `61172d2741d5b481a20a76772aadf749ae492eba` |
 | First review (`61172d2`) | **CHANGES REQUIRED**: six blocking findings, ENG004-B1 to B6 |
 | Second review (`499e40e`) | **CHANGES REQUIRED**: B1, B2, B3 and B6 closed; B4 and B5 partially closed; three remaining findings, R2-B1 to R2-B3. A1 and A8 remain recommended; production repair and merge clearance withheld |
+| Third review (`b6b1d74`) | **CHANGES REQUIRED**: R2-B1 and R2-B2 closed; R2-B3 partially closed; two findings, R3-B1 and R3-B2. A1 and A8 remain recommended; production repair and merge clearance withheld |
 | Head after this revision | the commit that adds this paragraph; the PR shows the exact SHA |
 | Files | `engineering/cdg-eng-004/writer-lock-ordering.md` only |
 | Executed | Nothing. No test, probe, counterexample or measurement |
@@ -44,6 +45,19 @@ them. Its three remaining findings are closed here:
 | **R2-B1** Incorrect interruption boundary | §1.8 (three outcome states), §2.2, §2.3, T10 |
 | **R2-B2** Overgeneralized rollback | §1.8 (failure attribution table; persisted state separated from in-memory state), T10 |
 | **R2-B3** JSON completeness is not record completeness | §3.4 (framing-aware R3), §2.10 (qualified verification success), T7, T8 |
+
+The third review closed R2-B1 and R2-B2, and left R2-B3 partially closed. Its
+two remaining findings are closed here:
+
+| Finding | Where this revision closes it |
+| --- | --- |
+| **R3-B1** Unclassified unterminated records | §3.4 R3 (six framing categories; four unterminated) |
+| **R3-B2** Open-time validation overstatement | §4.2 item 3 (the review's replacement text, verbatim) |
+
+The two non-blocking test conditions are applied in §5: T10 now injects the
+filesystem error separately at the manifest replacement and at the
+vocabulary-snapshot replacement, and T8 keeps the R5-R7 assertions. T12, T13,
+T15, T16 and T17 keep their acceptance; T8 stays with ENG-005.
 
 Test conditions from the second review are applied in §5: T1 (actual lock
 ownership), T2 (capture A's generation before resuming B), T3 (literal source
@@ -491,19 +505,23 @@ decide whether deletion is permissible. The implementation belongs to ENG-005
   never rewritten, reordered or deleted. `validate_structure`
   (`cdg/receipts.py:83-137`) decides this.
 - **R3** Deletion eligibility is decided by framing, not by JSON validity. The
-  current log has four categories, and only the last can ever be considered for
-  removal, under a separately authorised policy:
+  log has two framing groups, newline-terminated records and unterminated
+  bytes. No unterminated class may be deleted under ENG-004:
 
-  | Case | Current behaviour | Recovery permission |
-  | --- | --- | --- |
-  | Valid receipt JSON, newline-terminated | Accepted (`cdg/receipts.py:150-169`) | Preserve |
-  | Invalid JSON or invalid structure, newline-terminated | Rejected (`:155-169`) | Preserve and reject; **never delete** |
-  | Valid receipt JSON, **no** terminating newline | Rejected (`:151-153`) | Preserve by default; a future policy must address this case explicitly. It may be a complete record whose terminator was lost |
-  | Truncated JSON, no terminating newline | Rejected (`:151-153`) | Potentially eligible for a separately authorised deletion, only after the policy is written |
+  | Framing | Case | Current behaviour | Recovery permission |
+  | --- | --- | --- | --- |
+  | Terminated | Valid receipt JSON | Accepted (`cdg/receipts.py:150-169`) | Preserve |
+  | Terminated | Invalid JSON or invalid receipt structure | Rejected (`:155-169`) | Preserve and reject; **never delete** |
+  | Unterminated | Valid receipt JSON | Rejected (`:151-153`) | Preserve and reject pending an explicit policy. It may be a complete record whose terminator was lost |
+  | Unterminated | Complete JSON with invalid receipt structure | Rejected (`:151-153`) | Preserve and reject. It is neither a valid receipt nor necessarily truncated JSON |
+  | Unterminated | Malformed bytes of uncertain origin | Rejected (`:151-153`) | Preserve and reject. Malformed bytes are not by themselves evidence of an interrupted append |
+  | Unterminated | Suffix meeting separately approved interrupted-append criteria | Rejected (`:151-153`) | Potentially eligible for removal, under the ENG-005 criteria only |
 
+  The interrupted-append criteria are **not** defined in ENG-004; that belongs
+  to ENG-005. Deletion under the last row requires those criteria in writing.
   An empty newline-terminated line is a complete framed record that fails
-  validation, so it is preserved and rejected, not deleted.
-  Reject-only remains the default in the meantime.
+  validation, so it is preserved and rejected, not deleted. Reject-only remains
+  the default in the meantime.
 - **R4** Recovery makes **no claim** that the retained log equals the last
   synchronised append. The append path (`cdg/receipts.py:175-189`) writes, flushes
   and fsyncs, but the record carries no completion marker, so recovery cannot
@@ -552,8 +570,11 @@ stored record:
    verification time. It does not prevent the replacement and does not report
    it.
 3. **Manifest ↔ payloads and vocabulary.** Committed at `:442-460` and `:560`.
-   A manifest that names a payload it did not install is rejected at open, and a
-   payload that fails its digest is rejected when read.
+   Archive opening checks the vocabulary and generation bindings, committed
+   source presence, and applicable source-mapping bindings. Positional and
+   shared-index payloads are authenticated on their respective access paths.
+   Successful opening does not establish that every referenced payload has been
+   authenticated.
 
 Two commitments are outside this assignment: revision-record coverage (V2 /
 OD-1, assigned to ENG-003) and a receipt-log head (OD-3, not assigned). Neither
@@ -597,9 +618,9 @@ until the ordering or recovery rule exists).
 | T5 | `test_fresh_root_initialisation_race_cannot_publish_generation_zero` | The B1 interleaving must end with A's archive intact; B adopts it or refuses; no second generation-zero manifest. A's receipt is mandatory in this fixture. | needs implementation; **current-code expectation corrected** |
 | T6 | `test_killed_writer_releases_the_lock` | A child is confirmed to hold the lock before termination and is confirmed dead after it; the parent reacquires, and the persisted state equals the last published manifest. | needs implementation |
 | T7 | `test_partial_receipt_tail_blocks_both_open_modes` | Read-only and writable opens both raise the specific receipt exception, and the relevant archive bytes are unchanged. | provable now (`cdg/receipts.py:151-153`, `cdg/engine.py:314`); test absent |
-| T8 | `test_receipt_tail_recovery_contract` | Framing-aware recovery: newline-terminated records survive, invalid complete records are preserved and rejected, and only a non-terminated truncated record is ever eligible for an authorised policy. | **weak; blocked on the §3.4 contract; ENG-005 only** |
+| T8 | `test_receipt_tail_recovery_contract` | Framing-aware recovery: newline-terminated records survive, invalid complete records are preserved and rejected, no unterminated class is deletable without the ENG-005 criteria, and the R5-R7 assertions are kept: semantic failures stay failures, the retained chain is unchanged, and no record is dropped. | **weak; blocked on the §3.4 contract; ENG-005 only** |
 | T9 | `test_tail_recovery_requires_the_lock_for_raw_and_compressed_stores` | Both losing-writer non-mutation and authorised tail recovery are exercised for `sources.pack`, `source_frames.pack` and the frame index. | partially existing (`tests/integrated/test_persistence.py:145`, `:199`); compressed cases need implementation |
-| T10 | `test_replacement_failure_attribution` | Five cases: payload failure in `add_revision`; vocabulary failure before the handler; temporary-write failure inside it; `os.replace` returning an error; directory `fsync` raising after establishment. Assert persisted state and writer-state consistency separately, and forbid retry from inconsistent state. | needs implementation; the current tests cover only the manifest stage (`tests/integrated/test_persistence.py:111`, `:128`) |
+| T10 | `test_replacement_failure_attribution` | Six cases: payload failure in `add_revision`; vocabulary failure before the handler; temporary-write failure inside it; `os.replace` returning an error; directory `fsync` raising after establishment; and a filesystem error injected **separately** at the manifest replacement and at the vocabulary-snapshot replacement, since both use `_atomic_write` (`:714-716` and `:738-748`). Assert persisted state and writer-state consistency separately, and forbid retry from inconsistent state. | needs implementation; the current tests cover only the manifest stage (`tests/integrated/test_persistence.py:111`, `:128`) |
 | T11 | `test_receipt_for_a_replaced_generation_is_rejected` | Establish that the receipt verified before the change, then require rejection after its generation binding differs. | provable now (`cdg/engine.py:1750-1751`); test absent |
 | T12 | `test_reopen_matches_an_independently_captured_expected_state` | Reopen is compared with manifest bytes and generation digests captured before the attempt, not with the surviving manifest alone. | needs implementation |
 | T13 | `test_verify_all_receipts_contract_is_unchanged` | Invalid receipts are still rejected, valid historical receipts still verify, and no record is dropped. | needs implementation as a guard |
