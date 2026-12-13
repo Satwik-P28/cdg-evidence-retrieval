@@ -182,6 +182,20 @@ verified. The reviewer states the same limits for his own assessment.
   cover it, because each issues at the then-current generation. The earlier
   round-1 sentence "no other defect was found in E1–E5 under C0" was wrong and is
   withdrawn.
+
+> **Annotation, 2026-12-13, on top of `8e7cafa`.** This corrects the status, not the
+> record: the `VIOLATED` status in the V1 finding above stands as the round-2
+> classification and is superseded, not rewritten. The cause is the ENG-002
+> repair, merged at `000b276`; `guarantee-matrix.json` was reclassified at
+> `8e7cafa`. E5 is VERIFIED by the ENG-002 repair. Quoted from
+> `guarantee-matrix.json` (`violations[V1].effect`): *"Repaired. Before the fix a
+> receipt could be issued successfully and then fail to verify, attacking the
+> central precondition of historical replay. E5 is now VERIFIED; the repaired case
+> is covered by engineering/cdg-eng-002."* The revision-binding check
+> (`violations[V2].mechanism`) *"compares the token texts and byte spans of each
+> read revision with what the declared tokenizer produces for those bytes, raising
+> CorruptionError before a span is served."*
+
 - **V3, V4, OD-8.** Load-before-lock ordering (inspected risk), partial receipt
   tail (availability), and inconsistent malformed-metadata rejection (behaviour
   consistency). All are recorded in the matrix and the gap audit; none is
