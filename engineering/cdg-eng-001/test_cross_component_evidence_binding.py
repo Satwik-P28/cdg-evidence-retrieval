@@ -18,9 +18,10 @@ Run with::
 
     python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v
 
-The third test is a *characterisation* test: it pins a behaviour that is wrong
-but currently documented as out of scope (no manifest signing).  It asserts the
-gap, so it fails as soon as the gap is repaired and must then be inverted.
+The third test covers a gap that CDG-REP-001 repaired (OD-1): a manifest edit
+that rebinds a committed revision's source digest.  The open-time check hashes
+every named source, and the token-identity check runs on the first read of the
+revision, so the rebound revision is refused before any span is served.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ if str(ROOT) not in sys.path:
 
 from cdg import Engine, Scope  # noqa: E402
 from cdg import oracle  # noqa: E402
-from cdg.errors import CorruptionError, StaleEvidenceError  # noqa: E402
+from cdg.errors import CorruptionError  # noqa: E402
 
 # Deterministic fixture: three tokens, two documents, one phrase that occurs in
 # both revisions.  Counts are asserted as literals below.
@@ -182,15 +183,16 @@ class EvidenceBindingCase(unittest.TestCase):
 
     # ------------------------------------------------------------------ test 3
 
-    def test_rebinding_a_revision_source_is_caught_by_the_receipt_only(self):
-        """Inverted characterisation of a known gap (CDG-ENG-001 OD-1).
+    def test_rebinding_a_revision_source_is_rejected_before_any_span_is_served(self):
+        """Repaired gap (CDG-ENG-001 OD-1, CDG-REP-001).
 
         A manifest-level rebinding of a committed revision's ``source_sha256`` to
         another committed source used to be accepted at open, and an ordinary
         query then returned spans that no longer sliced the bytes
-        ``source_bytes`` returns.  This test pinned that behaviour so the gap
-        could not be closed silently; CDG-REP-001 closes it, so the pinned
-        behaviour is now the rejection instead of the wrong spans.
+        ``source_bytes`` returns.  The open-time check now hashes every source a
+        live revision names; the token-identity comparison runs on the first
+        read of the revision.  This test pins the exit condition: the rebound
+        revision is refused before it can serve a span.
         """
         receipt_id = self._build_generation_one()
         reader = self._mutate_and_reopen(receipt_id)
@@ -198,9 +200,10 @@ class EvidenceBindingCase(unittest.TestCase):
 
         self._rebind_alpha_a1_to_a2_source()
 
+        rebound = Engine(self.root, write=False)
+        self.addCleanup(rebound.close)
         with self.assertRaises(CorruptionError):
-            rejected = Engine(self.root, write=False)
-            self.addCleanup(rejected.close)
+            rebound.find_matches(PHRASE, Scope.active(generation=1))
 
 
 if __name__ == "__main__":
