@@ -1,0 +1,407 @@
+{
+  "commit": "000b276847fecc9d7f82fe0c10f170e776eee028",
+  "corpus": {
+    "active": 4,
+    "build_ms": 918.558481,
+    "documents": 4,
+    "manifest": "research/cdg-exp-001/data/manifest.json",
+    "name": "exp001_repo_docs",
+    "pin": "000b276847fecc9d7f82fe0c10f170e776eee028",
+    "queries": 61,
+    "reopen_ms": 10.666224,
+    "revisions": 30,
+    "tokens_active": 21833,
+    "tokens_total": 147834
+  },
+  "experiment": "CDG-EXP-001",
+  "headroom": [
+    {
+      "ceiling_share_of_public_p50": 0.43168022600362654,
+      "ceiling_us": 10.402839344262295,
+      "mean_us_per_query": 10.402839344262295,
+      "part": "setup.phrase"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.17928335747446048,
+      "ceiling_us": 4.318636065573771,
+      "mean_us_per_query": 4.318636065573771,
+      "part": "traverse"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.12485208246222901,
+      "ceiling_us": 3.0074885245901637,
+      "mean_us_per_query": 3.0074885245901637,
+      "part": "count"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.08725284676472486,
+      "ceiling_us": 2.1028573770491805,
+      "mean_us_per_query": 2.1028573770491805,
+      "part": "setup.result"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.0776628084048041,
+      "ceiling_us": 1.871495081967213,
+      "mean_us_per_query": 1.871495081967213,
+      "part": "setup.scope"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.03779083199418242,
+      "ceiling_us": 0.909460655737705,
+      "mean_us_per_query": 0.909460655737705,
+      "part": "frame.fetch"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.0,
+      "ceiling_us": 0.0,
+      "mean_us_per_query": 0.84526,
+      "note": "absent from count_phrase; measured only inside find_matches",
+      "part": "span reconstruction (find_matches only, not on the count path)"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.0,
+      "ceiling_us": 0.0,
+      "mean_us_per_query": 0.0,
+      "note": "absent from count_phrase without receipt=True",
+      "part": "verification (receipt issue + verify_receipt, only when requested)"
+    },
+    {
+      "ceiling_share_of_public_p50": 0.0,
+      "ceiling_us": 0.0,
+      "mean_us_per_query": 0.5412044270833334,
+      "note": "zero in the measured run; cold decode cost is reported separately",
+      "part": "decompression (frame cache warm in every timed block)"
+    }
+  ],
+  "method": {
+    "blocks": 5,
+    "exactness": {
+      "failures": 0,
+      "queries": 61
+    },
+    "processes": 1,
+    "repeats": 2,
+    "seed": 20261203,
+    "timed_call": "engine.count_phrase(phrase, Scope.active())",
+    "timer": "time.perf_counter_ns"
+  },
+  "public_p50_us_mean": 24.105,
+  "runs": [
+    {
+      "decode_sanity": {
+        "decode_mean_us": 24406.3834,
+        "decode_min_us": 23752.974,
+        "frame_bytes": 40716,
+        "frame_tokens": 9838,
+        "sha256_mean_us": 24.682
+      },
+      "decompression": {
+        "avg_blob_bytes": 22791.25,
+        "cache_hit_us": 1.81404375,
+        "cold_decode_us": 14286.476314583333,
+        "cold_fetch_us": 13861.031741666668,
+        "cold_read_us": 61.3253375,
+        "frame_bytes_decoded": 10939800,
+        "frames_decoded": 480
+      },
+      "find_matches": {
+        "p50_us": 26.18,
+        "queries": 305,
+        "span_only_us_per_match_call": 0.8316591666666667
+      },
+      "instrumentation_overhead_us": 2.0700000000000003,
+      "phrase_parts": {
+        "alternate_mean_us": 4.402399999999999,
+        "alternate_p50_us": 4.23,
+        "alternate_vocab_mean_us": 0.676855737704918,
+        "mismatches": 0,
+        "queries": 305,
+        "tokenize_mean_us": 19.755,
+        "tokenize_p50_us": 7.5,
+        "vocab_mean_us": 0.9732163934426229
+      },
+      "public": {
+        "block_p50_spread": 1.1862278042442616,
+        "block_p50_us": [
+          27.39,
+          23.09,
+          24.79,
+          23.35,
+          23.91
+        ],
+        "block_total_ms": [
+          1.750943,
+          1.496194,
+          1.594493,
+          1.483764,
+          1.497433
+        ],
+        "block_total_spread": 1.1800683936259404,
+        "blocks": 5,
+        "mean_us": 25.6486131147541,
+        "p50_us": 24.6,
+        "p95_us": 39.031,
+        "p99_us": 46.291,
+        "queries": 305
+      },
+      "repeat": 0,
+      "segmented": {
+        "block_p50_spread": 1.0396341463414636,
+        "block_p50_us": [
+          26.87,
+          26.51,
+          26.24,
+          27.28,
+          26.41
+        ],
+        "block_total_ms": [
+          1.723084,
+          1.674284,
+          1.683854,
+          1.688034,
+          1.708084
+        ],
+        "block_total_spread": 1.0291467875223081,
+        "blocks": 5,
+        "mean_us": 27.79455737704918,
+        "p50_us": 26.67,
+        "p95_us": 39.88,
+        "p99_us": 46.26,
+        "queries": 305
+      },
+      "segmented_total_per_query_us": 22.575793442622953,
+      "segments": {
+        "count": {
+          "mean_us_per_query": 2.96844262295082,
+          "median_per_query_share": 0.09445659751478355,
+          "share_of_public_p50": 0.12066839930694388,
+          "share_of_segmented_total": 0.13148785359394807,
+          "total_us": 905.375
+        },
+        "frame.fetch": {
+          "mean_us_per_query": 0.8557377049180328,
+          "median_per_query_share": 0.03967219317222924,
+          "share_of_public_p50": 0.034786085565773686,
+          "share_of_segmented_total": 0.037905099862510505,
+          "total_us": 261.0
+        },
+        "setup.phrase": {
+          "mean_us_per_query": 10.479560655737705,
+          "median_per_query_share": 0.4500805152979066,
+          "share_of_public_p50": 0.4259984006397441,
+          "share_of_segmented_total": 0.464194566732364,
+          "total_us": 3196.266
+        },
+        "setup.result": {
+          "mean_us_per_query": 2.1279081967213114,
+          "median_per_query_share": 0.09287054409005628,
+          "share_of_public_p50": 0.0865003332000533,
+          "share_of_segmented_total": 0.09425618648263473,
+          "total_us": 649.012
+        },
+        "setup.scope": {
+          "mean_us_per_query": 1.8823311475409836,
+          "median_per_query_share": 0.08531468531468532,
+          "share_of_public_p50": 0.0765175263228042,
+          "share_of_segmented_total": 0.08337829420370026,
+          "total_us": 574.111
+        },
+        "traverse": {
+          "mean_us_per_query": 4.261813114754099,
+          "median_per_query_share": 0.17528846400487935,
+          "share_of_public_p50": 0.1732444355591097,
+          "share_of_segmented_total": 0.18877799912484242,
+          "total_us": 1299.853
+        }
+      },
+      "verification": {
+        "issue_p50_us": 959.573,
+        "queries": 40,
+        "verify_p50_us": 1564.604
+      }
+    },
+    {
+      "decode_sanity": {
+        "decode_mean_us": 24406.3834,
+        "decode_min_us": 23752.974,
+        "frame_bytes": 40716,
+        "frame_tokens": 9838,
+        "sha256_mean_us": 24.682
+      },
+      "decompression": {
+        "avg_blob_bytes": 22791.25,
+        "cache_hit_us": 2.515591666666667,
+        "cold_decode_us": 14825.086637499999,
+        "cold_fetch_us": 14579.3767875,
+        "cold_read_us": 87.937875,
+        "frame_bytes_decoded": 10939800,
+        "frames_decoded": 480
+      },
+      "find_matches": {
+        "p50_us": 25.76,
+        "queries": 305,
+        "span_only_us_per_match_call": 0.8588608333333333
+      },
+      "instrumentation_overhead_us": 3.219999999999999,
+      "phrase_parts": {
+        "alternate_mean_us": 4.352131147540984,
+        "alternate_p50_us": 4.21,
+        "alternate_vocab_mean_us": 0.692822950819672,
+        "mismatches": 0,
+        "queries": 305,
+        "tokenize_mean_us": 8.415596721311475,
+        "tokenize_p50_us": 7.64,
+        "vocab_mean_us": 0.8639049180327869
+      },
+      "public": {
+        "block_p50_spread": 1.1342933097031458,
+        "block_p50_us": [
+          25.601,
+          23.61,
+          22.57,
+          22.62,
+          22.78
+        ],
+        "block_total_ms": [
+          3.730548,
+          3.517318,
+          2.511716,
+          1.476923,
+          1.479674
+        ],
+        "block_total_spread": 2.5258920065568753,
+        "blocks": 5,
+        "mean_us": 41.69239016393443,
+        "p50_us": 23.61,
+        "p95_us": 42.52,
+        "p99_us": 53.68,
+        "queries": 305
+      },
+      "repeat": 1,
+      "segmented": {
+        "block_p50_spread": 1.0795281582952816,
+        "block_p50_us": [
+          28.37,
+          26.57,
+          26.28,
+          26.59,
+          26.98
+        ],
+        "block_total_ms": [
+          1.756324,
+          1.697154,
+          1.685114,
+          1.719974,
+          1.719894
+        ],
+        "block_total_spread": 1.0422582685800486,
+        "blocks": 5,
+        "mean_us": 28.12609836065574,
+        "p50_us": 26.83,
+        "p95_us": 40.52,
+        "p99_us": 42.96,
+        "queries": 305
+      },
+      "segmented_total_per_query_us": 22.649760655737705,
+      "segments": {
+        "count": {
+          "mean_us_per_query": 3.046534426229508,
+          "median_per_query_share": 0.09664373202711861,
+          "share_of_public_p50": 0.12903576561751412,
+          "share_of_segmented_total": 0.1345062525178495,
+          "total_us": 929.193
+        },
+        "frame.fetch": {
+          "mean_us_per_query": 0.9631836065573771,
+          "median_per_query_share": 0.04270183699947261,
+          "share_of_public_p50": 0.040795578422591156,
+          "share_of_segmented_total": 0.042525111907236894,
+          "total_us": 293.771
+        },
+        "setup.phrase": {
+          "mean_us_per_query": 10.326118032786885,
+          "median_per_query_share": 0.44462025316455694,
+          "share_of_public_p50": 0.43736205136750894,
+          "share_of_segmented_total": 0.4559040684684252,
+          "total_us": 3149.466
+        },
+        "setup.result": {
+          "mean_us_per_query": 2.0778065573770492,
+          "median_per_query_share": 0.09210108434281566,
+          "share_of_public_p50": 0.08800536032939642,
+          "share_of_segmented_total": 0.09173635823170136,
+          "total_us": 633.731
+        },
+        "setup.scope": {
+          "mean_us_per_query": 1.8606590163934424,
+          "median_per_query_share": 0.0838095238095238,
+          "share_of_public_p50": 0.078808090486804,
+          "share_of_segmented_total": 0.08214916902100221,
+          "total_us": 567.501
+        },
+        "traverse": {
+          "mean_us_per_query": 4.375459016393443,
+          "median_per_query_share": 0.17835745657499746,
+          "share_of_public_p50": 0.18532227938981125,
+          "share_of_segmented_total": 0.1931790398537849,
+          "total_us": 1334.515
+        }
+      },
+      "verification": {
+        "issue_p50_us": 958.103,
+        "queries": 40,
+        "verify_p50_us": 1617.734
+      }
+    }
+  ],
+  "storage": {
+    "components": {
+      "frames": 450726,
+      "lock": 0,
+      "manifest": 12933,
+      "orphan_frames": 0,
+      "orphan_shared": 0,
+      "receipts_log": 0,
+      "shared": 0,
+      "source_compressed_payload": 132483,
+      "source_frame_count": 66,
+      "source_frames": 137046,
+      "source_index": 16210,
+      "source_payload": 737890,
+      "sources_pack": 153256,
+      "vocab_snapshots": 29483,
+      "vocabulary": 29441
+    },
+    "durable_bytes": 646398,
+    "durable_bytes_after_receipts": 742038,
+    "frame_bytes": {
+      "digest": 576,
+      "header": 270,
+      "postings": 234146,
+      "spans": 215734,
+      "total": 450726
+    },
+    "frame_bytes_share": {
+      "digest": 0.0012779382596078328,
+      "header": 0.0005990335591911716,
+      "postings": 0.5194863398162076,
+      "spans": 0.47863668836499335,
+      "total": 1.0
+    },
+    "receipt_log_bytes_after_receipts": 95640,
+    "serialized_index_bytes": 480167
+  },
+  "workload": {
+    "phrase_length_histogram": {
+      "1": 13,
+      "2": 12,
+      "3": 12,
+      "4": 12,
+      "8": 12
+    },
+    "pivot_max": 84,
+    "pivot_mean": 5.584507042253521,
+    "pivot_positions_per_query": 13.0,
+    "pivot_positions_scanned": 793
+  }
+}
