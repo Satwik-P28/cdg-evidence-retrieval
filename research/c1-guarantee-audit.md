@@ -76,6 +76,38 @@ Instrumentation: the only change is a delay after `_load()` returns, before the 
 state transition is altered. Output: `A committed generation 1`, `B committed generation 1`,
 `generations (0, 1)`, `alpha count 0`, `beta count 1`.
 
+```python
+# child.py: load, then wait before the lock
+import sys, time
+from pathlib import Path
+from cdg import Engine
+root, marker, go = map(Path, sys.argv[1:4])
+orig = Engine._load
+def slow(self):
+    orig(self); marker.write_text("loaded")
+    while not go.exists(): time.sleep(0.01)
+Engine._load = slow
+e = Engine(root, write=True); e.add_revision("doc", "r2", b"beta")
+print("B", e.commit_generation(), flush=True); e.close()
+```
+
+```python
+# parent.py: A commits while B is paused
+import subprocess, sys, time
+from pathlib import Path
+from cdg import Engine, Scope
+root, marker, go = Path("/tmp/a"), Path("/tmp/loaded"), Path("/tmp/go")
+Engine(root, write=True).close()
+p = subprocess.Popen([sys.executable, "child.py", str(root), str(marker), str(go)])
+while not marker.exists(): time.sleep(0.01)
+a = Engine(root, write=True); a.add_revision("doc", "r1", b"alpha")
+print("A", a.commit_generation(), flush=True); a.close()
+go.write_text("go"); p.wait()
+r = Engine(root, write=False)
+print(r.generations(), r.count_phrase("alpha", Scope.active()).total_count,
+      r.count_phrase("beta", Scope.active()).total_count)
+```
+
 The docs exclude this interleaving: `fault-model.md` T2 and exclusion 11. It is a scope gap, not an
 unknown.
 
