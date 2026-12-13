@@ -2,8 +2,8 @@
 """Block-index bootstrap CIs for the committed CDG-FB-003 artifacts.
 
 Each input stores five block totals per arm.  Resampling matched block indices
-(not individual queries) avoids pretending that thousands of within-block
-queries are independent replicates.
+(not individual queries) avoids pretending that the roughly 60 within-block
+queries in a cohort block are independent replicates.
 
 This does **not** control machine-level drift.  Arms ran sequentially, each in
 its own subprocess: the outer loop finished one arm before starting the next,

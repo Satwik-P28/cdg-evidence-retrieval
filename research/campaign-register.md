@@ -1,53 +1,68 @@
 # Research campaign register
 
 Dispositions of named campaigns, with the evidence revision they rest on.
-Entries marked **provisional** are not certified final results: the evidence or
-the review is incomplete. A provisional entry may be corrected or replaced, but
-it must not be quoted as a settled result.
+Entries marked **provisional** are not certified final results: independent
+experimental reproduction is outstanding, or the evidence or review is
+incomplete. A provisional entry may be corrected or replaced, but it must not be
+quoted as a settled result.
 
-## CDG-FB-003 — provisional
+## CDG-FB-003 — accepted bounded negative result (provisional)
 
-**Status: provisional negative result. Documentation corrections await
-independent review; no independent experimental reproduction.**
+CDG-FB-003: Accepted bounded negative result. Status: Provisional negative
+result accepted following independent documentation and evidence reconciliation.
+Independent experimental reproduction remains outstanding. Evidence revision:
+c74eb25ea167a2b351a11a9e9f3189023397a442. Accepted documentation revision:
+68470bfda9a8ce08adf08a4b113c5aeb44c9a20a. On the measured frozen BIPs cohort,
+CDG positional recorded active-scope phrase-count p50 latency of 0.0183125 ms
+and durable storage of 567,606 bytes. Native SQLite FTS5 with Zstd-compressed
+varint span storage recorded 0.0208125 ms and 588,290 bytes. The observed CDG
+count speedup was approximately 1.137x, with 3.52% lower durable storage. The
+stated joint target of 1.25x active-scope phrase-count speed and 20% lower
+durable storage was not achieved. Against the R300 gap configuration, CDG
+recorded approximately 1.587x faster count latency and 6.75% greater durable
+storage. This is an observed latency/storage trade-off, not dominance. Compact
+representation reduced storage in the evaluated configurations but increased
+active-scope count latency and measured constant-compact update costs. The
+selected learned policy did not demonstrate an advantage over the constant
+all-compact control under the reported measurement conditions. Adaptive
+lifecycle cost accounting remains incomplete. PEPS and RFCS constitute
+repository-disjoint, repeatedly evaluated out-of-family results, not untouched
+prospective confirmation. Bootstrap intervals are descriptive block-index
+resampling results from sequentially executed arms. Independent documentation
+review closed R1-B1 through R1-B7 and verified preservation of the committed
+measurement artifacts. This acceptance does not certify independent experimental
+reproduction, implementation correctness, statistical equivalence, causal
+representation advantage, general algorithmic superiority, novelty,
+cryptographic authentication or power-loss durability. The campaign is closed as
+a bounded negative scientific result. Stronger claims require separately
+identified evidence and a new evidence revision. Merge clearance is a separate
+engineering decision.
 
-Evidence revision: `c74eb25ea167a2b351a11a9e9f3189023397a442` (tree
-`f91a66af0d844068cefda9cbee3c5cf323684706`), branch
-`freebuff/6f1f2d6c0382beb73a39b972`. Reconciliation:
-`research/campaigns/freebuff-cdg-003/reconciliation-addendum.md`; R1 blocker
-closure: `research/campaigns/freebuff-cdg-003/reconciliation-r2.md`.
+### Records
 
-CDG-FB-003: Equivalent-baseline and adaptive representation campaign.
-Disposition: negative against the stated performance target; documentation
-corrections await independent review. Evidence revision: c74eb25. On the
-measured BIPs cohort, CDG positional recorded active-scope phrase-count p50
-latency of 0.01831 ms and durable storage of 567,606 bytes. Native FTS5 with
-Zstd-compressed varint span storage recorded 0.02081 ms and 588,290 bytes. The
-observed ratios were approximately 1.14x count speedup and 3.5% lower durable
-storage. The joint target of 1.25x active-scope phrase-count speed and 20% lower
-durable storage was not achieved. The R300 gap control occupied 531,692 bytes
-and recorded 0.02906 ms count p50, demonstrating a measured latency/storage
-trade-off rather than CDG dominance. The campaign reports substantial
-compact-representation storage savings accompanied by increased active-scope
-phrase-count latency and update costs. The selected adaptive policy did not
-demonstrate a reproducible advantage over the constant all-compact control under
-the reported measurement conditions. Results are bounded to the evaluated
-workloads, implementations and measurement conditions. Sequential arm execution,
-limited timing replication, unavailable query-level timing and successful
-oracle-check records for the BIPs baseline comparison, and repeated
-out-of-family evaluation restrict statistical and generalization claims. No
-general superiority, algorithmic novelty, prospective confirmation, external
-replication or power-loss durability claim is established. Exactness and
-migration results remain author-reported pending independent implementation and
-execution review.
+- Evidence revision: `c74eb25ea167a2b351a11a9e9f3189023397a442` (tree
+  `f91a66af0d844068cefda9cbee3c5cf323684706`). It is unchanged by the R2 repair
+  and by this register entry.
+- Accepted documentation revision:
+  `68470bfda9a8ce08adf08a4b113c5aeb44c9a20a`. The later administrative commit
+  records this acceptance only.
+- Attached independent review:
+  `research/campaigns/freebuff-cdg-003/independent-review-r2.md`.
+- Reconciliation: `research/campaigns/freebuff-cdg-003/reconciliation-addendum.md`;
+  R1 blocker closure: `research/campaigns/freebuff-cdg-003/reconciliation-r2.md`.
+- Merge clearance: separate engineering decision, not granted by this entry. No
+  merge was made.
 
 ### Why this entry is provisional
 
-No hosted CI run has been independently verified for this evidence revision.
-There is no independent execution of the tests or oracle checks, and no
-single-access prospective confirmation; the confirmation families were
-evaluated at least three times, twice before the final policy was selected.
-The full list of open items is in
-`research/campaigns/freebuff-cdg-003/reconciliation-addendum.md` section 12.
+Independent experimental reproduction remains outstanding. Open items are
+independent execution of the 174 tests, an independent randomized oracle
+campaign, independent verification of the 180 baseline cases, hosted CI, the
+missing per-query baseline timings and oracle records, an untouched prospective
+confirmation, controlled replicated measurements, complete adaptive lifecycle
+costs, concurrent migration and power-loss behaviour, upstream corpus provenance,
+and prior-art novelty clearance.
 
-Superseding evidence must be a new revision with new artifacts. This entry must
-not be upgraded in place.
+The documentation review is complete: the reviewer accepted this bounded
+negative result at `68470bf`. This entry must not be upgraded in place. Stronger
+claims require a new evidence revision.

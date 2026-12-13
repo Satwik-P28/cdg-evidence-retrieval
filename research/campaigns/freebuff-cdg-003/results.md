@@ -278,8 +278,9 @@ optimization look effective.
 - The learned Lagrangian policy did not demonstrate an advantage over the
   constant all-compact representation. On rfcs the selected/all-compact interval
   includes 1.0, and the apparent gain over the fixed threshold matches what the
-  all-compact control achieves. The constant control reproduces the result; the
-  cause of the fixed-threshold gap is not isolated, and no causal attribution is
+  all-compact control achieves. The constant control shows a similar observed
+  outcome; this is not independent reproduction or demonstrated equivalence, and
+  the cause of the fixed-threshold gap is not isolated. No causal attribution is
   made.
 - Compact updates cost about 2x positional updates on the validation family.
 - The compact p50 target is not met on the validation family in the final

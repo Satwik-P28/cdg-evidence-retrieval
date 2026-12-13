@@ -6,10 +6,11 @@ selects the policy and any Lagrange price.  Confirmation families are evaluated
 by a separate command, but they were evaluated more than once during the
 campaign, twice before the final policy was chosen; treat them as
 repository-disjoint, repeatedly evaluated out-of-family results, never as
-untouched prospective confirmation.  Before any timing, each policy's
+untouched prospective confirmation.  Before query timing, each policy's
 active-scope and all-history per-revision counts are checked against the
-independent oracle; byte spans are not checked here (the equivalent-baseline
-harness checks spans on the active scope).
+independent oracle; store construction is timed separately.  Byte spans are not
+checked here (the equivalent-baseline harness checks spans on the active
+scope).
 
 Measured per non-reference revision:
 

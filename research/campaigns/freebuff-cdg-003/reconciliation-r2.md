@@ -163,8 +163,8 @@ result:
 8. Reconstruction of cohort digests against the pinned upstream clones.
 9. Prior-art investigation and independent implementation review.
 
-No merge, no independent acceptance and no claim of reproduction is made here.
-This revision is submitted for a final independent documentation review.
+No merge and no claim of reproduction is made here. The independent review of
+`68470bf` accepted the bounded negative result; see `independent-review-r2.md`.
 
 ## 7. Commands used
 
