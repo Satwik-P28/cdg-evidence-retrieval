@@ -1,0 +1,95 @@
+{
+  "build_ms": 812.51861,
+  "corpus": {
+    "corpus_file_sha256": "5e23806b7f36852ce239b9447f7e8278cc17dffe2bcc960e61b8ca3ea80db7a2",
+    "queries": 61,
+    "revisions": 30
+  },
+  "generation": 1,
+  "host": {
+    "cpus": 2,
+    "machine": "x86_64",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "tokenizer_fingerprint": "cdg-word-v1/unicode-15.0.0"
+  },
+  "process": 1,
+  "runs": [
+    {
+      "count_phrase": {
+        "mean_us": 25.320931147540986,
+        "mean_us_candidate": 20.443249180327868,
+        "null_max": 2.8097553122987766,
+        "null_mean": 1.0319034452805058,
+        "null_median": 1.0016904338780286,
+        "null_min": 0.6079802550390786,
+        "p50_us": 24.46,
+        "p50_us_candidate": 20.051,
+        "p50_us_default_repeat": 24.16,
+        "queries": 305,
+        "speedup_max": 3.9346708746618577,
+        "speedup_mean": 1.2434692861329604,
+        "speedup_median": 1.207373271889401,
+        "speedup_min": 0.3580112006556481
+      },
+      "phrase_part": {
+        "candidate_mean_us": 4.818803278688524,
+        "candidate_median_us": 4.65,
+        "default_mean_us": 9.139432786885244,
+        "default_median_us": 8.49,
+        "null_median": 1.0359820089955023,
+        "speedup_median": 1.7611336032388665
+      },
+      "repeat": 0,
+      "standalone_tokenizer": {
+        "candidate_mean_us": 4.203127868852459,
+        "candidate_median_us": 4.05,
+        "default_mean_us": 8.274737704918032,
+        "default_median_us": 7.68,
+        "null_median": 1.0041407867494825,
+        "speedup_median": 1.8167770419426048
+      }
+    },
+    {
+      "count_phrase": {
+        "mean_us": 25.169937704918034,
+        "mean_us_candidate": 20.766567213114755,
+        "null_max": 1.901726427622842,
+        "null_mean": 1.0080017623414086,
+        "null_median": 1.0032136369987426,
+        "null_min": 0.5070959865710362,
+        "p50_us": 23.94,
+        "p50_us_candidate": 20.33,
+        "p50_us_default_repeat": 24.39,
+        "queries": 305,
+        "speedup_max": 2.111402359108781,
+        "speedup_mean": 1.2096957943699846,
+        "speedup_median": 1.1733333333333333,
+        "speedup_min": 0.5341880341880342
+      },
+      "phrase_part": {
+        "candidate_mean_us": 4.7884032786885244,
+        "candidate_median_us": 4.56,
+        "default_mean_us": 9.016868852459016,
+        "default_median_us": 8.24,
+        "null_median": 1.0285204991087344,
+        "speedup_median": 1.732394366197183
+      },
+      "repeat": 1,
+      "standalone_tokenizer": {
+        "candidate_mean_us": 4.1402,
+        "candidate_median_us": 3.93,
+        "default_mean_us": 8.19004262295082,
+        "default_median_us": 7.41,
+        "null_median": 1.0,
+        "speedup_median": 1.7866666666666666
+      }
+    }
+  ],
+  "schedule": {
+    "blocks": 5,
+    "queries_per_process_per_arm": 610,
+    "repeat": 2,
+    "seed": 20261203
+  }
+}
