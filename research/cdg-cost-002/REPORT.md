@@ -78,6 +78,34 @@ fixed here:
 No cell, timing, store or control run is changed or repeated, and no measured
 number moves.
 
+**Corrections after review rv183.** The independent reproduction review of head
+`e67c07b` returned ACCEPT WITH CHANGES. It reproduced the ten rv182 items, the
+540 cells, the coefficients, the crossings and the byte-identity of the analysis
+output, and it found four remaining defects. All four are fixed here, and no
+measured number moves:
+
+1. **The log (C-1).** §10 listed `results/run.log` with a sha256, but `*.log` is
+   in `.gitignore` and the file was never committed. It is committed now, with
+   `git add -f`, and its sha256 is unchanged and equal to the recorded value.
+2. **The `θ*` sensitivity (C-2).** The sentence that `θ*` moves 0.173–0.195 at
+   S1 does not follow the method §3 defines. Under the pooled refit `θ*` is
+   invariant to the reference cell: the fit absorbs the change in `v_S` and `q`
+   into `o_p`, and `κ`, `χ` and the gain are unchanged. §7.3 now states that
+   invariance. The quoted range came from holding the round-1 fit fixed and
+   swapping in the later `v_S` and `q`, which is not the analysis, and it is
+   removed.
+3. **The warm `F_min` range (C-3).** The range was attributed to a doubled
+   reference read time. In the warm profile the reference read time is flat and
+   the full-decode time is what moves. §7.3 now says that, and keeps the numbers
+   as measured.
+4. **The code docstring (C-4).** `cost_model.py` now states the same single
+   `β` / `β̂` split as §3 and amendment 2. The change is inside the module
+   docstring only: the regenerated `results/cost-model.json` is byte-identical
+   to the committed file, sha256
+   `e34a2582740cbfe947448a9baa6e14f6e3eb48054c69f9e6f8ac6304c2077d44`.
+
+No cell, timing, store or control run is changed or repeated.
+
 ## 1. Result in one paragraph
 
 On a graded synthetic family of five frame sizes (1.2 KB to 231 KB, 15 frames,
@@ -611,10 +639,19 @@ because the measured coefficients come from one cell, the first cell of round 1
 round 3 instead gives, at ρ = 1 and in the dropped profile, 67.7–70.8 KB (S1),
 52.5–54.5 KB (S2), 68.2–68.8 KB (S3), 155.1–162.7 KB (S4) and 359.6–363.1 KB
 (S5). The warm profile moves further — 60.0–73.7 KB at S1 — because that class's
-reference read time doubled between rounds. Over the five classes and three
+reference full-decode time falls between rounds: 706.730, 584.207 and 574.596
+µs, a 23% move in `c_df`, while its reference read time is flat (7.661, 7.628
+and 7.305 µs). The dropped profile is the reverse: its S1 reference read time
+does roughly double (26.414, 26.135 and 53.158 µs), but decode dominates
+`c_r + c_df` there, so `F_min` moves only 4.6%. Over the five classes and three
 reuse rates the move is at most 5% in the dropped profile and 23% in the warm
-profile. `θ*` moves by at most 0.004, except S1 at ρ = 100, where it moves
-0.173–0.195.
+profile. `θ*` does not move at all under the same refit: changing the reference
+cell shifts `v_S` and `q`, and the fit absorbs that shift into `o_p`, so `κ`,
+`χ` and the gain are unchanged. Refitting with the round-2 and the round-3
+reference cell gives the same `θ*` to six decimals in every class, profile and
+reuse rate (S1 dropped at ρ = 100: 0.181966 in all three rounds; S1 warm at
+ρ = 100: 0.178203 in all three). The reference choice is therefore a
+sensitivity of `F_min` only, not of `θ*`.
 
 **Fit quality, stated so the model is not over-read.** On the fit target
 (`t_partial − v_S − q`), `R²` is 0.836 / 0.995 / 0.9996 / 0.9996 / 0.9989 for
@@ -751,7 +788,7 @@ The record keeps what it **measured** apart from what it **models**.
 | `results/cost-model.json` | fitted terms, crossings, break-evens (regenerated after rv181) | `e34a2582740cbfe947448a9baa6e14f6e3eb48054c69f9e6f8ac6304c2077d44` |
 | `results/public-equivalence.json` | 45/45 public-API check | `9569309e41d1781dd7274e8e95a3ae5a9ec3eb9280ac7b12adfd44b1039083c1` |
 | `results/build-facts.json` | store build facts per class | `86c12b7304bb994fe6393b900ec5efce0bb60b74b1b2e74e3e5127f7fa820d51` |
-| `results/run.log` | the measured run's log | `5fe0a33bf60f369c2ac5b253bb33bc4f62858a8f414ce9b2668a68ad922dea75` |
+| `results/run.log` | the measured run's log, committed with `git add -f` because `.gitignore` holds `*.log` | `5fe0a33bf60f369c2ac5b253bb33bc4f62858a8f414ce9b2668a68ad922dea75` |
 | `PRIOR-ART.md` | Stage C screen | — |
 
 ```bash
@@ -824,6 +861,12 @@ different token distribution.
   `e` ≤ 13); `D` holds frame ranges only; `β` has one definition; the reference
   cell and the precision of `F_min` are stated; the missing pair-level samples
   are disclosed in §9.9; §8 and §8.4 use the prediction wording.
+* corrections after review rv183: `results/run.log` is committed, so the §10 row
+  is backed by a file with that sha256; §7.3 states that `θ*` is invariant to
+  the reference cell under the pooled refit and explains the warm S1 `F_min`
+  range from the reference full-decode time, not the read time; the
+  `cost_model.py` docstring carries the single `β` / `β̂` definition, and the
+  regenerated `results/cost-model.json` is byte-identical.
 * per-region numbers with their machine: §6.1–§7.3, machine `lqjlb0zijj`,
   kernel 7.0.0-38-generic, 2 vCPUs, CPython 3.12.3.
 * resources: 263 s total CPU, 259.8 s for the measured run, 58.8 MB peak RSS.

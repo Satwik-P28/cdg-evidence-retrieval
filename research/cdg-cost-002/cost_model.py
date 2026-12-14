@@ -35,11 +35,16 @@ Terms, measured, counted or fitted, never assumed:
     κ      per-token side-car search cost                fitted slope on k
     χ      partial-path marginal cost per fetched byte  fitted slope on D
 
-β is the marginal cost of one block, µs per block, and it carries the unit of
-``d_R`` explicitly:
+``β`` is the marginal cost of one block.  It has one definition: the FITTED
+per-byte slope times ``R̄``, and equation (5) uses it:
 
-    β = R̄·(c_r + d_R) + v_R          µs per block
-    χ̂ = β / R̄ = c_r + d_R + v_R/R̄    µs per byte, from measured calls only
+    β = χ·R̄                            µs per block, fitted
+
+``β̂`` is the measured composition of that term.  It is a check on the fit, not a
+second definition, and it carries the unit of ``d_R`` explicitly:
+
+    β̂ = R̄·(c_r + d_R) + v_R            µs per block, measured calls only
+    χ̂ = β̂ / R̄ = c_r + d_R + v_R/R̄      µs per byte, measured calls only
 
 ``χ`` is fitted and ``χ̂`` is its measured composition; §3 of the report compares
 the two.  C_full does not depend on k or D, so the crossover in bytes, blocks and
