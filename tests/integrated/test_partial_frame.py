@@ -11,6 +11,7 @@ quietly widen the read set back to the whole frame.
 
 from __future__ import annotations
 
+import hashlib
 import unittest
 from bisect import bisect_right
 
@@ -18,7 +19,7 @@ from support import EngineCase
 
 from cdg import Engine, Scope
 from cdg.errors import CorruptionError
-from cdg.partial_frame import build_index, scan_frame
+from cdg.partial_frame import INDEX_MAGIC, build_index, scan_frame
 from cdg.postings import DIGEST_BYTES, MAGIC, read_uvarint
 
 BLOCK_RECORDS = 8
@@ -328,6 +329,161 @@ class PartialFrameReadTests(unittest.TestCase):
             Engine(self.case.root / "bad", write=True, frame_read="mmap")
         with self.assertRaises(ValueError):
             Engine(self.case.root / "bad2", write=True, frame_read="block", frame_block_records=0)
+
+    # -------------------------------------------------------- the binding
+
+    def test_index_identity_is_the_committed_frame_digest(self) -> None:
+        for record in self.records():
+            blob = self.frame_blob(record)
+            index = build_index(blob, block_records=BLOCK_RECORDS)
+            identity = index[len(INDEX_MAGIC) : len(INDEX_MAGIC) + DIGEST_BYTES]
+            self.assertEqual(identity.hex(), record["frame_sha256"])
+            self.assertEqual(identity, hashlib.sha256(blob).digest())
+
+    def test_index_naming_another_frame_is_rejected(self) -> None:
+        """The caller's committed identity and the index identity must agree."""
+        target, other = self.records()[0], self.records()[-1]
+        self.assertNotEqual(target["frame_sha256"], other["frame_sha256"])
+        source = self.block_root / "frames" / other["frame_sha256"][:2] / f"{other['frame_sha256']}.bin"
+        foreign = build_index(source.read_bytes(), block_records=BLOCK_RECORDS)
+        digest = target["frame_sha256"]
+        path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(foreign)
+        self.block._frame_index_cache.clear()
+        self.block._partial_cache.clear()
+        with self.assertRaises(CorruptionError) as caught:
+            self.block.count_phrase("w0", Scope.active())
+        self.assertIn("belongs to another frame", str(caught.exception))
+
+    def test_lifecycle_build_update_delete_rebuild(self) -> None:
+        digest = self.records()[0]["frame_sha256"]
+        path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
+        phrase = "w1 w2"
+
+        # build
+        first = self.block.count_phrase(phrase, Scope.active())
+        self.assertTrue(path.exists())
+        original = path.read_bytes()
+        self.assertTrue(original.startswith(INDEX_MAGIC))
+
+        # delete, then rebuild: same bytes, same answer
+        path.unlink()
+        self.block._frame_index_cache.clear()
+        self.block._partial_cache.clear()
+        again = self.block.count_phrase(phrase, Scope.active())
+        self.assertEqual(again.total_count, first.total_count)
+        self.assertEqual(path.read_bytes(), original)
+
+        # a corrupted index is refused, and deleting it repairs the store
+        corrupted = bytearray(original)
+        corrupted[-1] ^= 0xFF
+        path.write_bytes(bytes(corrupted))
+        self.block._frame_index_cache.clear()
+        self.block._partial_cache.clear()
+        with self.assertRaises(CorruptionError):
+            self.block.count_phrase(phrase, Scope.active())
+        path.unlink()
+        self.block._frame_index_cache.clear()
+        self.block._partial_cache.clear()
+        self.assertEqual(
+            self.block.count_phrase(phrase, Scope.active()).total_count,
+            first.total_count,
+        )
+
+        # update: a new revision gets a new frame and therefore a new index,
+        # and the old index still describes the old frame.
+        self.block.add_revision("doc", "r3", (SOURCE + " zeta").encode("utf-8"))
+        generation = self.block.commit_generation()
+        new = self.block._select(Scope.active(), generation)
+        new_digests = {record["frame_sha256"] for record in new}
+        self.assertTrue(new_digests - {digest})
+        self.assertEqual(
+            self.block.count_phrase(phrase, Scope.active()).total_count,
+            self.full.count_phrase(phrase, Scope.active()).total_count,
+        )
+        for record in new:
+            new_digest = record["frame_sha256"]
+            if new_digest == digest:
+                continue
+            self.assertTrue(
+                (self.block_root / "frame_index" / new_digest[:2] / f"{new_digest}.pbi").exists()
+            )
+        # The old frame is still readable through its own index.
+        old_record = self.records()[0]
+        self.block._partial_cache.clear()
+        self.block._partial_postings(old_record, self.full._phrase(phrase)[1])
+        self.assertTrue(self.block.last_frame_read_ranges)
+
+
+class FrameIdentityBindingTests(unittest.TestCase):
+    """Two frames share a byte-identical first block; only the identity differs."""
+
+    # Same token count, same distinct count, same leading three records, and a
+    # fourth record of the same byte length: the two frames differ only in the
+    # fourth token id.  So the header check cannot separate them and the first
+    # three block regions are byte-identical.
+    DOCUMENTS = [
+        ("left", "l1", b"alpha beta gamma delta"),
+        ("right", "r1", b"alpha beta gamma omega"),
+    ]
+
+    def setUp(self) -> None:
+        self.case = EngineCase("cdg-partial-binding-")
+        self.root = self.case.root / "block"
+        self.engine = Engine(self.root, write=True, frame_read="block", frame_block_records=1)
+        for document_id, revision_id, source in self.DOCUMENTS:
+            self.engine.add_revision(document_id, revision_id, source)
+        self.engine.commit_generation()
+        self.records = {
+            record["document_id"]: record
+            for record in self.engine._select(Scope.active(), self.engine.current_generation)
+        }
+
+    def tearDown(self) -> None:
+        self.engine.close()
+        self.case.cleanup()
+
+    def sidecar(self, digest: str):
+        return self.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+
+    def test_first_block_is_byte_identical_across_the_two_frames(self) -> None:
+        left = self.records["left"]["frame_sha256"]
+        right = self.records["right"]["frame_sha256"]
+        left_blob = (self.root / "frames" / left[:2] / f"{left}.bin").read_bytes()
+        right_blob = (self.root / "frames" / right[:2] / f"{right}.bin").read_bytes()
+        left_scan = scan_frame(left_blob)
+        right_scan = scan_frame(right_blob)
+        self.assertEqual(left_scan["records"][0][1:], right_scan["records"][0][1:])
+        self.assertEqual(
+            left_blob[left_scan["records"][0][1] : left_scan["records"][0][2]],
+            right_blob[right_scan["records"][0][1] : right_scan["records"][0][2]],
+        )
+
+    def test_transplanted_index_is_rejected_even_with_identical_block_bytes(self) -> None:
+        left = self.records["left"]["frame_sha256"]
+        right = self.records["right"]["frame_sha256"]
+        # Build the right frame's index and forge its identity field to the left
+        # frame's digest, fixing up the index's own checksum so only the block
+        # binding can catch it.
+        self.engine.count_phrase("alpha", Scope.active())
+        forged = bytearray(self.sidecar(right).read_bytes())
+        start = len(INDEX_MAGIC)
+        forged[start : start + DIGEST_BYTES] = bytes.fromhex(left)
+        payload = bytes(forged[:-DIGEST_BYTES])
+        forged[-DIGEST_BYTES:] = hashlib.sha256(payload).digest()
+        self.sidecar(left).write_bytes(bytes(forged))
+        self.engine._frame_index_cache.clear()
+        self.engine._partial_cache.clear()
+        with self.assertRaises(CorruptionError) as caught:
+            self.engine.count_phrase("alpha", Scope.active())
+        self.assertIn("region digest", str(caught.exception))
+
+    def test_index_reports_the_identity_it_was_built_for(self) -> None:
+        self.engine.count_phrase("alpha", Scope.active())
+        for document_id, record in self.records.items():
+            index = self.engine._frame_index(record)
+            self.assertEqual(index.frame_digest, record["frame_sha256"], document_id)
 
 
 if __name__ == "__main__":

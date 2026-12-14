@@ -1,0 +1,77 @@
+{
+  "cold_frame_read": {
+    "default_us": {
+      "mean": 18167.874399999997,
+      "p50": 13985.451
+    },
+    "label": "cold frame read",
+    "paired_ratio": {
+      "bootstrap_95_median_ci": [
+        0.058828177673816325,
+        0.07148142304321797
+      ],
+      "mean": 0.0721153485741556,
+      "median": 0.06726671362631907,
+      "survivor_faster_in_pairs": 240,
+      "survivor_slower_in_pairs": 0
+    },
+    "pairs": 240,
+    "speedup_ci": [
+      13.989648742658575,
+      16.998656758410643
+    ],
+    "speedup_median": 14.866193784272161,
+    "survivor_us": {
+      "mean": 1166.8343875,
+      "p50": 952.152
+    }
+  },
+  "cold_query": {
+    "default_us": {
+      "mean": 70863.26083606557,
+      "p50": 69364.757
+    },
+    "label": "cold count query",
+    "paired_ratio": {
+      "bootstrap_95_median_ci": [
+        0.04499069376071622,
+        0.0634187973626511
+      ],
+      "mean": 0.06802142956700025,
+      "median": 0.0527726696368316,
+      "survivor_faster_in_pairs": 61,
+      "survivor_slower_in_pairs": 0
+    },
+    "pairs": 61,
+    "speedup_ci": [
+      15.768195575858156,
+      22.226818846548962
+    ],
+    "speedup_median": 18.949202435308873,
+    "survivor_us": {
+      "mean": 4581.326557377049,
+      "p50": 3597.968
+    }
+  },
+  "corpus": {
+    "active_documents": 4,
+    "queries": 61,
+    "revisions": 30
+  },
+  "experiment": "CDG-COLD-001",
+  "machine_offset": {
+    "cold_frame_offset_fraction": 0.27280252490723744,
+    "measured_default_cold_frame_mean_us": 18167.874399999997,
+    "measured_warm_p50_us": 31.65,
+    "recorded_cold_frame_us": 14273.9144875,
+    "recorded_warm_p50_us": 23.74,
+    "warm_p50_offset_fraction": 0.3331929233361415
+  },
+  "method": {
+    "bootstrap_resamples": 4000,
+    "caches": "both paths cleared before each read",
+    "order": "seeded coin per pair (seed 20261214)",
+    "paired": "same query, same frame, one after the other"
+  },
+  "step": "paired interleaved timing"
+}

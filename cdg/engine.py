@@ -1430,7 +1430,7 @@ class Engine:
             write_frame_index(
                 path, build_frame_block_index(blob, block_records=self._frame_block_records)
             )
-        index = FrameBlockIndex(path.read_bytes())
+        index = FrameBlockIndex(path.read_bytes(), frame_digest=digest)
         if len(self._frame_index_cache) >= 64:
             self._frame_index_cache.pop(next(iter(self._frame_index_cache)))
         self._frame_index_cache[digest] = index

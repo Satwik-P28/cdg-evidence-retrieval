@@ -6,22 +6,22 @@
     "over_read_per_read": 993.8166666666667
   },
   "cold_frame_read_us": {
-    "default_mean": 15187.3992125,
-    "default_p50": 12936.849,
+    "default_mean": 15113.960908333333,
+    "default_p50": 13046.669,
     "reads": 240,
     "recorded_exp001": 14273.9144875,
-    "speedup_vs_default_mean": 15.37617384420046,
-    "speedup_vs_recorded_mean": 14.451334789198787,
-    "survivor_max": 4169.379,
-    "survivor_mean": 987.7229125,
-    "survivor_p50": 884.392
+    "speedup_vs_default_mean": 15.335761126925998,
+    "speedup_vs_recorded_mean": 14.48338686689162,
+    "survivor_max": 3679.189,
+    "survivor_mean": 985.5370583333333,
+    "survivor_p50": 908.562
   },
   "cold_query_us": {
-    "default_mean": 66975.9972295082,
-    "default_p50": 65741.839,
-    "speedup_vs_default_mean": 16.778014393640117,
-    "survivor_mean": 3991.8905573770494,
-    "survivor_p50": 3531.338
+    "default_mean": 61505.79927868853,
+    "default_p50": 59123.124,
+    "speedup_vs_default_mean": 17.404417706571678,
+    "survivor_mean": 3533.918819672131,
+    "survivor_p50": 3209.217
   },
   "corpus": {
     "active_documents": 4,
@@ -31,8 +31,8 @@
   },
   "durable_bytes": {
     "default": 646398,
-    "index_fraction": 0.010578621839795296,
-    "with_index": 653236
+    "index_fraction": 0.010776642254462421,
+    "with_index": 653364
   },
   "equality": {
     "counts_equal": 61,
@@ -44,10 +44,10 @@
   },
   "experiment": "CDG-COLD-001",
   "index": {
-    "build_ms_one_off": 68.740256,
-    "bytes_added": 6838,
-    "bytes_fetched_per_read": 1709.5,
-    "fraction_of_frame_bytes": 0.07500685570120112
+    "build_ms_one_off": 68.097044,
+    "bytes_added": 6966,
+    "bytes_fetched_per_read": 1741.5,
+    "fraction_of_frame_bytes": 0.07641090330719026
   },
   "step": "survivor on the real path",
   "survivor": {
@@ -58,8 +58,8 @@
     "name": "block index over posting records"
   },
   "warm_query_us": {
-    "default_p50": 37.29,
+    "default_p50": 40.41,
     "note": "both warm paths decode no frame; the survivor reads its index only",
-    "survivor_p50": 39.25
+    "survivor_p50": 42.851
   }
 }

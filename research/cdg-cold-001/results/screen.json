@@ -3,7 +3,7 @@
     {
       "bytes": {
         "frame_per_read": 354.21875,
-        "index_per_read": 7352.5,
+        "index_per_read": 7384.5,
         "oracle_per_read": 100.625,
         "over_read_fraction_of_frame": 0.7159241288045876,
         "over_read_per_read": 253.59375
@@ -15,11 +15,11 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 2960.017,
-        "mean": 808.9225208333334,
-        "p50": 719.701
+        "max": 15081.674,
+        "mean": 953.579125,
+        "p50": 698.492
       },
-      "index_bytes_added": 14705,
+      "index_bytes_added": 14769,
       "name": "c1-block-8",
       "reads": 96,
       "syscalls_per_read": 8.104166666666666
@@ -27,7 +27,7 @@
     {
       "bytes": {
         "frame_per_read": 1106.1770833333333,
-        "index_per_read": 1894.0,
+        "index_per_read": 1926.0,
         "oracle_per_read": 100.625,
         "over_read_fraction_of_frame": 0.9090335521173712,
         "over_read_per_read": 1005.5520833333334
@@ -39,11 +39,11 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 3162.288,
-        "mean": 818.9356354166666,
-        "p50": 723.381
+        "max": 4730.211,
+        "mean": 1140.326625,
+        "p50": 860.302
       },
-      "index_bytes_added": 3788,
+      "index_bytes_added": 3852,
       "name": "c1-block-32",
       "reads": 96,
       "syscalls_per_read": 7.947916666666667
@@ -51,7 +51,7 @@
     {
       "bytes": {
         "frame_per_read": 3484.6770833333335,
-        "index_per_read": 521.5,
+        "index_per_read": 553.5,
         "oracle_per_read": 100.625,
         "over_read_fraction_of_frame": 0.971123579719546,
         "over_read_per_read": 3384.0520833333335
@@ -63,11 +63,11 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 5421.942,
-        "mean": 2046.5063854166667,
-        "p50": 1813.644
+        "max": 9016.641,
+        "mean": 2285.62521875,
+        "p50": 1899.924
       },
-      "index_bytes_added": 1043,
+      "index_bytes_added": 1107,
       "name": "c1-block-128",
       "reads": 96,
       "syscalls_per_read": 7.46875
@@ -87,9 +87,9 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 7026.836,
-        "mean": 3370.2268333333336,
-        "p50": 3887.549
+        "max": 8346.939,
+        "mean": 3443.3704895833334,
+        "p50": 4095.63
       },
       "index_bytes_added": 9765,
       "name": "c2-token",
@@ -111,9 +111,9 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 16777.708,
-        "mean": 7028.94359375,
-        "p50": 10049.083
+        "max": 17355.89,
+        "mean": 7573.31403125,
+        "p50": 10409.274
       },
       "index_bytes_added": 64,
       "name": "c3-columns",
@@ -134,9 +134,9 @@
       "postings_equal": true
     },
     "cold_us": {
-      "max": 38709.358,
-      "mean": 17418.7564375,
-      "p50": 22340.96
+      "max": 46353.905,
+      "mean": 18120.844375,
+      "p50": 23100.722
     },
     "index_bytes_added": 0,
     "name": "control-full-read",
@@ -146,24 +146,24 @@
   "experiment": "CDG-COLD-001",
   "index_build": {
     "c1-block-128": {
-      "index_bytes": 1043,
+      "index_bytes": 1107,
       "per_frame": {
-        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 338,
-        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 705
+        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 370,
+        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 737
       }
     },
     "c1-block-32": {
-      "index_bytes": 3788,
+      "index_bytes": 3852,
       "per_frame": {
-        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 1199,
-        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 2589
+        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 1231,
+        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 2621
       }
     },
     "c1-block-8": {
-      "index_bytes": 14705,
+      "index_bytes": 14769,
       "per_frame": {
-        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 4612,
-        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 10093
+        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 4644,
+        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 10125
       }
     },
     "c2-token": {

@@ -1,0 +1,58 @@
+{
+  "block_records": 32,
+  "construction": {
+    "build_as_fraction_of_one_cold_read": 0.7352762169073478,
+    "cold_frame_read_ms": 27.044561,
+    "mean_ms": 19.8852225,
+    "per_frame_ms": {
+      "00541e1b931fff664ec3eadb7a1900bc7003ee3f7a85738bb84f96971c91abc5": 9.706892,
+      "42771b47c633383708e9b8f094f80a521b7dbb5e301ac3671210e4d8c4c12948": 22.03348,
+      "aa672e39eac140f1efbf35a56ffdb1a499ed86c57cc455acc37ef6dc57cb0e06": 14.257922,
+      "e53df099d66589f816f2eb197aaa4d41683871c122f4b3cf58f17627b66c2aa8": 33.542596
+    },
+    "total_ms": 79.54089
+  },
+  "corpus": {
+    "active_documents": 4,
+    "queries": 61,
+    "revisions": 30
+  },
+  "experiment": "CDG-COLD-001",
+  "maintenance": {
+    "engine_has_delete_api": false,
+    "new_frame_bytes": 16516,
+    "new_index_build_ms": 16.985129,
+    "new_index_bytes": 1411,
+    "new_revision_commit_ms": 40.059211,
+    "orphaned_indexes_after_update": 0,
+    "policy": "one side-car per frame digest, written once and never rewritten; there is no revision delete API, so no side-car can be orphaned by revision removal, and a deleted side-car is rebuilt on demand",
+    "rebuild_mean_ms": 14.73278825,
+    "rebuild_ms": [
+      24.762236,
+      7.635717,
+      12.584749,
+      13.948451
+    ]
+  },
+  "memory": {
+    "cache_bound_entries": 4096,
+    "decoded_posting_cache_bytes": 921429,
+    "note": "tracemalloc counts Python allocations for the four parsed indexes and the posting cache after the full 61-query workload",
+    "parsed_indexes_bytes": 30424,
+    "total_peak_bytes": 971085
+  },
+  "step": "index cost accounting",
+  "storage": {
+    "bytes_added": 6966,
+    "durable_bytes_without_index": 646398,
+    "fraction_of_durable_bytes": 0.010776642254462421,
+    "fraction_of_frame_bytes": 0.07641090330719026,
+    "frame_bytes": 91165,
+    "per_frame_bytes": {
+      "00541e1b931fff664ec3eadb7a1900bc7003ee3f7a85738bb84f96971c91abc5": 1339,
+      "42771b47c633383708e9b8f094f80a521b7dbb5e301ac3671210e4d8c4c12948": 1519,
+      "aa672e39eac140f1efbf35a56ffdb1a499ed86c57cc455acc37ef6dc57cb0e06": 1411,
+      "e53df099d66589f816f2eb197aaa4d41683871c122f4b3cf58f17627b66c2aa8": 2697
+    }
+  }
+}

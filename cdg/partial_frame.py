@@ -13,15 +13,19 @@ blocks that hold the token ids it was asked for.
 
 Integrity contract, stated exactly:
 
+* the side-car carries the frame's content address, and the caller passes the
+  identity it holds from the committed generation (``record["frame_sha256"]``).
+  A side-car built for a different frame is rejected before any byte is served;
+* every block digest is computed over ``domain || frame identity || block index
+  || region``, so a block cannot be moved to another frame or another position
+  without failing verification;
 * the side-car has its own trailing digest, so its offsets are verified;
-* every block region carries its own SHA-256, so the bytes a partial read serves
-  are verified;
-* the frame's own header is read and compared with the side-car, so a side-car
-  built for a different frame is rejected;
+* the frame's own header is read and compared with the side-car, so the counts
+  and the postings boundary are checked against the real file;
 * the **whole-frame** digest is *not* verified by a partial read.  Proving it
   from a subset of blocks needs a Merkle tree over the frame, which this format
-  does not claim.  This is the same limit ``FrameSourceStore.get_span`` already
-  documents.
+  does not claim, so a change outside the fetched regions is not detected.  This
+  is the same limit ``FrameSourceStore.get_span`` already documents.
 
 The default engine path (``frame_read="full"``) is unchanged and still verifies
 the whole-frame digest.
@@ -43,7 +47,10 @@ from .postings import (
     uvarint_bytes,
 )
 
-INDEX_MAGIC = b"CDGPB1\n"
+INDEX_MAGIC = b"CDGPB2\n"
+# Domain separation for a block region digest: a region digest is only valid for
+# the frame identity and block position it was built for.
+REGION_DOMAIN = b"cdg-pblock/2\x00"
 DEFAULT_BLOCK_RECORDS = 32
 MIN_BLOCK_RECORDS = 1
 MAX_BLOCK_RECORDS = 4096
@@ -139,8 +146,23 @@ def scan_frame(blob: bytes) -> dict:
     }
 
 
+def frame_identity(blob: bytes) -> bytes:
+    """The frame's content address, the same digest the manifest commits to."""
+    return _sha256(bytes(blob))
+
+
+def region_digest(frame_digest: bytes, block: int, region: bytes) -> bytes:
+    """Digest of one block region, bound to the frame identity and position."""
+    return _sha256(REGION_DOMAIN + frame_digest + uvarint_bytes(block) + region)
+
+
 def build_index(blob: bytes, *, block_records: int = DEFAULT_BLOCK_RECORDS) -> bytes:
-    """Build the side-car index for one frame blob."""
+    """Build the side-car index for one frame blob.
+
+    The index carries the frame's content address and every block digest is
+    computed over it, so an index cannot be moved to another frame, and a block
+    cannot be moved to another position, without failing verification.
+    """
     if (
         not isinstance(block_records, int)
         or isinstance(block_records, bool)
@@ -148,6 +170,7 @@ def build_index(blob: bytes, *, block_records: int = DEFAULT_BLOCK_RECORDS) -> b
     ):
         raise ValueError("block_records must be an int in [1, 4096]")
     data = bytes(blob)
+    digest = frame_identity(data)
     scan = scan_frame(data)
     records = scan["records"]
     postings_end = scan["postings_end"]
@@ -156,6 +179,7 @@ def build_index(blob: bytes, *, block_records: int = DEFAULT_BLOCK_RECORDS) -> b
         for start in range(0, len(records), block_records)
     ]
     out = bytearray(INDEX_MAGIC)
+    out += digest
     last_id = records[-1][0] if records else -1
     for value in (
         scan["n_tokens"],
@@ -173,7 +197,7 @@ def build_index(blob: bytes, *, block_records: int = DEFAULT_BLOCK_RECORDS) -> b
         region_end = blocks[position + 1][0][1] if position + 1 < len(blocks) else postings_end
         out += uvarint_bytes(region_start)
         out += uvarint_bytes(block[0][0])
-        out += _sha256(data[region_start:region_end])
+        out += region_digest(digest, position, data[region_start:region_end])
     out += _sha256(bytes(out))
     return bytes(out)
 
@@ -252,14 +276,22 @@ class FrameBlockIndex:
     an oracle instead of trusting the implementation.
     """
 
-    def __init__(self, data: bytes):
+    def __init__(self, data: bytes, *, frame_digest: str | None = None):
         raw = bytes(data)
-        if len(raw) < len(INDEX_MAGIC) + 1 + DIGEST_BYTES or not raw.startswith(INDEX_MAGIC):
+        if len(raw) < len(INDEX_MAGIC) + DIGEST_BYTES + DIGEST_BYTES or not raw.startswith(INDEX_MAGIC):
             raise CorruptionError("frame index: bad magic")
         payload, digest = raw[:-DIGEST_BYTES], raw[-DIGEST_BYTES:]
         if _sha256(payload) != digest:
             raise CorruptionError("frame index: digest mismatch")
         offset = len(INDEX_MAGIC)
+        self.frame_identity = payload[offset : offset + DIGEST_BYTES]
+        offset += DIGEST_BYTES
+        self.frame_digest = self.frame_identity.hex()
+        if frame_digest is not None and self.frame_digest != frame_digest:
+            raise CorruptionError(
+                "frame index belongs to another frame: "
+                f"index names {self.frame_digest}, caller holds {frame_digest}"
+            )
         self.n_tokens, offset = read_uvarint(payload, offset)
         self.n_distinct, offset = read_uvarint(payload, offset)
         self.block_size, offset = read_uvarint(payload, offset)
@@ -387,7 +419,7 @@ class FrameBlockIndex:
                 self.last_bytes_read += len(payload)
                 if len(payload) != end - start:
                     raise CorruptionError("frame block: short read")
-                if _sha256(payload) != self.region_digests[block]:
+                if region_digest(self.frame_identity, block, payload) != self.region_digests[block]:
                     raise CorruptionError("frame block failed its region digest")
                 for token_id, values in _decode_region(
                     payload,
