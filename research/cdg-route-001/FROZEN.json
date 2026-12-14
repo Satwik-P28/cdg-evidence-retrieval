@@ -1,0 +1,13 @@
+{
+  "experiment": "CDG-ROUTE-001",
+  "frozen_utc": "2026-12-14",
+  "base_commit": "d7392d8ca4af0bfec92d3cdbaed2aac2c725812a",
+  "base_branch": "freebuff/aa61864f43990c0c8cbeb7e6",
+  "base_note": "CDG-COST-002 is not merged into main. Its branch head is this record's base, because the published cells it consumes live there and are not duplicated here.",
+  "frozen_files": {
+    "research/cdg-route-001/PROTOCOL.md": "b2fbdd50f01043da19dd1a0c575e717a7491c0535d98602358be573ecdc59c18",
+    "research/cdg-route-001/PRIOR-ART.md": "d9f4eff4e901cab54074be527a243481d8afadbc56b38e5724126cec6c8f6cdb"
+  },
+  "enforced_by": "pilot_decisions.py and router.py both recompute these digests at start and exit non-zero if either file differs. PROTOCOL.md and PRIOR-ART.md are never edited after this commit.",
+  "frozen_before": "any pilot run and any routing number; the results directory of this record did not exist at this commit"
+}
