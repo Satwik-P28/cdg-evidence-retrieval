@@ -75,7 +75,7 @@ def solve(matrix: list[list[float]], vector: list[float]) -> list[float] | None:
 
 
 def fit_plane(points: list[tuple[float, float, float]]) -> tuple[float, float, float]:
-    """Least squares y = a + b·k + c·e over (k, e, y)."""
+    """Least squares y = a + κ·k + χ·bytes over (k, bytes, y)."""
     if len(points) < 3:
         mean = statistics.fmean(y for _k, _e, y in points) if points else 0.0
         return mean, 0.0, 0.0
@@ -156,12 +156,17 @@ def summarise(cells: list[dict]) -> list[dict]:
                 "t_partial_us_median": statistics.median([cell["t_partial_us_median"] for cell in group]),
                 "partial_faster_cells": sum(1 for cell in group if cell["ratio_median"] < 1.0),
                 "equivalent_cells": sum(1 for cell in group if cell["equivalent"]),
+                "reuse_break_even": (
+                    statistics.median([cell["reuse_break_even"] for cell in group if cell["reuse_break_even"]])
+                    if any(cell["reuse_break_even"] for cell in group)
+                    else None
+                ),
             }
         )
     return sorted(rows, key=lambda row: row["theta_bytes"])
 
 
-def analyse(runs: list[dict]) -> dict:
+def analyse(runs: list[dict], setup: dict | None = None) -> dict:
     grouped: dict[str, dict] = {}
     for run in runs:
         for name, item in run["classes"].items():
@@ -194,33 +199,47 @@ def analyse(runs: list[dict]) -> dict:
         region_bytes = reference["region_bytes_mean"]
         sidecar_bytes = slot["sidecar_bytes"]
         v_S = reference["t_index_us"]
-        setup = slot.get("setup") or {}
-        a_total = setup.get("total_mean_us", 0.0)
+        setup_entry = (setup or {}).get("classes", {}).get(slot["class"], {})
+        a_total = (setup_entry.get("total_us") or {}).get("median")
+        setup_source = "setup.json median of 15 samples"
+        if not a_total:
+            a_total = (slot.get("setup") or {}).get("total_mean_us", 0.0)
+            setup_source = "measured-run mean of 3 frames"
+        a_build = (setup_entry.get("build_us") or {}).get("median")
+        a_write = (setup_entry.get("write_us") or {}).get("median")
         o_f = statistics.median([cell["t_full_us_median"] for cell in cells])
         points = [
-            (float(cell["k"]), float(cell["blocks_fetched"]), cell["t_partial_us_median"])
+            (
+                float(cell["k"]),
+                float(cell["decomposition"]["b_frame_ranges"]),
+                cell["t_partial_us_median"],
+            )
             for cell in cells
         ]
         coefficients = fit_plane(points)
-        o_p, kappa, beta = coefficients
+        o_p, kappa, chi = coefficients
+        for cell in cells:
+            saving = cell["t_full_us_median"] - cell["t_partial_us_median"]
+            cell["reuse_break_even"] = (a_total / saving) if saving > 0 else None
         rows = summarise(cells)
         crossing = measured_crossing(rows)
         crossovers = {}
         for reuse in REUSE:
             gain = o_f - o_p - sidecar_bytes * c_r - v_S - a_total / reuse
-            crossovers[f"reuse_{reuse}"] = {
-                "gain_us": gain,
-                "e_star_at_k1": (gain - kappa) / beta if beta > 0 else None,
-                "e_star_at_k16": (gain - kappa * 16) / beta if beta > 0 else None,
-                "theta_star_at_k1": ((gain - kappa) / beta) * region_bytes / frame_bytes if beta > 0 else None,
-                "theta_star_at_k16": ((gain - kappa * 16) / beta) * region_bytes / frame_bytes if beta > 0 else None,
-                "min_frame_bytes": (
-                    (o_p + kappa + sidecar_bytes * c_r + v_S + a_total / reuse + beta)
-                    / (c_r + c_df)
-                    if (c_r + c_df) > 0
-                    else None
-                ),
-            }
+            entry = {"gain_us": gain}
+            for query_tokens in (1, 4, 16):
+                budget = gain - kappa * query_tokens
+                entry[f"bytes_star_k{query_tokens}"] = budget / chi if chi > 0 else None
+                entry[f"theta_star_k{query_tokens}"] = (
+                    budget / chi / frame_bytes if chi > 0 else None
+                )
+            entry["min_frame_bytes_k1"] = (
+                (o_p + kappa + sidecar_bytes * c_r + v_S + a_total / reuse + chi)
+                / (c_r + c_df)
+                if (c_r + c_df) > 0
+                else None
+            )
+            crossovers[f"reuse_{reuse}"] = entry
         report["per_class"][key] = {
             "class": slot["class"],
             "profile": slot["profile"],
@@ -240,35 +259,67 @@ def analyse(runs: list[dict]) -> dict:
             "o_f_us": o_f,
             "o_p_us": o_p,
             "kappa_us_per_token": kappa,
-            "beta_us_per_block": beta,
-            "beta_measured_us_per_block": (
-                d_R * region_bytes + reference["t_region_digest_us_mean"] + region_bytes * c_r
+            "chi_us_per_byte": chi,
+            "chi_predicted_us_per_byte": (
+                d_R + reference["t_region_digest_us_mean"] / region_bytes + c_r
             ),
             "fit": regression(points, coefficients),
             "setup_total_us": a_total,
-            "setup_build_us": setup.get("build_mean_us"),
-            "setup_write_us": setup.get("write_mean_us"),
-            "per_frame_setup_share_of_one_query": a_total / o_f if o_f else None,
+            "setup_build_us": a_build,
+            "setup_write_us": a_write,
+            "setup_source": setup_source,
+            "per_frame_setup_over_one_query": a_total / o_f if o_f else None,
             "rows": rows,
             "measured_crossing": crossing,
             "crossovers": crossovers,
+            # Measured composition of one body, not a fitted one: the mean region
+            # decode and digest are timed per region, the read term uses the
+            # measured read rate, and the rest of the timed body is the remainder.
+            "composition_measured": {
+                "t_body_us": reference["t_body_us"],
+                "t_index_us": reference["t_index_us"],
+                "t_query_us": reference["t_query_us"],
+                "t_full_read_us": reference["t_full_read_us"],
+                "t_full_decode_us": reference["t_full_decode_us"],
+                "region_decode_mean_us": reference["t_region_decode_us_mean"],
+                "region_digest_mean_us": reference["t_region_digest_us_mean"],
+                "region_bytes_mean": region_bytes,
+                "digest_over_decode": (
+                    reference["t_region_digest_us_mean"] / reference["t_region_decode_us_mean"]
+                    if reference["t_region_decode_us_mean"]
+                    else None
+                ),
+                "read_over_decode_for_one_region": (
+                    region_bytes * c_r / reference["t_region_decode_us_mean"]
+                    if reference["t_region_decode_us_mean"]
+                    else None
+                ),
+                "full_decode_per_byte": c_df,
+                "full_read_per_byte": c_r,
+                "decode_over_read": c_df / c_r if c_r else None,
+            },
         }
     return report
 
 
 def main() -> int:
     runs = load(HERE / "results")
-    report = analyse(runs)
+    setup_path = HERE / "results" / "setup.json"
+    setup = json.loads(setup_path.read_text(encoding="utf-8")) if setup_path.exists() else None
+    report = analyse(runs, setup)
+    report["setup_source"] = "results/setup.json" if setup else "measured-run means"
     report["source_files"] = [run["file"] for run in runs]
     target = HERE / "results" / "cost-model.json"
     target.write_text(json.dumps(report, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
     for key, item in report["per_class"].items():
         cross = item["crossovers"]
+        theta = cross["reuse_1"]["theta_star_k1"]
         print(
             f"{key:14s} F={item['frame_bytes']:>8.0f} o_p={item['o_p_us']:8.1f} "
-            f"k={item['kappa_us_per_token']:6.2f} b={item['beta_us_per_block']:7.1f} "
+            f"kappa={item['kappa_us_per_token']:6.2f} chi={item['chi_us_per_byte']:.4f} "
             f"o_f={item['o_f_us']:8.1f} A={item['setup_total_us']/1000:7.2f}ms "
-            f"theta*_r1={cross['reuse_1']['theta_star_at_k1']} "
+            f"theta*_r1={None if theta is None else round(theta, 3)} "
+            f"theta*_r100={None if cross['reuse_100']['theta_star_k1'] is None else round(cross['reuse_100']['theta_star_k1'], 3)} "
             f"theta_cross={item['measured_crossing'].get('theta_crossing')}"
         )
     return 0
