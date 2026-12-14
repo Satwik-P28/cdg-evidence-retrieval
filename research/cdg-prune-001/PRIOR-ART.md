@@ -1,0 +1,356 @@
+# CDG-PRUNE-001 — prior-art gate, written before any implementation
+
+Status: **gate failed; bounded negative result.** This file was written before any
+code in this directory was written or run. It records the guarantee the
+consultant asked for, the published methods that bear on it, and the reason the
+task stops here instead of building a candidate.
+
+Every statement below is marked **LOCAL** (this record, not reviewed) or
+**PUBLISHED** (a named source, checked against a publisher page, an official
+document or a free full text on 2026-12-14). Nothing here is called reviewed or
+accepted.
+
+Task: CDG-PRUNE-001, an exact, generation-aware candidate-pruning algorithm for
+`Satwik-P28/cdg-evidence-retrieval` at `c02eef1`. Zero spend. No product-code
+change in this gate. No merge.
+
+## 1. The guarantee, stated exactly
+
+Let a *store state* `S` be a state reachable through the public engine API:
+documents, revisions, deletions, committed generations, and the immutable frame
+and source bytes that belong to each revision. Let `g` be a committed
+generation, `K` a scope kind in `{active, all_history, revision_range}`, and `q`
+a phrase query. Write `scan(S, g, K, q)` for the answer of the current engine,
+which selects the candidate revisions and reads one frame per selected revision
+that is live.
+
+The requested guarantee has three parts:
+
+* **G1 (exactness).** `prune(S, g, K, q) = scan(S, g, K, q)` for every reachable
+  `S`, every committed `g`, every `K`, and every `q`: the same per-revision
+  counts, the same total and the same entry order.
+* **G2 (sound skip).** The pruned path never reads a frame that is not in the
+  candidate set of `(S, g, K)`, and never omits a revision that the scan counts.
+* **G3 (the point of the exercise).** For active scope, the candidate set is
+  strictly smaller than the active set for at least one reachable
+  `(S, g, q)`: the query does not scan every active frame.
+
+The consultant's mechanism is pruning **by generation**. Two readings are
+possible, and they have different fates:
+
+* **G-gen:** the skip decision is a function of generation metadata only — the
+  document and revision identities, `seq`, the commit generation, the deletion
+  flag, each generation's `max_seq` and active map, and the store vocabulary.
+  The query text and the frame content are not inputs.
+* **G-any:** the skip decision may use frame content. The only requirement is
+  G1–G3.
+
+The gate question is: does a published method already give G1–G3, and if not,
+can G-gen give them?
+
+## 2. Verdict
+
+| Reading | Verdict | Why |
+| --- | --- | --- |
+| **G-any** | **Closed by published work.** | A versioned inverted index whose postings carry version or generation validity answers exactly under snapshot visibility and reads only matching candidates. The repository already contains the mechanism for historical ranking (R120). This is a known method, not a new one. |
+| **G-gen** | **Impossible.** | Generation metadata carries no information about which frame holds which token. Theorem 1 in §5 constructs two reachable states with identical generation metadata and identical vocabulary, where the correct active answer differs. Any skip decision that both states share is wrong in one of them. |
+
+The conjunction that the task asks for — exact, generation-driven, and actually
+skipping active frames — therefore has no instance: the generation-only version
+is impossible, and the content-aware version is prior art. The honest outcome is
+a bounded negative, not a reimplementation of a published index.
+
+## 3. What each published family gives, and why it does not leave a gap
+
+### 3.1 Versioned and immutable-segment inverted indexes
+
+* **PUBLISHED.** Apache Lucene keeps immutable segments and a per-segment
+  *live docs* bitset. A delete marks a bit; every search skips the deleted
+  documents; the bytes and the ghost terms remain until a merge.
+  `LeafReader.getLiveDocs()` returns the bitset, and `null` means that every
+  document is live:
+  <https://lucene.apache.org/core/9_12_2/core/org/apache/lucene/index/LeafReader.html>.
+  The per-segment bitset and the skip rule are described in the Lucene
+  documentation and in McCandless, "Lucene's Handling of Deleted Documents",
+  Elastic, 2015: <https://www.elastic.co/blog/lucenes-handling-of-deleted-documents>.
+* **PUBLISHED.** Zhang and Suel, "Efficient search in large textual collections
+  with redundancy", WWW 2007, pp. 411–420,
+  doi:10.1145/1242572.1242628. They index one version and keep delta indexes
+  for older versions, so a historical query reads a base plus deltas.
+* **PUBLISHED.** Berberich, Bedathur, Neumann and Weikum, "A Time Machine for
+  Text Search", SIGIR 2007, pp. 519–526, doi:10.1145/1277741.1277831. A
+  temporal index over versions, with coalescing as an index-size trade-off.
+* **PUBLISHED.** Anand, Bedathur, Berberich and Schenkel, "Index maintenance for
+  time-travel text search", SIGIR 2012, pp. 235–244,
+  doi:10.1145/2348283.2348318. Maintenance of the time-travel index.
+
+**What it gives.** A query reads postings for the query terms and filters each
+posting by the visible set at the requested version. The candidate set is a
+subset of the active set, and the answer is exact for counts. This is G1–G3.
+
+**Why it is not this task's gap.** The pruning key is the **term**, not the
+generation. The generation only says which posting is visible. A generation tag
+with no term postings behind it cannot choose a candidate. The repository's own
+prior-art record already names this family and marks it as prior art
+(`research/cdg-rq-003/prior-art.md` §4, "Versioned IR deltas").
+
+### 3.2 MVCC visible-set pruning
+
+* **PUBLISHED.** PostgreSQL, "Concurrency Control", chapter 13 of the current
+  manual: <https://www.postgresql.org/docs/current/mvcc.html>. A query sees a
+  snapshot; index entries are candidates, and visibility is decided per tuple.
+* **PUBLISHED.** PostgreSQL, "Index-Only Scans and Covering Indexes": an index
+  entry is a candidate and the heap visibility map decides whether the heap
+  page must be visited:
+  <https://www.postgresql.org/docs/current/indexes-index-only-scans.html>.
+* **PUBLISHED.** Berenson, Bernstein, Gray, Melton, O'Neil and O'Neil, "A
+  critique of ANSI SQL isolation levels", SIGMOD 1995,
+  doi:10.1145/223784.223855. Snapshot isolation and its visibility rules.
+
+**What it gives.** Exact snapshot visibility with pruning of invisible entries.
+The database community treats this as standard.
+
+**Why it is not this task's gap.** It prunes *invisible* entries. Every active
+frame is visible at `g`. The visible-set filter therefore removes exactly the
+retired revisions, which the engine's `_select` already removes. It cannot
+remove a visible frame whose content does not match `q`.
+
+### 3.3 Temporal access methods and the Time Index
+
+* **PUBLISHED.** Salzberg and Tsotras, "Comparison of access methods for
+  time-evolving data", ACM Computing Surveys 31(2):158–221, 1999,
+  doi:10.1145/319806.319816. A worst-case comparison of temporal indexes,
+  including interval stabbing over version lifetimes.
+* **PUBLISHED.** Elmasri, Wuu and Kim, "The Time Index: An Access Structure for
+  Temporal Data", VLDB 1990, pp. 1–12,
+  <https://www.vldb.org/conf/1990/P001.PDF>. A B+-tree over change points, for
+  "retrieve versions valid during a period" and for temporal selection.
+
+**What it gives.** Interval stabbing over version lifetimes is exact and it is
+old. It answers "which versions are valid at time t".
+
+**Why it is not this task's gap.** That is the *candidate set* question, and the
+active map already answers it. It does not answer "which valid version contains
+this phrase". The Time Index prunes objects by time, not by content.
+
+### 3.4 Epoch and interval-based reclamation
+
+* **PUBLISHED.** Fraser, "Practical lock-freedom", PhD thesis, University of
+  Cambridge, Technical Report UCAM-CL-TR-579, 2004. Epoch-based reclamation.
+* **PUBLISHED.** Wen, Izraelevitz, Cai, Beadle and Scott, "Interval-based memory
+  reclamation", PPoPP 2018, pp. 1–13, doi:10.1145/3178487.3178488. A block is
+  safe to free when its birth-to-retire interval meets no reserved interval.
+
+**What it gives.** Birth and retire intervals, and a safe rule for *when a block
+may be freed*.
+
+**Why it is not this task's gap.** Reclamation answers "may I free this?". It
+does not answer "may I skip this for this query?". A skipped-but-live frame is a
+wrong answer, not a use-after-free; the reclamation rule says nothing about it.
+The direction borrows the interval vocabulary, not a candidate-pruning result.
+
+### 3.5 Generational candidate sets and degree ordering
+
+* **PUBLISHED.** Chiba and Nishizeki, "Arboricity and Subgraph Listing
+  Algorithms", SIAM Journal on Computing 14(1):210–223, 1985,
+  doi:10.1137/0214017. A degree orientation bounds the work of listing
+  subgraphs, and the bound is the basis of triangle-listing and triangle-counting
+  practice.
+
+**What it gives.** An ordering of vertices that makes each triangle get listed
+once, with a bound in terms of arboricity.
+
+**Why it is not this task's gap.** "Generation" there is a position in an
+ordered graph, not a version with visibility semantics. The ordering is
+justified by the *content* of the graph (its degrees), not by a commit history.
+A generation order over documents has no comparable bound: a token can occur in
+the oldest frame and in no newer frame.
+
+### 3.6 Worst-case-optimal join pruning
+
+* **PUBLISHED.** Yannakakis, "Algorithms for acyclic database schemes", VLDB
+  1981, pp. 82–94. Semi-join reduction gives `O(N + OUT)` for acyclic joins.
+* **PUBLISHED.** Ngo, Porat, Ré and Rudra, "Worst-case optimal join algorithms",
+  Journal of the ACM 65(3):16, 2018, doi:10.1145/3180143.
+
+**What it gives.** A join plan avoids intermediate tuples that cannot extend to
+an output, using the query's relation structure.
+
+**Why it is not this task's gap.** The structure that permits the pruning is the
+join graph of the query. The engine's query is a phrase test over an opaque
+frame. There is no relation to reorder and no join variable to bind first. The
+only way to avoid testing a frame is to hold an index of its content.
+
+### 3.7 Incremental view maintenance and result reuse
+
+* **PUBLISHED.** Gupta, Mumick and Subrahmanian, "Maintaining views
+  incrementally", SIGMOD 1993, pp. 157–166, doi:10.1145/170035.170066. Exact
+  delta maintenance of a derived answer.
+* **LOCAL, existing code.** `Engine` already caches a whole `CountResult` under
+  a key that contains the generation and the scope
+  (`cdg/engine.py:335`, `:1909`–`:1924`). The prototype R120 keeps an
+  `active_stats` row per generation with a trigger
+  (`experiments/round-120/active_rank.py:17`–`:31`).
+
+**What it gives.** For a query repeated at `g+1`, an exact answer from the answer
+at `g` plus the delta of changed documents. Frames touched fall to the size of
+the delta.
+
+**Why it is not this task's gap.** The guarantee is for *every* query, including
+a first query at `g`. Delta reuse cannot help that query; it must still see the
+content of every active frame or consult a content index. The repository already
+has the generation-keyed result cache, so this is not a missing mechanism
+either.
+
+## 4. Repository check
+
+The mechanism the direction proposes is already in the repository, in the
+prototype that was kept for historical ranking:
+
+* **LOCAL.** `experiments/round-120/active_rank.py` creates a `validity` table
+  with `start_g` and `end_g` per revision (`:17`–`:19`) and maintains it with a
+  trigger (`:23`–`:31`). Its query filters on the same interval:
+  `v.start_g = docs.rowid AND (v.end_g IS NULL OR v.end_g > c)` (`:57`–`:64`).
+  The file also audits that the interval table equals the generation history
+  (`:36`–`:49`).
+* **LOCAL.** `research/paper/formal-contract.md` §3 states the contract: the
+  active revision per article is the maximum generation at or before the cutoff,
+  and FTS postings are filtered to that active set.
+* **LOCAL.** `cdg/engine.py` already selects only the active map and drops
+  tombstones (`_select`, `:1396`), and loops over that list once per query
+  (`:1927`). The full scan is over the active set, not over every frame ever
+  written.
+* **LOCAL.** `engineering/cdg-eng-001/algorithmic-gap-audit.md` classifies every
+  gap it found and records: "No category D finding exists" (§1, §6). Its
+  reduction table rejects new-algorithm claims for the same layer.
+* **LOCAL.** `docs/consolidation/research-index.md` records that discovery is
+  stopped and that layout grouping is prior art (R156). The programme decision
+  is not to reopen retrieval-hypothesis work without an approved protocol.
+
+So the repository already contains a working generation-interval index for the
+historical-ranking path, and the engine's own `_select` already restricts the
+active scan to the active map. There is no unbuilt mechanism here to contribute.
+
+## 5. Why generation-only pruning is impossible
+
+**Definitions.** For a reachable store `S`, let `M(S)` be its generation
+metadata: the document and revision identities, each revision's `seq`, commit
+generation and deletion flag, each generation's `max_seq` and active map, and
+the store vocabulary. `M(S)` does not include frame bytes or source bytes, and
+it does not include a value derived from them that reveals which frame holds
+which token.
+
+**Theorem 1.** No deterministic rule that takes `(M(S), g, K, q)` as its only
+input can satisfy G1, G2 and G3 together.
+
+**Proof.** Take two documents `d0`, `d1` and two tokens `x`, `y`. Build state
+`S0` with one generation:
+
+* `d0/r0` is committed at generation 1 with source `x`, and it is live;
+* `d1/r0` is committed at generation 1 with source `y`, and it is live.
+
+Build state `S1` with the same documents, the same revision ids, the same `seq`
+values (0 and 1), the same single generation, the same `max_seq`, the same
+active map (`d0 -> r0`, `d1 -> r0`) and the same vocabulary `{x, y}`:
+
+* `d0/r0` is committed at generation 1 with source `y`, and it is live;
+* `d1/r0` is committed at generation 1 with source `x`, and it is live.
+
+Both states are reachable through `add_revision` and `commit_generation`. They
+have `M(S0) = M(S1)`, because the only difference is which frame holds which
+source. For the query `q = x` and active scope at generation 1:
+
+* the full scan of `S0` returns the entry `(d0, 1)`;
+* the full scan of `S1` returns the entry `(d1, 1)`.
+
+G1 requires the same entries, not only the same total. A deterministic rule on
+`(M, g, K, q)` chooses the same set `K` of revision ids in both states. If
+`d0/r0` is not in `K`, the rule is wrong on `S0`. If `d1/r0` is not in `K`, the
+rule is wrong on `S1`. So `K` contains both live revisions. Because the swap can
+be made around any live revision (put that revision's token in another live
+revision of the same metadata shape), exactness forces `K` to contain every
+live revision. G3 is then false. ∎
+
+The proof uses the engine's exact answer, which is per revision and ordered, not
+a bare total. That is the right target: `count_phrase` returns entries, and
+`find_matches` returns spans per revision. A rule could return the same total
+and still be wrong.
+
+**Corollary.** An exact pruning rule must read some content-derived summary of
+every active frame (or of every candidate), and that summary must be able to
+separate `x` from `y` at frame granularity. A complete such summary is a term
+(and for phrases, position) index over the active corpus. Adding a generation
+validity tag to that index gives G1–G3, and that is the published mechanism in
+§3.1. A Bloom filter or a token-set summary is smaller, but a false positive
+forces a read and a false negative is a wrong answer; it is not exact pruning
+unless it is complete.
+
+**What is left, and why it is not a contribution.** The only remaining question
+is cost: how small can such an index be while it stays exact, and when does it
+pay for itself against the full scan? That is the repository's existing
+storage/latency trade-off question, already measured on this layer: R112 records
+an external positional store **59.36% / 68.73% larger** than native FTS5 on
+QASPER / SciFact, and R121 records a packed temporal index **14.95% larger**
+than native with no phrase support. A new layout would be another storage
+trade-off, not an algorithm, and the research programme is closed to new
+retrieval hypotheses (`docs/consolidation/research-index.md`).
+
+## 6. Gate outcome
+
+* **G-any: closed by published work.** The gap is not open. A versioned
+  inverted index with validity filtering, and the repository's own R120
+  interval table, give G1–G3. No new algorithm is warranted, and implementing
+  one would be the worse reimplementation the assignment forbids.
+* **G-gen: impossible.** Theorem 1. No generation-only rule can skip a live
+  frame and stay exact.
+
+**Decision: stop.** No candidate is implemented, no protocol is frozen and no
+measured run is started. `REPORT.md` records the formal rule and its invariant
+(the interval rule that is exact but prunes nothing on the active scope), the
+exhaustive check over a declared finite state space, and the reason the task
+ends before step 2 of the assignment.
+
+## References
+
+1. Apache Lucene, `LeafReader.getLiveDocs()`:
+   <https://lucene.apache.org/core/9_12_2/core/org/apache/lucene/index/LeafReader.html>.
+2. M. McCandless, "Lucene's Handling of Deleted Documents", Elastic, 2015:
+   <https://www.elastic.co/blog/lucenes-handling-of-deleted-documents>.
+3. J. Zhang, T. Suel, "Efficient search in large textual collections with
+   redundancy", WWW 2007, doi:10.1145/1242572.1242628.
+4. K. Berberich, S. Bedathur, G. Neumann, G. Weikum, "A Time Machine for Text
+   Search", SIGIR 2007, doi:10.1145/1277741.1277831.
+5. A. Anand, S. Bedathur, K. Berberich, R. Schenkel, "Index maintenance for
+   time-travel text search", SIGIR 2012, doi:10.1145/2348283.2348318.
+6. PostgreSQL, "Concurrency Control":
+   <https://www.postgresql.org/docs/current/mvcc.html>.
+7. PostgreSQL, "Index-Only Scans and Covering Indexes":
+   <https://www.postgresql.org/docs/current/indexes-index-only-scans.html>.
+8. H. Berenson, P. Bernstein, J. Gray, J. Melton, E. O'Neil, P. O'Neil,
+   "A critique of ANSI SQL isolation levels", SIGMOD 1995,
+   doi:10.1145/223784.223855.
+9. B. Salzberg, V. J. Tsotras, "Comparison of access methods for time-evolving
+   data", ACM Computing Surveys 31(2):158–221, 1999,
+   doi:10.1145/319806.319816.
+10. R. Elmasri, G. T. J. Wuu, Y.-J. Kim, "The Time Index: An Access Structure for
+    Temporal Data", VLDB 1990, pp. 1–12,
+    <https://www.vldb.org/conf/1990/P001.PDF>.
+11. K. Fraser, "Practical lock-freedom", UCAM-CL-TR-579, 2004.
+12. H. Wen, J. Izraelevitz, W. Cai, H. A. Beadle, M. L. Scott, "Interval-based
+    memory reclamation", PPoPP 2018, pp. 1–13, doi:10.1145/3178487.3178488.
+13. N. Chiba, T. Nishizeki, "Arboricity and Subgraph Listing Algorithms", SIAM
+    Journal on Computing 14(1):210–223, 1985, doi:10.1137/0214017.
+14. M. Yannakakis, "Algorithms for acyclic database schemes", VLDB 1981,
+    pp. 82–94.
+15. H. Q. Ngo, E. Porat, C. Ré, A. Rudra, "Worst-case optimal join algorithms",
+    Journal of the ACM 65(3):16, 2018, doi:10.1145/3180143.
+16. A. Gupta, I. S. Mumick, V. S. Subrahmanian, "Maintaining views
+    incrementally", SIGMOD 1993, pp. 157–166, doi:10.1145/170035.170066.
+17. `experiments/round-120/active_rank.py`, repository, R120 validity table and
+    interval predicate.
+18. `research/paper/formal-contract.md` §3, repository, historical-ranking
+    active-set contract.
+19. `engineering/cdg-eng-001/algorithmic-gap-audit.md` §1 and §6, repository,
+    "No category D finding exists".
+20. `docs/consolidation/research-index.md` §3, repository, R112 and R121 storage
+    results, and the programme disposition.
