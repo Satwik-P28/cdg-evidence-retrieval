@@ -470,11 +470,13 @@ def main() -> int:
             "components": recovery,
         }
 
-    # The route's fitted features are F, k and mean_id (Amendment 3).  It never
-    # reads S and never reads the cache flag, so the cache-membership part of the
-    # cheap decision is not its charge.  The minimal charge is primary and the
-    # label is derived from it; the charged variant is kept beside it because it
-    # was what head d679f29 used.
+    # The route's regression inputs are F, k and mean_id, but it fits 20 models
+    # (5 folds x 2 profiles x 2 cache states) and selects one of them from the
+    # cache state.  So the whole cheap decision, state read included, is its
+    # charge: the charged accounting is primary (Amendment 4) and the label comes
+    # from it.  The block below computes the minimal charge of Amendment 3, which
+    # leaves the state read out; it is kept beside the charged accounting as a
+    # counterfactual only and is not the verdict.
     def grid_for(total: float, gross: float, baseline_total: float) -> dict:
         rows = []
         for factor in (0.90, 0.95, 1.00, 1.05, 1.10, 1.25, 1.50, 1.75):

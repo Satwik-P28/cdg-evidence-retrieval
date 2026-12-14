@@ -18,7 +18,9 @@ and `PROTOCOL-AMENDMENT-4.md` at `8212a76`, each before the run it precedes.
 
 This is revision 4, the final corrective revision, after the targeted review on
 draft PR #185. Its blocker and the assumption corrections are in §1c; revision
-2's corrections are in §1a and revision 3's in §1b.
+2's corrections are in §1a and revision 3's in §1b. Revision 4.1 adds §1d: one
+stale comment corrected in `router.py` and one arithmetically wrong phrasing
+corrected here. No measured number changed.
 
 Markers: **LOCAL** = measured on this machine during this task. **PUBLISHED** =
 read from CDG-COST-002's committed results and never regenerated. **FITTED** =
@@ -140,7 +142,7 @@ frozen and unedited.
 
 | item | what this revision does |
 |---|---|
-| blocker | the charge includes the cache-state read, 170.52 µs warm and 172.74 µs dropped (0.29–0.31 µs per unit × 540); the primary label is `NEGATIVE-BASELINE` again (§7) |
+| blocker | the charge includes the cache-state read: **170.52 µs** warm and **172.74 µs** dropped, the sum of the per-unit charges over 540 units (mean 0.3158 and 0.3199 µs per unit; 0.29 and 0.31 µs are the per-state medians, not a factor to multiply by 540 — §1d, §6.1a); the primary label is `NEGATIVE-BASELINE` again (§7) |
 | counterfactual | `CANDIDATE_FOR_INDEPENDENT_REVIEW` is retained for the minimal-charge accounting and is not the primary verdict (§7) |
 | assumptions | three-way distinction: regression inputs `F`, `k`, `mean_id`; model-selection inputs cache state and harness-supplied page-cache profile; unmeasured production cost of that profile (§3.3, §9) |
 | comparisons | restated at the charged accounting: shares 51.8% and 75.9%, two-line rule 2.1× at 1/18, losses to the state-appropriate trivial choice cold +610.1 µs and resident +3,110.0 µs with equal state pricing (§6.2, §6.6) |
@@ -152,6 +154,34 @@ price above **0.1166 µs per unit warm** or **0.6557 µs per unit dropped** the 
 absolute clause fires; below that it does not, in that profile. Those two numbers
 are the review's arithmetic, reproduced in
 `results/routing.json` under `state_read_sensitivity`.
+
+## 1d. The exact-head check, and two wording corrections
+
+The targeted check on head `a416646` returned **ACCEPT AS BOUNDED NEGATIVE
+RECORD** (`CHECK-rv182-route-001-a416646.md`, draft PR #185). Blocker B1 is
+closed. It found three non-blocking items, and the consultant ruled that two are
+fixed now and the third is kept:
+
+1. **N1, a stale comment.** The comment above the minimal-charge block in
+   `router.py` still said the minimal charge was primary and that the state read
+   was not the route's charge. The code was right and the comment was wrong. The
+   comment now says what the code does and what Amendment 4 states: the charged
+   accounting is primary, and the minimal charge is a counterfactual. **No
+   behaviour changed.**
+2. **N2, a wrong product.** This report and the draft PR wrote "0.29–0.31 µs per
+   unit × 540 = 170.52". That product is wrong. The 0.29 µs warm and 0.31 µs
+   dropped are **medians of the per-state pilot charges**, and `0.29 × 540` gives
+   156.6 µs, not 170.52 µs. The charge the record uses is the **sum of the 540
+   per-unit charges**, 170.52 µs warm and 172.74 µs dropped, with means of
+   0.3158 and 0.3199 µs per unit. Both places now say so (§6.1a states it in
+   full). The amendment's own sentence, "0.29 to 0.31 µs per unit ... 170.52 µs
+   warm and 172.74 µs dropped over 540 units", is read the same way: medians per
+   unit, totals by summation. That file is a dated amendment and is not edited.
+   **No measured number moves**, and `results/decision-cost.json` and
+   `results/routing.json` are byte-identical to `a416646`.
+3. **N3, kept as it stands.** The negative rests on one clause in one profile
+   with a 3.5% margin (break-even factor 0.9652). That disclosure stays, in
+   §7a and §9.2.
 
 ## 2. What was asked, and what was measured
 
@@ -394,7 +424,10 @@ total 3,210.768 µs, mean 5.946 µs, median 2.84 µs, maximum 48.92 µs, `k >= 1
 share 59.8%. At the minimal counterfactual charge the warm total is 2,922.075 µs
 and the dropped total 3,038.028 µs; the large-`k` tail is a larger share of it,
 61.4% and 62.3%. The cache-state read that Amendment 4 puts back is 170.52 µs
-warm and 172.74 µs dropped.
+warm and 172.74 µs dropped, **summed over the 540 units**, at a mean of 0.3158 µs
+per unit warm and 0.3199 µs dropped. The 0.29 and 0.31 µs of §3.2 are the medians
+of the per-state pilot charges: they are not a per-unit factor, and 540 × 0.29
+would give 156.6 µs. The sum is the number used (§1d, N2).
 
 The two shares of §1a S-B2, with their denominators:
 
@@ -508,7 +541,8 @@ published and reused at the rate CDG-COST-002 measured (about 5 or more uses at
 The two trivial baselines each win one cache state. The obvious cheap rule is
 therefore a cache-aware one — **read fully when the frame's parsed index is in
 the in-process cache, otherwise read partially** — with a measured charge of the
-cache-membership part only (0.31 µs):
+cache-membership part only (per-unit medians 0.29 and 0.31 µs, which sum to
+170.5 and 172.7 µs over 540 units):
 
 | rule | warm, µs | warm wrong | dropped, µs | dropped wrong | decision cost, warm µs |
 |---|---:|---:|---:|---:|---:|
