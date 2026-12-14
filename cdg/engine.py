@@ -591,10 +591,17 @@ class Engine:
         still satisfy every other open-time check (OD-1, V2).  The full token
         identity comparison costs one tokenization per source, so it is deferred
         to the first read of each revision (:meth:`_verify_revision_binding`).
-        At open only the cheap part runs: the stored bytes of every source a
-        live revision names must hash to the digest that record records.  That
-        is one pass over the source bytes, and it covers framed and compact
-        (frame-less) revisions alike.
+
+        At open only the cheap part runs: each source a live revision names is
+        read back through the store and its whole-source digest is recomputed.
+        That is one pass over the source bytes, and it covers framed and compact
+        (frame-less) revisions alike.  It is **not** a binding check and it does
+        not close OD-1.  A raw store has already hashed every payload while it
+        loaded, so for that mode the loop adds no detection; for a framed store
+        its marginal detection is the whole-source digest, which the frame load
+        does not check.  The comparison is written out here, rather than left to
+        the store's own verification, so this property does not rest on another
+        module's implementation detail.
         """
         verified: set[str] = set()
         for record in self._records.values():
@@ -603,7 +610,11 @@ class Engine:
             digest = record["source_sha256"]
             if digest in verified:
                 continue
-            self._sources.get(digest)
+            payload = self._sources.get(digest)
+            if sha256_hex(payload) != digest:
+                raise CorruptionError(
+                    f"source {digest} does not hash to the digest its revision records"
+                )
             verified.add(digest)
 
     def _source_tokens(self, digest: str) -> tuple[tuple[str, int, int], ...]:
@@ -631,6 +642,18 @@ class Engine:
         revisions are reconstructed from their shared alignment and compared the
         same way.  The verdict is cached for the life of this engine instance,
         so the cost is paid once per revision that is actually read.
+
+        The comparison is between the record's own two halves, so it is a
+        consistency test, not a commitment (V2).  Two C1 edits keep the record
+        self-consistent and pass it; both are recorded as accepted limits, with
+        tests that assert the accepted behaviour:
+
+        * pointing the record at another revision's existing
+          ``(source_sha256, frame_sha256, n_tokens)`` triple, which then serves
+          that revision's span for the same bytes;
+        * naming a source that differs from the original only in case or in
+          separators, which ``tokenizer._normalize`` (NFKC plus casefold) maps to
+          the same token texts, so the served span slices the new bytes.
 
         A missing or undecodable frame raises here, because a read is the first
         place it is needed; that is the same rejection point as before.

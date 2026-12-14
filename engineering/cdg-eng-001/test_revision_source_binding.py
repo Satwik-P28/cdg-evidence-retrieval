@@ -21,6 +21,11 @@ revision, so the tests below open the rebound archive, then require a
 The control case shows that the same archive opens and answers while the
 manifest is unchanged.
 
+``AcceptedRebindCase`` records the other side of the boundary: two C1 edits that
+keep the record self-consistent are accepted, because the check compares the
+record with itself and nothing commits the record (V2).  Those tests assert the
+served bytes, so they fail the day the archive gains such a commitment.
+
 Run with::
 
     python3 -m unittest engineering/cdg-eng-001/test_revision_source_binding.py -v
@@ -48,6 +53,8 @@ B1 = b"green green"
 A2 = b"blue red"  # two tokens
 G1 = b"green green green green"  # four tokens, like A1, but other spans
 G2 = b"xxx green yyyy green"  # four tokens, same spans as A1, other texts
+UPPER = b"RED green blue green"  # same tokens as A1 after casefold
+SPACED = b"red\tgreen blue green"  # same tokens as A1 after NFKC
 PHRASE = "green"
 
 
@@ -55,20 +62,43 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def rebind(root: Path, revision_id: str, digest: str) -> None:
-    """Point one revision record at another committed source digest."""
+def set_record_fields(root: Path, revision_id: str, **fields: object) -> None:
+    """Rewrite named fields of one revision record, recomputing no commitment."""
     path = root / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
-    rebound = 0
+    changed = 0
     for document in manifest["documents"].values():
         for record in document["revisions"]:
             if record["revision_id"] == revision_id:
-                record["source_sha256"] = digest
-                rebound += 1
-    assert rebound == 1, f"expected exactly one {revision_id!r} record"
+                record.update(fields)
+                changed += 1
+    assert changed == 1, f"expected exactly one {revision_id!r} record"
     path.write_text(
         json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n",
         encoding="utf-8",
+    )
+
+
+def rebind(root: Path, revision_id: str, digest: str) -> None:
+    """Point one revision record at another committed source digest."""
+    set_record_fields(root, revision_id, source_sha256=digest)
+
+
+def record_of(root: Path, revision_id: str) -> dict:
+    manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    for document in manifest["documents"].values():
+        for record in document["revisions"]:
+            if record["revision_id"] == revision_id:
+                return record
+    raise AssertionError(f"no record {revision_id!r}")
+
+
+def match_of(reader: Engine, phrase: str, document_id: str, revision_id: str):
+    matches = reader.find_matches(phrase, Scope.active(generation=1))
+    return next(
+        match
+        for match in matches
+        if (match.document_id, match.revision_id) == (document_id, revision_id)
     )
 
 
@@ -178,6 +208,71 @@ class CompactRevisionSourceBindingCase(unittest.TestCase):
         self.addCleanup(reader.close)
         with self.assertRaises(CorruptionError):
             reader.find_matches("beta", Scope.all_history())
+
+
+class AcceptedRebindCase(unittest.TestCase):
+    """Rebinds the read-time check cannot refuse, recorded as accepted limits.
+
+    The check compares a record's frame and token count with the source that the
+    same record names.  Nothing commits those fields (V2), so an edit that moves
+    all of them together stays self-consistent and is accepted.  These tests pin
+    the accepted behaviour, and the record cites them: `integrity-contract.md`
+    §E4, `fault-model.md` F10 and `guarantee-matrix.json` `violations[V2]`.
+    """
+
+    def setUp(self) -> None:
+        self._temporary = tempfile.TemporaryDirectory(prefix="cdg-rep-001-limit-")
+        self.addCleanup(self._temporary.cleanup)
+        self.base = Path(self._temporary.name)
+        self.root = self.base / "engine"
+        engine = Engine(self.root, write=True)
+        engine.add_revision("alpha", "a1", A1)
+        engine.add_revision("decoy", "d1", A2)  # two tokens, other texts
+        engine.add_revision("upper", "u1", UPPER)  # same texts after casefold
+        engine.add_revision("spaced", "s1", SPACED)  # same texts, other bytes
+        self.assertEqual(engine.commit_generation(), 1)
+        engine.close()
+
+    def _copy(self, name: str) -> Path:
+        target = self.base / name
+        shutil.copytree(self.root, target)
+        return target
+
+    def test_frame_swap_to_another_revisions_pair_is_accepted(self) -> None:
+        # Source, frame and token count move together to an existing triple, so
+        # the record stays self-consistent and the span comes from decoy/d1.
+        copy = self._copy("accepted-frame-swap")
+        decoy = record_of(copy, "d1")
+        set_record_fields(
+            copy,
+            "a1",
+            source_sha256=decoy["source_sha256"],
+            frame_sha256=decoy["frame_sha256"],
+            n_tokens=decoy["n_tokens"],
+        )
+        reader = Engine(copy, write=False)
+        self.addCleanup(reader.close)
+        match = match_of(reader, "red", "alpha", "a1")
+        self.assertEqual(match.byte_spans, ((5, 8),))
+        self.assertEqual(reader.source_bytes(match.source_sha256), A2)
+
+    def test_case_variant_rebind_is_accepted_and_serves_the_new_bytes(self) -> None:
+        copy = self._copy("accepted-case")
+        rebind(copy, "a1", sha256_hex(UPPER))
+        reader = Engine(copy, write=False)
+        self.addCleanup(reader.close)
+        match = match_of(reader, "red", "alpha", "a1")
+        self.assertEqual(match.byte_spans, ((0, 3),))
+        self.assertEqual(reader.source_bytes(match.source_sha256)[0:3], b"RED")
+
+    def test_separator_variant_rebind_is_accepted_and_serves_the_new_bytes(self) -> None:
+        copy = self._copy("accepted-separator")
+        rebind(copy, "a1", sha256_hex(SPACED))
+        reader = Engine(copy, write=False)
+        self.addCleanup(reader.close)
+        match = match_of(reader, "red green", "alpha", "a1")
+        self.assertEqual(match.byte_spans, ((0, 9),))
+        self.assertEqual(reader.source_bytes(match.source_sha256)[0:9], b"red\tgreen")
 
 
 if __name__ == "__main__":

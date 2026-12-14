@@ -204,6 +204,14 @@ class EvidenceBindingCase(unittest.TestCase):
         self.addCleanup(rebound.close)
         with self.assertRaises(CorruptionError):
             rebound.find_matches(PHRASE, Scope.active(generation=1))
+        # The receipt path must refuse the same record, and it must refuse it as
+        # CorruptionError: verify_receipt recomputes every entry's count through
+        # _count_revision, which runs the binding check, so the rebound record is
+        # rejected before the recorded source digest is compared.  This pins the
+        # exception type the record states, and catches a change that would let a
+        # receipt verify against a rebound source.
+        with self.assertRaises(CorruptionError):
+            rebound.verify_receipt(receipt_id)
 
 
 if __name__ == "__main__":
