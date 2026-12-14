@@ -640,3 +640,246 @@ the wider suite with only the environmental FTS5 failures.
 
 **Merge clearance is granted for `4901dd7`.** The four text corrections in 11.8
 should land in the same PR; they change no code path and do not hold the merge.
+
+## 12. Re-check of `69b4e21acf83c6cf4acf650e2bc7a931673bf608`
+
+This section is a fresh review of the seventh commit, which reports a new defect
+and fixes it. The §11 clearance for `4901dd7` does not carry over to it. §12.11
+gives one verdict for `69b4e21` alone.
+
+### 12.1 Head verification
+
+- `GET /repos/Satwik-P28/cdg-evidence-retrieval/pulls/173` returns
+  `state=open`, `draft=true`,
+  `head.ref=research/cdg-cold-001-partial-read`,
+  `head.sha=69b4e21acf83c6cf4acf650e2bc7a931673bf608`,
+  `base.ref=main`, `base.sha=000b276847fecc9d7f82fe0c10f170e776eee028`,
+  `commits=7`, `changed_files=30`, `additions=8367`, `deletions=2`,
+  `mergeable=true`, `mergeable_state=unstable`.
+- `git fetch origin pull/173/head:pr173-head3` resolves to the same sha, and
+  `git log --oneline 4901dd7..69b4e21` is one commit,
+  `69b4e21 Refuse a cached side-car whose file was replaced under it`
+  (2026-12-14T04:28:22Z).
+- `git diff --stat 4901dd7..69b4e21`: 4 files, +113 / −5
+  (`cdg/engine.py` 17, `cdg/partial_frame.py` 37,
+  `research/cdg-cold-001-partial-read.md` 28,
+  `tests/integrated/test_partial_frame.py` 36). No file under
+  `research/cdg-cold-001/results/` and no measurement script changed, so no
+  measured number could have moved.
+- Read in a detached worktree at each head. Mutation runs used a third,
+  throw-away worktree. I did not push to the PR branch and did not touch `main`.
+
+### 12.2 What the commit does
+
+1. `partial_frame.py` adds `FrameIndexStale(CorruptionError)`.
+   `FrameBlockIndex.__init__` records `(st_dev, st_ino, st_size, st_mtime_ns)`
+   of the handle it parses the header from.
+2. `read_tokens` opens the file again, calls `_check_file_identity` on that
+   handle **before the first entry read**, and raises `FrameIndexStale` when the
+   tuple differs.
+3. `engine.py` catches `FrameIndexStale` in `_partial_postings`, calls
+   `_forget_frame_index(digest)`, clears the last-read counters and returns
+   `None`, which sends the query to the full read.
+4. One new test, `test_a_republish_from_another_connection_does_not_keep_a_stale_index`,
+   plus the §13 count updates and a third case in §15.
+
+The check runs on the handle the entries are read from, so it covers a
+replacement that happens before `read_tokens` opens the file; a replacement
+after that open does not affect the open handle, so the entries stay consistent
+with the header. The race is closed for a rename-based republish, and my
+concurrent probe agrees (§12.4).
+
+### 12.3 The defect reproduces at `4901dd7` and is gone at `69b4e21`
+
+Two engines on one store, no hand edit: a publisher calls
+`publish_sidecars(block_records=…)` while a reader holds a parsed index. Reads
+after the republish ask about tokens the reader has not asked about before, so
+the answer has to come from the index. Expected counts come from a default
+`frame_read="full"` engine on a pristine copy.
+
+| probe (valid store, no hand edit) | `4901dd7` | `69b4e21` |
+|---|---|---|
+| reader B=32, republish B=1, then `w59`, `tail`, `w55`, `w3 w4` | **0 where the full read answers 1, no error, 0 fallbacks** | 1 / 1 / 1 / 1, 10 fallbacks, index cache dropped |
+| reader B=32, republish B=1, republish B=8, same queries | **0 for `w59`, `tail`, `w55`** | 1 / 1 / 1, 10 fallbacks |
+| reader B=8, republish B=32 (the other direction) | every query raises `CorruptionError: frame index: truncated entry` | answers right, 10 fallbacks |
+| republish at the same block size | nothing written (`published=0`), no fallback | same |
+| reader opened after the republish, at the new size | correct, uses the new side-car | same |
+
+So the reported symptom is real and is exactly as described: a smaller block
+size makes a longer side-car, the old header's block count bounds the search,
+and the token is reported absent with no error. The opposite direction, a
+larger block size, has a second symptom on the same code — the old header
+addresses entries past the end of the shorter table, and the query raises
+`frame index: truncated entry`. §15 describes the silent direction only
+(§12.6).
+
+### 12.4 Attempts to defeat the fix
+
+Each row starts from a fresh copy of the same store.
+
+| attempt | result at `69b4e21` |
+|---|---|
+| replace with a side-car of the **same byte length** and a different block count (`os.replace`, B=32 index padded to the 2,840 B of the cached B=1 file) | fallback, answers right |
+| the same, written **in place** with `st_mtime_ns` restored | identity tuple matches, so the check passes; the query raises `CorruptionError: frame block failed its region digest`, never a wrong answer |
+| replace **twice** (32 → 1 → 8) | fallback, answers right |
+| replace **during reads**: 8 s of queries over 62 tokens, small memory budget, a writer cycling 1/2/8/32/4096/32 | 120,466 queries, 72 republishes, 140,453 fallbacks, **no wrong answer, no exception** |
+| replace with an **identical copy** at the same path | 1 fallback, answers right (a false stale: cost, not a wrong answer) |
+| **larger** republish from a live cache (B=8 → B=32) | fallback, answers right |
+| **smaller** republish (B=32 → B=1) | fallback, answers right |
+| unmodified store, 4 passes over 62 tokens | **0 fallbacks**, both indexes stay cached, answers right |
+| reader at B=8 while the store publishes at B=32 | 124 fallbacks, answers right |
+| cached postings from before a republish | answers unchanged, as they must be: the frame did not change |
+
+The same-length row is worth stating precisely. A **smaller** block size always
+makes a **longer** side-car (44 B per extra entry), so the silent mixture — an
+old header with fewer blocks than the file has entries — cannot be built at the
+same byte length. A same-length replacement can only carry a larger block size,
+and that direction over-reads the entry table. The silent defect needs a
+different length, and a different length is what a republish produces.
+
+### 12.5 Is the §15 boundary sentence true?
+
+The new text says: *"this needs a republish at another block size while a cache
+is live. It was reachable on a valid, unmodified store with no hand edit — a
+reader opened before a writer's republish — so it was a correctness defect and
+it is fixed in code … A store whose side-cars are published once and never
+republished at another size cannot reach it, and a republish through the
+engine's own `publish_sidecars()` clears both caches."*
+
+Checked against the code and the probes:
+
+- **"needs a republish at another block size while a cache is live" — true.** A
+  frame has one side-car at one path (`frame_index/<2>/<digest>.pbi`), and only
+  `publish_sidecars` writes that path. A same-size republish writes nothing
+  (`published=0` in my probe) because the manifest entry and the file already
+  agree. A commit publishes side-cars for new frames only; an existing frame
+  keeps the file its digest already names. So no other legitimate operation
+  replaces a side-car under a reader.
+- **"reachable on a valid, unmodified store with no hand edit" — true, and I
+  reproduced it** with two `Engine` objects on one store, one `publish_sidecars`
+  call, and no edits to any file or to `manifest.json`.
+- **"a store whose side-cars are published once and never republished at
+  another size cannot reach it" — true** in every probe where the publication
+  did not change: 0 fallbacks over repeated reads, and the identical-copy case
+  needs an external writer.
+- **"a republish through the engine's own `publish_sidecars()` clears both
+  caches" — true only in the process that calls it.** The call clears the
+  calling engine's `_frame_index_cache` and `_partial_cache`; another connection
+  is protected by the identity check, as the sentence before it says. One word
+  ("in that process") would stop a reader from taking it as a global guarantee.
+
+Two honest limits of the boundary as written:
+
+1. **The paragraph covers the silent direction only.** At `4901dd7` the larger
+   direction raised `CorruptionError: frame index: truncated entry` from every
+   query, which is a second symptom of the same mixed pair and is also fixed.
+   A reader of §15 can conclude that the only failure was silence.
+2. **The identity is file metadata, not a content digest.** `(st_dev, st_ino,
+   st_size, st_mtime_ns)` catches every replacement the engine makes, because
+   `write_frame_index` writes a temporary file and calls `os.replace`, so the
+   inode changes. A writer that rewrites the file **in place**, keeps the
+   length and restores the mtime escapes the check — it needs a hand edit, and
+   in my test it raised the region-digest error rather than answering wrongly,
+   which §15 item 3 already names as the outcome of a side-car that fails a
+   later check. The record does not claim otherwise; it is a limit worth
+   knowing, not a fault in the sentence.
+
+### 12.6 The text fixes from §11.8
+
+- Item 2 (the third damage case) **is done**: §15 names the republish case, its
+  mechanism, its symptom and its boundary.
+- Items 1, 3 and 4 are **unchanged and still open**, exactly as the PR says:
+  the `_frame_index` docstring still ends "so a bad side-car or a
+  hand-edited manifest entry costs speed, not an error"; §7 still says "30–50%
+  lower"; the four last-digit values in the §7 table are still
+  `[0.05942, 0.07375]`, `0.04974`, `0.06138` against the record's own
+  `results/paired.json` (`0.0594147`, `0.0737641`, `0.0497333`, `0.0613588`).
+  All four are text or rounding; none moves a measurement, and none holds the
+  merge.
+- §13's "The rest of `tests/integrated` also runs: 213 tests" is a mislabel that
+  §11.7 already noted: 213 is the **whole** suite by discovery, 36 of which are
+  this file. The new number is right; the word "rest" is not.
+
+### 12.7 Tests — my runs, not the author's
+
+- `python3 -m unittest discover -s tests/integrated -p 'test_partial_frame.py'`
+  on `69b4e21` → **Ran 36 tests in 49.767s, OK, no skips.** The author says 36
+  pass; that is what I see.
+- Discovery over `tests/integrated` finds **213** tests, matching the PR body
+  and the record. I ran this file only; I did not re-run all 213 this round. The
+  two native-FTS5 failures and the one skip were the environment's at
+  `4901dd7` (§11.7) and on base `000b276` (§6.2).
+- Both halves of the new fix are load-bearing, on a copy:
+
+  | mutation | new test | result |
+  |---|---|---|
+  | remove `self._check_file_identity(index_handle)` | `…does_not_keep_a_stale_index` | failure: `0 != 1` |
+  | `except FrameIndexStale` → `except ZeroDivisionError` | same test | error: `FrameIndexStale: frame index file was replaced after it was parsed` |
+
+### 12.8 Can a valid, unmodified store still answer wrongly?
+
+No path I could construct at `69b4e21`. The full set I tried:
+
+- a live cache plus a republish in either direction, once or twice, at every
+  block size from 1 to 4096, during reads, and with an identical copy;
+- a reader whose block size differs from the published one;
+- cached postings from before a republish;
+- a reader opened before and after a republish;
+- a same-length replacement at the same path, by rename and by in-place write.
+
+Every wrong answer and every exception I could produce needed either a hand
+edit to a side-car or a replica of the old head. On the fixed head, all of them
+either fell back to the full read or, for an in-place rewrite that keeps the
+inode, size and mtime, raised the region-digest error that §15 already names.
+The price is speed on the fallback path, not an answer.
+
+### 12.9 What still overstates or misprints
+
+Code: nothing I found changes an answer on a legitimate path.
+
+Text:
+
+1. §15: scope the cache-clearing clause to the process that calls
+   `publish_sidecars()` (§12.5).
+2. §15: add one clause that the larger block size failed with
+   `CorruptionError: frame index: truncated entry`, so the paragraph does not
+   read as "silence was the only symptom" (§12.3).
+3. The four unchanged items in §11.8 and the "rest" wording in §13.
+4. The `FrameIndexStale` docstring says "the reader compares the file identity
+   it opened with the identity it parsed"; it does compare, and the tuple is
+   metadata only. A reader who wants to know how strong that is has to read
+   `_check_file_identity`. One clause would make it explicit.
+
+None of these is a correctness claim about a measured number, and none changes
+a code path.
+
+### 12.10 What I could not check
+
+- The author's "2 or 3" in §15 ("answered 0 where the full read answered 2 or
+  3") is their store's occurrences; my store answered 0 where the full read
+  answered 1. I reproduced the class of failure, not their exact counts.
+- The full 213-test run. I ran the partial-frame file and counted the rest by
+  discovery.
+- The author's timing claim that a republish "costs speed, not an error" — the
+  speed cost of the identity check is one `fstat` per `read_tokens`; I did not
+  measure it and do not quote a number.
+
+### 12.11 Verdict for `69b4e21`
+
+**ACCEPT.**
+
+The defect is real and was reachable on a valid, unmodified store: at
+`4901dd771d56813e376e591ae96380d226f28d33` a live reader answered 0 where the
+full read answered 1, with no error and no fallback, after another connection
+republished the same store at a smaller block size. I reproduced it with two
+`Engine` objects and no hand edit, in both the silent direction and the
+raising one. At `69b4e21acf83c6cf4acf650e2bc7a931673bf608` every such query
+falls back and answers correctly, including during concurrent republishes, at
+every block size I tried, for a replacement of the same length, an identical
+copy, and a republish in either direction. Each half of the fix is needed, and
+the new test fails when either is removed. My own run of the file is 36 tests,
+36 pass, no skips, and discovery finds 213.
+
+**Merge clearance is granted for `69b4e21acf83c6cf4acf650e2bc7a931673bf608`.**
+The text items in §12.9 should land in the same PR; they move no code path and
+do not hold the merge.
