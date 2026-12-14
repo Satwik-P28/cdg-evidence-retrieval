@@ -6,12 +6,13 @@ Status: **measured, not accepted.** Branch `research/cdg-scale-001`, base
 changes no product code and keeps every earlier negative result untouched.
 
 Markers: **LOCAL** means measured on the machine named in §2 during this task.
-**PUBLISHED** means committed and pushed on this branch. Nothing here is
+**PUBLISHED** means committed and pushed on this branch. No claim here is marked
 **REVIEWED** or **ACCEPTED**.
 
-This is revision 2, text only, answering the independent review rv174-scale.
-No number, run, threshold, product file or frozen protocol clause changed. §10
-lists every change against the review's item numbers.
+This is revision 3, text only. Revision 2 answered the independent review
+rv174-scale; revision 3 answers its follow-up (R1–R5). No number, run, threshold,
+product file or frozen protocol clause changed. §10 lists every change against
+the review's item numbers.
 
 ## 1. Result in one paragraph
 
@@ -83,9 +84,10 @@ growth in frame count. Publication is **one call per size, with no interval**:
 56 MB, not a large store; the cost per frame is the number to read here.
 
 The side-car byte counts in the table are summed from the manifest entries
-(`entry["bytes"]` in `_frame_indexes`), not from `stat` of the `.pbi` files; the
-totals equal `publication.bytes` at every size, because publication wrote exactly
-those files.
+(`entry["bytes"]` in `_frame_indexes`), not from `stat` of the `.pbi` files. They
+equal `publication.bytes` at every size because both are the same manifest sum
+(`cdg/engine.py:1591`), so that equality is definitional and not a check of the
+`.pbi` file sizes on disk.
 
 The **20.2%** share is higher than the 9.4% the merged record measured, because
 these frames are 2.7 KB while the record's were 22.8 KB. The side-car has a
@@ -181,8 +183,8 @@ Memory, against the fixed 16,777,216 B budget:
 | 1,000 | 125,852 B | 0.75% | 180 | 64 | 100 | 57.0 MB |
 | 10,000 | **982,976 B** | **5.86%** | 4,680 | 64 | 1,000 | 255.4 MB |
 
-Accounted memory grew 9.3× while the corpus grew 100×, and it stayed far below
-the budget. **What bound the cache was the 64-entry parsed-index cap, and nothing
+Accounted memory grew 9.3× while the active scope grew 100×, and it stayed far
+below the budget. **What bound the cache was the 64-entry parsed-index cap, and nothing
 else.** At 10,000 frames the index cache held its full 64 entries, the
 posting-list cache held 1,000 of its 4,096 entries, and the peak was 5.86% of the
 16 MiB byte budget. So the 4,096 posting cap was not reached and the byte budget
@@ -294,10 +296,10 @@ outputs for every number above.
   its cells compare 0 with 0.
 * The result JSON has no run record: no UTC timestamp, run id, command line or
   commit sha. The freeze commit precedes the result commit, and the reviewer
-  reproduced two sizes exactly, but "one run per size" cannot be checked from the
-  artefacts. The schema for future records should carry `generated_at`, the
-  command line and the commit sha. The three measured files here are left
-  byte-identical.
+  reproduced the deterministic fields of two sizes exactly; the timing values
+  were not reproduced. "One run per size" cannot be checked from the artefacts.
+  The schema for future records should carry `generated_at`, the command line and
+  the commit sha. The three measured files here are left byte-identical.
 * S2's fallback counter is reset on a freshly opened engine, where it is already
   0. The reset is redundant, and an assertion would be stronger; `run.py` is not
   changed in this text-only revision.
@@ -307,11 +309,16 @@ outputs for every number above.
 
 ## 10. Record of this revision
 
-The independent review `research/cdg-scale-001/REVIEW-rv174-scale.md` (branch
-`review/rv174-scale`, commit `7ccfe2b25aeb92b7e3129a2e9f7d5116678a79d8`, blob
-`71430a3cc69aede854069255ab9750898c4a6ac7`) recommended **ACCEPT WITH CHANGES**
-on `91a4c5e`. This revision changes `REPORT.md` only. No number, run, threshold,
-product file, result file or frozen clause changed.
+The independent review `research/cdg-scale-001/REVIEW-rv174-scale.md` on branch
+`review/rv174-scale` recommended **ACCEPT WITH CHANGES** on `91a4c5e`. It is
+cited here at its current head `15b7bb12c8a0483e725c7b3c5b0b7b3bb7a70181` (blob
+`3c3374d7fc5dbb4cbaaa71e4eb4a5c4eacd58611`); its first version was `7ccfe2b`
+(blob `71430a3c…`). The follow-up review at
+`9c4ecf31ba00b7a2f1c0e85a36772f266ecd0a20` (blob
+`6666d43738ed67913a126f4468a9042e8ccef766`, 28,209 bytes, sha256
+`6fd20c77d819511e9259772def2610a024f5fab62ea6418420db1733a037eadb`) closed B1–B5
+and required the R3 line. This revision changes `REPORT.md` only. No number, run,
+threshold, product file, result file or frozen clause changed.
 
 | review item | change in this revision |
 |---|---|
@@ -336,3 +343,13 @@ product file, result file or frozen clause changed.
 Not changed: every printed number, the three result JSON files, `PROTOCOL.md`,
 `corpus.py`, `run.py`, and every earlier record. `PROTOCOL.md` remains frozen and
 was not rewritten.
+
+### Follow-up at `a00c213`
+
+| item | change in this revision |
+|---|---|
+| R3 (required) | §9: "the reviewer reproduced the deterministic fields of two sizes exactly; the timing values were not reproduced" |
+| R1 | §5: "Accounted memory grew 9.3× while the active scope grew 100×" — the store-size comparison B2 removed is gone |
+| R2 | §3: the equality with `publication.bytes` is the same manifest sum (`cdg/engine.py:1591`), definitional, not a check of the `.pbi` file sizes |
+| R4 | this section: the review is cited at its current head `15b7bb1` / blob `3c3374d7…`, and the follow-up at `9c4ecf3` / blob `6666d437…` with its size and sha256 |
+| R5 | header: "No claim here is marked REVIEWED or ACCEPTED" |
