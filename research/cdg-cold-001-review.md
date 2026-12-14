@@ -1,7 +1,7 @@
 # CDG-COLD-001 — independent merge review of PR #173
 
-Status: **review complete. Verdict: ACCEPT WITH CHANGES. Merge clearance is not
-granted for the exact head below.**
+Status: **review complete for `7261568`: ACCEPT WITH CHANGES, clearance not
+granted. Re-check of `4901dd7` in §11: ACCEPT, clearance granted.**
 
 - Repository: `Satwik-P28/cdg-evidence-retrieval`
 - PR: #173, "CDG-COLD-001: flag-gated partial frame reads (draft, do not merge)"
@@ -440,3 +440,203 @@ pair. The four new tests each fail when their property is broken.
 `7261568708b62fc95d4af1601c1e9526898e5d59`.** Clearance can be granted on a new
 head that contains changes 1–3 and either change 4 or an owner note waiving it.
 Nothing in this review authorises a merge of the current head.
+
+## 11. Re-check of `4901dd771d56813e376e591ae96380d226f28d33`
+
+This section re-checks only the four changes §9 required, at the new head. The
+§10 verdict stands for `7261568708b62fc95d4af1601c1e9526898e5d59`; §11.9 gives a
+separate verdict for `4901dd7` alone.
+
+### 11.1 Head verification
+
+- `GET /repos/Satwik-P28/cdg-evidence-retrieval/pulls/173` returns
+  `state=open`, `draft=true`,
+  `head.ref=research/cdg-cold-001-partial-read`,
+  `head.sha=4901dd771d56813e376e591ae96380d226f28d33`,
+  `base.ref=main`, `base.sha=000b276847fecc9d7f82fe0c10f170e776eee028`,
+  `commits=6`, `changed_files=30`, `mergeable=true`, `mergeable_state=unstable`.
+- `git fetch origin pull/173/head:pr173-head2` resolves to the same sha.
+- `git diff --stat 7261568..4901dd7`: 5 files, +207 / −18
+  (`cdg/engine.py`, `research/cdg-cold-001-partial-read.md`,
+  `research/cdg-cold-001/paired.py`, `results/paired.json`,
+  `tests/integrated/test_partial_frame.py`).
+- Read in a detached worktree at `4901dd7`. Mutation runs used a second,
+  throw-away copy. I did not push to the PR branch.
+
+### 11.2 The four required items
+
+| # | §9 item | Mark |
+|---|---|---|
+| R1 | §7 attribution corrected, 12.32 µs kept, check still called inside the timed read | **PASS** |
+| R2 | a manifest-named but unreadable or malformed side-car falls back | **PASS** |
+| R3 | the index and postings caches are cleared when `publish_sidecars()` changes the block size | **PASS** |
+| R4 | `frame_block_records` is validated against the format limits at construction | **PASS** |
+
+### 11.3 R1 — is the §7 wording now accurate?
+
+Yes for the substance. The causal claim is gone, and the replacement is supported
+by evidence I could check:
+
+- `git diff d0af043 7261568 -- cdg/partial_frame.py` is empty, and the bodies of
+  `_frame_index` and `_count_positional` are byte-identical at the two commits
+  (`git show d0af043:cdg/engine.py` against `7261568`). So the survivor and the
+  timed block were the same code in both runs. §7's "the ratio did not move
+  because of the digest check … it is run-to-run distribution and machine noise"
+  is therefore correct, and stronger than the record states: identical code
+  produced 0.0598 and 0.0654.
+- The with/without pair is now described as what it measures. I confirmed the
+  timed arms in `paired.py`: the first clears the index cache, the second leaves
+  it cached, and both clear the postings cache, so the difference is the reopen
+  and re-parse. "Take 12.32 µs as the digest check's own cost" is right;
+  1189.89 / 1082.09 = 1.0996, delta 107.8 µs = 8.75 × 12.32 µs.
+- The share, the means, the paired median and its interval all match
+  `results/paired.json` (12.3189 µs, 0.011691, 1.17072 [1.12837, 1.21114]).
+- My re-run numbers that §7 quotes are correct: 0.06440 [0.05725, 0.06990],
+  0.05209 [0.04529, 0.06084], means 11,485.0 / 720.4 and 45,896.0 / 2,598.0,
+  8.42 µs, 703.9 / 645.2 µs, ratio of means 1.091, paired median 1.099.
+
+Two wording faults remain, both small:
+
+1. **"30–50% lower"** overstates the low end. My absolute times are 28.8%
+   (frame default) to 36.3% (query default) lower; the survivor means are 31.6%
+   and 32.3% lower. "About 30% lower" is what the numbers say. My own §5.1 says
+   the same, so this is my phrase, not the author's.
+2. **Four last-digit slips in the §7 table against the record's own
+   `results/paired.json`:** frame CI low 0.05942 (file 0.05941), frame CI high
+   0.07375 (file 0.07376), query median 0.04974 (file 0.04973), query CI high
+   0.06138 (file 0.06136). The table says these are "the numbers to quote", so
+   they should match the file they come from.
+
+### 11.4 R2 — can a named side-car that matches digest and size still not fall back?
+
+The fix catches `OSError` on `read_bytes` and `(CorruptionError, OSError)` on
+`FrameBlockIndex`, and treats both as "absent". I built the cases the brief
+named. Every store had two frames with published side-cars at B=8; each probe
+started from a fresh copy.
+
+| probe | result | fell back? |
+|---|---|---|
+| directory where `<digest>.pbi` should be | count 3, correct | **yes** |
+| file mode 000 (process is not root) | count 3, correct | **yes** |
+| named path holds junk, entry digest and length updated to match | their test; passes, and fails when the `CorruptionError` catch is removed | **yes** |
+| record count one too many, header digest recomputed, manifest updated | `CorruptionError: frame index: entry table exceeds the file`, then full read | **yes** |
+| record count one short, header digest recomputed, manifest updated | **count 1 instead of 3, no error** | **no** |
+| side-car built at B=4, manifest entry left at `block_records=8` | used, count 3, correct | **no** |
+| frame postings byte flipped; side-car unchanged and still parses | `CorruptionError: frame block failed its region digest` | **no** |
+
+The last three are not regressions of the requested fix, but they decide whether
+the new docstring sentence is true. `_frame_index` now says a bad side-car "costs
+speed, not an error". That holds for a file that cannot be read or does not
+parse. It does not hold for:
+
+- **a side-car that parses at open and fails a region check** — this raises from
+  the query, as the record's new §15 says;
+- **a self-consistent forgery** — dropping one block from the header, recomputing
+  the header digest and updating the entry's `sha256`/`bytes` makes the query
+  return 1 where the full read returns 3, with no error and no fallback. The
+  region digests still pass: each block is genuine, one is simply not listed.
+  This needs an edit to `manifest.json`, which is the store's trust root, so it
+  is not a new attack surface — but the record should say so once, because its
+  own junk test already edits the manifest to make a digest match, and a reader
+  can otherwise take the side-car digest as the whole integrity story.
+
+Minor, and also a wording matter: the block-size check in `_frame_index` compares
+`entry["block_records"]`, not the file's header. A side-car built at B=4 with an
+entry left at 8 is used. Answers stay correct because the header is self-describing
+and every region is verified against the frame, but "it was built for this
+engine's block size" is checked on a manifest field, not on the file.
+
+Mark for R2: **PASS**. The fallback the brief asked for works, and each new test
+is sensitive to it (11.7). The docstring sentence and the missing trust-root note
+are corrections to words, listed in 11.8.
+
+### 11.5 R3 — the cache path a live engine takes
+
+Not just the publish call: I filled both caches on a live writer at B=8, then
+republished at B=16 and followed the next query.
+
+| step | observation |
+|---|---|
+| open at B=8, `publish_sidecars()`, count "alpha" | 3, index cache 2, postings cache 2, `partial_memory_used` 1,212 B |
+| `publish_sidecars(block_records=16)` | `{frames: 2, published: 2, bytes: 312, pruned: 0}`, both caches 0, `partial_memory_used` 0 |
+| `_frame_index(record)` for both active records | `None`, `None` |
+| count "alpha" again | 3, `partial_full_read_fallbacks` +2 — the query took the full read, as it must |
+| fresh engine opened at B=16 | count 3, `_frame_index` returns an object for both records — the new publication is usable |
+| same-size `publish_sidecars()` after a query | cache kept (2), which is right: the files it names are unchanged |
+
+One thing the diff shows that the test cannot: the explicit index-cache clear is
+defensive, not load-bearing. `_publish_frame_index` already calls
+`_forget_frame_index(digest)` for every digest it rewrites, and a block-size
+change rewrites all of them. With the two clear calls deleted the test still
+passes its index assertions and fails on `_partial_cache`, which is the real leak:
+decoded postings from the old publication would otherwise answer the next query
+before `_frame_index` is ever consulted. That is D2 closed.
+
+Also worth one sentence in the `publish_sidecars` docstring: the publishing engine
+keeps its own block size, so after publishing at another size it falls back on
+every query, and only a reader opened at the new size benefits.
+
+### 11.6 R4 — construction validation
+
+`frame_block_records` is now checked against `MIN_BLOCK_RECORDS`/`MAX_BLOCK_RECORDS`
+(1 and 4096, imported from `cdg.partial_frame`). Probed at construction:
+0, 4097 and 5000 are rejected with `frame_block_records must be an int in
+[1, 4096]`; 1 and 4096 are accepted (the new test does this). `publish_sidecars`
+validates its own `block_records` argument the same way. D3 is closed: the value
+that was accepted at construction and failed at commit cannot get in.
+
+### 11.7 Tests — my runs, not the author's
+
+- `python3 -m unittest discover -s tests/integrated -p 'test_partial_frame.py'`
+  → **Ran 35 tests in 48.486s, OK, no skips**. The author says 35 pass; that is
+  what I see. No `s` appears, so the mode-000 test really ran here (the process
+  is not root).
+- The four new tests fail when their own fix is disabled, on a copy:
+
+  | mutation | test | result |
+  |---|---|---|
+  | catch `ValueError` instead of `CorruptionError` at open | `…malformed_side_car_falls_back` | error: `CorruptionError: bad magic or truncated header` |
+  | catch `ValueError` instead of `OSError` on `read_bytes` | `…unreadable_side_car_falls_back` | error: `PermissionError` |
+  | replace the two cache clears with `pass` | `…clears_the_cached_index` | failure: `_partial_cache` still holds two entries |
+  | old `frame_block_records < 1` check | `…limited_at_construction` | failure |
+- Full suite: discovery finds **212** tests, matching the record. Running
+  `test_baseline_contract.py` alone gives 5 tests, **2 failures**, both the native
+  FTS5 assertion ("set CDG_FTS_EXTENSION or SQLITE3EXT_INCLUDE"), which is the
+  environment, not this change, and which I reproduced on base `000b276` in §6.2.
+- The skip paragraph is right. In a bare interpreter here:
+  `test_compressed_store.py` → 17 tests, **skipped=17** (no `zstandard`), and
+  `test_external_corpus.py` → 1 test, **skipped=1** (no bips clone). 17 + 1 = 18,
+  and the record now says that, and says the "1 skip" was its own venv.
+
+### 11.8 What still overstates or misprints
+
+Code: nothing I found changes an answer on a legitimate path.
+
+Text, in order of what a reader would notice:
+
+1. `_frame_index` docstring: "a bad side-car or a hand-edited manifest entry
+   costs speed, not an error". Scope it to "cannot be read or does not parse",
+   and add the two cases in 11.4 as what they are: a query error, and a silently
+   wrong answer when the manifest itself is edited.
+2. Record §15 names two damage cases; add the third (self-consistent forgery,
+   11.4) and one sentence that `manifest.json` is the trust root.
+3. §7 table: the four last-digit values in 11.3, and "30–50%" → "about 30%".
+4. `publish_sidecars` docstring: the publishing engine keeps its own size.
+
+Items 1–4 are wording and rounding. None of them needs a new head or a re-review.
+
+### 11.9 Verdict for `4901dd7`
+
+**ACCEPT.**
+
+All four §9 items are done at
+`4901dd771d56813e376e591ae96380d226f28d33`: the §7 attribution is corrected and
+the replacement explanation is supported by code that did not change; a named
+side-car that cannot be read or parsed falls back, with a test that fails when the
+fix is removed; a live engine drops both caches when the publication changes
+block size, and the next query takes the full read; and the format limits are
+enforced at construction. My own run is 35 tests, 35 pass, and 212 discovered in
+the wider suite with only the environmental FTS5 failures.
+
+**Merge clearance is granted for `4901dd7`.** The four text corrections in 11.8
+should land in the same PR; they change no code path and do not hold the merge.
