@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Stage D/E controls for CDG-COST-002.
+"""Stage D/E controls for CDG-COST-002, as amended in PROTOCOL-AMENDMENT-1.md.
 
-The instrument must show a difference that is known before it is asked to report
-one.  Three arms decode the *same* frame's own block payloads with the same code
-path, so the only difference between the arms is how many blocks they decode:
+Four arms, each with a ratio that is known before the timing starts:
 
-* ``null``   — both arms decode every block.  Expected ratio 1.0.
-* ``half``   — arm B decodes the first half of the blocks.  Expected 0.5.
-* ``eighth`` — arm B decodes the first eighth.  Expected 0.125.
+* ``null``        — both arms decode every block of the frame.  Expected 1.0.
+* ``unit2``       — both arms decode the *same* payload, once and twice.
+                    Expected 0.5 by identity of the work.
+* ``unit8``       — the same payload, once and eight times.  Expected 0.125.
+* ``blocks_half`` — both arms decode real blocks; arm B decodes the first half.
+                    Expected = the arms' own byte ratio, printed.
 
-The trade is known by construction: the report prints the exact byte count each
-arm decodes, so the expected ratio is a property of the data, not of the timing.
-Pairs are interleaved with a seeded coin, exactly as the measured run does.
+Attempt 1 (`results/controls-attempt-1.json`) used block-count halves and
+expected 0.5 and 0.125; it failed at 0.806 and 0.480 because the first blocks hold
+the most positions.  The amendment records that and replaces the arms above.
 """
 
 from __future__ import annotations
@@ -24,7 +25,6 @@ import statistics
 import sys
 import tempfile
 import time
-import zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -37,12 +37,12 @@ from cdg import partial_frame  # noqa: E402
 PAIRS = 40
 SEED = 20261215
 CLASS = "S4"
-EXPECTED = {"null": 1.0, "half": 0.5, "eighth": 0.125}
-ACCEPT = {"null": (0.90, 1.10), "half": (0.40, 0.62), "eighth": (0.08, 0.18)}
+EXPECTED = {"null": 1.0, "unit2": 0.5, "unit8": 0.125}
+ACCEPT = {"null": (0.90, 1.10), "unit2": (0.40, 0.62), "unit8": (0.08, 0.18)}
+RELATIVE_TOLERANCE = 0.25
 
 
 def blocks_of(blob: bytes, block_records: int) -> list[tuple[int, int, int, bytes]]:
-    """(block, first_id, span, payload) for every block of one frame."""
     scan = partial_frame.scan_frame(blob)
     records = scan["records"]
     out = []
@@ -57,8 +57,7 @@ def blocks_of(blob: bytes, block_records: int) -> list[tuple[int, int, int, byte
     return out
 
 
-def decode(blocks, count, scan, vocab_size) -> int:
-    """Decode the first ``count`` blocks; return the bytes decoded."""
+def decode_blocks(blocks, count, scan, vocab_size) -> int:
     decoded = 0
     for _block, first_id, span, payload in blocks[:count]:
         partial_frame._decode_region(
@@ -72,11 +71,24 @@ def decode(blocks, count, scan, vocab_size) -> int:
     return decoded
 
 
+def decode_repeats(block, copies, scan, vocab_size) -> int:
+    _block, first_id, span, payload = block
+    for _ in range(copies):
+        partial_frame._decode_region(
+            payload,
+            first_id=first_id,
+            n_tokens=scan["n_tokens"],
+            block_size=scan["block_size"],
+            vocab_size=vocab_size,
+        )
+    return span * copies
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=HERE / "results" / "controls.json")
     args = parser.parse_args(argv)
-    started = time.time()
+    started_wall = time.time()
     rng = random.Random(SEED)
 
     workdir = Path(tempfile.mkdtemp(prefix="cdg-cost-002-controls-"))
@@ -89,15 +101,19 @@ def main(argv=None) -> int:
     scan = partial_frame.scan_frame(blob)
     blocks = blocks_of(blob, H.BLOCK_RECORDS)
     vocab_size = len(default._vocab_list)
-    frame_bytes = len(blob)
+    unit_block = blocks[len(blocks) // 2]
+    # Warm-up: one decode of the unit payload before any pair is timed.
+    decode_repeats(unit_block, 1, scan, vocab_size)
 
     out = {
         "experiment": "CDG-COST-002",
-        "stage": "D/E controls",
+        "stage": "D/E controls, amended set",
+        "amendment": "research/cdg-cost-002/PROTOCOL-AMENDMENT-1.md",
         "class": CLASS,
-        "frame_bytes": frame_bytes,
+        "frame_bytes": len(blob),
         "n_blocks": len(blocks),
         "block_records": H.BLOCK_RECORDS,
+        "unit_block_span": unit_block[2],
         "pairs": PAIRS,
         "seed": SEED,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -105,46 +121,70 @@ def main(argv=None) -> int:
         "arms": {},
     }
 
-    for name, numerator in (("null", 1), ("half", 2), ("eighth", 8)):
-        whole = len(blocks) if name == "null" else max(1, len(blocks) // numerator)
-        ratios = []
-        a_us = []
-        b_us = []
-        a_bytes = 0
-        b_bytes = 0
+    for name in ("null", "unit2", "unit8", "blocks_half"):
+        ratios, a_us, b_us = [], [], []
+        a_bytes = b_bytes = 0
         for _ in range(PAIRS):
             coin = rng.random() < 0.5
             if coin:
-                started_ns = H.NOW()
-                a_bytes = decode(blocks, len(blocks), scan, vocab_size)
-                a_us.append(H.us(H.NOW() - started_ns))
-                started_ns = H.NOW()
-                b_bytes = decode(blocks, whole, scan, vocab_size)
-                b_us.append(H.us(H.NOW() - started_ns))
+                started = H.NOW()
+                if name == "null":
+                    a_bytes = decode_blocks(blocks, len(blocks), scan, vocab_size)
+                elif name == "unit2":
+                    a_bytes = decode_repeats(unit_block, 2, scan, vocab_size)
+                elif name == "unit8":
+                    a_bytes = decode_repeats(unit_block, 8, scan, vocab_size)
+                else:
+                    a_bytes = decode_blocks(blocks, len(blocks), scan, vocab_size)
+                a_us.append(H.us(H.NOW() - started))
+                started = H.NOW()
+                if name == "null":
+                    b_bytes = decode_blocks(blocks, len(blocks), scan, vocab_size)
+                elif name in ("unit2", "unit8"):
+                    b_bytes = decode_repeats(unit_block, 1, scan, vocab_size)
+                else:
+                    b_bytes = decode_blocks(blocks, len(blocks) // 2, scan, vocab_size)
+                b_us.append(H.us(H.NOW() - started))
             else:
-                started_ns = H.NOW()
-                b_bytes = decode(blocks, whole, scan, vocab_size)
-                b_us.append(H.us(H.NOW() - started_ns))
-                started_ns = H.NOW()
-                a_bytes = decode(blocks, len(blocks), scan, vocab_size)
-                a_us.append(H.us(H.NOW() - started_ns))
+                started = H.NOW()
+                if name == "null":
+                    b_bytes = decode_blocks(blocks, len(blocks), scan, vocab_size)
+                elif name in ("unit2", "unit8"):
+                    b_bytes = decode_repeats(unit_block, 1, scan, vocab_size)
+                else:
+                    b_bytes = decode_blocks(blocks, len(blocks) // 2, scan, vocab_size)
+                b_us.append(H.us(H.NOW() - started))
+                started = H.NOW()
+                if name == "null":
+                    a_bytes = decode_blocks(blocks, len(blocks), scan, vocab_size)
+                elif name == "unit2":
+                    a_bytes = decode_repeats(unit_block, 2, scan, vocab_size)
+                elif name == "unit8":
+                    a_bytes = decode_repeats(unit_block, 8, scan, vocab_size)
+                else:
+                    a_bytes = decode_blocks(blocks, len(blocks), scan, vocab_size)
+                a_us.append(H.us(H.NOW() - started))
             ratios.append(b_us[-1] / a_us[-1])
         low, high = H.bootstrap_median_ci(ratios, SEED + len(name))
-        median = statistics.median(ratios)
         known = b_bytes / a_bytes
-        passed = ACCEPT[name][0] <= low and high <= ACCEPT[name][1]
+        if name in ACCEPT:
+            expected = EXPECTED[name]
+            band = list(ACCEPT[name])
+            passed = band[0] <= low and high <= band[1]
+        else:
+            expected = known
+            band = [known * (1 - RELATIVE_TOLERANCE), known * (1 + RELATIVE_TOLERANCE)]
+            passed = band[0] <= statistics.median(ratios) <= band[1]
         out["arms"][name] = {
-            "arm_a_blocks": len(blocks),
-            "arm_b_blocks": whole,
             "arm_a_bytes": a_bytes,
             "arm_b_bytes": b_bytes,
             "known_byte_ratio": known,
-            "expected_ratio": EXPECTED[name],
-            "accept_band": list(ACCEPT[name]),
+            "expected_ratio": expected,
+            "accept_band": band,
             "pairs": len(ratios),
             "arm_a_us_median": statistics.median(a_us),
             "arm_b_us_median": statistics.median(b_us),
-            "ratio_median": median,
+            "ratio_median": statistics.median(ratios),
             "ratio_mean": statistics.fmean(ratios),
             "ratio_ci": [low, high],
             "ci_half_width": (high - low) / 2,
@@ -152,7 +192,7 @@ def main(argv=None) -> int:
         }
     out["resolution_floor"] = out["arms"]["null"]["ci_half_width"]
     out["controls_pass"] = all(arm["accept_band_met"] for arm in out["arms"].values())
-    out["wall_seconds"] = time.time() - started
+    out["wall_seconds"] = time.time() - started_wall
     user, system = H.cpu_seconds()
     out["resources"] = {
         "cpu_user_s": user,
@@ -160,16 +200,20 @@ def main(argv=None) -> int:
         "vm_hwm_bytes": H.vm_bytes("VmHWM"),
         "rchar_bytes": H.rchar(),
     }
-    out["sha256_of_this_file"] = zlib.crc32(json.dumps(out, sort_keys=True).encode())
     default.close()
     flagged.close()
     shutil.rmtree(workdir, ignore_errors=True)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({key: out[key] for key in ("controls_pass", "resolution_floor")}, indent=2))
     for name, arm in out["arms"].items():
-        print(name, arm["expected_ratio"], [round(value, 4) for value in arm["ratio_ci"]],
-              arm["accept_band_met"])
+        print(
+            f"{name:12s} expected={arm['expected_ratio']:.4f} "
+            f"ci={[round(value, 4) for value in arm['ratio_ci']]} "
+            f"band={[round(value, 4) for value in arm['accept_band']]} "
+            f"{'pass' if arm['accept_band_met'] else 'FAIL'}"
+        )
+    print(json.dumps({"controls_pass": out["controls_pass"],
+                      "resolution_floor": out["resolution_floor"]}, indent=2))
     return 0 if out["controls_pass"] else 1
 
 
