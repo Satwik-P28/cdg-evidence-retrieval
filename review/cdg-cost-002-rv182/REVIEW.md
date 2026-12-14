@@ -5,6 +5,8 @@ Reviewed head: `6dc8125acbb89b3b5728a0b9542f4a6c18c36e81`
 Branch `freebuff/aa61864f43990c0c8cbeb7e6`, files under `research/cdg-cost-002/`,
 draft PR #181.
 
+Review PR: #184, draft, against `main`. This review grants no merge clearance.
+
 I did not run this experiment and I did not trust its report. Every number
 below comes from the six committed result files, `setup.json`,
 `controls*.json`, `public-equivalence.json` and `build-facts.json`, read by
