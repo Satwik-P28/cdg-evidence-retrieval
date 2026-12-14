@@ -42,6 +42,42 @@ No cell, timing, store or control run is changed or repeated.
 measurement files. The three over-wide passages are in §4 and §8.1, and the
 crossover is stated as multivariate, not two-dimensional.
 
+**Corrections after review rv182.** The independent reproduction review of head
+`6dc8125` returned ACCEPT WITH CHANGES. It reproduced the cell counts, the
+equation, the units, the coefficients, the crossings, the break-evens, the fit
+quality and the byte-identity of the second analysis run from its own code, and
+it found four values that do not reproduce, three definitions or guards that do
+not match the code, one unstated modelling choice, one undisclosed gap in the
+evidence, and one place where the wording still over-claims. All of them are
+fixed here:
+
+1. **Four values (R-1, R-2, R-4, R-6).** The full decode costs **4,008×** the
+   read at S5 warm, not 4,001×; the ratio range is a **293×** win to a **22%**
+   loss, not 292× and 18%; the S1 single-use saving is **433.6 µs** and **85**
+   uses, not 415 µs and 91; and the S2 block cap is **≤ 13**, because one S2
+   frame holds 13 blocks.
+2. **`D` (R-3).** `D` is the counted frame ranges only: `e·R̄` plus the frame
+   header. The side-car entry bytes are read inside `v_S` and are charged there.
+3. **`β` (R-7).** `β = χ·R̄` is the fitted per-block term and equation (5) uses
+   it; `β̂ = R̄·(c_r + d_R) + v_R` is its measured composition. One definition,
+   in §3 and in amendment 2, and §3 says that `F_min` mixes a fitted block term
+   with the measured `c_r + c_df`.
+4. **The reference cell (R-8).** §3 names the first cell of round 1 as the
+   source of `c_r`, `c_df`, `d_R`, `v_S`, `q`, `v_R` and `R̄`, and §7.3 gives
+   `F_min` to two significant figures with the range that choice produces.
+5. **The resident guard (R-5).** §5.2 no longer claims a 10 µs threshold that
+   §6.4 does not apply; it points at §6.4's own caveat.
+6. **Missing evidence (R-9).** §9.9 states that the pair-level samples were
+   never committed and names the statistics that therefore rest on my own
+   summaries: every interval, every per-pair count, the per-pair equivalence and
+   the 0.0032 resolution floor.
+7. **Wording (R-10).** §8 and §8.4 use the prediction wording of §3 and §8.1,
+   scope the universal sentence to this mechanism, and separate the measured
+   region from the modelled one.
+
+No cell, timing, store or control run is changed or repeated, and no measured
+number moves.
+
 ## 1. Result in one paragraph
 
 On a graded synthetic family of five frame sizes (1.2 KB to 231 KB, 15 frames,
@@ -56,8 +92,8 @@ of side-car binary search with no extra byte fetched. In byte selectivity terms
 the measured crossing is θ = **0.536** at 1.2 KB frames and **0.511** at 4.3 KB
 frames, and there is **no crossing at all** at 16.0 KB and above (the partial read
 won at every measured level, including θ = 0.50 where it still saved 2–3% and
-θ = 0.45 where it saved 48%). Paired ratios run from **0.0034 to 1.222** — a 292×
-win to an 18% loss — depending on the cell, so a single ratio describes no frame
+θ = 0.45 where it saved 48%). Paired ratios run from **0.0034 to 1.222** — a 293×
+win to a 22% loss — depending on the cell, so a single ratio describes no frame
 size. The per-frame
 preprocessing cost is the term that decides whether any of it is worth doing:
 measured **25.6 to 167.8 ms per frame** (median of 15 samples per class), it needs
@@ -154,17 +190,19 @@ microseconds.
 ```
 C_full    = o_f                                                              (1)
 C_partial = o_p + κ·k + v_S + q + χ·D + A/ρ                                  (2)
-β         = R̄·(c_r + d_R) + v_R                          µs per block
-χ̂         = c_r + d_R + v_R/R̄ = β/R̄                     µs per byte, measured
+β         = χ·R̄                          (FITTED)          µs per block
+β̂         = R̄·(c_r + d_R) + v_R          (measured)        µs per block
+χ̂         = β̂/R̄ = c_r + d_R + v_R/R̄      (measured)        µs per byte
 ```
 
 `o_f` **is** the full path's cost: it is the measured median of the full arm on
 the paired cell, so it already contains the frame read and the full decode.
 `F·(c_r + c_df)` is the measured per-byte composition of that median and is not
 an added term; timed as separate calls it comes to 1.01–1.24× the median it
-decomposes, because each part pays its own call overhead. The side-car read is
-inside the measured index call `v_S`, and the frame-header read is inside the
-counted byte term `D`, so neither `S·c_r` nor `F_h·c_r` appears on its own.
+decomposes, because each part pays its own call overhead. The side-car read and
+the side-car entry bytes are inside the measured index call `v_S`, and the frame
+header is inside the counted byte term `D`, so none of `S·c_r`, the entry reads
+or `F_h·c_r` appears on its own.
 
 | term | unit | kind | how obtained | S1 | S2 | S3 | S4 | S5 |
 |---|---|---|---|---|---|---|---|---|
@@ -183,10 +221,11 @@ counted byte term `D`, so neither `S·c_r` nor `F_h·c_r` appears on its own.
 | `R̄` mean region | B | per block | counted | 109 | 183 | 264 | 515 | 1,634 |
 | `v_S` side-car open + read + digest + header | µs | **per query** | measured index call | 44 | 43 | 45 | 46 | 51 |
 | `v_R` region digest | µs | per block | measured per-region call | 1.22 | 1.25 | 1.12 | 1.66 | 2.34 |
-| `β` marginal block | µs/block | per block | FITTED slope on `e`, `β = χ·R̄` | 49.0 | 88.4 | 117.2 | 240.9 | 792.5 |
+| `β` marginal block | µs/block | per block | FITTED slope on `D`, `β = χ·R̄`; equation (5) uses this one | 49.0 | 88.4 | 117.2 | 240.9 | 792.5 |
+| `β̂` marginal block, composition | µs/block | per block | measured calls, `R̄·(c_r + d_R) + v_R` | 52.4 | 82.7 | 111.7 | 211.1 | 638.8 |
 | `χ` marginal byte | µs/B | per byte | FITTED slope on `D` | 0.4484 | 0.4828 | 0.4438 | 0.4679 | 0.4851 |
-| `e` blocks fetched | blocks | **per query** | counted read set | ≤ 6 | ≤ 12 | ≤ 30 | ≤ 54 | ≤ 63 |
-| `D` frame bytes fetched | B | **per query** | counted read ranges, `e·R̄` + header + entries | 79–671 | 135–2,293 | 150–7,939 | 188–27,813 | 530–102,941 |
+| `e` blocks fetched | blocks | **per query** | counted read set | ≤ 6 | ≤ 13 | ≤ 30 | ≤ 54 | ≤ 63 |
+| `D` frame bytes fetched | B | **per query** | counted read ranges, `e·R̄` + frame header; the entries are in `v_S` | 79–671 | 135–2,293 | 150–7,939 | 188–27,813 | 530–102,941 |
 
 Values are the `warm` profile and the `warm`/resident rows of the per-class terms
 in `results/cost-model.json`; `dropped` differs in `c_r` (0.0228 / 0.0098 /
@@ -203,6 +242,15 @@ the 54 cells of one class and profile, with `k` and `D` as regressors: `o_p`, `�
 and `χ` (and so `β = χ·R̄`). A parameter, not a measurement: `ρ`. The fit target
 is `t_partial − v_S − q`, so equation (2) may state those two terms and the
 crossover may subtract them without counting them twice.
+
+**Where the measured coefficients come from.** `c_r`, `c_df`, `d_R`, `v_S`, `q`,
+`v_R` and `R̄` are taken from the **first cell of round 1** — level `rand1`,
+first document — of each class and profile. That is the `reference` block
+`measure.py` writes once per class, and the analysis applies it to the 54 cells
+pooled over three rounds. `o_f` is the median of those 54 cells, and `o_p`, `κ`
+and `χ` are fitted on them. One cell's timings therefore stand in for the class
+in every measured coefficient, and §7.3 states how far `F_min` moves when the
+first cell of round 2 or round 3 is used instead.
 
 This supersedes §8 of the frozen `PROTOCOL.md`, which added `F·(c_r + c_df)` to
 the measured full-arm median and added `d_R` to per-block costs without `R̄`. See
@@ -226,18 +274,23 @@ F > F_min(ρ, k) = (o_p + κ·k + v_S + q + A/ρ + β) / (c_r + c_df)        (5)
 uses the measured per-byte composition of the full path as a model of
 `C_full(F)`, so it is a **prediction of the fitted model** at this
 representation's measured coefficients, not a lower bound for another layout.
+It also **mixes a fitted term with a measured one**: `β = χ·R̄` is fitted, while
+`c_r + c_df` is measured. Both are named here so no reader has to guess. The
+comparison of `β` with its measured composition `β̂ = R̄·(c_r + d_R) + v_R` is
+below, and is a check on the fit, not a second definition of `β`.
 
 The marginal per fetched byte is FITTED at **χ = 0.4484, 0.4828, 0.4438, 0.4679,
 0.4851 µs/B** at S1…S5 (warm). Its measured composition
 `χ̂ = c_r + d_R + v_R/R̄` is **0.4797, 0.4516, 0.4228, 0.4101, 0.3910 µs/B**, so
 the fit is 6% below the composition at S1, 7% above it at S2 and 24% above it at
-S5. The per-block form makes the same comparison with the unit visible:
-`β = χ·R̄` is 49.0, 88.4, 117.2, 240.9, 792.5 µs per block (warm) against a
-measured composition `R̄·(c_r + d_R) + v_R` of 52.4, 82.7, 111.7, 211.1, 638.8.
+S5. The per-block form makes the same comparison with the unit visible: the
+fitted `β = χ·R̄` is 49.0, 88.4, 117.2, 240.9, 792.5 µs per block (warm) against
+its measured composition `β̂ = R̄·(c_r + d_R) + v_R` of 52.4, 82.7, 111.7,
+211.1, 638.8 µs per block.
 The S5 gap is real and is the pilot's unequal-block effect: a 25 KB block of the
 most frequent tokens decodes at a different per-byte rate than a 1.6 KB mean
 block. **Decode is the marginal cost.** Measured per byte, the full decode costs
-**22× (S1, dropped) to 4,001× (S5, warm)** the read of the same byte, and the
+**22× (S1, dropped) to 4,008× (S5, warm)** the read of the same byte, and the
 region digest costs **0.3–2.4%** of the region decode. The read term is never
 more than 4.9% of a region's decode.
 
@@ -324,9 +377,12 @@ The amended set, which every measured number below depends on:
 
 **Resolution floor: 0.0032** (half-width of the null arm's 95% interval). The
 instrument resolves a 0.3% difference in a ratio and reports a 2× and an 8×
-difference at their known values. Every claim below is far above that floor, and
-the resident-cache case in §6.4 is stated only where the compared medians are
-above about 10 µs, which is above the timing noise of these calls.
+difference at their known values. Every claim below is far above that floor. The
+resident-cache case of §6.4 is the exception: its compared medians are 3.6–10.5
+µs, where this instrument's relative resolution is far coarser than 0.0032, so
+§6.4 is read as a direction with a band and never as a multiplier. The interval
+and the floor themselves rest on per-pair samples that are not committed; §9.9
+says which statistics that affects.
 
 ### 5.3 What the controls do not prove
 
@@ -358,7 +414,10 @@ built with the flag off, then `publish_sidecars(32)`.
 | S5 | 64,000 | 230,897 | 1,997 | 63 | 2,884 | 1.2% | 167.8 ms | 130.3–217.1 ms |
 
 The share is a property of frame size, not a constant: 32.4% at 1.2 KB against
-1.2% at 231 KB. `A` is dominated by the durable write on small frames (36.2 of
+1.2% at 231 KB. The `blocks` column is the **reference frame's** block count, not
+a class constant: S1 holds frames of 5 and 6 blocks and S5 holds 62 and 63, so a
+cell's own frame decides the `e` cap in §3. `A` is dominated by the durable write
+on small frames (36.2 of
 36.8 ms at S1) and by index construction on large frames (117.9 of 167.8 ms at
 S5). Both parts are reported because they belong to different budgets.
 
@@ -511,7 +570,8 @@ preprocessing cost `A` at each level's measured saving:
 
 A frame read fewer times than this **loses**, even though its per-query ratio is
 well below 1.0. At S1 a single-use frame is 36.8 ms of publication against a
-415 µs per-query saving: 91 uses. At S5 it is 167.8 ms against 103.8 ms: 2 uses.
+**433.6 µs** per-query saving: **85 uses** (36,771 / 433.6 = 84.8). At S5 it is
+167.8 ms against 103.8 ms: 2 uses.
 This is the term that a "partial reads are 6× faster" statement silently omits.
 
 ### 7.3 Model crossover, per reuse rate
@@ -527,15 +587,16 @@ profile:
 | S4 | no win | 0.721 | 0.971 |
 | S5 | no win | 0.780 | 0.912 |
 
-and `F_min(ρ, k=1)` from equation (5), in frame bytes, dropped profile:
+and `F_min(ρ, k=1)` from equation (5), in frame bytes, dropped profile, to two
+significant figures (§7.3 below says why):
 
 | class | ρ = 1 | ρ = 10 | ρ = 100 |
 |---|---:|---:|---:|
-| S1 | 70.8 KB | 7.4 KB | 1.0 KB |
-| S2 | 52.5 KB | 5.7 KB | 1.0 KB |
-| S3 | 68.2 KB | 7.4 KB | 1.3 KB |
-| S4 | 162.7 KB | 17.1 KB | 2.5 KB |
-| S5 | 359.6 KB | 37.2 KB | 5.0 KB |
+| S1 | 71 KB | 7.4 KB | 1.0 KB |
+| S2 | 53 KB | 5.7 KB | 1.0 KB |
+| S3 | 68 KB | 7.4 KB | 1.3 KB |
+| S4 | 160 KB | 17 KB | 2.5 KB |
+| S5 | 360 KB | 37 KB | 5.0 KB |
 
 Read these as "the size at which **this class's own measured coefficients** would
 break even", not as a universal threshold: `F_min` rises with the class because
@@ -543,6 +604,17 @@ break even", not as a universal threshold: `F_min` rises with the class because
 that at a high reuse rate the frame-size floor is **1.0–5.0 KB**, and at one use
 per frame it is tens to hundreds of kilobytes — larger than the 231 KB frame
 itself at S5.
+
+**The precision `F_min` supports.** The table is given to two significant figures
+because the measured coefficients come from one cell, the first cell of round 1
+(§3), and that choice moves the third figure. Using the first cell of round 2 or
+round 3 instead gives, at ρ = 1 and in the dropped profile, 67.7–70.8 KB (S1),
+52.5–54.5 KB (S2), 68.2–68.8 KB (S3), 155.1–162.7 KB (S4) and 359.6–363.1 KB
+(S5). The warm profile moves further — 60.0–73.7 KB at S1 — because that class's
+reference read time doubled between rounds. Over the five classes and three
+reuse rates the move is at most 5% in the dropped profile and 23% in the warm
+profile. `θ*` moves by at most 0.004, except S1 at ρ = 100, where it moves
+0.173–0.195.
 
 **Fit quality, stated so the model is not over-read.** On the fit target
 (`t_partial − v_S − q`), `R²` is 0.836 / 0.995 / 0.9996 / 0.9996 / 0.9989 for
@@ -553,7 +625,7 @@ the warm fit is much weaker, so the model's S1 `θ*` is not used for the boundar
 the measured crossing in §7.1 is. The equation explains the shape and the terms;
 the measured crossing decides the boundary.
 
-## 8. Stage G — the bound this record defends
+## 8. Stage G — the region this record predicts, and what it verifies
 
 ### 8.1 Derived from the fitted model (algebra over measured coefficients, not a measurement)
 
@@ -566,7 +638,8 @@ pays the measured `o_f`, whose per-byte composition is `F·(c_r + c_df)`.
 Therefore:
 
 1. the fitted model puts a crossover at every frame size where
-   `F·(c_r + c_df) > φ + A/ρ + β` — equation (5) — because the left side grows
+   `F·(c_r + c_df) > φ + A/ρ + β`, with the fitted `β = χ·R̄` — equation (5) —
+   because the left side grows
    linearly in `F` and the right side does not grow with `F` at all. The left
    side is the measured per-byte composition of the full arm, so this is the
    model's extrapolation in `F`, not a measurement at that size;
@@ -598,16 +671,24 @@ reuse break-evens of §7.2, the model crossings of §7.3, and the discrepancy
 between the fitted `χ` and its predicted composition at S5 (0.485 against 0.391
 µs/B).
 
-### 8.4 The bound, in one sentence
+### 8.4 The prediction, in one sentence
 
-**Any partial-read mechanism must pay a per-query fixed cost and a per-frame
-preprocessing cost; the crossover therefore exists in a region set by frame size,
-byte selectivity, token count, reuse rate and cache state, and in this format it
-is set in bytes by decode and in tokens by the side-car's per-token search.** The measured region is: partial reads win for
-frames above about 16 KB at any measured selectivity and reuse rate above about 5,
-and for frames down to about 1 KB only when the query is sparse and the frame is
-read many times; they lose on the two smallest sizes at high token counts and
-lose on every size once the in-process caches are resident.
+**This mechanism pays a per-query fixed cost and a per-frame preprocessing cost,
+so the fitted model puts its crossover in a region set by frame size, byte
+selectivity, token count, reuse rate and cache state; in this format the byte
+side is set by decode and the token side by the side-car's per-token search.**
+The record keeps what it **measured** apart from what it **models**.
+
+* **Measured** (this machine, this family, at the reuse the cells were actually
+  read at): partial reads win at every measured level for frames of 16 KB and
+  above, lose at S1 and S2 once the query names about 51–54% of the frame bytes
+  or more, and lose on every class once the in-process caches are resident. The
+  loss at fixed bytes and rising token count is measured, not modelled (§6.3).
+* **Modelled** (equations 3–5 at this class's own measured coefficients): the
+  reuse rate at which a win appears — about 10 at S3–S5 and about 100 at S1 and
+  S2 — and the frame-size floor of 1.0–5.0 KB at high reuse. Neither is measured
+  at those reuse rates: 1, 10 and 100 queries per frame are parameters, not runs,
+  and §7.3 gives the precision the fitted floor supports.
 
 ## 9. What this record cannot say
 
@@ -633,7 +714,19 @@ lose on every size once the in-process caches are resident.
   found.
 7. **No claim of novelty for the model shape.** See §4.
 8. **`o_p` is not identified at S5** and the fitted `χ` exceeds its measured
-  composition there by 24%. Both are reported rather than smoothed.
+   composition there by 24%. Both are reported rather than smoothed.
+9. **Nothing can be rebuilt from pair-level samples.** The six measurement files
+   store per-cell summaries only: the two arm medians, the median ratio, its
+   interval, the pair count and the resident medians. The eight pair timings per
+   cell, the two resident repeats, the controls' 40 pairs and the 15 `setup.json`
+   samples were never committed. Therefore every 95% interval (`ratio_ci`), every
+   `partial_faster_pairs` count, the per-pair equivalence behind the 540/540
+   total, the four control intervals and the **0.0032 resolution floor** that
+   comes from the null arm's half-width rest on my own summaries and cannot be
+   re-derived from this record. What does reproduce from the committed summaries:
+   the cell counts and totals, `o_f`, the coefficients `o_p`, `κ`, `χ`, `β`, the
+   per-level ratios and `θ`, the measured crossing, the reuse break-evens, `θ*`,
+   `F_min` and the fit statistics. §5.2 and §6.4 say where that bites.
 
 ## 10. Artifacts and commands
 
@@ -641,7 +734,7 @@ lose on every size once the in-process caches are resident.
 |---|---|---|
 | `PROTOCOL.md` | frozen before the run, commit `a596b8d` | `34c2a60f95903b5b6f6b2eb07e50308386256bf478f216866bd015aa98081e8a` |
 | `PROTOCOL-AMENDMENT-1.md` | controls amended before the run, commit `85136c5` | `f15ca35da02644afe7b876a5cdca1b65cfb13e722e685eb058ea4686c497db5b` |
-| `PROTOCOL-AMENDMENT-2.md` | §8 equation and units corrected after review rv181, after the run | `03238ce348217ada9f904fc3802f58b99ffff54f6f1ad870dbd960976cadeb64` |
+| `PROTOCOL-AMENDMENT-2.md` | §8 equation and units corrected after reviews rv181 and rv182, after the run | `69a0a4231e575a65a87768bb852d874b88522195a033b7a8059a7d587bcef7a9` |
 | `PILOT.md` | exploratory calibration, 5.1 s CPU | — |
 | `corpus.py`, `harness.py`, `pilot.py`, `measure.py`, `controls.py`, `setup_measure.py`, `cost_model.py`, `public_equiv.py` | instrument | — |
 | `results/pilot.json` | pilot output | `8a6caab7dc86d930a5fa29d5ee7fcefade46fd13bf658e1686ed2851292d9c3d` |
@@ -688,15 +781,15 @@ count is recounted at 540, the equation no longer adds the read and decode to
 selectivity threshold, because §6.3 measures the same bytes on both sides of the
 sign. Two revisions remain open and are not fixed by this correction:
 
-1. **`A` is not stable enough for the reuse bound.** 20.6–113.5 ms of range on a
+1. **`A` is not stable enough for the predicted reuse threshold.** 20.6–113.5 ms of range on a
    `fsync`-dominated cost means §7.2's numbers are a property of this filesystem.
    A second filesystem and a second machine are needed before that table is
    defensible.
 2. **The fitted model needs the S5 block-size effect.** The fitted `χ` is 0.4851
-   against a measured composition of 0.3910 µs/B, and `β = 792.5` against 638.8
-   µs per block, because block bytes and block decode rate are not independent in
-   a rank-ordered layout; a per-block term, not a per-byte one, is the honest
-   form at that scale.
+   against a measured composition of 0.3910 µs/B, and `β = 792.5` against
+   `β̂` = 638.8 µs per block, because block bytes and block decode rate are not
+   independent in a rank-ordered layout; a per-block term, not a per-byte one, is
+   the honest form at that scale.
 
 Reaching **READY_FOR_INDEPENDENT_REVIEW** needs: one more machine and one more
 filesystem for `A` and `c_r`; block size B ≠ 32; and a natural-language corpus
@@ -723,8 +816,14 @@ different token distribution.
   0.8017; resolution floor 0.0032.
 * corrections after review rv181: 540 cells recounted from the six files (90 per
   file, 54 per class and profile); equation (1) is `C_full = o_f`; the per-block
-  term is `β = R̄·(c_r + d_R) + v_R`. See `PROTOCOL-AMENDMENT-2.md`, sha256
-  `03238ce348217ada9f904fc3802f58b99ffff54f6f1ad870dbd960976cadeb64`.
+  term is `β = χ·R̄` (fitted), checked against its measured composition
+  `β̂ = R̄·(c_r + d_R) + v_R`. See `PROTOCOL-AMENDMENT-2.md`, sha256
+  `69a0a4231e575a65a87768bb852d874b88522195a033b7a8059a7d587bcef7a9`.
+* corrections after review rv182: the four values of R-1, R-2, R-4 and R-6 are
+  corrected from the committed files (4,008×, 293×/22%, 433.6 µs/85 uses, S2
+  `e` ≤ 13); `D` holds frame ranges only; `β` has one definition; the reference
+  cell and the precision of `F_min` are stated; the missing pair-level samples
+  are disclosed in §9.9; §8 and §8.4 use the prediction wording.
 * per-region numbers with their machine: §6.1–§7.3, machine `lqjlb0zijj`,
   kernel 7.0.0-38-generic, 2 vCPUs, CPython 3.12.3.
 * resources: 263 s total CPU, 259.8 s for the measured run, 58.8 MB peak RSS.

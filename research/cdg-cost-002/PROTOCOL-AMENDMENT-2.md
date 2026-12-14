@@ -10,7 +10,9 @@ edited and stays frozen at sha256
 This amendment supersedes **§8 (the cost equation) of `PROTOCOL.md` only**. It
 was written after the measured run, so unlike amendment 1 it is **not
 pre-registration**: it is a correction to a rule that the evidence showed to be
-wrong, and it is disclosed as such.
+wrong, and it is disclosed as such. It was corrected once more after the
+reproduction review rv182: `β` now has one definition, and the side-car entry
+bytes are charged to `v_S` in words as well as in the equation.
 
 ## 1. Why a correction after the run
 
@@ -44,8 +46,9 @@ in microseconds:
 ```
 C_full    = o_f                                                              (1)
 C_partial = o_p + κ·k + v_S + q + χ·D + A/ρ                                  (2)
-β         = R̄·(c_r + d_R) + v_R                          µs per block
-χ̂         = c_r + d_R + v_R/R̄ = β/R̄                     µs per byte, measured
+β         = χ·R̄                          (FITTED)        µs per block
+β̂         = R̄·(c_r + d_R) + v_R          (measured)      µs per block
+χ̂         = β̂/R̄ = c_r + d_R + v_R/R̄      (measured)      µs per byte
 ```
 
 **One term, one place.** `o_f` is the full path's cost: the measured median of
@@ -53,8 +56,16 @@ the full arm, which already contains `F·(c_r + c_df)`. The measured per-byte
 composition `F·(c_r + c_df)` is reported as a decomposition of `o_f` and is
 never added to it; timed as separate calls it comes to 1.01–1.24× the median it
 decomposes, because each part pays its own call overhead. Likewise the side-car
-read `S·c_r` is inside the measured index call `v_S`, and the frame-header read
-`F_h·c_r` is inside the counted byte term `D`, so neither is added separately.
+read `S·c_r` and the side-car entry reads are inside the measured index call
+`v_S`, and the frame-header read `F_h·c_r` is inside the counted byte term `D`
+(which holds frame ranges only), so none is added separately. In particular the
+entry bytes are charged once, to `v_S`, and are not part of the regressor `D`.
+
+**`β` has one definition.** `β = χ·R̄` is the fitted per-block term, and equation
+(5) uses it. `β̂ = R̄·(c_r + d_R) + v_R` is the measured composition of the same
+quantity: a check on the fit, not a second `β`. Equation (5) therefore mixes a
+fitted block term with the measured `c_r + c_df`, and the record says so where it
+gives the floor (`REPORT.md` §3, §7.3).
 
 **Measured or counted, each as its own timed call or count:** `F`, `S`, `A`
 (with `A_build` / `A_write`), `o_f`, `v_S`, `q`, `c_r`, `c_df`, `d_R`, `v_R`,
