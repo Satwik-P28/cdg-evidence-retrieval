@@ -1,0 +1,334 @@
+"""Partial frame reads: equality, read set, and the integrity trade-off.
+
+Everything here compares against :mod:`cdg.oracle` or against an independent
+walk of the frame layout.  Nothing derives an expected answer from the partial
+reader itself.
+
+The read-set test is the important one: it fails if the reader fetches a byte it
+does not need, or misses a byte the query needs, so a later optimisation cannot
+quietly widen the read set back to the whole frame.
+"""
+
+from __future__ import annotations
+
+import unittest
+from bisect import bisect_right
+
+from support import EngineCase
+
+from cdg import Engine, Scope
+from cdg.errors import CorruptionError
+from cdg.partial_frame import build_index, scan_frame
+from cdg.postings import DIGEST_BYTES, MAGIC, read_uvarint
+
+BLOCK_RECORDS = 8
+
+SOURCE = " ".join(f"w{index}" for index in range(60)) + " tail tail tail"
+EDITED = " ".join(f"w{index}" for index in range(60)) + " extra w7 tail"
+NOTES = b"alpha beta alpha beta alpha"
+
+REVISIONS = [
+    ("doc", "r1", SOURCE.encode("utf-8")),
+    ("doc", "r2", EDITED.encode("utf-8")),
+    ("notes", "n1", NOTES),
+]
+
+QUERIES = (
+    "w0",
+    "w1 w2",
+    "w7 w8 w9",
+    "w59 tail tail",
+    "w33",
+    "alpha",
+    "alpha beta",
+    "beta alpha",
+    "absenttoken9347",
+    "tail",
+)
+
+
+def independent_layout(blob: bytes) -> dict:
+    """Walk ``cdg-index/1`` here, independently of the module under test."""
+    if not blob.startswith(MAGIC):
+        raise AssertionError("frame magic")
+    offset = len(MAGIC) + 2
+    n_tokens, offset = read_uvarint(blob, offset)
+    n_distinct, offset = read_uvarint(blob, offset)
+    block_size, offset = read_uvarint(blob, offset)
+    postings_start = offset
+    records = []
+    previous_id = -1
+    for _ in range(n_distinct):
+        start = offset
+        delta, offset = read_uvarint(blob, offset)
+        token_id = previous_id + delta + 1
+        count, offset = read_uvarint(blob, offset)
+        if block_size:
+            blocks = (count + block_size - 1) // block_size
+            for block_index in range(blocks):
+                _first, offset = read_uvarint(blob, offset)
+                take = min(block_size, count - block_index * block_size)
+                for _inner in range(take - 1):
+                    _gap, offset = read_uvarint(blob, offset)
+        else:
+            for _inner in range(count):
+                _gap, offset = read_uvarint(blob, offset)
+        records.append((token_id, start, offset))
+        previous_id = token_id
+    postings_end = offset
+    spans_start = offset
+    span_count, offset = read_uvarint(blob, offset)
+    for _ in range(span_count):
+        _delta, offset = read_uvarint(blob, offset)
+        _length, offset = read_uvarint(blob, offset)
+    spans_end = offset
+    return {
+        "n_tokens": n_tokens,
+        "postings_start": postings_start,
+        "postings_end": postings_end,
+        "spans_start": spans_start,
+        "spans_end": spans_end,
+        "records": records,
+    }
+
+
+def expected_read_set(blob: bytes, token_ids, block_records: int) -> list[tuple[int, int]]:
+    """The exact byte ranges a correct block reader must fetch, computed here."""
+    layout = independent_layout(blob)
+    records = layout["records"]
+    record_ids = [token_id for token_id, _s, _e in records]
+    blocks = set()
+    for token_id in token_ids:
+        if not record_ids or token_id > record_ids[-1]:
+            # No record can hold it, so a correct reader fetches no block at all.
+            continue
+        position = bisect_right(record_ids, token_id) - 1
+        if position >= 0:
+            blocks.add(position // block_records)
+    ranges = [(0, layout["postings_start"])]
+    for block in sorted(blocks):
+        first = block * block_records
+        start = records[first][1]
+        following = (first + block_records) * 1
+        end = (
+            records[following][1]
+            if following < len(records)
+            else layout["postings_end"]
+        )
+        ranges.append((start, end))
+    return sorted(ranges)
+
+
+class PartialFrameReadTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.case = EngineCase("cdg-partial-frame-")
+        self.full_root = self.case.root / "full"
+        self.block_root = self.case.root / "block"
+        self.full = self.build(self.full_root, frame_read="full")
+        self.block = self.build(
+            self.block_root, frame_read="block", frame_block_records=BLOCK_RECORDS
+        )
+
+    def tearDown(self) -> None:
+        self.full.close()
+        self.block.close()
+        self.case.cleanup()
+
+    def build(self, root, **kwargs) -> Engine:
+        engine = Engine(root, write=True, **kwargs)
+        for document_id, revision_id, source in REVISIONS:
+            engine.add_revision(document_id, revision_id, source)
+        engine.commit_generation()
+        return engine
+
+    def records(self):
+        return self.full._select(Scope.active(), self.full.current_generation)
+
+    def frame_blob(self, record) -> bytes:
+        digest = record["frame_sha256"]
+        return (self.full_root / "frames" / digest[:2] / f"{digest}.bin").read_bytes()
+
+    # ------------------------------------------------------------ equality
+
+    def test_partial_count_equals_full_count(self) -> None:
+        for phrase in QUERIES:
+            expected = self.full.count_phrase(phrase, Scope.active())
+            got = self.block.count_phrase(phrase, Scope.active())
+            self.assertEqual(got.total_count, expected.total_count, phrase)
+            self.assertEqual(
+                [(entry.document_id, entry.revision_id, entry.count) for entry in got.entries],
+                [(entry.document_id, entry.revision_id, entry.count) for entry in expected.entries],
+                phrase,
+            )
+
+    def test_token_ids_and_spans_are_unchanged(self) -> None:
+        for phrase in QUERIES:
+            expected = self.full.find_matches(phrase, Scope.active())
+            got = self.block.find_matches(phrase, Scope.active())
+            self.assertEqual(
+                [(m.document_id, m.revision_id, m.count, m.byte_spans) for m in got],
+                [(m.document_id, m.revision_id, m.count, m.byte_spans) for m in expected],
+                phrase,
+            )
+            self.assertEqual(
+                self.block._phrase(phrase), self.full._phrase(phrase), phrase
+            )
+
+    def test_read_only_reopen_uses_the_same_index(self) -> None:
+        phrase = "w1 w2"
+        expected = self.block.count_phrase(phrase, Scope.active())
+        reopened = Engine(self.block_root, write=False, frame_read="block")
+        try:
+            got = reopened.count_phrase(phrase, Scope.active())
+            self.assertEqual(got.total_count, expected.total_count)
+        finally:
+            reopened.close()
+
+    # ------------------------------------------------------------ read set
+
+    def test_read_set_is_exact_and_covers_the_oracle(self) -> None:
+        for phrase in QUERIES:
+            _tokens, token_ids = self.full._phrase(phrase)
+            if any(token_id < 0 for token_id in token_ids):
+                continue
+            for record in self.records():
+                blob = self.frame_blob(record)
+                layout = independent_layout(blob)
+                expected = expected_read_set(blob, token_ids, BLOCK_RECORDS)
+                self.block._partial_cache.clear()
+                self.block._partial_postings(record, token_ids)
+                got = sorted(self.block.last_frame_read_ranges)
+                self.assertTrue(got, phrase)
+                self.assertEqual(got, expected, phrase)
+                read_bytes = sum(end - start for start, end in got)
+                self.assertLess(read_bytes, len(blob) // 2, phrase)
+                self.assertEqual(got[0], (0, layout["postings_start"]), phrase)
+                for start, end in got:
+                    self.assertTrue(end <= layout["spans_start"], phrase)
+                # No span byte and no whole-frame digest byte is ever fetched.
+                self.assertTrue(layout["spans_start"] <= layout["spans_end"])
+                self.assertEqual(layout["spans_end"] + DIGEST_BYTES, len(blob), phrase)
+
+    def test_repeated_query_reads_no_frame(self) -> None:
+        phrase = "w1 w2"
+        first = self.block.count_phrase(phrase, Scope.active())
+        self.assertTrue(self.block.last_frame_read_ranges)
+        second = self.block.count_phrase(phrase, Scope.active())
+        self.assertEqual(second.total_count, first.total_count)
+        self.assertEqual(self.block.last_frame_read_ranges, [])
+        self.assertEqual(self.block.last_frame_index_bytes, 0)
+
+    def test_absent_token_reads_no_frame(self) -> None:
+        before = list(self.block.last_frame_read_ranges)
+        result = self.block.count_phrase("absenttoken9347", Scope.active())
+        self.assertEqual(result.total_count, 0)
+        self.assertEqual(self.block.last_frame_read_ranges, before)
+
+    # ------------------------------------------------------------ integrity
+
+    def corrupt(self, digest: str, offset: int) -> None:
+        """Flip one byte at ``offset`` in both stores' copies of one frame."""
+        for root in (self.full_root, self.block_root):
+            path = root / "frames" / digest[:2] / f"{digest}.bin"
+            data = bytearray(path.read_bytes())
+            data[offset] ^= 0xFF
+            path.write_bytes(bytes(data))
+        self.full._frame_cache.clear()
+        self.block._frame_index_cache.clear()
+        self.block._partial_cache.clear()
+
+    def test_corruption_in_a_needed_region_is_rejected(self) -> None:
+        phrase = "w59 tail tail"
+        _tokens, token_ids = self.full._phrase(phrase)
+        target = None
+        for record in self.records():
+            blob = self.frame_blob(record)
+            layout = independent_layout(blob)
+            ordinal = {
+                token_id: index for index, (token_id, _s, _e) in enumerate(layout["records"])
+            }
+            if all(token_id in ordinal for token_id in token_ids):
+                token_id = token_ids[0]
+                target = (record, layout["records"][ordinal[token_id]][1])
+                break
+        self.assertIsNotNone(target)
+        record, offset = target
+        # Materialise the side-car first, so the failure is the region digest
+        # and not the index builder refusing a corrupted frame.
+        self.block.count_phrase(phrase, Scope.active())
+        self.corrupt(record["frame_sha256"], offset)
+        with self.assertRaises(CorruptionError):
+            self.block.count_phrase(phrase, Scope.active())
+
+    def test_unneeded_corruption_is_not_verified_by_a_partial_read(self) -> None:
+        """The documented scope: only the bytes a partial read serves are verified."""
+        phrase = "w0"
+        _tokens, token_ids = self.full._phrase(phrase)
+        record = next(
+            item
+            for item in self.records()
+            if token_ids[0] in {token for token, _s, _e in independent_layout(self.frame_blob(item))["records"]}
+        )
+        blob = self.frame_blob(record)
+        layout = independent_layout(blob)
+        ordinal = {
+            token_id: index for index, (token_id, _s, _e) in enumerate(layout["records"])
+        }
+        needed_block = ordinal[token_ids[0]] // BLOCK_RECORDS
+        offset = None
+        for index, (_token_id, start, _end) in enumerate(layout["records"]):
+            if index // BLOCK_RECORDS != needed_block:
+                offset = start
+                break
+        self.assertIsNotNone(offset)
+        expected = self.full.count_phrase(phrase, Scope.active()).total_count
+        self.block.count_phrase(phrase, Scope.active())
+        self.corrupt(record["frame_sha256"], offset)
+        # The partial read answers from its own block and never touches this one.
+        self.assertEqual(
+            self.block.count_phrase(phrase, Scope.active()).total_count, expected
+        )
+        # The default path verifies the whole frame and refuses it.
+        with self.assertRaises(CorruptionError):
+            self.full.count_phrase(phrase, Scope.active())
+
+    def test_index_digest_is_checked(self) -> None:
+        self.block.count_phrase("w0", Scope.active())
+        record = self.records()[0]
+        digest = record["frame_sha256"]
+        path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
+        data = bytearray(path.read_bytes())
+        data[-1] ^= 0xFF
+        path.write_bytes(bytes(data))
+        self.block._frame_index_cache.clear()
+        self.block._partial_cache.clear()
+        with self.assertRaises(CorruptionError):
+            self.block.count_phrase("w0", Scope.active())
+
+    def test_index_is_deterministic_and_describes_its_frame(self) -> None:
+        record = self.records()[0]
+        blob = self.frame_blob(record)
+        self.assertEqual(build_index(blob, block_records=BLOCK_RECORDS), build_index(blob, block_records=BLOCK_RECORDS))
+        scan = scan_frame(blob)
+        self.assertEqual(scan["records"][0][1], scan["postings_start"])
+
+    # ------------------------------------------------------------ contract
+
+    def test_default_path_is_unchanged(self) -> None:
+        self.assertEqual(self.full._frame_read, "full")
+        phrase = "w7 w8 w9"
+        self.assertEqual(
+            self.full.count_phrase(phrase, Scope.active()).total_count,
+            self.block.count_phrase(phrase, Scope.active()).total_count,
+        )
+        self.assertFalse((self.full_root / "frame_index").exists())
+
+    def test_flag_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            Engine(self.case.root / "bad", write=True, frame_read="mmap")
+        with self.assertRaises(ValueError):
+            Engine(self.case.root / "bad2", write=True, frame_read="block", frame_block_records=0)
+
+
+if __name__ == "__main__":
+    unittest.main()

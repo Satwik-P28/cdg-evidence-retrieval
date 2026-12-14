@@ -1,0 +1,65 @@
+{
+  "bytes": {
+    "frame_per_read": 1094.5208333333333,
+    "oracle_per_read": 100.70416666666667,
+    "over_read_fraction_of_frame_read": 0.9079924624550317,
+    "over_read_per_read": 993.8166666666667
+  },
+  "cold_frame_read_us": {
+    "default_mean": 15187.3992125,
+    "default_p50": 12936.849,
+    "reads": 240,
+    "recorded_exp001": 14273.9144875,
+    "speedup_vs_default_mean": 15.37617384420046,
+    "speedup_vs_recorded_mean": 14.451334789198787,
+    "survivor_max": 4169.379,
+    "survivor_mean": 987.7229125,
+    "survivor_p50": 884.392
+  },
+  "cold_query_us": {
+    "default_mean": 66975.9972295082,
+    "default_p50": 65741.839,
+    "speedup_vs_default_mean": 16.778014393640117,
+    "survivor_mean": 3991.8905573770494,
+    "survivor_p50": 3531.338
+  },
+  "corpus": {
+    "active_documents": 4,
+    "frame_bytes_total": 91165,
+    "queries": 61,
+    "revisions": 30
+  },
+  "durable_bytes": {
+    "default": 646398,
+    "index_fraction": 0.010578621839795296,
+    "with_index": 653236
+  },
+  "equality": {
+    "counts_equal": 61,
+    "mismatches": 0,
+    "read_set_superset_of_oracle": true,
+    "spans_equal": 61,
+    "token_ids_equal": 61,
+    "uncovered_oracle_bytes": 0
+  },
+  "experiment": "CDG-COLD-001",
+  "index": {
+    "build_ms_one_off": 68.740256,
+    "bytes_added": 6838,
+    "bytes_fetched_per_read": 1709.5,
+    "fraction_of_frame_bytes": 0.07500685570120112
+  },
+  "step": "survivor on the real path",
+  "survivor": {
+    "block_records": 32,
+    "default_unchanged": true,
+    "flag": "Engine(frame_read='block')",
+    "module": "cdg/partial_frame.py",
+    "name": "block index over posting records"
+  },
+  "warm_query_us": {
+    "default_p50": 37.29,
+    "note": "both warm paths decode no frame; the survivor reads its index only",
+    "survivor_p50": 39.25
+  }
+}

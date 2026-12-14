@@ -100,6 +100,13 @@ from .source_store import SourceStore, sha256_hex
 from .compressed_store import MODES as SOURCE_MODES, FrameSourceStore
 from .kernels import get_kernel
 from .temporal import SharedIndex
+from .partial_frame import (
+    DEFAULT_BLOCK_RECORDS,
+    FrameBlockIndex,
+    build_index as build_frame_block_index,
+    index_path_for as frame_index_path,
+    write_index as write_frame_index,
+)
 from . import adaptive
 
 ENGINE_FORMAT = "cdg-engine/1"
@@ -109,6 +116,8 @@ VOCAB_DIR = "vocab"
 SOURCES = "sources.pack"
 FRAMES = "frames"
 SHARED = "shared"
+FRAME_INDEX = "frame_index"
+FRAME_READ_MODES = ("full", "block")
 RECEIPTS = "receipts.log"
 LOCK = "LOCK"
 SCHEMA = 1
@@ -148,6 +157,10 @@ def _frame_path(root: Path, digest: str) -> Path:
 
 def _shared_path(root: Path, digest: str) -> Path:
     return root / SHARED / digest[:2] / f"{digest}.bin"
+
+
+def _frame_index_path(root: Path, digest: str) -> Path:
+    return frame_index_path(root / FRAME_INDEX, digest)
 
 
 class GenerationView:
@@ -206,6 +219,8 @@ class Engine:
         reference_cache_entries: int = 4096,
         reference_cache_bytes: int = 16 * 1024 * 1024,
         frame_block_size: int = 0,
+        frame_read: str = "full",
+        frame_block_records: int = DEFAULT_BLOCK_RECORDS,
         source_mode: str | None = None,
         source_frame_size: int = 4096,
         source_level: int = 3,
@@ -214,6 +229,14 @@ class Engine:
     ):
         if not isinstance(frame_block_size, int) or isinstance(frame_block_size, bool) or frame_block_size < 0:
             raise ValueError("frame_block_size must be a non-negative int")
+        if frame_read not in FRAME_READ_MODES:
+            raise ValueError(f"frame_read must be one of {FRAME_READ_MODES}")
+        if (
+            not isinstance(frame_block_records, int)
+            or isinstance(frame_block_records, bool)
+            or frame_block_records < 1
+        ):
+            raise ValueError("frame_block_records must be a positive int")
         if compact_shared and not shared_index:
             raise ValueError("compact_shared requires shared_index=True")
         if representation_policy not in adaptive.POLICIES:
@@ -252,6 +275,17 @@ class Engine:
         self._lock_handle = None
         self._closed = False
         self._frame_cache: dict[str, Frame] = {}
+        self._frame_read = frame_read
+        self._frame_block_records = frame_block_records
+        self._frame_index_cache: dict[str, FrameBlockIndex] = {}
+        # Decoded posting lists, keyed by (frame digest, token id).  Absent
+        # tokens are cached as an empty tuple so a repeated query does not
+        # touch the frame at all.
+        self._partial_cache: dict[tuple[str, int], tuple[int, ...]] = {}
+        self._partial_cache_entries = 4096
+        # Read set of the last partial frame read: (offset, end) in the frame.
+        self.last_frame_read_ranges: list[tuple[int, int]] = []
+        self.last_frame_index_bytes = 0
         self._shared_cache: dict[str, SharedIndex] = {}
         self._shared_postings_cache: dict[str, dict[int, tuple[int, ...]]] = {}
         self._local_span_cache: dict[str, tuple[tuple[int, int], ...]] = {}
@@ -1329,9 +1363,15 @@ class Engine:
     def _occurrences_from_positions(
         frame: Frame, token_ids: Sequence[int]
     ) -> list[int]:
+        return Engine._occurrences_from_lists(
+            [frame.positions.get(token_id) for token_id in token_ids]
+        )
+
+    @staticmethod
+    def _occurrences_from_lists(lists_in: Sequence[Sequence[int] | None]) -> list[int]:
+        """Phrase intersection over posting lists, shared by both frame read paths."""
         lists: list[Sequence[int]] = []
-        for token_id in token_ids:
-            positions = frame.positions.get(token_id)
+        for positions in lists_in:
             if not positions:
                 return []
             lists.append(positions)
@@ -1360,9 +1400,84 @@ class Engine:
     def _count_positional(
         self, record: Mapping[str, Any], token_ids: Sequence[int]
     ) -> tuple[int, list[int]]:
+        if self._frame_read != "full":
+            postings = self._partial_postings(record, token_ids)
+            starts = self._occurrences_from_lists(
+                [postings.get(token_id) for token_id in token_ids]
+            )
+            return len(starts), starts
         frame = self._frame(record)
         starts = self._occurrences_from_positions(frame, token_ids)
         return len(starts), starts
+
+    def _frame_index(self, record: Mapping[str, Any]) -> FrameBlockIndex:
+        """Load (building once if absent) the block index of one frame."""
+        digest = record["frame_sha256"]
+        if digest is None:
+            raise UnsupportedOperation(
+                "compact shared revision has no full positional frame"
+            )
+        cached = self._frame_index_cache.get(digest)
+        if cached is not None:
+            return cached
+        path = _frame_index_path(self.root, digest)
+        if not path.exists():
+            source = _frame_path(self.root, digest)
+            try:
+                blob = source.read_bytes()
+            except FileNotFoundError as exc:
+                raise CorruptionError(f"frame {digest} is missing") from exc
+            write_frame_index(
+                path, build_frame_block_index(blob, block_records=self._frame_block_records)
+            )
+        index = FrameBlockIndex(path.read_bytes())
+        if len(self._frame_index_cache) >= 64:
+            self._frame_index_cache.pop(next(iter(self._frame_index_cache)))
+        self._frame_index_cache[digest] = index
+        return index
+
+    def _partial_postings(
+        self, record: Mapping[str, Any], token_ids: Sequence[int]
+    ) -> dict[int, tuple[int, ...]]:
+        """Fetch only the posting records named by ``token_ids``.
+
+        Decoded lists are cached per ``(frame, token id)`` so a repeated query
+        is a dictionary lookup and does not touch the frame.  This is what keeps
+        the flag from regressing a warm workload, where the default path pays
+        nothing at all.
+        """
+        digest = record["frame_sha256"]
+        if digest is None:
+            raise UnsupportedOperation(
+                "compact shared revision has no full positional frame"
+            )
+        wanted = [int(token_id) for token_id in token_ids]
+        found: dict[int, tuple[int, ...]] = {}
+        missing: list[int] = []
+        for token_id in wanted:
+            key = (digest, token_id)
+            cached = self._partial_cache.get(key)
+            if cached is not None:
+                found[token_id] = cached
+            elif token_id not in missing:
+                missing.append(token_id)
+        if not missing:
+            self.last_frame_read_ranges = []
+            self.last_frame_index_bytes = 0
+            return found
+        index = self._frame_index(record)
+        fetched = index.read_tokens(
+            _frame_path(self.root, digest), missing, vocab_size=len(self._vocab_list)
+        )
+        self.last_frame_read_ranges = list(index.last_end_ranges)
+        self.last_frame_index_bytes = index.index_bytes
+        for token_id in missing:
+            value = fetched.get(token_id, ())
+            if len(self._partial_cache) >= self._partial_cache_entries:
+                self._partial_cache.pop(next(iter(self._partial_cache)))
+            self._partial_cache[(digest, token_id)] = value
+            found[token_id] = value
+        return {token_id: found[token_id] for token_id in wanted}
 
     def _reference_occurrences(
         self,
@@ -2014,6 +2129,8 @@ class Engine:
             return
         self._closed = True
         self._frame_cache.clear()
+        self._frame_index_cache.clear()
+        self._partial_cache.clear()
         self._shared_cache.clear()
         self._shared_postings_cache.clear()
         self._local_span_cache.clear()
