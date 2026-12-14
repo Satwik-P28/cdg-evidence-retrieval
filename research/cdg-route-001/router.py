@@ -470,18 +470,50 @@ def main() -> int:
             "components": recovery,
         }
 
-    e1_any = any(primary[profile]["E1_decision_overhead_eats_benefit"] for profile in PROFILES)
-    e2_any = any(primary[profile]["E2_baseline_matches"] for profile in PROFILES)
-    if e1_any:
-        label = "NEGATIVE-OVERHEAD"
-    elif e2_any:
-        label = "NEGATIVE-BASELINE"
-    else:
-        label = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
+    # The route's fitted features are F, k and mean_id (Amendment 3).  It never
+    # reads S and never reads the cache flag, so the cache-membership part of the
+    # cheap decision is not its charge.  The minimal charge is primary and the
+    # label is derived from it; the charged variant is kept beside it because it
+    # was what head d679f29 used.
+    def grid_for(total: float, gross: float, baseline_total: float) -> dict:
+        rows = []
+        for factor in (0.90, 0.95, 1.00, 1.05, 1.10, 1.25, 1.50, 1.75):
+            scaled = total * factor
+            router_total = scaled + gross
+            relative_clause = baseline_total <= 1.10 * router_total
+            absolute_clause = (baseline_total - router_total) < scaled
+            rows.append(
+                {
+                    "factor": factor,
+                    "router_regret_us": round(router_total, 3),
+                    "E2_relative": relative_clause,
+                    "E2_absolute": absolute_clause,
+                    "E2_fires": bool(relative_clause or absolute_clause),
+                }
+            )
+        return {
+            "break_even_factor_absolute_clause": round(
+                (baseline_total - gross) / (2 * total), 4
+            ),
+            "break_even_factor_relative_clause": round(
+                (baseline_total / 1.10 - gross) / total, 4
+            ),
+            "grid": rows,
+        }
 
-    # Reconciliation of the per-query median with the per-profile total, and the
-    # sensitivity of the verdict to the decision cost.  Both are report items,
-    # not stop conditions: PROTOCOL-AMENDMENT-2.md declares them before this run.
+    # The best trivial choice in each cache state, for the comparison the review
+    # asked to keep: cold is won by always_partial, resident by always_full.
+    state_trivial = {}
+    for state in STATES:
+        best_name = "always_partial" if state == "cold" else "always_full"
+        state_trivial[state] = {
+            "comparator": best_name,
+            "regret_total_us_ruleA": score_selected(
+                [item for item in decisions[best_name] if item[0]["state"] == state]
+            )["regret_total_us_ruleA"],
+        }
+
+    minimal = {}
     reconciliation = {}
     sensitivity = {}
     for profile in PROFILES:
@@ -492,6 +524,8 @@ def main() -> int:
         ]
         charges = [outcome[1] for _, outcome in selected]
         total = sum(charges)
+        cache_total = sum(unit["d_cache_state"] for unit, _ in selected)
+        minimal_total = total - cache_total
         gross = sum(
             (unit["cost_partial"] if outcome[0] else unit["cost_full"]) - unit["ideal"]
             for unit, outcome in selected
@@ -501,11 +535,46 @@ def main() -> int:
         )
         baseline_total = primary[profile]["best_simple_baseline_regret_us"]
         savings = baseline_total - gross
+
+        router_min = minimal_total + gross
+        advantage_min = baseline_total - router_min
+        relative_min = baseline_total <= 1.10 * router_min
+        absolute_min = advantage_min < minimal_total
+        minimal[profile] = {
+            "units": len(charges),
+            "gross_regret_us": round(gross, 3),
+            "decision_cost_at_charged_charge_us": round(total, 3),
+            "cache_membership_charge_us": round(cache_total, 3),
+            "decision_cost_minimal_us": round(minimal_total, 3),
+            "route_regret_at_minimal_charge_us": round(router_min, 3),
+            "advantage_over_baseline_at_minimal_charge_us": round(advantage_min, 3),
+            "E2_relative_at_minimal_charge": relative_min,
+            "E2_absolute_at_minimal_charge": absolute_min,
+            "E2_baseline_matches_at_minimal_charge": bool(relative_min or absolute_min),
+        }
+        min_charges = [charge - unit["d_cache_state"] for (unit, _), charge in zip(selected, charges)]
+        large_min = sum(
+            charge
+            for (unit, _), charge in zip(selected, min_charges)
+            if unit["k"] >= 100
+        )
         reconciliation[profile] = {
             "units": len(charges),
             "total_us": round(total, 3),
             "mean_us": round(total / len(charges), 3),
             "median_us": round(statistics.median(charges), 3),
+            "minimal_total_us": round(minimal_total, 3),
+            "minimal_mean_us": round(minimal_total / len(charges), 3),
+            "minimal_median_us": round(statistics.median(min_charges), 3),
+            "minimal_min_us": round(min(min_charges), 3),
+            "minimal_max_us": round(max(min_charges), 3),
+            "minimal_share_of_total_from_units_with_k_ge_100": round(
+                large_min / minimal_total, 4
+            ),
+            "minimal_decision_share_of_gross_savings": round(minimal_total / savings, 4),
+            "minimal_decision_share_of_final_regret": round(
+                minimal_total / (minimal_total + gross), 4
+            ),
             "min_us": round(min(charges), 3),
             "max_us": round(max(charges), 3),
             "total_if_every_unit_cost_the_median_us": round(
@@ -517,30 +586,73 @@ def main() -> int:
             "decision_share_of_gross_savings": round(total / savings, 4),
             "decision_share_of_final_regret": round(total / (total + gross), 4),
         }
-        grid = []
-        for factor in (0.90, 0.95, 1.00, 1.05, 1.10, 1.25, 1.50, 1.75):
-            scaled = total * factor
-            router_total = scaled + gross
-            relative_clause = baseline_total <= 1.10 * router_total
-            absolute_clause = (baseline_total - router_total) < scaled
-            grid.append(
-                {
-                    "factor": factor,
-                    "router_regret_us": round(router_total, 3),
-                    "E2_relative": relative_clause,
-                    "E2_absolute": absolute_clause,
-                    "E2_fires": bool(relative_clause or absolute_clause),
-                }
-            )
         sensitivity[profile] = {
-            "break_even_factor_absolute_clause": round(
-                (baseline_total - gross) / (2 * total), 4
-            ),
-            "break_even_factor_relative_clause": round(
-                (baseline_total / 1.10 - gross) / total, 4
-            ),
-            "grid": grid,
+            "at_minimal_charge": grid_for(minimal_total, gross, baseline_total),
+            "at_charged_charge": grid_for(total, gross, baseline_total),
         }
+
+    # Per cache state, pooled over both profiles, as the review asked to keep:
+    # cold is won by always_partial and resident by always_full.
+    by_state_at_minimal_charge = {}
+    for state in STATES:
+        state_rows = [
+            (u, o) for u, o in decisions["cdg_cheap_route"] if u["state"] == state
+        ]
+        state_charged = sum(o[1] for _, o in state_rows)
+        state_cache = sum(u["d_cache_state"] for u, _ in state_rows)
+        state_gross = sum(
+            (u["cost_partial"] if o[0] else u["cost_full"]) - u["ideal"]
+            for u, o in state_rows
+        )
+        state_min = state_charged - state_cache + state_gross
+        trivial = state_trivial[state]["regret_total_us_ruleA"]
+        by_state_at_minimal_charge[state] = {
+            "units": len(state_rows),
+            "route_charge_at_minimal_charge_us": round(state_charged - state_cache, 3),
+            "route_gross_regret_us": round(state_gross, 3),
+            "route_regret_at_minimal_charge_us": round(state_min, 3),
+            "cache_membership_charge_us": round(state_cache, 3),
+            "best_trivial_choice": state_trivial[state]["comparator"],
+            "best_trivial_regret_us": trivial,
+            "loses_to_best_trivial_choice": state_min > trivial,
+        }
+
+    # Per frame-size class, the route at its own charge (Amendment 3); every other
+    # comparator's charge is unchanged, so only the route's column is restated.
+    by_class_at_minimal_charge = {}
+    for name in CLASS_ORDER:
+        class_rows = [
+            (u, o) for u, o in decisions["cdg_cheap_route"] if u["class"] == name
+        ]
+        class_charged = sum(o[1] for _, o in class_rows)
+        class_cache = sum(u["d_cache_state"] for u, _ in class_rows)
+        class_gross = sum(
+            (u["cost_partial"] if o[0] else u["cost_full"]) - u["ideal"]
+            for u, o in class_rows
+        )
+        by_class_at_minimal_charge[name] = {
+            "units": len(class_rows),
+            "route_regret_at_charged_us": round(class_charged + class_gross, 3),
+            "route_regret_at_minimal_charge_us": round(
+                class_charged - class_cache + class_gross, 3
+            ),
+        }
+
+    e1_any = any(primary[profile]["E1_decision_overhead_eats_benefit"] for profile in PROFILES)
+    e2_any = any(minimal[profile]["E2_baseline_matches_at_minimal_charge"] for profile in PROFILES)
+    e2_charged_any = any(primary[profile]["E2_baseline_matches"] for profile in PROFILES)
+    if e1_any:
+        label = "NEGATIVE-OVERHEAD"
+    elif e2_any:
+        label = "NEGATIVE-BASELINE"
+    else:
+        label = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
+    if e1_any:
+        label_charged = "NEGATIVE-OVERHEAD"
+    elif e2_charged_any:
+        label_charged = "NEGATIVE-BASELINE"
+    else:
+        label_charged = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
 
     # Round 1 only, as a secondary check that nothing rests on round drift.
     round_one = evaluate([unit for unit in units if unit["round"] == 1])
@@ -627,7 +739,19 @@ def main() -> int:
             }
             for name in COMPARATORS
         },
+        "fitted_features": {
+            "cdg_cheap_route": {
+                "full_arm": ["F"],
+                "partial_arm": ["F", "k", "mean_id"],
+                "uses_S": False,
+                "uses_cache_flag": False,
+                "note": "Amendment 3.  The frozen PROTOCOL.md 4.1 lists S and the cache flag among the inputs; the implemented fit never uses them.",
+            }
+        },
         "primary": primary,
+        "minimal_charge": minimal,
+        "by_state_at_minimal_charge": by_state_at_minimal_charge,
+        "by_class_at_minimal_charge": by_class_at_minimal_charge,
         "decision_cost_reconciliation": reconciliation,
         "sensitivity_to_decision_cost": sensitivity,
         "round_one_only": round_one_totals,
@@ -635,10 +759,12 @@ def main() -> int:
         "per_frame_cost_us": per_frame,
         "stop_conditions": {
             "E1_fired": e1_any,
-            "E2_fired": e2_any,
+            "E2_fired_at_minimal_charge": e2_any,
+            "E2_fired_at_charged_charge": e2_charged_any,
             "E3_novelty_unavailable": True,
             "E4_blocked": False,
             "label": label,
+            "label_at_charged_charge": label_charged,
         },
     }
     target = HERE / "results" / "routing.json"

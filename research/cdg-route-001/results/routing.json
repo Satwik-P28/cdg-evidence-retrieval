@@ -1,5 +1,32 @@
 {
   "amendment": "research/cdg-route-001/PROTOCOL-AMENDMENT-1.md",
+  "by_class_at_minimal_charge": {
+    "S1": {
+      "route_regret_at_charged_us": 827.955,
+      "route_regret_at_minimal_charge_us": 750.0,
+      "units": 216
+    },
+    "S2": {
+      "route_regret_at_charged_us": 897.144,
+      "route_regret_at_minimal_charge_us": 830.063,
+      "units": 216
+    },
+    "S3": {
+      "route_regret_at_charged_us": 2329.309,
+      "route_regret_at_minimal_charge_us": 2263.039,
+      "units": 216
+    },
+    "S4": {
+      "route_regret_at_charged_us": 1737.02,
+      "route_regret_at_minimal_charge_us": 1670.63,
+      "units": 216
+    },
+    "S5": {
+      "route_regret_at_charged_us": 2286.016,
+      "route_regret_at_minimal_charge_us": 2220.451,
+      "units": 216
+    }
+  },
   "by_profile": {
     "dropped": {
       "always_full": {
@@ -160,6 +187,28 @@
       }
     }
   },
+  "by_state_at_minimal_charge": {
+    "cold": {
+      "best_trivial_choice": "always_partial",
+      "best_trivial_regret_us": 3557.905,
+      "cache_membership_charge_us": 165.75,
+      "loses_to_best_trivial_choice": true,
+      "route_charge_at_minimal_charge_us": 3004.395,
+      "route_gross_regret_us": 1163.622,
+      "route_regret_at_minimal_charge_us": 4168.016,
+      "units": 540
+    },
+    "resident": {
+      "best_trivial_choice": "always_full",
+      "best_trivial_regret_us": 456.159,
+      "cache_membership_charge_us": 177.51,
+      "loses_to_best_trivial_choice": true,
+      "route_charge_at_minimal_charge_us": 2955.708,
+      "route_gross_regret_us": 610.46,
+      "route_regret_at_minimal_charge_us": 3566.167,
+      "units": 540
+    }
+  },
   "cells": 540,
   "decision_cost_reconciliation": {
     "dropped": {
@@ -171,6 +220,14 @@
       "mean_us": 5.946,
       "median_us": 2.84,
       "min_us": 2.535,
+      "minimal_decision_share_of_final_regret": 0.7933,
+      "minimal_decision_share_of_gross_savings": 0.4478,
+      "minimal_max_us": 48.61,
+      "minimal_mean_us": 5.626,
+      "minimal_median_us": 2.54,
+      "minimal_min_us": 2.25,
+      "minimal_share_of_total_from_units_with_k_ge_100": 0.6228,
+      "minimal_total_us": 3038.028,
       "share_of_total_from_units_with_k_ge_100": 0.5983,
       "total_if_every_unit_cost_the_median_us": 1533.6,
       "total_us": 3210.768,
@@ -185,6 +242,14 @@
       "mean_us": 5.727,
       "median_us": 2.84,
       "min_us": 2.53,
+      "minimal_decision_share_of_final_regret": 0.7483,
+      "minimal_decision_share_of_gross_savings": 0.4895,
+      "minimal_max_us": 37.575,
+      "minimal_mean_us": 5.411,
+      "minimal_median_us": 2.54,
+      "minimal_min_us": 2.24,
+      "minimal_share_of_total_from_units_with_k_ge_100": 0.6138,
+      "minimal_total_us": 2922.075,
       "share_of_total_from_units_with_k_ge_100": 0.5892,
       "total_if_every_unit_cost_the_median_us": 1533.6,
       "total_us": 3092.595,
@@ -193,6 +258,21 @@
   },
   "decision_cost_sha256": "373ce009d58319571e74a3f6361e040f23daee62d5dc2af95a7b4f4d88191b9f",
   "experiment": "CDG-ROUTE-001",
+  "fitted_features": {
+    "cdg_cheap_route": {
+      "full_arm": [
+        "F"
+      ],
+      "note": "Amendment 3.  The frozen PROTOCOL.md 4.1 lists S and the cache flag among the inputs; the implemented fit never uses them.",
+      "partial_arm": [
+        "F",
+        "k",
+        "mean_id"
+      ],
+      "uses_S": false,
+      "uses_cache_flag": false
+    }
+  },
   "folds": [
     {
       "cheap_coef_full": [
@@ -735,6 +815,32 @@
       "theta_star": 0.5568
     }
   ],
+  "minimal_charge": {
+    "dropped": {
+      "E2_absolute_at_minimal_charge": false,
+      "E2_baseline_matches_at_minimal_charge": false,
+      "E2_relative_at_minimal_charge": false,
+      "advantage_over_baseline_at_minimal_charge_us": 3746.176,
+      "cache_membership_charge_us": 172.74,
+      "decision_cost_at_charged_charge_us": 3210.768,
+      "decision_cost_minimal_us": 3038.028,
+      "gross_regret_us": 791.411,
+      "route_regret_at_minimal_charge_us": 3829.439,
+      "units": 540
+    },
+    "warm": {
+      "E2_absolute_at_minimal_charge": false,
+      "E2_baseline_matches_at_minimal_charge": false,
+      "E2_relative_at_minimal_charge": false,
+      "advantage_over_baseline_at_minimal_charge_us": 3048.026,
+      "cache_membership_charge_us": 170.52,
+      "decision_cost_at_charged_charge_us": 3092.595,
+      "decision_cost_minimal_us": 2922.075,
+      "gross_regret_us": 982.67,
+      "route_regret_at_minimal_charge_us": 3904.745,
+      "units": 540
+    }
+  },
   "per_class": {
     "always_full": {
       "S1": {
@@ -1497,137 +1603,267 @@
   },
   "sensitivity_to_decision_cost": {
     "dropped": {
-      "break_even_factor_absolute_clause": 1.0565,
-      "break_even_factor_relative_clause": 1.8985,
-      "grid": [
-        {
-          "E2_absolute": false,
-          "E2_fires": false,
-          "E2_relative": false,
-          "factor": 0.9,
-          "router_regret_us": 3681.103
-        },
-        {
-          "E2_absolute": false,
-          "E2_fires": false,
-          "E2_relative": false,
-          "factor": 0.95,
-          "router_regret_us": 3841.641
-        },
-        {
-          "E2_absolute": false,
-          "E2_fires": false,
-          "E2_relative": false,
-          "factor": 1.0,
-          "router_regret_us": 4002.179
-        },
-        {
-          "E2_absolute": false,
-          "E2_fires": false,
-          "E2_relative": false,
-          "factor": 1.05,
-          "router_regret_us": 4162.718
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.1,
-          "router_regret_us": 4323.256
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.25,
-          "router_regret_us": 4804.871
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.5,
-          "router_regret_us": 5607.563
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.75,
-          "router_regret_us": 6410.255
-        }
-      ]
+      "at_charged_charge": {
+        "break_even_factor_absolute_clause": 1.0565,
+        "break_even_factor_relative_clause": 1.8985,
+        "grid": [
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.9,
+            "router_regret_us": 3681.103
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.95,
+            "router_regret_us": 3841.641
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 1.0,
+            "router_regret_us": 4002.179
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 1.05,
+            "router_regret_us": 4162.718
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.1,
+            "router_regret_us": 4323.256
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.25,
+            "router_regret_us": 4804.871
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.5,
+            "router_regret_us": 5607.563
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.75,
+            "router_regret_us": 6410.255
+          }
+        ]
+      },
+      "at_minimal_charge": {
+        "break_even_factor_absolute_clause": 1.1165,
+        "break_even_factor_relative_clause": 2.0064,
+        "grid": [
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.9,
+            "router_regret_us": 3525.637
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.95,
+            "router_regret_us": 3677.538
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 1.0,
+            "router_regret_us": 3829.439
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 1.05,
+            "router_regret_us": 3981.341
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 1.1,
+            "router_regret_us": 4133.242
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.25,
+            "router_regret_us": 4588.947
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.5,
+            "router_regret_us": 5348.453
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.75,
+            "router_regret_us": 6107.961
+          }
+        ]
+      }
     },
     "warm": {
-      "break_even_factor_absolute_clause": 0.9652,
-      "break_even_factor_relative_clause": 1.7261,
-      "grid": [
-        {
-          "E2_absolute": false,
-          "E2_fires": false,
-          "E2_relative": false,
-          "factor": 0.9,
-          "router_regret_us": 3766.005
-        },
-        {
-          "E2_absolute": false,
-          "E2_fires": false,
-          "E2_relative": false,
-          "factor": 0.95,
-          "router_regret_us": 3920.635
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.0,
-          "router_regret_us": 4075.265
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.05,
-          "router_regret_us": 4229.894
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.1,
-          "router_regret_us": 4384.524
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.25,
-          "router_regret_us": 4848.413
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": false,
-          "factor": 1.5,
-          "router_regret_us": 5621.562
-        },
-        {
-          "E2_absolute": true,
-          "E2_fires": true,
-          "E2_relative": true,
-          "factor": 1.75,
-          "router_regret_us": 6394.711
-        }
-      ]
+      "at_charged_charge": {
+        "break_even_factor_absolute_clause": 0.9652,
+        "break_even_factor_relative_clause": 1.7261,
+        "grid": [
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.9,
+            "router_regret_us": 3766.005
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.95,
+            "router_regret_us": 3920.635
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.0,
+            "router_regret_us": 4075.265
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.05,
+            "router_regret_us": 4229.894
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.1,
+            "router_regret_us": 4384.524
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.25,
+            "router_regret_us": 4848.413
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.5,
+            "router_regret_us": 5621.562
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": true,
+            "factor": 1.75,
+            "router_regret_us": 6394.711
+          }
+        ]
+      },
+      "at_minimal_charge": {
+        "break_even_factor_absolute_clause": 1.0216,
+        "break_even_factor_relative_clause": 1.8268,
+        "grid": [
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.9,
+            "router_regret_us": 3612.537
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 0.95,
+            "router_regret_us": 3758.641
+          },
+          {
+            "E2_absolute": false,
+            "E2_fires": false,
+            "E2_relative": false,
+            "factor": 1.0,
+            "router_regret_us": 3904.745
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.05,
+            "router_regret_us": 4050.848
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.1,
+            "router_regret_us": 4196.952
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.25,
+            "router_regret_us": 4635.263
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.5,
+            "router_regret_us": 5365.782
+          },
+          {
+            "E2_absolute": true,
+            "E2_fires": true,
+            "E2_relative": false,
+            "factor": 1.75,
+            "router_regret_us": 6096.301
+          }
+        ]
+      }
     }
   },
   "stage": "routing regret on the published cells",
   "stop_conditions": {
     "E1_fired": false,
-    "E2_fired": true,
+    "E2_fired_at_charged_charge": true,
+    "E2_fired_at_minimal_charge": false,
     "E3_novelty_unavailable": true,
     "E4_blocked": false,
-    "label": "NEGATIVE-BASELINE"
+    "label": "CANDIDATE_FOR_INDEPENDENT_REVIEW",
+    "label_at_charged_charge": "NEGATIVE-BASELINE"
   },
   "units": 1080
 }
