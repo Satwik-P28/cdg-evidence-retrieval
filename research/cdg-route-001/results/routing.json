@@ -161,6 +161,36 @@
     }
   },
   "cells": 540,
+  "decision_cost_reconciliation": {
+    "dropped": {
+      "decision_share_of_final_regret": 0.8023,
+      "decision_share_of_gross_savings": 0.4733,
+      "gross_regret_us": 791.411,
+      "gross_savings_against_baseline_us": 6784.204,
+      "max_us": 48.92,
+      "mean_us": 5.946,
+      "median_us": 2.84,
+      "min_us": 2.535,
+      "share_of_total_from_units_with_k_ge_100": 0.5983,
+      "total_if_every_unit_cost_the_median_us": 1533.6,
+      "total_us": 3210.768,
+      "units": 540
+    },
+    "warm": {
+      "decision_share_of_final_regret": 0.7589,
+      "decision_share_of_gross_savings": 0.518,
+      "gross_regret_us": 982.67,
+      "gross_savings_against_baseline_us": 5970.101,
+      "max_us": 37.865,
+      "mean_us": 5.727,
+      "median_us": 2.84,
+      "min_us": 2.53,
+      "share_of_total_from_units_with_k_ge_100": 0.5892,
+      "total_if_every_unit_cost_the_median_us": 1533.6,
+      "total_us": 3092.595,
+      "units": 540
+    }
+  },
   "decision_cost_sha256": "373ce009d58319571e74a3f6361e040f23daee62d5dc2af95a7b4f4d88191b9f",
   "experiment": "CDG-ROUTE-001",
   "folds": [
@@ -705,7 +735,6 @@
       "theta_star": 0.5568
     }
   ],
-  "generated_at": "2026-12-14T20:57:18Z",
   "per_class": {
     "always_full": {
       "S1": {
@@ -1316,15 +1345,15 @@
   "primary": {
     "dropped": {
       "E1_decision_overhead_eats_benefit": false,
-      "E2_baseline_advantage_smaller_than_router_cost": true,
-      "E2_baseline_matches": true,
+      "E2_baseline_advantage_smaller_than_router_cost": false,
+      "E2_baseline_matches": false,
       "E2_baseline_matches_within_10pc": false,
       "always_full_regret_us": 6521006.428,
       "best_router": "cdg_cheap_route",
       "best_router_regret_us": 4002.18,
       "best_simple_baseline": "always_partial",
       "best_simple_baseline_regret_us": 7575.615,
-      "cheap_route_advantage_over_baseline_us": -3573.435,
+      "cheap_route_advantage_over_baseline_us": 3573.435,
       "cheap_route_decision_cost_us": 3210.768,
       "cheap_route_regret_us": 4002.18,
       "components": {
@@ -1375,7 +1404,7 @@
       "best_router_regret_us": 4075.265,
       "best_simple_baseline": "always_partial",
       "best_simple_baseline_regret_us": 6952.771,
-      "cheap_route_advantage_over_baseline_us": -2877.506,
+      "cheap_route_advantage_over_baseline_us": 2877.506,
       "cheap_route_decision_cost_us": 3092.595,
       "cheap_route_regret_us": 4075.265,
       "components": {
@@ -1466,6 +1495,132 @@
       "token_count_only": 151860.089
     }
   },
+  "sensitivity_to_decision_cost": {
+    "dropped": {
+      "break_even_factor_absolute_clause": 1.0565,
+      "break_even_factor_relative_clause": 1.8985,
+      "grid": [
+        {
+          "E2_absolute": false,
+          "E2_fires": false,
+          "E2_relative": false,
+          "factor": 0.9,
+          "router_regret_us": 3681.103
+        },
+        {
+          "E2_absolute": false,
+          "E2_fires": false,
+          "E2_relative": false,
+          "factor": 0.95,
+          "router_regret_us": 3841.641
+        },
+        {
+          "E2_absolute": false,
+          "E2_fires": false,
+          "E2_relative": false,
+          "factor": 1.0,
+          "router_regret_us": 4002.179
+        },
+        {
+          "E2_absolute": false,
+          "E2_fires": false,
+          "E2_relative": false,
+          "factor": 1.05,
+          "router_regret_us": 4162.718
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.1,
+          "router_regret_us": 4323.256
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.25,
+          "router_regret_us": 4804.871
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.5,
+          "router_regret_us": 5607.563
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.75,
+          "router_regret_us": 6410.255
+        }
+      ]
+    },
+    "warm": {
+      "break_even_factor_absolute_clause": 0.9652,
+      "break_even_factor_relative_clause": 1.7261,
+      "grid": [
+        {
+          "E2_absolute": false,
+          "E2_fires": false,
+          "E2_relative": false,
+          "factor": 0.9,
+          "router_regret_us": 3766.005
+        },
+        {
+          "E2_absolute": false,
+          "E2_fires": false,
+          "E2_relative": false,
+          "factor": 0.95,
+          "router_regret_us": 3920.635
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.0,
+          "router_regret_us": 4075.265
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.05,
+          "router_regret_us": 4229.894
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.1,
+          "router_regret_us": 4384.524
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.25,
+          "router_regret_us": 4848.413
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": false,
+          "factor": 1.5,
+          "router_regret_us": 5621.562
+        },
+        {
+          "E2_absolute": true,
+          "E2_fires": true,
+          "E2_relative": true,
+          "factor": 1.75,
+          "router_regret_us": 6394.711
+        }
+      ]
+    }
+  },
   "stage": "routing regret on the published cells",
   "stop_conditions": {
     "E1_fired": false,
@@ -1474,6 +1629,5 @@
     "E4_blocked": false,
     "label": "NEGATIVE-BASELINE"
   },
-  "units": 1080,
-  "wall_seconds": 0.18
+  "units": 1080
 }

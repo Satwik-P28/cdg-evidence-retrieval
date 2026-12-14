@@ -449,7 +449,10 @@ def main() -> int:
 
         e1 = block[best_router]["regret_total_us_ruleA"] >= gap_full
         relative = baseline["regret_total_us_ruleA"] <= 1.10 * router["regret_total_us_ruleA"]
-        absolute_gap = router["regret_total_us_ruleA"] - baseline["regret_total_us_ruleA"]
+        # The gap is the baseline's regret minus the route's: how much better the
+        # route is than the baseline.  Corrected at review rv182; this line was
+        # written the other way round, which inverted the sign of the test.
+        absolute_gap = baseline["regret_total_us_ruleA"] - router["regret_total_us_ruleA"]
         not_earned = absolute_gap < router["decision_cost_total_us_ruleA"]
         primary[profile] = {
             "always_full_regret_us": gap_full,
@@ -475,6 +478,69 @@ def main() -> int:
         label = "NEGATIVE-BASELINE"
     else:
         label = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
+
+    # Reconciliation of the per-query median with the per-profile total, and the
+    # sensitivity of the verdict to the decision cost.  Both are report items,
+    # not stop conditions: PROTOCOL-AMENDMENT-2.md declares them before this run.
+    reconciliation = {}
+    sensitivity = {}
+    for profile in PROFILES:
+        selected = [
+            (unit, outcome)
+            for unit, outcome in decisions["cdg_cheap_route"]
+            if unit["profile"] == profile
+        ]
+        charges = [outcome[1] for _, outcome in selected]
+        total = sum(charges)
+        gross = sum(
+            (unit["cost_partial"] if outcome[0] else unit["cost_full"]) - unit["ideal"]
+            for unit, outcome in selected
+        )
+        large = sum(
+            charge for (unit, _), charge in zip(selected, charges) if unit["k"] >= 100
+        )
+        baseline_total = primary[profile]["best_simple_baseline_regret_us"]
+        savings = baseline_total - gross
+        reconciliation[profile] = {
+            "units": len(charges),
+            "total_us": round(total, 3),
+            "mean_us": round(total / len(charges), 3),
+            "median_us": round(statistics.median(charges), 3),
+            "min_us": round(min(charges), 3),
+            "max_us": round(max(charges), 3),
+            "total_if_every_unit_cost_the_median_us": round(
+                statistics.median(charges) * len(charges), 3
+            ),
+            "share_of_total_from_units_with_k_ge_100": round(large / total, 4),
+            "gross_regret_us": round(gross, 3),
+            "gross_savings_against_baseline_us": round(savings, 3),
+            "decision_share_of_gross_savings": round(total / savings, 4),
+            "decision_share_of_final_regret": round(total / (total + gross), 4),
+        }
+        grid = []
+        for factor in (0.90, 0.95, 1.00, 1.05, 1.10, 1.25, 1.50, 1.75):
+            scaled = total * factor
+            router_total = scaled + gross
+            relative_clause = baseline_total <= 1.10 * router_total
+            absolute_clause = (baseline_total - router_total) < scaled
+            grid.append(
+                {
+                    "factor": factor,
+                    "router_regret_us": round(router_total, 3),
+                    "E2_relative": relative_clause,
+                    "E2_absolute": absolute_clause,
+                    "E2_fires": bool(relative_clause or absolute_clause),
+                }
+            )
+        sensitivity[profile] = {
+            "break_even_factor_absolute_clause": round(
+                (baseline_total - gross) / (2 * total), 4
+            ),
+            "break_even_factor_relative_clause": round(
+                (baseline_total / 1.10 - gross) / total, 4
+            ),
+            "grid": grid,
+        }
 
     # Round 1 only, as a secondary check that nothing rests on round drift.
     round_one = evaluate([unit for unit in units if unit["round"] == 1])
@@ -542,7 +608,9 @@ def main() -> int:
         "prior_art_sha256": frozen["research/cdg-route-001/PRIOR-ART.md"]["actual"],
         "amendment": "research/cdg-route-001/PROTOCOL-AMENDMENT-1.md",
         "decision_cost_sha256": sha256_file(HERE / "results" / "decision-cost.json"),
-        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        # No timestamp and no wall time: this file is an analysis of committed
+        # measurements, so it is byte-reproducible and its digest means something.
+        # The commit that adds it carries the date.
         "units": len(units),
         "cells": len(cells),
         "folds": evaluation["folds"],
@@ -560,6 +628,8 @@ def main() -> int:
             for name in COMPARATORS
         },
         "primary": primary,
+        "decision_cost_reconciliation": reconciliation,
+        "sensitivity_to_decision_cost": sensitivity,
         "round_one_only": round_one_totals,
         "reuse_view_per_frame_cost": reuse_view,
         "per_frame_cost_us": per_frame,
@@ -570,7 +640,6 @@ def main() -> int:
             "E4_blocked": False,
             "label": label,
         },
-        "wall_seconds": round(time.time() - started, 2),
     }
     target = HERE / "results" / "routing.json"
     target.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
