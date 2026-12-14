@@ -626,7 +626,9 @@ different token distribution.
 
 ### Receipt
 
-* head sha: the commit that adds this report (see `git log -1`).
+* measurement head sha: `ff6111698be7f8418987dca9d9241586e730737e` (the commit
+  that added this report and every measured file). The receipt commit is the one
+  that carries this line; `git log -1` names it.
 * frozen protocol: `PROTOCOL.md`, sha256
   `34c2a60f95903b5b6f6b2eb07e50308386256bf478f216866bd015aa98081e8a`, commit
   `a596b8d`, which predates every measured file.
