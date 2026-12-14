@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import unittest
+import unittest.mock
 from bisect import bisect_right
 from pathlib import Path
 
@@ -753,6 +754,130 @@ class AnchoredIndexTests(unittest.TestCase):
             self.engine.count_phrase("alpha", Scope.active())
         self.assertIn("frame digest mismatch", str(caught.exception))
         self.assertGreaterEqual(self.engine.partial_full_read_fallbacks, 1)
+
+
+class SidecarLifecycleTests(unittest.TestCase):
+    """Generating side-cars for an existing store, and removing orphans."""
+
+    def setUp(self) -> None:
+        self.case = EngineCase("cdg-partial-sidecar-")
+        self.root = self.case.root / "store"
+        engine = Engine(self.root, write=True)
+        engine.add_revision("doc", "r1", b"alpha beta gamma alpha")
+        engine.add_revision("notes", "n1", b"delta alpha")
+        engine.commit_generation()
+        engine.close()
+
+    def tearDown(self) -> None:
+        self.case.cleanup()
+
+    def manifest(self) -> dict:
+        return json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
+
+    def test_a_store_built_without_the_flag_can_publish_sidecars(self) -> None:
+        reader = Engine(self.root, write=False, frame_read="block")
+        try:
+            self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+            self.assertGreaterEqual(reader.partial_full_read_fallbacks, 1)
+            self.assertFalse((self.root / "frame_index").exists())
+        finally:
+            reader.close()
+
+        writer = Engine(self.root, write=True)
+        try:
+            summary = writer.publish_sidecars()
+        finally:
+            writer.close()
+        self.assertEqual(summary["frames"], 2)
+        self.assertEqual(summary["published"], 2)
+        self.assertEqual(summary["pruned"], 0)
+        entries = self.manifest()["frame_indexes"]
+        self.assertEqual(len(entries), 2)
+        for digest, entry in entries.items():
+            path = self.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+            self.assertTrue(path.exists())
+            self.assertEqual(entry["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+
+        reader = Engine(self.root, write=False, frame_read="block")
+        try:
+            before = reader.partial_full_read_fallbacks
+            self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+            self.assertEqual(reader.partial_full_read_fallbacks, before)
+            self.assertTrue(reader.last_frame_read_ranges)
+            self.assertGreater(reader.last_frame_index_bytes, 0)
+        finally:
+            reader.close()
+
+    def test_publish_sidecars_replaces_another_block_size(self) -> None:
+        writer = Engine(self.root, write=True)
+        writer.publish_sidecars(block_records=8)
+        writer.close()
+        self.assertEqual(
+            {entry["block_records"] for entry in self.manifest()["frame_indexes"].values()},
+            {8},
+        )
+
+        writer = Engine(self.root, write=True, frame_block_records=32)
+        try:
+            summary = writer.publish_sidecars()
+        finally:
+            writer.close()
+        self.assertEqual(summary["published"], 2)
+        self.assertEqual(
+            {entry["block_records"] for entry in self.manifest()["frame_indexes"].values()},
+            {32},
+        )
+        reader = Engine(
+            self.root, write=False, frame_read="block", frame_block_records=32
+        )
+        try:
+            before = reader.partial_full_read_fallbacks
+            self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+            self.assertEqual(reader.partial_full_read_fallbacks, before)
+        finally:
+            reader.close()
+
+    def test_prune_sidecars_removes_unreferenced_and_temporary_files(self) -> None:
+        writer = Engine(self.root, write=True)
+        try:
+            writer.publish_sidecars()
+            digests = sorted(writer._frame_indexes)
+            orphan = writer.root / "frame_index" / "ff" / ("ff" * 32 + ".pbi")
+            orphan.parent.mkdir(parents=True, exist_ok=True)
+            orphan.write_bytes(b"junk")
+            temporary = writer.root / "frame_index" / digests[0][:2] / f"{digests[0]}.pbi.tmp"
+            temporary.write_bytes(b"junk")
+            removed = writer.prune_sidecars()
+        finally:
+            writer.close()
+        self.assertEqual(removed, 2)
+        self.assertFalse(orphan.exists())
+        self.assertFalse(temporary.exists())
+        for digest in digests:
+            self.assertTrue((self.root / "frame_index" / digest[:2] / f"{digest}.pbi").exists())
+
+    def test_a_failed_commit_leaves_an_orphan_that_prune_removes(self) -> None:
+        writer = Engine(
+            self.root, write=True, frame_read="block", frame_block_records=BLOCK_RECORDS
+        )
+        try:
+            writer.add_revision("doc", "r2", b"alpha epsilon")
+            with unittest.mock.patch.object(
+                writer, "_write_manifest", side_effect=OSError("disk full")
+            ):
+                with self.assertRaises(OSError):
+                    writer.commit_generation()
+            digest = writer._records[("doc", "r2")]["frame_sha256"]
+            path = writer.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+            # The side-car was written before the manifest, so it exists...
+            self.assertTrue(path.exists())
+            # ...but the rollback removed the entry and the manifest never named it.
+            self.assertNotIn(digest, writer._frame_indexes)
+            self.assertNotIn(digest, self.manifest().get("frame_indexes", {}))
+            self.assertGreater(writer.prune_sidecars(), 0)
+            self.assertFalse(path.exists())
+        finally:
+            writer.close()
 
 
 class FrameIdentityBindingTests(unittest.TestCase):

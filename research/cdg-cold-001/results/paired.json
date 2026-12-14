@@ -1,56 +1,74 @@
 {
+  "authentication_io": {
+    "inside_the_timed_read": {
+      "bootstrap_95_median_ci": [
+        1.1283650775558423,
+        1.2111350939901153
+      ],
+      "note": "ratio > 1 means the manifest digest check costs time inside the timed read, so the paired survivor numbers include it",
+      "paired_ratio_median": 1.1707208125630562,
+      "pairs": 60,
+      "with_check_us": 1189.8896833333333,
+      "without_check_us": 1082.08815
+    },
+    "read_and_hash_us_per_sidecar": 12.318898148148149,
+    "reps": 540,
+    "share_of_survivor_frame_mean": 0.011691296307102035,
+    "sidecar_bytes": 41132,
+    "sidecars": 18
+  },
   "cold_frame_read": {
     "default_us": {
-      "mean": 18523.831762499998,
-      "p50": 15166.744
+      "mean": 16120.871149999999,
+      "p50": 13660.731
     },
     "label": "cold frame read",
     "paired_ratio": {
       "bootstrap_95_median_ci": [
-        0.0544291181125018,
-        0.06520531796055398
+        0.05941469951028169,
+        0.07376413622127573
       ],
-      "mean": 0.07530325049259372,
-      "median": 0.059832781823125174,
+      "mean": 0.07316769709776194,
+      "median": 0.06543395257764387,
       "survivor_faster_in_pairs": 240,
       "survivor_slower_in_pairs": 0
     },
     "pairs": 240,
     "speedup_ci": [
-      15.336172436195326,
-      18.372518877360065
+      13.556723513988237,
+      16.830851762987546
     ],
-    "speedup_median": 16.713245975361005,
+    "speedup_median": 15.282585884039344,
     "survivor_us": {
-      "mean": 1215.0301958333332,
-      "p50": 947.052
+      "mean": 1053.6811166666666,
+      "p50": 905.542
     }
   },
   "cold_query": {
     "default_us": {
-      "mean": 75952.38744262294,
-      "p50": 76356.643
+      "mean": 72036.10916393442,
+      "p50": 70028.539
     },
     "label": "cold count query",
     "paired_ratio": {
       "bootstrap_95_median_ci": [
-        0.042236280945925186,
-        0.06246242028946634
+        0.04114052692472039,
+        0.06135884812524191
       ],
-      "mean": 0.058304411021707886,
-      "median": 0.04892093636065811,
+      "mean": 0.05644181665903511,
+      "median": 0.0497333391855269,
       "survivor_faster_in_pairs": 61,
       "survivor_slower_in_pairs": 0
     },
     "pairs": 61,
     "speedup_ci": [
-      16.009626193889897,
-      23.67632702510652
+      16.297568004517647,
+      24.30693223326518
     ],
-    "speedup_median": 20.441145946752428,
+    "speedup_median": 20.10723623985043,
     "survivor_us": {
-      "mean": 4247.547196721312,
-      "p50": 3727.248
+      "mean": 3834.700229508197,
+      "p50": 3342.647
     }
   },
   "corpus": {
@@ -60,12 +78,12 @@
   },
   "experiment": "CDG-COLD-001",
   "machine_offset": {
-    "cold_frame_offset_fraction": 0.2977401383987377,
-    "measured_default_cold_frame_mean_us": 18523.831762499998,
-    "measured_warm_p50_us": 25.68,
+    "cold_frame_offset_fraction": 0.1293938438623421,
+    "measured_default_cold_frame_mean_us": 16120.871149999999,
+    "measured_warm_p50_us": 27.61,
     "recorded_cold_frame_us": 14273.9144875,
     "recorded_warm_p50_us": 23.74,
-    "warm_p50_offset_fraction": 0.08171861836562777
+    "warm_p50_offset_fraction": 0.16301600673967998
   },
   "method": {
     "bootstrap_resamples": 4000,

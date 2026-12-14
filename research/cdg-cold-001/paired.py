@@ -177,6 +177,44 @@ def main(argv=None) -> int:
                 default_ns = NOW() - started
             query_pairs.append((default_ns / 1000.0, survivor_ns / 1000.0))
 
+        # ------------------------------------------- authentication I/O
+        # `_frame_index` reads the whole side-car and hashes it before use, and
+        # every survivor read above cleared the index cache, so that cost is
+        # inside the timed block.  Measure it, and confirm it is inside.
+        import hashlib as _hashlib
+
+        sidecars = [
+            block.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+            for digest in sorted(block._frame_indexes)
+        ]
+        auth_samples: list[float] = []
+        for _round in range(30):
+            for path in sidecars:
+                started = NOW()
+                data = path.read_bytes()
+                _hashlib.sha256(data).digest()
+                auth_samples.append((NOW() - started) / 1000.0)
+        auth_mean_us = statistics.fmean(auth_samples)
+
+        auth_pairs: list[tuple[float, float]] = []
+        for phrase in queries:
+            _tokens, token_ids = full._phrase(phrase)
+            if any(token_id < 0 for token_id in token_ids):
+                continue
+            record = records[0]
+            block._clear_frame_index_cache()
+            block._clear_partial_cache()
+            started = NOW()
+            block._partial_postings(record, token_ids)
+            paid_us = (NOW() - started) / 1000.0
+            # The index stays cached, so the digest check does not run again.
+            block._clear_partial_cache()
+            started = NOW()
+            block._partial_postings(record, token_ids)
+            skipped_us = (NOW() - started) / 1000.0
+            auth_pairs.append((skipped_us, paid_us))
+        auth_stats = paired_summary(auth_pairs, label="read with the digest check over the same read without it")
+
         frame_stats = paired_summary(frame_pairs, label="cold frame read")
         query_stats = paired_summary(query_pairs, label="cold count query")
         warm_p50 = percentile(warm, 50)
@@ -196,6 +234,28 @@ def main(argv=None) -> int:
             },
             "cold_frame_read": frame_stats,
             "cold_query": query_stats,
+            "authentication_io": {
+                "sidecars": len(sidecars),
+                "sidecar_bytes": sum(path.stat().st_size for path in sidecars),
+                "read_and_hash_us_per_sidecar": auth_mean_us,
+                "reps": len(auth_samples),
+                "share_of_survivor_frame_mean": (
+                    auth_mean_us / frame_stats["survivor_us"]["mean"]
+                ),
+                "inside_the_timed_read": {
+                    "with_check_us": auth_stats["survivor_us"]["mean"],
+                    "without_check_us": auth_stats["default_us"]["mean"],
+                    "paired_ratio_median": auth_stats["paired_ratio"]["median"],
+                    "bootstrap_95_median_ci": auth_stats["paired_ratio"][
+                        "bootstrap_95_median_ci"
+                    ],
+                    "pairs": auth_stats["pairs"],
+                    "note": (
+                        "ratio > 1 means the manifest digest check costs time inside "
+                        "the timed read, so the paired survivor numbers include it"
+                    ),
+                },
+            },
             "machine_offset": {
                 "recorded_cold_frame_us": RECORDED_COLD_FRAME_US,
                 "measured_default_cold_frame_mean_us": frame_stats["default_us"]["mean"],

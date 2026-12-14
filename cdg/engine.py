@@ -29,6 +29,16 @@ Spans and evidence
 Persistence
     * Frames, source blobs and shared indexes are content-addressed and
       immutable; the manifest is replaced atomically at commit.
+    * Experimental partial reads: with ``frame_read="block"`` a count may be
+      answered from published side-cars.  A side-car is used only when
+      ``manifest.json`` names it and its digest, length and block size match;
+      otherwise the query falls back to the full read and verifies the whole
+      frame.  The whole-frame digest is not verified on the partial path.
+      ``publish_sidecars`` adds side-cars to an existing store, and
+      ``prune_sidecars`` removes files no manifest entry names.
+    * ``frame_read_memory_bytes`` bounds the engine's *accounted* cache memory,
+      not process RSS.  The two differ in both directions, and the estimate is
+      the number eviction acts on.
     * Only committed generations are visible to queries.  Reopening never needs
       construction-time token arrays: frames are decoded from disk.
 Concurrency
@@ -103,6 +113,8 @@ from .temporal import SharedIndex
 from .partial_frame import (
     DEFAULT_BLOCK_RECORDS,
     INDEX_FORMAT as FRAME_INDEX_FORMAT,
+    MAX_BLOCK_RECORDS,
+    MIN_BLOCK_RECORDS,
     FrameBlockIndex,
     build_index as build_frame_block_index,
     index_path_for as frame_index_path,
@@ -1073,6 +1085,13 @@ class Engine:
             for item in pending
             if not item["deleted"] and item.get("source_sha256") is not None
         )
+        # The commit succeeded, so any side-car the manifest does not name is an
+        # orphan from an earlier failed attempt.  Best effort: a locked or busy
+        # file must not turn a published commit into an error.
+        try:
+            self.prune_sidecars()
+        except OSError:
+            pass
         self.clear_cache()
         return gid
 
@@ -1493,6 +1512,97 @@ class Engine:
         }
         self._frame_indexes[digest] = entry
         return entry
+
+    def publish_sidecars(self, block_records: int | None = None) -> dict[str, int]:
+        """Publish a side-car for every frame this store already holds.
+
+        A store built without the flag has none, and a flagged reader of it falls
+        back to the full read for every query.  This method makes the benefit
+        reachable without rewriting the store: it builds one side-car per frame
+        digest the manifest can name, writes each with an atomic rename, records
+        the entries and publishes the manifest once.  Frames, sources and
+        generations are not changed.
+
+        ``block_records`` selects the block size of the side-car; the default is
+        the engine's own ``frame_block_records``.  Side-cars of another block size
+        are replaced, because a frame has one entry and one file.
+        """
+        self._require_writable()
+        if block_records is None:
+            block_records = self._frame_block_records
+        if (
+            not isinstance(block_records, int)
+            or isinstance(block_records, bool)
+            or not MIN_BLOCK_RECORDS <= block_records <= MAX_BLOCK_RECORDS
+        ):
+            raise ValueError("block_records is out of range")
+        previous_records = self._frame_block_records
+        previous_indexes = dict(self._frame_indexes)
+        self._frame_block_records = block_records
+        try:
+            self._frame_indexes = {
+                digest: entry
+                for digest, entry in self._frame_indexes.items()
+                if entry["block_records"] == block_records
+            }
+            digests = sorted(
+                {
+                    record["frame_sha256"]
+                    for record in self._records.values()
+                    if record["frame_sha256"] is not None
+                }
+            )
+            published = 0
+            for digest in digests:
+                if digest in self._frame_indexes and _frame_index_path(
+                    self.root, digest
+                ).exists():
+                    continue
+                if self._publish_frame_index(digest) is not None:
+                    published += 1
+            self._write_manifest()
+        except Exception:
+            self._frame_indexes = previous_indexes
+            self._frame_block_records = previous_records
+            raise
+        self._frame_block_records = previous_records
+        pruned = self.prune_sidecars()
+        return {
+            "frames": len(digests),
+            "published": published,
+            "bytes": sum(entry["bytes"] for entry in self._frame_indexes.values()),
+            "pruned": pruned,
+        }
+
+    def prune_sidecars(self) -> int:
+        """Delete side-car files that no manifest entry names; return the count.
+
+        A commit writes side-cars before the manifest that names them, so a commit
+        that fails leaves files behind.  A crash can also leave a temporary file
+        from the atomic write.  This is what removes them: it walks the
+        ``frame_index`` tree and deletes every file that is not
+        ``<hex>/<hex>.pbi`` for a digest the current manifest names.  It never
+        removes a file the manifest names.
+        """
+        self._require_writable()
+        directory = self.root / FRAME_INDEX
+        if not directory.exists():
+            return 0
+        wanted = {
+            Path(digest[:2]) / f"{digest}.pbi" for digest in self._frame_indexes
+        }
+        removed = 0
+        for path in sorted(directory.rglob("*")):
+            if not path.is_file():
+                continue
+            if path.relative_to(directory) in wanted:
+                continue
+            path.unlink()
+            removed += 1
+        for shard in sorted(directory.iterdir()):
+            if shard.is_dir() and not any(shard.iterdir()):
+                shard.rmdir()
+        return removed
 
     def _frame_index(self, record: Mapping[str, Any]) -> FrameBlockIndex | None:
         """The published block index of one frame, or ``None`` if there is none.

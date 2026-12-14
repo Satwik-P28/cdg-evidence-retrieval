@@ -229,18 +229,31 @@ Repeated on the `CDGPB3` index. This run, seed 20261214, 4,000 resamples
 
 | comparison | pairs | default | survivor | paired ratio (median) | 95% CI on the ratio | survivor faster | speedup (median, CI) |
 |---|---:|---:|---:|---:|---|---:|---|
-| cold frame read | 240 | 18,523.8 µs mean / 15,166.7 p50 | **1,215.0 µs mean / 947.1 p50** | **0.05980** | [0.05441, 0.06522] | **240 / 240** | **16.71× [15.34, 18.37]** |
-| cold count query | 61 | 75,952.4 µs mean / 76,356.6 p50 | **4,247.5 µs mean / 3,727.2 p50** | **0.04891** | [0.04217, 0.06253] | **61 / 61** | **20.44× [16.01, 23.68]** |
+| cold frame read | 240 | 16,120.9 µs mean / 13,660.7 p50 | **1,053.7 µs mean / 905.5 p50** | **0.06543** | [0.05942, 0.07375] | **240 / 240** | **15.28× [13.56, 16.83]** |
+| cold count query | 61 | 72,036.1 µs mean / 70,028.5 p50 | **3,834.7 µs mean / 3,342.6 p50** | **0.04974** | [0.04114, 0.06138] | **61 / 61** | **20.11× [16.30, 24.31]** |
 
 The survivor won every pair, on both measures. The upper bound of the ratio
-interval is 0.065 for a frame read and 0.063 for a query, so it was at least 15×
-faster in every resampled median. This run reads the side-car through the manifest
-binding and the fallback of §8; the ratios are close to the previous round's
-(0.0558 / 0.0427), which is what a binding check should cost.
+interval is 0.074 for a frame read and 0.061 for a query, so it was at least 13×
+faster in every resampled median.
+
+**The authentication I/O is inside these numbers, and that was measured, not
+assumed.** `_frame_index` reads the whole side-car file and compares its SHA-256
+with the manifest entry before it uses a byte, and every survivor read above
+cleared the index cache, so each timed read pays that check. Two measurements
+show it:
+
+* reading and hashing one published side-car takes **12.32 µs** (540 samples, 18
+  side-cars, 41,132 B), 1.17% of the survivor's mean frame read;
+* the same read **with** the check and **without** it (index left cached) is
+  1,189.9 µs against 1,082.1 µs, paired ratio **1.171 [1.128, 1.211]** over 60
+  pairs. A ratio above 1 means the check costs time inside the timed read.
+
+The ratio rose from 0.0598 to 0.0654 between the two runs, which is the size of
+this effect plus machine noise. The numbers above are the ones to quote.
 
 **The machine offset actually observed in this run**: the default path's own cold
-frame mean was **18,523.8 µs against the recorded 14,273.9 µs (+29.77%)**, and its
-warm count p50 was **25.68 µs against the recorded 23.740 µs (+8.17%)**. The
+frame mean was **16,120.9 µs against the recorded 14,273.9 µs (+12.94%)**, and its
+warm count p50 was **27.61 µs against the recorded 23.740 µs (+16.30%)**. The
 offset moves between runs, so the paired ratio — not the absolute value — is what
 this experiment supports.
 
@@ -269,11 +282,31 @@ path except the flag.
 When a store is opened for writing with the flag set, `commit_generation` builds
 one side-car per new frame, writes it with `fsync` and an atomic `os.replace`, and
 records `{format, sha256, bytes, block_records}` in the manifest before the
-manifest is published. If the commit fails, the in-memory entries are rolled back
-and the files left behind are unreferenced orphans that a retry rewrites. A reader
-opened later with the flag uses only entries the manifest carries. A store built
-without the flag publishes no side-car, and a flagged reader of that store uses
-the full read for every query.
+manifest is published. A reader opened later with the flag uses only entries the
+manifest carries.
+
+**Publication is opt-in, as the consultant ruled.** A store written without the
+flag publishes no side-car, so a user who never asks for a partial read pays no
+extra storage. A flagged reader of such a store answers every query with the full
+read.
+
+**`Engine.publish_sidecars(block_records=None)` adds side-cars to a store that
+already exists.** It walks the frame digests the manifest can name, builds one
+side-car per frame, writes each atomically, records the entries and publishes the
+manifest once. Frames, sources and generations are unchanged, so the benefit is
+reachable without rewriting the store. Side-cars of another block size are
+replaced, because a frame has one entry and one file; the return value is
+`{frames, published, bytes, pruned}`.
+
+**Orphans, and what removes them.** A side-car is written before the manifest
+that names it, so a commit that fails leaves a file nothing references; a crash
+during the atomic write can leave a `.pbi.tmp` file. `Engine.prune_sidecars()`
+walks `frame_index/` and deletes every file that is not `<hex>/<hex>.pbi` for a
+digest the current manifest names. A successful `commit_generation` calls it best
+effort (an `OSError` cannot turn a published commit into an error), and
+`publish_sidecars` returns the count it removed. Tests cover an unreferenced file,
+a temporary file, and a commit forced to fail with `_write_manifest` patched to
+raise.
 
 Unpaired measurement on the full store (`results/survivor.json`, 240 cold reads,
 caches cleared before every read):
@@ -338,6 +371,8 @@ not left experiment status.
 
 | cost | value |
 |---|---:|
+| publication | at commit when the flag is set, or on demand with `publish_sidecars()` |
+| removal of orphans | `prune_sidecars()`, called best effort after every successful commit |
 | index construction, per frame | 7.7 / 11.0 / 16.0 / 38.2 ms; **16.3 ms mean**, 72.9 ms total |
 | construction as a fraction of one cold read | 0.56 of the 29.1 ms cold read measured in the same run |
 | storage added, 4 active frames | **8,544 B**, 9.37% of those frame bytes, 1.31% of durable bytes (650,034 B) |
@@ -452,11 +487,13 @@ still answers every query as the full read does. The unit test
 `test_a_workload_that_needs_more_than_the_target_evicts` asserts the same three
 facts, including that the unbounded run exceeds the target.
 
-**RSS, measured only to check the accounting.** The unbounded run grew RSS by
-14.1 MB while the engine accounted 26.0 MB, so the estimate is **conservative**
-here: the budget stops earlier than RSS would. Under the target budget RSS grew
-by 0.9 MB. RSS is process-wide and includes allocator slack, so this is a sanity
-check and not a second budget.
+**The named limit: the budget counts accounted cache memory, not real RSS.** It
+is a number the engine computes over the objects it keeps. It is not a measure of
+the process. The unbounded run grew RSS by 14.1 MB while the engine accounted
+26.0 MB, so here the estimate is conservative and the budget stops earlier than
+RSS would; on the survey workload the estimate is 1.56× low. The error has both
+signs, so a 16 MiB budget does not promise 16 MiB of RSS. RSS is process-wide and
+includes allocator slack, so it is a check on the accounting, not a second budget.
 
 ## 12. Block size: B=8 against B=32 on three workloads
 
@@ -501,7 +538,7 @@ What this says:
 
 ## 13. Tests: what passed and what failed
 
-`tests/integrated/test_partial_frame.py`, **27 tests, 27 pass, 0 fail**
+`tests/integrated/test_partial_frame.py`, **31 tests, 31 pass, 0 fail**
 (`python -m unittest discover -s tests/integrated -p 'test_partial_frame.py'`).
 
 | area | test | result |
@@ -535,8 +572,12 @@ What this says:
 | budget | a negative budget is rejected | pass |
 | scaling | 36 frames: 16 MiB holds the workload with no eviction; every answer equals the full path | pass |
 | budget | a workload needing 25.9 MB exceeds the 16 MiB target, evicts and still answers | pass |
+| publication | a store built without the flag publishes side-cars on demand, and a flagged reader then stops falling back | pass |
+| publication | `publish_sidecars` replaces side-cars of another block size and leaves one entry per frame | pass |
+| orphans | `prune_sidecars` removes an unreferenced file and a temporary file, and keeps every named one | pass |
+| orphans | a commit forced to fail leaves a side-car the manifest does not name, and prune removes it | pass |
 
-The rest of `tests/integrated` also runs: **204 tests, 2 failures, 1 skipped**, both failures in
+The rest of `tests/integrated` also runs: **208 tests, 2 failures, 1 skipped**, both failures in
 `test_baseline_contract` and both the environment's missing native FTS5 build
 (`set CDG_FTS_EXTENSION or SQLITE3_EXT_INCLUDE`). They are unrelated to this
 change and the extension was not built here.
@@ -589,15 +630,17 @@ python3 -m venv .venv-cold
    the span-prefix oracle says what a partial span read would need, and it is not
    implemented.
 6. **The side-car is a generation artifact only when the flag is on at write
-   time.** A store built without the flag publishes none, and a flagged reader of
-   that store answers from the full read for every query. A failed commit rolls
-   back the manifest entries but leaves unreferenced files behind; nothing in this
-   experiment cleans them.
-7. **The memory budget bounds an estimate.** On the survey workload 279,796 B is
-   accounted against 436,204 B of `tracemalloc` growth (1.56× too low); on the
-   oversized workload the estimate is 26.0 MB against 14.1 MB of RSS growth (too
-   high). The two errors have opposite signs, so the budget is a policy bound, not
-   a memory measurement.
+   time.** A store built without the flag publishes none, so a flagged reader of
+   that store answers from the full read until someone calls
+   `publish_sidecars()`. A failed commit rolls the entries back and leaves files
+   behind; `prune_sidecars()` removes them, but nothing runs it except a later
+   commit or an explicit call, so a store that is never written again keeps its
+   orphans.
+7. **The memory budget bounds an estimate, and the limit is named.** It counts
+   accounted cache memory, not RSS: on the survey workload 279,796 B is accounted
+   against 436,204 B of `tracemalloc` growth (1.56× low); on the oversized workload
+   the estimate is 26.0 MB against 14.1 MB of RSS growth (high). The two errors
+   have opposite signs, so the budget is a policy bound.
 8. **The index read costs 11.4 small reads instead of 1 large one.** It saves 67%
    of side-car bytes and about 10% of the lookup time, so on a device where a read
    call is expensive the trade could reverse. It was not measured on another
@@ -606,17 +649,24 @@ python3 -m venv .venv-cold
    workloads and loses storage on all three. No workload was large enough to
    decide it, and no automatic selection exists.
 
-## 16. Owner decisions
+## 16. Owner decisions, recorded
 
-1. **Accept the partial-verification contract (§8) now that the side-car is
-   manifest-bound?** Conditions (1)–(3) and the fallback are written down and
-   tested. This is the decision that lets the flag be described to a user.
-2. **Is 16 MiB the right budget?** It is enforced and it evicts under pressure,
-   but the estimate it enforces is too low on one workload and too high on another.
-   An owner has to choose between a policy bound and a measurement.
-3. **Should a store publish side-cars when the flag is off at write time?** Today
-   it does not, so a flagged reader of such a store always takes the full read.
-   Publishing them always would add durable bytes for every user of the store.
-4. **Should block selection ever be automatic?** §12 shows the time win is
-   workload-dependent while the storage cost is not. Deciding whether to add a
-   policy — and what it may spend on storage — is not this experiment's call.
+The four calls from the independent consultant are now in the code and in this
+report:
+
+1. **Partial-verification contract: approved** (§8), subject to independent review.
+   Manifest binding plus the full-read fallback is the integrity contract. This is
+   not a merge.
+2. **16 MiB budget: kept as the provisional budget**, with the limit named in §10:
+   it counts accounted cache memory, not RSS.
+3. **No side-cars when the write flag is off.** A user who never asks for a partial
+   read pays no extra storage. `publish_sidecars()` is the explicit way to add them
+   to a store that already exists.
+4. **No automatic block selection.** B=32 is the default and B=8 is configurable.
+
+What is still open for a later round:
+
+1. **Automatic block selection** is allowed only under a provisional cap of **10%
+   extra total durable storage**, and only with a demonstrated gain on independent
+   workloads. It is not built here. §12 measures the trade it would have to beat.
+2. **Independent merge review** of `d0af043` and the commits after it.
