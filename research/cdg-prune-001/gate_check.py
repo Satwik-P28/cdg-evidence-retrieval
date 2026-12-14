@@ -9,9 +9,10 @@ about generation intervals:
    revisions of the active scope, for every state and generation enumerated;
 2. the same rule is not the correct rule for ``all_history``, and a half-line
    rule is;
-3. two reachable states with identical generation metadata and identical
-   vocabulary can have different per-revision answers, so no rule that reads
-   only generation metadata can skip a live frame and stay exact.
+3. the members of one metadata class can have different per-revision answers,
+   so no rule that reads only generation metadata can skip a live frame and
+   stay exact.  The check compares every class member against every other
+   member; it does not compare queries of one member against each other.
 
 The enumeration is exhaustive over the declared finite space: two documents,
 each with one of 40 commit plans (four sources, one or two revisions, the two
@@ -210,7 +211,7 @@ def witness() -> dict:
 def main() -> int:
     plan_list = plans()
     states = list(itertools.product(plan_list, plan_list))
-    class_answers: dict[tuple, dict] = defaultdict(dict)
+    class_answers: dict[tuple, list[dict]] = defaultdict(list)
     class_members: dict[tuple, int] = defaultdict(int)
     class_example: dict[tuple, dict] = {}
 
@@ -259,6 +260,7 @@ def main() -> int:
                 totals["interval_end_updates_max"], updates
             )
 
+            member_answers: dict[tuple, list] = {}
             for generation in generations:
                 selected = engine._select(Scope.active(generation), generation)
                 kept = interval_kept(engine, generation)
@@ -288,7 +290,7 @@ def main() -> int:
                                 "public": public,
                                 "rule": ruled,
                             }
-                    class_answers[signature][(generation, phrase)] = public
+                    member_answers[(generation, phrase)] = public
 
                 history = engine._select(
                     Scope.all_history(generation), generation
@@ -297,18 +299,32 @@ def main() -> int:
                     totals["all_history_interval_set_mismatches"] += 1
                 if key_set(history) != key_set(half_line_kept(engine, generation)):
                     totals["all_history_half_line_mismatches"] += 1
+            class_answers[signature].append(member_answers)
             engine.close()
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
     separating = []
+    non_separating = []
+    pairs_compared = 0
     for signature, members in class_members.items():
         if members < 2:
             continue
-        answers = class_answers[signature]
-        keys = sorted(answers)
-        if any(answers[key] != answers[first] for key in keys for first in keys):
+        answer_maps = class_answers[signature]
+        separates = False
+        for left in range(len(answer_maps)):
+            for right in range(left + 1, len(answer_maps)):
+                pairs_compared += 1
+                first, second = answer_maps[left], answer_maps[right]
+                if set(first) != set(second):
+                    separates = True
+                    continue
+                if any(first[key] != second[key] for key in first):
+                    separates = True
+        if separates:
             separating.append(signature)
+        else:
+            non_separating.append(signature)
 
     witness_result = witness()
 
@@ -349,11 +365,19 @@ def main() -> int:
         "results": totals,
         "first_interval_mismatch": first_interval_mismatch,
         "metadata_classes": {
+            "comparison": (
+                "every member of a class is compared against every other "
+                "member, key by key over the class's (generation, phrase) "
+                "cells; queries of one member are never compared with each "
+                "other"
+            ),
             "classes": len(class_members),
             "classes_with_two_or_more_states": sum(
                 1 for members in class_members.values() if members >= 2
             ),
+            "member_pairs_compared": pairs_compared,
             "classes_with_different_answers": len(separating),
+            "classes_with_identical_answers": len(non_separating),
             "example_members": (
                 {
                     "plan_a": list(class_example[separating[0]]["plan_a"]),
@@ -377,7 +401,7 @@ def main() -> int:
                 totals["all_history_half_line_mismatches"] == 0
             ),
             "generation_metadata_cannot_separate_answers": (
-                len(separating) > 0
+                len(separating) > 0 and len(non_separating) == 0
             ),
         },
     }

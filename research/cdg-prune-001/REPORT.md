@@ -2,7 +2,9 @@
 
 Status: **gate stopped the task.** No candidate algorithm was implemented, no
 protocol was frozen, no measured run was started. This record is **LOCAL**
-(written in this task, not reviewed). It reports a prior-art check and a
+(written in this task). An independent review of the previous head is
+`research/cdg-prune-001/REVIEW-rv178.md` at commit `1223a03`, draft PR #180. It
+reports a prior-art check and a
 deterministic enumeration, not a performance measurement.
 
 Base: `c02eef1` (`main`), branch `research/cdg-prune-001`.
@@ -15,11 +17,14 @@ must never scan every active frame, and the answers must stay identical to the
 full scan on every reachable state. Step 1 is a prior-art gate, and the
 assignment says to stop if a known method already gives the guarantee.
 
-The gate found that it does. A versioned inverted index with validity filtering
-gives exact answers and reads only matching candidates, and the repository
-already contains the generation-interval predicate for its historical-ranking
-prototype (`experiments/round-120/active_rank.py`). It also found that the
-narrower reading — prune by generation metadata alone — is impossible.
+The gate found that the content-aware mechanism is published prior art: term
+postings filtered by version validity read only the candidates that can match.
+The repository already contains the interval form of it for its
+historical-ranking prototype (`experiments/round-120/active_rank.py`), and the
+active-set contract in `research/paper/formal-contract.md` §3 supplies this
+engine's count form. The gate does not claim that a cited work gives this
+engine's per-revision answer contract (`PRIOR-ART.md` §2, §3.1). It also found
+that the narrower reading — prune by generation metadata alone — is impossible.
 
 So the task stopped at step 1. §2 gives the formal rule and its invariant, §3
 gives the exactness evidence, and §4 states that there is no protocol and no
@@ -30,6 +35,12 @@ then tightened: its rule may not read the store vocabulary, because the
 vocabulary permits one exact prune (a token that occurs in no revision at all).
 The check holds the vocabulary equal inside every metadata class, so that prune
 cannot explain its result, and the tightening does not change any number below.
+
+**Correction to the commit message.** The message of `b1bf7ea` says "forty
+metadata classes with different content answers". That number is wrong. The
+checked count is **148**, the script and the committed JSON report 148, and this
+record states 148. The message was not amended, because the assignment forbids
+rewriting history; this paragraph is the correction.
 
 ## 2. The formal rule and the invariant
 
@@ -94,8 +105,9 @@ query is:
 frames_touched(S, g, q) = |A(S, g)| = |active(g)|
 ```
 
-This is exactly the full scan's count. The rule saves **zero** frame reads. It
-does not even save the tombstone filter: `_select` already drops the tombstone
+This is exactly the full scan's count. The rule saves **zero** frame reads that
+the scan performs: it does skip retired frames, but the scan never reads them.
+It does not even save the tombstone filter: `_select` already drops the tombstone
 (`cdg/engine.py:1396`).
 
 The rule's maintenance cost is one interval-end update per superseded revision,
@@ -121,8 +133,12 @@ cheap, and it prunes nothing on the scope where the full scan is expensive.
 
 The plans are the cartesian product of 40 plans for each document, so **1,600
 states** are declared and **1,600 were built with the real `Engine`**. They
-produce **2,800 committed generations** and **11,200 (state, generation, query)
-cells**. Sixteen generation cells have an empty active set.
+produce **2,800 generations** and **11,200 (state, generation, query) cells**.
+These are the generations the plans create, 1 and 2. The engine's initial
+generation 0 is not enumerated; it has an empty active set and no frame, so it
+cannot hide a skipped frame. If it were counted, the totals would be 4,400
+generations and 17,600 cells. Sixteen enumerated generation cells have an empty
+active set.
 
 Every state was built through `add_revision` / `add_deletion` and
 `commit_generation`. No state is a hand-written manifest, no seed is used, and
@@ -163,10 +179,17 @@ the store vocabulary. The group does not include frame or source bytes. It is a
 stronger group than Theorem 1 needs, because it includes the vocabulary: a rule
 that also read the vocabulary would still see the same input inside a class.
 
-* **212** metadata classes.
-* **148** classes hold two or more states.
-* **148 of 148** of those classes contain a query whose per-revision answer
-  differs between two members.
+The script stores one full answer map for each member — every `(generation,
+query)` cell of that state — in a list per class. It then compares **every
+member against every other member of the same class**, cell by cell, and marks
+the class as separating when two members hold different per-revision answers for
+the same cell. It never compares two queries of one member; an earlier version
+of the script did, and the review rv178 (blocker B1) caught it. The current
+version compares 14,592 member pairs.
+
+* **212** metadata+vocabulary classes.
+* **148** classes hold two or more states; **14,592** member pairs compared.
+* **148** classes separate; **0** classes have identical answers in every pair.
 
 The witness is built by the script with the real engine:
 
@@ -178,9 +201,24 @@ The witness is built by the script with the real engine:
 The two metadata digests are equal and the answers are different. Any rule that
 reads only metadata makes the same skip decision in both states. If it skips
 `d0`, it is wrong on the first state; if it skips `d1`, it is wrong on the
-second. To be exact it must keep both, so it prunes nothing. The check therefore
-confirms the theorem's witness and shows that the counterexample is not a
-corner case: it occurs in every metadata class with more than one state.
+second. To be exact it must keep both, so it prunes nothing.
+
+**What this comparison establishes.** Inside the declared space, no two states
+with the same commit metadata and the same vocabulary have the same answer map.
+Every multi-state class in that partition contains a pair of members that
+disagree on a per-revision answer, so the counterexample is not a corner case.
+A rule that reads only metadata — even with the vocabulary — receives one input
+for both members and cannot choose a different candidate set for each.
+
+**What it cannot establish.** The enumeration cannot prove the general claim. It
+is a finite space: two documents, at most two revisions each, four one-token
+sources, four queries. It partitions by metadata *and* vocabulary, which is
+finer than Theorem 1's metadata-only classes: a metadata-only class can split
+into vocabulary sub-classes that each hold one state, and those coarser classes
+are not enumerated. It also says nothing about stores outside the space. The
+general claim is **Theorem 1** in `PRIOR-ART.md` §5, whose proof covers every
+live revision. The 148 is a checkable count; it is not the proof, and no sentence
+in this record rests the impossibility on it.
 
 ## 4. Protocol and measurement
 
@@ -189,14 +227,19 @@ the assignment says to stop there. There is therefore no protocol sha256 and no
 protocol commit, and no timing, spend or benchmark number is claimed.
 
 `gate_check.py` is a deterministic enumeration. It records counts, not time, and
-it calls no paid service. Its wall time here (about 24 s on the workspace) is
-incidental and is not reported as a measurement.
+it calls no paid service. The committed `results/gate-check.json` carries
+`"measured": false` and `"timing": null`, and the record claims no timing.
+
+One run in this workspace took about 24 s (`time python3
+research/cdg-prune-001/gate_check.py`, exit 0). That is a single observation of
+the author's machine. It is not a measurement, not a protocol result and not a
+benchmark, and it supports no comparison with any other system.
 
 ## 5. What lost, and what did not
 
 * **The direction lost.** The generation-only rule is exact and prunes zero
-  frames. It is also wrong for `all_history`. No variant of it can meet the
-  stated guarantee, by Theorem 1.
+  frames that the scan reads. It is also wrong for `all_history`. No variant of
+  it can meet the stated guarantee, by Theorem 1.
 * **The content-aware variant is prior art.** A versioned inverted index with
   validity filtering gives the guarantee, and the repository already has the
   interval form of it for historical ranking. Building it would be the worse
@@ -225,9 +268,9 @@ hold. Hashes at this revision:
 
 | file | sha256 |
 | --- | --- |
-| `PRIOR-ART.md` | `b463eecced80105321a9b25e43ebdf740ac2785c95f0364b256b9eda1e9e4faf` |
-| `gate_check.py` | `6156d3620c32f5f17ffe3820e84e933970c20a3238c082ad1ad41ca68fefd888` |
-| `results/gate-check.json` | `9a89324f35909b7a5c1a23739723ecc2d71fd71ea55b732e3bc5612454263b93` |
+| `PRIOR-ART.md` | `45d82fddb65a1d1ceea72822571a8ca7505a1ed5527621c2dcd562d1833adb5a` |
+| `gate_check.py` | `51f0b4f6f71ab789b42e4020bdc7993313cf561a45e54cf6125cdc89631a35ae` |
+| `results/gate-check.json` | `0c84e5feff066350099dc6418c1a2fca2c4b33cc2d389fffb605a06fbf11330f` |
 
 Machine: Linux `264wwljp70`, kernel `7.0.0-38-generic`, x86_64, CPython 3.12.3.
 
@@ -235,6 +278,12 @@ Machine: Linux `264wwljp70`, kernel `7.0.0-38-generic`, x86_64, CPython 3.12.3.
 
 **Bounded negative.** CDG-PRUNE-001 does not produce a pruning algorithm. It
 produces a proof that the generation-only version cannot exist, a count that the
-interval rule prunes nothing, and a reference list that closes the content-aware
-version. The record stays as a negative result. It is a draft and is not
-reviewed, accepted or merged.
+interval rule prunes nothing the scan reads, and a reference list that places the
+content-aware mechanism in published prior art. The record stays as a negative
+result. It is a draft and is not accepted or merged.
+
+An independent review of the previous head is
+`research/cdg-prune-001/REVIEW-rv178.md` at commit `1223a03`, in draft PR #180:
+ACCEPT WITH CHANGES. This revision answers its three
+blockers — the member-wise check, the corrected Berenson DOI and the narrowed
+prior-art claim — without changing the conclusion.
