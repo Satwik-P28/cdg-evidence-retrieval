@@ -1,0 +1,442 @@
+# CDG-COLD-001 — independent merge review of PR #173
+
+Status: **review complete. Verdict: ACCEPT WITH CHANGES. Merge clearance is not
+granted for the exact head below.**
+
+- Repository: `Satwik-P28/cdg-evidence-retrieval`
+- PR: #173, "CDG-COLD-001: flag-gated partial frame reads (draft, do not merge)"
+- Base: `main` at `000b276847fecc9d7f82fe0c10f170e776eee028`
+- Head: `7261568708b62fc95d4af1601c1e9526898e5d59`
+- Head branch: `research/cdg-cold-001-partial-read`
+- Review branch: `review/cdg-cold-001`, cut from the base `000b276`
+
+Mode: read-only. I did not edit the PR branch, did not merge, and did not push to
+`main`. The head was checked out in a detached worktree; every mutation test ran
+on a throw-away copy.
+
+## 0. Premises I had to correct first
+
+Three facts in the brief do not match the repository. They do not change the
+review, but they matter before anyone merges.
+
+1. **The head branch is not `research/cdg-partial-read`.** The PR API reports
+   `head.ref = research/cdg-cold-001-partial-read` and
+   `head.sha = 7261568708b62fc95d4af1601c1e9526898e5d59`. `git ls-remote origin
+   refs/heads/research/cdg-partial-read` returns nothing, and `git fetch origin
+   research/cdg-partial-read` fails with "couldn't find remote ref". The head is
+   reachable as `refs/pull/173/head`; that ref resolves to the same sha.
+2. **The head commit touches five files, not two.** `git show --stat 7261568` is:
+   `cdg/engine.py`, `research/cdg-cold-001-partial-read.md`,
+   `research/cdg-cold-001/paired.py`,
+   `research/cdg-cold-001/results/paired.json`, and
+   `tests/integrated/test_partial_frame.py` (+432 / −69).
+3. **The PR is much larger than the head commit.** Five commits, 30 files,
+   +8,070 / −2 against `main`. The head adds `publish_sidecars()`,
+   `prune_sidecars()` and the digest-timing measurement on top of four earlier
+   commits.
+
+The PR is open, draft, `mergeable: true`, `mergeable_state: unstable` (this
+review does not rely on that state).
+
+## 1. Verdict summary
+
+| # | Question | Mark |
+|---|---|---|
+| 1 | Code does what the record says (fallback, binding, verification) | **PARTIAL** |
+| 2 | Can an unnamed side-car be used? | **PASS** |
+| 3 | Are the orphans real, and does prune behave? | **PASS** |
+| 4 | Are the timing numbers and their explanation honest? | **PARTIAL** |
+| 5 | Tests: 31 pass, 208/2 environmental, four properties protected | **PASS** |
+| 6 | Defects the record does not name | **Four found, none corrupts data** |
+
+## 2. Question 1 — does the code do what the record says?
+
+### 2.1 The fallback path — as specified for the four stated cases
+
+`_count_positional` (`cdg/engine.py:1474`) calls `_partial_postings` when
+`frame_read="block"`. `_partial_postings` returns `None` only in four cases
+(`cdg/engine.py:1607`, `_frame_index`):
+
+1. the manifest has no entry for the frame digest;
+2. the entry's `block_records` differs from the engine's `frame_block_records`;
+3. the file is missing (`FileNotFoundError`);
+4. the file length or SHA-256 differs from the manifest entry.
+
+`None` increments `partial_full_read_fallbacks` and falls through to `_frame()`,
+which reads and whole-frame-verifies. Nothing is rebuilt on a read; `_frame_index`
+has no write path. The read-only test also asserts that a deleted side-car stays
+absent after the query.
+
+I probed each of the four cases on a throw-away store:
+
+| probe | observed |
+|---|---|
+| manifest `sha256` changed to `000…` | fallback 1, full read, correct count |
+| manifest `bytes` changed to 1 | fallback 1, full read, correct count |
+| manifest `block_records` changed | fallback 1, full read, correct count |
+| manifest `format` changed | store refuses to open: `CorruptionError: manifest frame index format is unsupported` |
+| side-car deleted | fallback, full read, file not rebuilt |
+| side-car replaced with a valid side-car of another frame | fallback 1, 0 index bytes read, correct count |
+
+The format case is a store-level rejection, not a fallback. That is stricter than
+the record but not a data problem.
+
+### 2.2 The manifest binding checks — present and in the right order
+
+`_frame_index` (`cdg/engine.py:1607`) checks, before any frame byte is served:
+
+1. the digest has an entry in `_frame_indexes` (from `manifest.json`);
+2. `entry["block_records"] == self._frame_block_records`;
+3. `len(data) == entry["bytes"]`;
+4. `sha256(data) == entry["sha256"]`.
+
+Then `FrameBlockIndex(path, frame_digest=digest)` compares the side-car's own
+identity field with `record["frame_sha256"]`, and rejects a mismatch with "belongs
+to another frame". The loader validates the entry's field types at open
+(`cdg/engine.py:505–526`). The header digest covers magic, identity and the ten
+header fields; the region digest covers `identity ‖ block ‖ offset ‖ span ‖
+first token id ‖ region bytes` (`cdg/partial_frame.py:180`).
+
+All four are tested and pass. I also confirmed the block sizes are unsigned 32-bit
+in the fixed layout, so the docstring's 112-byte header / 44-byte entry arithmetic
+is correct.
+
+### 2.3 Does the partial path verify less than it claims?
+
+No, on the claim it actually makes. Every fetched region is verified against a
+digest bound to the committed identity. The frame header is read and cross-checked
+against the index (`n_tokens`, `n_distinct`, block size, postings start). The
+binary search over entries is treated as a hint; a miss walks forward and raises
+after `MAX_BLOCK_ATTEMPTS = 3` (`cdg/partial_frame.py:82`, `:532`). The read-set
+test compares the exact fetched ranges against an independent walk of the frame
+layout and never touches a span byte.
+
+I tried to construct a case where served bytes are not authenticated:
+
+- a foreign side-car at a named path fails the manifest digest (probe above);
+- a foreign frame at a committed path fails the header count check or the region
+  digest, because the identity in the digest does not match;
+- a byte-identical first block in two frames is still rejected, because the
+  region digest includes the identity (covered by `test_transplanted_index_is_
+  rejected_even_with_identical_block_bytes`).
+
+The documented limit — the rest of the frame is not verified — is true and is
+stated as a contract, not hidden.
+
+### 2.4 Where Q1 is PARTIAL
+
+Two in-process cases break the sentence "anything else falls back to the full read
+and verifies the whole frame". Both fail closed; neither returns a wrong answer.
+
+- **Malformed but manifest-named side-car.** If the manifest names a file whose
+  SHA-256, byte count and block size all match the entry but whose content is not
+  a valid index, `FrameBlockIndex` raises from inside `_frame_index`. The query
+  raises `CorruptionError: frame index: bad magic or truncated header` instead of
+  falling back. I built this by writing junk, setting the manifest entry to the
+  junk's digest and length, and opening a reader: the flagged reader raised, while
+  the same store's full read answered `2` correctly. A side-car with mode `000`
+  raises `PermissionError` in the same place.
+- **Stale index cache across a block-size change.** On a live engine with B=8, I
+  ran `publish_sidecars(block_records=16)`. The manifest then named only 16-record
+  side-cars and the engine's own B was restored to 8, but the next query used the
+  cached 8-record indexes: 0 fallbacks, 0 index bytes read, correct answer. A
+  fresh B=8 reader in the same store fell back twice, as it should. The cached
+  object is still bound to the immutable frame, so no bad data is served; the
+  block-size binding is simply not re-checked.
+
+## 3. Question 2 — can an unnamed side-car be used?
+
+**PASS.** I could not construct it.
+
+- Entries are looked up only by `record["frame_sha256"]` in `_frame_indexes`, which
+  is built only from `manifest["frame_indexes"]` at open.
+- The path is deterministic: `frame_index/<digest[:2]>/<digest>.pbi`. A file at any
+  other path is never opened.
+- `_frame_index_cache` is populated only through `_frame_index`, i.e. only after
+  the four checks.
+
+Constructed cases:
+
+1. Store built **without** the flag (manifest has no `frame_indexes`), then a
+   perfectly valid side-car placed at frame B's path: two queries, **two
+   fallbacks, 0 index bytes read**. Not used.
+2. Flagged store, B's named file replaced by A's valid side-car: **fallback 1,
+   0 index bytes read**, answer equal to the full path.
+3. Sequence of 0, 63 and 64-character digests in the manifest: only 64-character
+   digests are accepted; bad lengths raise at open.
+
+Caveat: the stale-cache case in §2.4 uses a cached index whose file was replaced
+with another block size. The file is still the one the manifest named at the time
+it was verified, so this is not an unnamed side-car, but it is the one place where
+a live engine does not repeat the block-size check.
+
+## 4. Question 3 — are the orphans real, and does prune behave?
+
+**PASS.** All of it reproduced.
+
+### 4.1 Forced commit failure with a temporary file present
+
+Store with the flag at B=8, two frames. I added a revision, created a real
+`<digest>.pbi.tmp` next to a named side-car (as a crash during the atomic write
+would), then patched `_write_manifest` to raise `OSError("disk full")` and
+committed.
+
+Observed:
+
+- commit failed with the forced error;
+- the new frame's `.pbi` **exists** and the `.pbi.tmp` **exists**;
+- the new digest is **not** in `manifest.json` (rollback removed the entry);
+- every named side-car still exists;
+- `prune_sidecars()` returned **2**, removed both files, kept every named file,
+  and left `manifest.json` byte-identical.
+
+This matches the record and `test_a_failed_commit_leaves_an_orphan_that_prune_
+removes`.
+
+### 4.2 Cannot delete a named side-car by pattern
+
+`prune_sidecars` (`cdg/engine.py:1577`) builds
+`wanted = {Path(digest[:2]) / f"{digest}.pbi"}` and skips a file only when its
+`relative_to(frame_index)` is **exactly** in that set. There is no glob or prefix
+match, so a name that starts with a named digest is not protected and not matched.
+
+Probe with one named digest `d0`:
+
+| file | result |
+|---|---|
+| `frame_index/<shard>/<d0>.pbi` (named) | kept |
+| `frame_index/<shard>/<d0>.pbi.tmp` | removed |
+| `frame_index/<shard>/<d0>.pbi.bak` | removed |
+| `frame_index/zz/<d0>.pbi` (wrong shard) | removed |
+| `frame_index/<d0>.pbi` (no shard) | removed |
+
+`removed = 4`, every named file kept. The pattern is exact, not a prefix, so it
+cannot take a named file by accident.
+
+Mutation check: removing the `relative_to(...) in wanted` guard kills
+`test_prune_sidecars_removes_unreferenced_and_temporary_files`, as it should.
+
+One design note: prune deletes **every** file under `frame_index` that is not
+named, including a `.bak` a person might leave there. That is documented ("walks
+`frame_index/` and deletes every file that is not …"), so it is a stated
+behaviour, not a defect.
+
+## 5. Question 4 — are the timing numbers honest?
+
+**PARTIAL.** The ratios reproduce. The explanation for the ratio movement does
+not.
+
+### 5.1 My re-run
+
+I ran `research/cdg-cold-001/paired.py` unmodified on this VM (Python 3.12.3,
+`zstandard 0.25.0` in a throw-away venv), seed 20261214, 4,000 resamples:
+
+| comparison | record | my run |
+|---|---|---|
+| cold frame, median ratio [95% CI] | 0.06543 [0.05941, 0.07376] | **0.06440 [0.05725, 0.06990]** |
+| cold frame, pairs | 240, survivor faster 240/240 | 240, survivor faster **240/240** |
+| cold frame means | 16,120.9 / 1,053.7 µs | 11,485.0 / 720.4 µs |
+| cold query, median ratio [95% CI] | 0.04973 [0.04114, 0.06136] | **0.05209 [0.04529, 0.06084]** |
+| cold query, pairs | 61, survivor faster 61/61 | 61, survivor faster **61/61** |
+| cold query means | 72,036.1 / 3,834.7 µs | 45,896.0 / 2,598.0 µs |
+
+The intervals overlap. The paired win is real on this machine. The absolute times
+differ by 30–50% from the record, which is the machine offset the record already
+warns about.
+
+### 5.2 The digest check is inside the timed read — true
+
+`paired.py` clears `block._clear_frame_index_cache()` and
+`block._clear_partial_cache()` before each timed survivor call. `_partial_postings`
+then calls `_frame_index`, which reads the side-car file and hashes it before use.
+So the check is inside the timed block. This part of the record is correct.
+
+### 5.3 But the two "authentication" measurements do not measure the same thing
+
+Record at the head:
+
+- read + SHA-256 of one side-car: **12.32 µs**, 540 samples, 18 side-cars,
+  41,132 B, **1.169%** of the survivor's mean frame read;
+- "with the check and without it": **1,189.9 µs vs 1,082.1 µs**, ratio of the
+  quoted **means = 1.0996**, but the quoted `paired_ratio_median` is **1.171**
+  [1.128, 1.211].
+
+The with/without delta is **107.8 µs**, which is **8.75×** the 12.32 µs read+hash.
+My re-run repeats the pattern: read+hash **8.42 µs**; with/without
+**703.9 / 645.2 µs**, delta **58.7 µs** (7.0×), ratio of means **1.091**, paired
+median **1.099**.
+
+The reason is in `paired.py:206–218`: the "without" arm keeps the index cache
+populated, so it skips opening, reading, hashing, header-parsing and re-caching the
+side-car. The pair therefore measures **reopening the index**, not the manifest
+digest check alone. Presenting 1.171 as "the digest check" overstates that check by
+about an order of magnitude. The record's own two numbers are in tension and the
+tension is not explained.
+
+### 5.4 The ratio did not move for the reason claimed
+
+The record says: "The ratio rose from 0.0598 to 0.0654 between the two runs, which
+is the size of this effect plus machine noise."
+
+That cannot be right:
+
+- `git diff d0af043 7261568 -- cdg/engine.py` shows that `_frame_index` — the
+  function that reads and hashes the side-car — is **unchanged**. The digest check
+  was already inside the timed read in the 0.0598 run. The last commit added
+  `publish_sidecars`, `prune_sidecars` and the timing code, not the check.
+- The survivor got **faster**: mean 1,215.03 µs at `d0af043` → 1,053.68 µs at
+  `7261568`.
+- The ratio of means barely moved: 1,215.03 / 18,523.83 = **0.06559** at
+  `d0af043`; 1,053.68 / 16,120.87 = **0.06536** at the head.
+
+So the median-of-pairs ratio moved while the ratio of means stayed flat and the
+survivor improved. That is run-to-run distribution and machine noise, not a cost
+added by the digest check. A 1.17% effect cannot explain a 9.4% movement in the
+median ratio.
+
+**Answer to the question:** the ratios themselves are honest and reproduce; the
+sentence that attributes the movement to the digest check is not. The check is
+inside the timed read, but it was inside the earlier run too, and the measured
+movement is machine noise.
+
+## 6. Question 5 — tests
+
+### 6.1 The file
+
+```
+python3 -m unittest discover -s tests/integrated -p 'test_partial_frame.py'
+Ran 31 tests in 95.118s
+OK
+```
+
+31 tests, 31 pass, 0 fail, Python 3.12.3. **Confirmed.**
+
+### 6.2 The wider suite
+
+```
+python3 -m unittest discover -s tests/integrated
+Ran 208 tests in 263.034s
+FAILED (failures=2, skipped=18)
+```
+
+The two failures are both in `test_baseline_contract.NativeFts5Contract`:
+
+- `test_native_extension_counts_four_overlapping_instances`
+- `test_unicode61_keeps_diacritics_distinct`
+
+Both fail with: "native FTS5 baseline is required: set CDG_FTS_EXTENSION or
+SQLITE3EXT_INCLUDE, or set CDG_ALLOW_MISSING_NATIVE=1 for a development-only
+skip". I ran the same pattern on the **base** tree (`000b276`, no PR code) and got
+the same result: 3 tests, the same 2 failures. They are environmental and
+unrelated to this change. **Confirmed.**
+
+Skip count note: my bare interpreter reports **18** skips, not the record's 1. The
+difference is 17 `test_compressed_store` tests skipped for "zstandard optional
+dependency is not installed", plus 1 `test_external_corpus` test skipped because
+the bips clone is absent. The record's reproduction installs `zstandard`, so 1
+skip is plausible in its own venv. Not a defect, but the record's "1 skipped"
+should say "1 skipped in the reproduction venv" if it is meant as a general
+number.
+
+### 6.3 The four new tests, each with its property broken
+
+The four tests added by the head commit are in `SidecarLifecycleTests`. I mutated
+`cdg/engine.py` in a copy of the head and ran only the target test. Every mutation
+was killed; the copy was restored and verified byte-identical.
+
+| mutation | property broken | result |
+|---|---|---|
+| `publish_sidecars()` no longer calls `_write_manifest()` | publication is not durable | test fails (error) — killed |
+| `publish_sidecars()` no longer drops entries of another block size | old binding survives the replace | test fails (`AssertionError: 0 != 2`) — killed |
+| `prune_sidecars()` no longer keeps a manifest-named path | named files are deletable | test fails (`FileNotFoundError` on the `.pbi.tmp` after the named file and its shard are removed) — killed |
+| commit rollback keeps `self._frame_indexes = indexes_before` removed | a failed commit leaves a referenced entry | test fails (`digest unexpectedly found in _frame_indexes`) — killed |
+
+The four tests do protect the properties the record claims.
+
+## 7. Question 6 — defects the record does not name
+
+None of these returns a wrong count. They are correctness/robustness gaps in the
+contract, in severity order.
+
+**D1 — the fallback does not cover a manifest-named side-car that cannot be
+opened.** `_frame_index` catches only `FileNotFoundError` and lets
+`CorruptionError` from `FrameBlockIndex` and `OSError` (for example
+`PermissionError`) escape. The brief's rule is "anything else falls back to the
+full read"; a junk file whose SHA-256 and length match a hand-edited or corrupted
+manifest entry, or a side-car with mode `000`, makes the query raise while the
+full read would answer. Suggested fix: wrap the constructor in
+`try/except (CorruptionError, OSError)` and return `None`. Add a test.
+
+**D2 — the in-process index cache bypasses the block-size binding after
+`publish_sidecars()`.** On a live B=8 engine, `publish_sidecars(block_records=16)`
+leaves the manifest naming only 16-record files, but `_frame_index` returns the
+cached 8-record index before it looks at the entry or the file. Answers stay
+correct (the index is bound to the same immutable frame), but the invariant "the
+used side-car's block size matches the manifest" is false until the cache is
+cleared. Suggested fix: call `_clear_frame_index_cache()` and
+`_clear_partial_cache()` after a successful `publish_sidecars()` and after the
+commit-time publication. Add a test that reads, republishes at another block size,
+and reads again on the same engine.
+
+**D3 — `Engine` accepts a block size that `build_index` rejects.**
+`Engine.__init__` checks only `frame_block_records >= 1` (`cdg/engine.py:247`),
+while `build_index` requires `1 <= block_records <= 4096`
+(`cdg/partial_frame.py:221`). `Engine(root, write=True, frame_read="block",
+frame_block_records=5000)` constructs fine, then `commit_generation()` fails late
+with `ValueError: block_records must be an int in [1, 4096]`, after the writer has
+appended the generation (the rollback does restore state). Suggested fix: import
+`MAX_BLOCK_RECORDS` and reject at construction, as `publish_sidecars` already
+does.
+
+**D4 — a manifest entry with an unsupported `format` makes the whole store
+unopenable, in every mode.** The loader raises
+`CorruptionError("manifest frame index format is unsupported")` instead of
+ignoring the entry and letting full reads proceed. It cannot happen with a store
+written by this version, but it turns a side-car metadata problem into denial of
+the default path. Consider treating an unknown format as "no side-car", or state
+that a mismatched format is a store-level error. (Record-level decision, not a
+code must-fix.)
+
+**Reporting, not code:** the §7 attribution in D1/§5.4, and the "1 skipped"
+number in §13. Both are covered above.
+
+## 8. What I could not check
+
+- I did not run the 25.9 MB budget workload, the 36-frame scaling run, or the
+  block-tuning workloads; they are expensive and the unit tests that cover the
+  same properties pass.
+- I did not reproduce the 12,012-pair long-document block tuning.
+- I did not test concurrent writers or a real power-loss crash; only the forced
+  `_write_manifest` failure, which is what the record claims.
+- The absolute timings come from one VM and one run, like the record's.
+
+## 9. Required changes before merge clearance
+
+1. **Record §7:** remove the claim that the 0.0598 → 0.0654 movement is caused by
+   the digest check. State that `_frame_index` was unchanged between the two runs,
+   that the survivor's mean fell, and that the movement is run-to-run noise. When
+   quoting the with/without pair, give the means (1,189.9 / 1,082.1 = 1.100) and
+   say what the pair actually includes: reopening and parsing the side-car, not
+   only the digest check. Keep 12.32 µs as the read+hash cost.
+2. **D1:** fall back on a manifest-named side-car that cannot be opened
+   (`CorruptionError`/`OSError`), with a test.
+3. **D2:** clear the partial and index caches when the published block size
+   changes, with a test.
+4. **D3 (recommended):** validate `frame_block_records` against the format maximum
+   at construction.
+
+## 10. Verdict
+
+**ACCEPT WITH CHANGES.**
+
+The mechanism is sound. The full read is still the default and the flag is
+opt-in. Publication is opt-in and `publish_sidecars()` is the explicit path. The
+four binding checks are present and tested. No unnamed side-car can be used, and
+no served byte is unauthenticated. The orphan story is real and prune is exact.
+The paired speedup reproduces on this machine with the survivor faster in every
+pair. The four new tests each fail when their property is broken.
+
+**Merge clearance is not granted for head
+`7261568708b62fc95d4af1601c1e9526898e5d59`.** Clearance can be granted on a new
+head that contains changes 1–3 and either change 4 or an owner note waiving it.
+Nothing in this review authorises a merge of the current head.
