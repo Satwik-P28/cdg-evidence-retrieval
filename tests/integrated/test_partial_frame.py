@@ -12,14 +12,16 @@ quietly widen the read set back to the whole frame.
 from __future__ import annotations
 
 import hashlib
+import json
 import unittest
 from bisect import bisect_right
+from pathlib import Path
 
 from support import EngineCase
 
 from cdg import Engine, Scope
 from cdg.errors import CorruptionError
-from cdg.partial_frame import INDEX_MAGIC, build_index, scan_frame
+from cdg.partial_frame import HEADER_BYTES, INDEX_MAGIC, build_index, scan_frame
 from cdg.postings import DIGEST_BYTES, MAGIC, read_uvarint
 
 BLOCK_RECORDS = 8
@@ -299,10 +301,10 @@ class PartialFrameReadTests(unittest.TestCase):
         digest = record["frame_sha256"]
         path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
         data = bytearray(path.read_bytes())
-        data[-1] ^= 0xFF
+        data[HEADER_BYTES - 1] ^= 0xFF
         path.write_bytes(bytes(data))
-        self.block._frame_index_cache.clear()
-        self.block._partial_cache.clear()
+        self.block._clear_frame_index_cache()
+        self.block._clear_partial_cache()
         with self.assertRaises(CorruptionError):
             self.block.count_phrase("w0", Scope.active())
 
@@ -375,9 +377,9 @@ class PartialFrameReadTests(unittest.TestCase):
         self.assertEqual(again.total_count, first.total_count)
         self.assertEqual(path.read_bytes(), original)
 
-        # a corrupted index is refused, and deleting it repairs the store
+        # a corrupted header is refused on open, and deleting it repairs the store
         corrupted = bytearray(original)
-        corrupted[-1] ^= 0xFF
+        corrupted[HEADER_BYTES - 1] ^= 0xFF
         path.write_bytes(bytes(corrupted))
         self.block._frame_index_cache.clear()
         self.block._partial_cache.clear()
@@ -414,6 +416,183 @@ class PartialFrameReadTests(unittest.TestCase):
         self.block._partial_cache.clear()
         self.block._partial_postings(old_record, self.full._phrase(phrase)[1])
         self.assertTrue(self.block.last_frame_read_ranges)
+
+
+class MemoryBudgetTests(unittest.TestCase):
+    """The flag's memory is a byte budget with eviction, not a fixed cache."""
+
+    def setUp(self) -> None:
+        self.case = EngineCase("cdg-partial-memory-")
+
+    def tearDown(self) -> None:
+        self.case.cleanup()
+
+    def build(self, name: str, *, documents: int, revisions: int, **kwargs) -> Engine:
+        engine = Engine(self.case.root / name, write=True, **kwargs)
+        for document in range(documents):
+            base = " ".join(f"d{document}t{token}" for token in range(40))
+            for revision in range(revisions):
+                added = " ".join(f"r{revision}x{token}" for token in range(revision + 1))
+                engine.add_revision(
+                    f"doc{document}",
+                    f"r{revision}",
+                    (base + " " + added).encode("utf-8"),
+                )
+        engine.commit_generation()
+        return engine
+
+    def phrases(self, engine: Engine) -> list[str]:
+        vocab = engine._vocab_list
+        return [vocab[0], vocab[1], vocab[min(3, len(vocab) - 1)], vocab[-1], "absenttoken9347"]
+
+    def test_budget_is_respected_and_evicts(self) -> None:
+        budget = 1024
+        engine = self.build(
+            "bounded",
+            documents=3,
+            revisions=8,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS,
+            frame_read_memory_bytes=budget,
+        )
+        reference = self.build("reference", documents=3, revisions=8)
+        try:
+            for phrase in self.phrases(engine):
+                expected = reference.count_phrase(phrase, Scope.active())
+                got = engine.count_phrase(phrase, Scope.active())
+                self.assertEqual(got.total_count, expected.total_count, phrase)
+            self.assertLessEqual(engine.partial_memory_used, budget)
+            self.assertGreater(engine.partial_cache_evictions, 0)
+            # A second pass, still inside the budget and still equal.
+            for phrase in self.phrases(engine):
+                expected = reference.count_phrase(phrase, Scope.active())
+                got = engine.count_phrase(phrase, Scope.active())
+                self.assertEqual(got.total_count, expected.total_count, phrase)
+            self.assertLessEqual(engine.partial_memory_used, budget)
+        finally:
+            engine.close()
+            reference.close()
+
+    def test_zero_budget_keeps_nothing_and_still_answers(self) -> None:
+        engine = self.build(
+            "none",
+            documents=2,
+            revisions=4,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS,
+            frame_read_memory_bytes=0,
+        )
+        reference = self.build("reference", documents=2, revisions=4)
+        try:
+            for phrase in self.phrases(engine):
+                self.assertEqual(
+                    engine.count_phrase(phrase, Scope.active()).total_count,
+                    reference.count_phrase(phrase, Scope.active()).total_count,
+                    phrase,
+                )
+            self.assertEqual(engine.partial_memory_used, 0)
+            self.assertEqual(engine.partial_memory_budget, 0)
+        finally:
+            engine.close()
+            reference.close()
+
+    def test_budget_must_be_a_non_negative_int(self) -> None:
+        with self.assertRaises(ValueError):
+            Engine(self.case.root / "bad", write=True, frame_read_memory_bytes=-1)
+
+    def test_scaling_across_frames_stays_inside_the_budget(self) -> None:
+        budget = 16 * 1024 * 1024
+        engine = self.build(
+            "scaling",
+            documents=6,
+            revisions=6,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS,
+            frame_read_memory_bytes=budget,
+        )
+        reference = self.build("reference", documents=6, revisions=6)
+        try:
+            frames = len({record["frame_sha256"] for record in reference._records.values()})
+            self.assertEqual(frames, 36)
+            for _ in range(3):
+                for phrase in self.phrases(reference):
+                    self.assertEqual(
+                        engine.count_phrase(phrase, Scope.active()).total_count,
+                        reference.count_phrase(phrase, Scope.active()).total_count,
+                        phrase,
+                    )
+            # The provisional 16 MiB target holds 36 frames of this workload
+            # without evicting, so the budget is a cap and not a working set.
+            self.assertLessEqual(engine.partial_memory_used, budget)
+            self.assertEqual(engine.partial_cache_evictions, 0)
+            self.assertEqual(engine.partial_memory_budget, budget)
+        finally:
+            engine.close()
+            reference.close()
+
+
+class AnchoredIndexTests(unittest.TestCase):
+    """The side-car's identity must come from the committed manifest on disk."""
+
+    SOURCES = [
+        ("left", "l1", b"alpha beta gamma delta epsilon"),
+        ("right", "r1", b"zeta eta theta iota kappa lambda"),
+    ]
+
+    def setUp(self) -> None:
+        self.case = EngineCase("cdg-partial-anchor-")
+        self.root = self.case.root / "store"
+        engine = Engine(self.root, write=True, frame_read="block", frame_block_records=2)
+        for document_id, revision_id, source in self.SOURCES:
+            engine.add_revision(document_id, revision_id, source)
+        engine.commit_generation()
+        engine.close()
+        self.engine = Engine(self.root, write=False, frame_read="block", frame_block_records=2)
+        self.records = {
+            record["document_id"]: record
+            for record in self.engine._select(Scope.active(), self.engine.current_generation)
+        }
+
+    def tearDown(self) -> None:
+        self.engine.close()
+        self.case.cleanup()
+
+    def frame_file(self, digest: str, root: Path | None = None) -> Path:
+        base = Path(root) if root is not None else self.root
+        return base / "frames" / digest[:2] / f"{digest}.bin"
+
+    def sidecar(self, digest: str) -> Path:
+        return self.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+
+    def test_identity_is_the_digest_committed_in_the_manifest_on_disk(self) -> None:
+        manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
+        committed = {
+            document["revisions"][-1]["revision_id"]: document["revisions"][-1]["frame_sha256"]
+            for document in manifest["documents"].values()
+        }
+        for document_id, record in self.records.items():
+            self.engine.count_phrase("alpha", Scope.active())
+            index = self.engine._frame_index(record)
+            self.assertEqual(index.frame_digest, committed[record["revision_id"]], document_id)
+            # The anchor is the manifest text itself, not a value computed here.
+            self.assertIn(committed[record["revision_id"]], (self.root / "manifest.json").read_text())
+
+    def test_self_consistent_foreign_frame_is_still_rejected(self) -> None:
+        """Both files can agree with each other and still not be the committed frame."""
+        left = self.records["left"]["frame_sha256"]
+        right = self.records["right"]["frame_sha256"]
+        self.engine.count_phrase("alpha", Scope.active())
+        foreign_blob = self.frame_file(right).read_bytes()
+        foreign_index = self.sidecar(right).read_bytes()
+        # The foreign pair is internally consistent: the side-car names the blob
+        # and its blocks verify against it.  Put both under the committed path.
+        self.frame_file(left).write_bytes(foreign_blob)
+        self.sidecar(left).write_bytes(foreign_index)
+        self.engine._clear_frame_index_cache()
+        self.engine._clear_partial_cache()
+        with self.assertRaises(CorruptionError) as caught:
+            self.engine.count_phrase("alpha", Scope.active())
+        self.assertIn("belongs to another frame", str(caught.exception))
 
 
 class FrameIdentityBindingTests(unittest.TestCase):
@@ -470,11 +649,14 @@ class FrameIdentityBindingTests(unittest.TestCase):
         forged = bytearray(self.sidecar(right).read_bytes())
         start = len(INDEX_MAGIC)
         forged[start : start + DIGEST_BYTES] = bytes.fromhex(left)
-        payload = bytes(forged[:-DIGEST_BYTES])
-        forged[-DIGEST_BYTES:] = hashlib.sha256(payload).digest()
+        # Fix the header digest the new format carries, so the only check left
+        # that can catch the transplant is the block binding.
+        forged[HEADER_BYTES - DIGEST_BYTES : HEADER_BYTES] = hashlib.sha256(
+            bytes(forged[: HEADER_BYTES - DIGEST_BYTES])
+        ).digest()
         self.sidecar(left).write_bytes(bytes(forged))
-        self.engine._frame_index_cache.clear()
-        self.engine._partial_cache.clear()
+        self.engine._clear_frame_index_cache()
+        self.engine._clear_partial_cache()
         with self.assertRaises(CorruptionError) as caught:
             self.engine.count_phrase("alpha", Scope.active())
         self.assertIn("region digest", str(caught.exception))

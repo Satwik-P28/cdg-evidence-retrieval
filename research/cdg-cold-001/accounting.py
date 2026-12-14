@@ -40,6 +40,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=HERE / "results" / "accounting.json")
     parser.add_argument("--block-records", type=int, default=32)
+    parser.add_argument("--memory-budget", type=int, default=16 * 1024 * 1024)
     args = parser.parse_args(argv)
 
     corpus = common.load_corpus()
@@ -78,27 +79,42 @@ def main(argv=None) -> int:
         cold_read_ms = (NOW() - started) / 1e6
 
         # ------------------------------------------------------------- memory
+        # Parsed indexes alone: the v3 reader keeps the header fields and fetches
+        # entries on demand, so this is what stays resident between queries.
         tracemalloc.start()
         baseline = tracemalloc.get_traced_memory()[0]
         indexes = {
             digest: FrameBlockIndex(
-                (root / "frame_index" / digest[:2] / f"{digest}.pbi").read_bytes(),
+                root / "frame_index" / digest[:2] / f"{digest}.pbi",
                 frame_digest=digest,
             )
             for digest in blobs
         }
         index_memory = tracemalloc.get_traced_memory()[0] - baseline
-        after_indexes = tracemalloc.get_traced_memory()[0]
+        tracemalloc.stop()
+        del indexes
+
+        # The flag's own growth over one full workload: start from a fresh engine
+        # with empty caches, so the delta is the caches and nothing else.
         partial = engine.__class__(
-            root, write=False, frame_read="block", frame_block_records=args.block_records
+            root,
+            write=False,
+            frame_read="block",
+            frame_block_records=args.block_records,
+            frame_read_memory_bytes=args.memory_budget,
         )
+        tracemalloc.start()
+        baseline = tracemalloc.get_traced_memory()[0]
         for phrase in queries:
             partial.count_phrase(phrase, Scope.active())
-        cache_memory = tracemalloc.get_traced_memory()[0] - after_indexes
-        peak = tracemalloc.get_traced_memory()[1]
+        after_pass = tracemalloc.get_traced_memory()[0]
+        peak_delta = tracemalloc.get_traced_memory()[1]
+        cache_memory = after_pass - baseline
+        peak = peak_delta - baseline if peak_delta > baseline else 0
+        accounted_used = partial.partial_memory_used
+        evictions = partial.partial_cache_evictions
         tracemalloc.stop()
         partial.close()
-        _ = indexes
 
         durable_before_update = engine.storage_stats().durable_bytes
 
@@ -170,12 +186,16 @@ def main(argv=None) -> int:
             },
             "memory": {
                 "parsed_indexes_bytes": index_memory,
-                "decoded_posting_cache_bytes": cache_memory,
-                "total_peak_bytes": peak,
+                "cache_growth_bytes": cache_memory,
+                "pass_peak_bytes": peak,
+                "budget_bytes": args.memory_budget,
+                "accounted_used_bytes": accounted_used,
+                "evictions": evictions,
                 "cache_bound_entries": partial._partial_cache_entries,
                 "note": (
-                    "tracemalloc counts Python allocations for the four parsed indexes and "
-                    "the posting cache after the full 61-query workload"
+                    "parsed_indexes_bytes and cache_growth_bytes are tracemalloc deltas "
+                    "over an empty start; accounted_used_bytes is the engine's own "
+                    "estimate of the bytes it holds, which is what the budget enforces"
                 ),
             },
             "maintenance": {

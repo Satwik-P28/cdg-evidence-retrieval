@@ -1,0 +1,67 @@
+{
+  "block_records": 32,
+  "change": {
+    "index_bytes_fraction_of_v2": 0.32781127380610586,
+    "index_bytes_saved_per_read": 1170.6166666666666,
+    "on_disk_saved": -1578,
+    "total_bytes_saved_per_read": 1170.6166666666666
+  },
+  "checks": {
+    "postings_equal_v2_vs_v3": true
+  },
+  "corpus": {
+    "active_documents": 4,
+    "frame_bytes_per_read": 1096.4583333333333,
+    "oracle_bytes_per_read": 100.70416666666667,
+    "oracle_bytes_per_read_from_exp_001": 100.7,
+    "queries": 61,
+    "reads": 240,
+    "revisions": 30
+  },
+  "experiment": "CDG-COLD-001",
+  "index": {
+    "v2_whole_directory": {
+      "build_us_per_frame": 16094.711500000001,
+      "bytes_on_disk": 6966,
+      "index_bytes_per_read": 1741.5,
+      "index_reads_per_read": 1.0,
+      "total_bytes_per_read": 2837.9583333333335
+    },
+    "v3_selective": {
+      "build_us_per_frame": 15793.43075,
+      "bytes_on_disk": 8544,
+      "entries_read_per_read": 10.429166666666667,
+      "index_bytes_per_read": 570.8833333333333,
+      "index_reads_per_read": 11.429166666666667,
+      "total_bytes_per_read": 1667.3416666666667
+    }
+  },
+  "paired_time": {
+    "default_us": {
+      "mean": 1334.114625,
+      "p50": 923.762
+    },
+    "label": "one index lookup",
+    "paired_ratio": {
+      "bootstrap_95_median_ci": [
+        0.8427227308931906,
+        0.9702761669257575
+      ],
+      "mean": 1.3183128857251276,
+      "median": 0.9052036569780479,
+      "survivor_faster_in_pairs": 139,
+      "survivor_slower_in_pairs": 101
+    },
+    "pairs": 240,
+    "speedup_ci": [
+      1.0306344050152445,
+      1.1866299119997787
+    ],
+    "speedup_median": 1.1047237738062419,
+    "survivor_us": {
+      "mean": 1340.6116416666666,
+      "p50": 933.642
+    }
+  },
+  "step": "selective index read versus the v2 whole-directory index"
+}

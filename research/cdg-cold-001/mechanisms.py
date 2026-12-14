@@ -83,12 +83,13 @@ class BlockReader:
         self.last_index_bytes = 0
 
     def read(self, frame_path, token_ids, vocab_size: int) -> dict[int, tuple[int, ...]]:
-        data = self.index_path.read_bytes()
-        self.last_index_bytes = len(data)
-        self._index = FrameBlockIndex(data, frame_digest=self.digest)
+        # The v3 index is selectively readable: the constructor fetches the
+        # header only, and ``read_tokens`` fetches the entries it probes.
+        self._index = FrameBlockIndex(self.index_path, frame_digest=self.digest)
         postings = self._index.read_tokens(frame_path, token_ids, vocab_size=vocab_size)
         self.last_frame_ranges = list(self._index.last_end_ranges)
         self.last_frame_bytes = self._index.last_bytes_read
+        self.last_index_bytes = self._index.last_index_bytes
         return postings
 
 

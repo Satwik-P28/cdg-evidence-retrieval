@@ -2,11 +2,11 @@
   "candidates": [
     {
       "bytes": {
-        "frame_per_read": 354.21875,
-        "index_per_read": 7384.5,
+        "frame_per_read": 355.15625,
+        "index_per_read": 858.1666666666666,
         "oracle_per_read": 100.625,
-        "over_read_fraction_of_frame": 0.7159241288045876,
-        "over_read_per_read": 253.59375
+        "over_read_fraction_of_frame": 0.7166739991201055,
+        "over_read_per_read": 254.53125
       },
       "checks": {
         "answers_equal": true,
@@ -15,22 +15,22 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 15081.674,
-        "mean": 953.579125,
-        "p50": 698.492
+        "max": 3202.427,
+        "mean": 552.8438229166667,
+        "p50": 399.081
       },
-      "index_bytes_added": 14769,
+      "index_bytes_added": 18000,
       "name": "c1-block-8",
       "reads": 96,
-      "syscalls_per_read": 8.104166666666666
+      "syscalls_per_read": 24.083333333333332
     },
     {
       "bytes": {
-        "frame_per_read": 1106.1770833333333,
-        "index_per_read": 1926.0,
+        "frame_per_read": 1107.8958333333333,
+        "index_per_read": 594.625,
         "oracle_per_read": 100.625,
-        "over_read_fraction_of_frame": 0.9090335521173712,
-        "over_read_per_read": 1005.5520833333334
+        "over_read_fraction_of_frame": 0.9091746742135053,
+        "over_read_per_read": 1007.2708333333334
       },
       "checks": {
         "answers_equal": true,
@@ -39,22 +39,22 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 4730.211,
-        "mean": 1140.326625,
-        "p50": 860.302
+        "max": 7674.248,
+        "mean": 1426.6541979166668,
+        "p50": 902.092
       },
-      "index_bytes_added": 3852,
+      "index_bytes_added": 4712,
       "name": "c1-block-32",
       "reads": 96,
-      "syscalls_per_read": 7.947916666666667
+      "syscalls_per_read": 17.927083333333332
     },
     {
       "bytes": {
-        "frame_per_read": 3484.6770833333335,
-        "index_per_read": 553.5,
+        "frame_per_read": 3491.96875,
+        "index_per_read": 378.2916666666667,
         "oracle_per_read": 100.625,
-        "over_read_fraction_of_frame": 0.971123579719546,
-        "over_read_per_read": 3384.0520833333335
+        "over_read_fraction_of_frame": 0.9711838772898526,
+        "over_read_per_read": 3391.34375
       },
       "checks": {
         "answers_equal": true,
@@ -63,14 +63,14 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 9016.641,
-        "mean": 2285.62521875,
-        "p50": 1899.924
+        "max": 15520.676,
+        "mean": 3498.3629583333336,
+        "p50": 2392.016
       },
-      "index_bytes_added": 1107,
+      "index_bytes_added": 1368,
       "name": "c1-block-128",
       "reads": 96,
-      "syscalls_per_read": 7.46875
+      "syscalls_per_read": 12.53125
     },
     {
       "bytes": {
@@ -87,9 +87,9 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 8346.939,
-        "mean": 3443.3704895833334,
-        "p50": 4095.63
+        "max": 28343.294,
+        "mean": 5484.4698125,
+        "p50": 4689.491
       },
       "index_bytes_added": 9765,
       "name": "c2-token",
@@ -111,9 +111,9 @@
         "uncovered_oracle_bytes": 0
       },
       "cold_us": {
-        "max": 17355.89,
-        "mean": 7573.31403125,
-        "p50": 10409.274
+        "max": 33023.705,
+        "mean": 11587.597552083334,
+        "p50": 11325.056
       },
       "index_bytes_added": 64,
       "name": "c3-columns",
@@ -134,9 +134,9 @@
       "postings_equal": true
     },
     "cold_us": {
-      "max": 46353.905,
-      "mean": 18120.844375,
-      "p50": 23100.722
+      "max": 120893.784,
+      "mean": 23643.0559375,
+      "p50": 24584.556
     },
     "index_bytes_added": 0,
     "name": "control-full-read",
@@ -146,24 +146,24 @@
   "experiment": "CDG-COLD-001",
   "index_build": {
     "c1-block-128": {
-      "index_bytes": 1107,
+      "index_bytes": 1368,
       "per_frame": {
-        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 370,
-        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 737
+        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 464,
+        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 904
       }
     },
     "c1-block-32": {
-      "index_bytes": 3852,
+      "index_bytes": 4712,
       "per_frame": {
-        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 1231,
-        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 2621
+        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 1520,
+        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 3192
       }
     },
     "c1-block-8": {
-      "index_bytes": 14769,
+      "index_bytes": 18000,
       "per_frame": {
-        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 4644,
-        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 10125
+        "5a792fabc19ac847302b9b07d40e661ca7f0f949677bfe6b09be588499f34c23": 5700,
+        "9f87f338585ee13a9c567a5f2792a14c53fc2a53371e17fab3e57a375f576828": 12300
       }
     },
     "c2-token": {

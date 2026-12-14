@@ -139,14 +139,14 @@ def main(argv=None) -> int:
                     started = NOW()
                     full._frame(record)
                     default_ns = NOW() - started
-                    block._frame_index_cache.clear()
-                    block._partial_cache.clear()
+                    block._clear_frame_index_cache()
+                    block._clear_partial_cache()
                     started = NOW()
                     block._partial_postings(record, token_ids)
                     survivor_ns = NOW() - started
                 else:
-                    block._frame_index_cache.clear()
-                    block._partial_cache.clear()
+                    block._clear_frame_index_cache()
+                    block._clear_partial_cache()
                     started = NOW()
                     block._partial_postings(record, token_ids)
                     survivor_ns = NOW() - started
@@ -163,14 +163,14 @@ def main(argv=None) -> int:
                 started = NOW()
                 full.count_phrase(phrase, Scope.active())
                 default_ns = NOW() - started
-                block._frame_index_cache.clear()
-                block._partial_cache.clear()
+                block._clear_frame_index_cache()
+                block._clear_partial_cache()
                 started = NOW()
                 block.count_phrase(phrase, Scope.active())
                 survivor_ns = NOW() - started
             else:
-                block._frame_index_cache.clear()
-                block._partial_cache.clear()
+                block._clear_frame_index_cache()
+                block._clear_partial_cache()
                 started = NOW()
                 block.count_phrase(phrase, Scope.active())
                 survivor_ns = NOW() - started

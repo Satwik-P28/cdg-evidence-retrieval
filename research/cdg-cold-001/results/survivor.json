@@ -1,27 +1,27 @@
 {
   "bytes": {
-    "frame_per_read": 1094.5208333333333,
+    "frame_per_read": 1096.4583333333333,
     "oracle_per_read": 100.70416666666667,
-    "over_read_fraction_of_frame_read": 0.9079924624550317,
-    "over_read_per_read": 993.8166666666667
+    "over_read_fraction_of_frame_read": 0.9081550446513396,
+    "over_read_per_read": 995.7541666666667
   },
   "cold_frame_read_us": {
-    "default_mean": 15113.960908333333,
-    "default_p50": 13046.669,
+    "default_mean": 24832.047016666667,
+    "default_p50": 19707.925,
     "reads": 240,
     "recorded_exp001": 14273.9144875,
-    "speedup_vs_default_mean": 15.335761126925998,
-    "speedup_vs_recorded_mean": 14.48338686689162,
-    "survivor_max": 3679.189,
-    "survivor_mean": 985.5370583333333,
-    "survivor_p50": 908.562
+    "speedup_vs_default_mean": 14.98543752141743,
+    "speedup_vs_recorded_mean": 8.613903380374614,
+    "survivor_max": 10131.083,
+    "survivor_mean": 1657.0785458333335,
+    "survivor_p50": 1256.943
   },
   "cold_query_us": {
-    "default_mean": 61505.79927868853,
-    "default_p50": 59123.124,
-    "speedup_vs_default_mean": 17.404417706571678,
-    "survivor_mean": 3533.918819672131,
-    "survivor_p50": 3209.217
+    "default_mean": 110462.69468852459,
+    "default_p50": 99452.656,
+    "speedup_vs_default_mean": 17.711780075402988,
+    "survivor_mean": 6236.679442622952,
+    "survivor_p50": 5312.042
   },
   "corpus": {
     "active_documents": 4,
@@ -31,8 +31,8 @@
   },
   "durable_bytes": {
     "default": 646398,
-    "index_fraction": 0.010776642254462421,
-    "with_index": 653364
+    "index_fraction": 0.013217862679030567,
+    "with_index": 654942
   },
   "equality": {
     "counts_equal": 61,
@@ -44,10 +44,10 @@
   },
   "experiment": "CDG-COLD-001",
   "index": {
-    "build_ms_one_off": 68.097044,
-    "bytes_added": 6966,
-    "bytes_fetched_per_read": 1741.5,
-    "fraction_of_frame_bytes": 0.07641090330719026
+    "build_ms_one_off": 72.951575,
+    "bytes_added": 8544,
+    "bytes_fetched_per_read": 570.8833333333333,
+    "fraction_of_frame_bytes": 0.09372017769977513
   },
   "step": "survivor on the real path",
   "survivor": {
@@ -58,8 +58,8 @@
     "name": "block index over posting records"
   },
   "warm_query_us": {
-    "default_p50": 40.41,
+    "default_p50": 33.11,
     "note": "both warm paths decode no frame; the survivor reads its index only",
-    "survivor_p50": 42.851
+    "survivor_p50": 34.88
   }
 }

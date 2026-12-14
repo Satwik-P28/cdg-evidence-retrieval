@@ -4,6 +4,14 @@ Status: **experiment complete, one mechanism survived, flag-gated, default path
 and default verification unchanged.** Branch `research/cdg-cold-001-partial-read`,
 base commit `000b276847fecc9d7f82fe0c10f170e776eee028`, draft PR #173.
 
+Round 2 of the flag adds four things this report now covers: a byte-based memory
+budget with eviction and a scaling check (§10), an independent check that the
+side-car is anchored to committed metadata rather than to its own checksums
+(§8), the written partial-verification contract (§8), and a selectively readable
+index (`CDGPB3`) measured against the previous whole-directory index at B=32
+(§9). The full read is still the default, the flag is still off by default, and
+nothing is merged.
+
 Every number below comes from a command run in this workspace; the JSON next to
 each table is the authoritative output, and all of them are committed under
 `research/cdg-cold-001/results/`.
@@ -162,14 +170,16 @@ on the same queries.
 
 Per cold read, µs and bytes (`results/screen.json`, latest run):
 
+Re-run on the `CDGPB3` index (§9), so the index column is the selective read:
+
 | mechanism | p50 µs | frame B read | index B read | over-read B | index B added | oracle covered | answer equal |
 |---|---:|---:|---:|---:|---:|---|---|
-| control (full read) | 23,101 | 25,149 | 0 | 0 (all of it) | 0 | — | — |
-| C1, B=8 | **699** | 354 | 7,385 | 254 | 14,769 | yes | yes |
-| C1, B=32 | **860** | 1,106 | 1,926 | 1,006 | 3,852 | yes | yes |
-| C1, B=128 | 1,900 | 3,485 | 554 | 3,384 | 1,107 | yes | yes |
-| C2, per-token | 4,096 | **101** | 4,883 | **0** | 9,765 | yes | yes |
-| C3, columns | 10,409 | 13,194 | 0 | 13,093 | 64 | yes | yes |
+| control (full read) | 24,585 | 25,149 | 0 | 0 (all of it) | 0 | — | — |
+| C1, B=8 | **399** | 355 | 858 | 255 | 18,000 | yes | yes |
+| C1, B=32 | **902** | 1,108 | 595 | 1,007 | 4,712 | yes | yes |
+| C1, B=128 | 2,392 | 3,492 | 378 | 3,391 | 1,368 | yes | yes |
+| C2, per-token | 4,689 | **101** | 4,882 | **0** | 9,765 | yes | yes |
+| C3, columns | 11,325 | 13,194 | 0 | 13,093 | 64 | yes | yes |
 
 All five candidates passed exactness and the read-set check on all 96 reads. The
 screen was decided by time, bytes and integrity, not by a failure.
@@ -182,13 +192,14 @@ screen was decided by time, bytes and integrity, not by a failure.
    own `pread`. A finer index is not a faster one.
 2. **C3 removes the spans section and still lands at 10.4 ms.** Deleting half the
    parse from a 17 ms path leaves 7 ms of posting parse.
-3. **C1/B=8 is 1.2× faster than C1/B=32 on this run and 3.8× more index** (14,769 B
-   against 3,852 B). The two block sizes trade index parse against over-read and
-   land within a run's noise of each other. B=32 is chosen because its index is
-   **7.7% of frame bytes in the screen store (29.4% at B=8)** and 7.6% on the full
-   store, while the screen does not show B=8 winning by more than that noise.
-4. **C1/B=128 keeps the smallest index (1,107 B) and costs 2.2× the time of B=32**,
-   because one block of 128 records is 3,485 B fetched and parsed per read.
+3. **C1/B=8 is now 2.3× faster than C1/B=32 and reads fewer total bytes** (355 +
+   858 = 1,213 B against 1,108 + 595 = 1,703 B), because a selective index made a
+   finer block cheap to look up. It still stores 3.8× the side-car (18,000 B
+   against 4,712 B, **35.8% of frame bytes against 9.4%**). B=32 stays the flag's
+   default on storage cost; the block size is now a real trade rather than a
+   settled choice, and it is an owner decision in §13.
+4. **C1/B=128 keeps the smallest index (1,368 B) and costs 2.7× the time of B=32**,
+   because one block of 128 records is 3,492 B fetched and parsed per read.
 
 C1 also keeps a digest per region, so the bytes it serves are verified with a
 256-bit digest bound to the frame identity, which C2 cannot afford at per-token
@@ -206,35 +217,42 @@ the **same query on the same frame** one after the other. 240 frame pairs and 61
 query pairs, seed 20261214, 4,000 bootstrap resamples
 (`results/paired.json`).
 
+Repeated on the `CDGPB3` index. This run, seed 20261214, 4,000 resamples
+(`results/paired.json`):
+
 | comparison | pairs | default | survivor | paired ratio (median) | 95% CI on the ratio | survivor faster | speedup (median, CI) |
 |---|---:|---:|---:|---:|---|---:|---|
-| cold frame read | 240 | 18,167.9 µs mean / 13,985.5 p50 | **1,166.8 µs mean / 952.2 p50** | **0.06727** | [0.05883, 0.07148] | **240 / 240** | **14.87× [13.99, 17.00]** |
-| cold count query | 61 | 70,863.3 µs mean / 69,364.8 p50 | **4,581.3 µs mean / 3,598.0 p50** | **0.05277** | [0.04499, 0.06342] | **61 / 61** | **18.95× [15.77, 22.23]** |
+| cold frame read | 240 | 21,154.8 µs mean / 16,907.3 p50 | **1,351.7 µs mean / 1,002.5 p50** | **0.05581** | [0.04972, 0.06092] | **240 / 240** | **17.94× [16.42, 20.13]** |
+| cold count query | 61 | 92,002.7 µs mean / 89,607.8 p50 | **4,999.8 µs mean / 3,877.4 p50** | **0.04269** | [0.03749, 0.04989] | **61 / 61** | **23.43× [20.05, 26.69]** |
 
-The survivor won every pair, on both measures, and no pair is close: the upper
-bound of the ratio interval is 0.071, so it was at least 14× faster in every
-resampled median.
+The survivor won every pair, on both measures, and again no pair is close: the
+upper bound of the ratio interval is 0.061, so it was at least 16× faster in every
+resampled median. The selective index moved both ratios further in the survivor's
+favour than the previous round (0.0673 → 0.0558 and 0.053 → 0.0427), which is the
+index read it removed.
 
 **The machine offset actually observed in this run**: the default path's own cold
-frame mean was **18,167.9 µs against the recorded 14,273.9 µs (+27.28%)**, and its
-warm count p50 was **31.65 µs against the recorded 23.740 µs (+33.32%)**. The
-offset is larger than in the unpaired runs (+6% to +16%), and it is not stable, so
-the paired ratio — not the absolute value — is what this experiment supports.
+frame mean was **21,154.8 µs against the recorded 14,273.9 µs (+48.21%)**, and its
+warm count p50 was **30.55 µs against the recorded 23.740 µs (+28.69%)**. This VM
+is slower than the run that produced §7 last round (+27.28% / +33.32%), and the
+offset is not stable, so the paired ratio — not the absolute value — is what this
+experiment supports.
 
 ## 8. The survivor, behind a flag, on the real path
 
 `cdg/partial_frame.py` implements the C1 format and reader. `cdg/engine.py` gains
-two constructor parameters and one branch:
+three constructor parameters and one branch:
 
 ```python
-Engine(root, frame_read="block", frame_block_records=32)   # default stays "full"
+Engine(root, frame_read="block", frame_block_records=32,
+       frame_read_memory_bytes=16 * 1024 * 1024)   # defaults stay "full" and 16 MiB
 ```
 
 `_count_positional` calls `_partial_postings(record, token_ids)` when the flag is
-set: the header is read and cross-checked, one region per needed block is fetched
-and verified, and decoded lists are cached per `(frame, token id)` so a repeated
-query is a dictionary hit. `find_matches`, receipts and every other path are
-unchanged — they still decode the whole frame and still verify the whole-frame
+set: the side-car header is read and cross-checked, one region per needed block is
+fetched and verified, and decoded lists are cached per `(frame, token id)` so a
+repeated query is a dictionary hit. `find_matches`, receipts and every other path
+are unchanged — they still decode the whole frame and still verify the whole-frame
 digest. Nothing enables the partial path except the flag.
 
 Unpaired measurement on the full store (`results/survivor.json`, 240 cold reads,
@@ -242,11 +260,14 @@ caches cleared before every read):
 
 | quantity | default | survivor | ratio |
 |---|---:|---:|---:|
-| cold frame read, mean | 15,114.0 µs | **985.5 µs** | 15.34× |
-| cold frame read, p50 | 13,046.7 µs | 908.6 µs | 14.36× |
-| cold frame read vs the **recorded 14.274 ms** | — | 985.5 µs | **14.48×** |
-| cold query (4 frames), mean | 61,505.8 µs | 3,533.9 µs | 17.40× |
-| warm query, p50 | 40.41 µs | 42.85 µs | 0.94× |
+| cold frame read, mean | 24,832.0 µs | **1,657.1 µs** | 14.99× |
+| cold frame read, p50 | 19,707.9 µs | 1,256.9 µs | 15.68× |
+| cold frame read vs the **recorded 14.274 ms** | — | 1,657.1 µs | **8.61×** |
+| cold query (4 frames), mean | 110,462.7 µs | 6,236.7 µs | 17.71× |
+| warm query, p50 | 33.11 µs | 34.88 µs | 0.95× |
+
+The survivor is slower when the workload is already warm, in both rounds. The
+flag is a cold-path mechanism.
 
 ### What the binding guarantees
 
@@ -255,42 +276,141 @@ its own bytes:
 
 | what is bound | how | what it stops |
 |---|---|---|
-| side-car → frame identity | the side-car carries the frame's content address; the engine passes `record["frame_sha256"]` from the committed generation and the constructor rejects any mismatch | a side-car built for another frame |
-| block region → frame identity **and** block position | `region_digest = SHA-256("cdg-pblock/2" ‖ frame identity ‖ block index ‖ region bytes)` | a block moved to another frame or another position, even when two frames contain byte-identical block regions |
-| side-car → its own contents | trailing SHA-256 over every field | a hand-edited offset, length or digest |
+| side-car → **committed** frame identity | the side-car carries the frame's content address; the engine passes `record["frame_sha256"]` read from the persisted manifest and the constructor rejects any mismatch | a side-car built for another frame, even one that is perfectly self-consistent |
+| header → identity and counts | SHA-256 over magic, identity and the ten header fields, checked on open | an edited block count, postings boundary or token-id bound |
+| block region → identity, block, offset, span and first token id | `region_digest = SHA-256("cdg-pblock/3" ‖ identity ‖ block index ‖ offset ‖ span ‖ first token id ‖ region bytes)`, verified when the region is read | a block moved to another frame, position or offset — including two frames with byte-identical regions |
+| search result → the block itself | a binary search over unverified entries is only a **hint**: the selected block must authenticate the token, and a miss walks forward at most 3 blocks before the reader raises | answering from a tampered entry; this fails closed instead of returning a wrong count |
 | side-car → the real file | the frame header is read and compared (`n_tokens`, `n_distinct`, block size, postings start) | a side-car whose counts do not describe the file it is read against |
+| identity → **the manifest on disk** | `AnchoredIndexTests` reads `manifest.json` directly, compares the committed `frame_sha256` with the side-car's identity, then overwrites the committed frame **and** its side-car with another frame's valid pair and checks that a fresh read-only engine still refuses | an index that agrees only with itself |
 
-**What it still cannot check.** It cannot prove that the whole frame file hashes
-to the committed identity, because it does not read the whole frame. A change
-outside the fetched regions is not detected; only the bytes that are served are
-verified. It also cannot stop a party who already holds the frame from building a
-fresh valid side-car for it — the binding proves provenance of the bytes, not the
-intent of a writer with the frame in hand.
+### The partial-verification contract (what a user of the flag accepts)
+
+Setting `frame_read="block"` changes what is verified. Stated as the contract:
+
+1. **The bytes served are authenticated.** Every fetched region is checked against
+   a digest that names the committed frame identity, the block, its offset, its
+   span and its first token id. A served block is therefore as trustworthy as the
+   frame identity the caller already holds.
+2. **The rest of the frame is not verified on this path.** A partial read cannot
+   prove the whole-frame digest; that needs a Merkle tree over the frame, which
+   this format does not claim. A change outside the fetched regions is **not
+   detected** by a query served from this flag.
+3. **Full verification stays the default.** `frame_read="full"` is the default,
+   the flag is off by default, and every other path still reads and verifies the
+   whole frame.
+4. **A writer who holds the frame is out of scope.** Anyone who can rewrite a
+   frame can rebuild a consistent side-car for it; the binding proves provenance
+   of the bytes that are served, not the intent of the writer.
+5. **Memory is bounded.** The flag keeps parsed indexes and decoded posting lists
+   under `frame_read_memory_bytes` and evicts to stay under it (§10).
+
+If any of (1)–(3) is not what a caller wants, the caller must not set the flag.
+This is the narrower contract the consultant accepted, and it is why the flag has
+not left experiment status.
 
 ### Measured cost of the mechanism (`results/accounting.json`)
 
 | cost | value |
 |---|---:|
-| index construction, per frame | 9.7 / 14.3 / 22.0 / 33.5 ms; **19.9 ms mean**, 79.5 ms total |
-| construction as a fraction of one cold read | 0.74 of the 27.0 ms cold read measured in the same run |
-| storage added | **6,966 B**, 7.64% of frame bytes, 1.08% of durable bytes (646,398 → 653,364 B) |
-| resident memory, 4 parsed indexes | 30,424 B (7.6 KB per frame) |
-| resident memory, decoded posting cache after 61 queries | 921,429 B |
-| memory peak, indexes plus cache | 971,085 B |
-| rebuild after delete, mean | 14.7 ms |
-| one new revision: commit / new frame / new index | 40.1 ms / 16,516 B / 1,411 B and 17.0 ms to build |
+| index construction, per frame | 7.7 / 11.0 / 16.0 / 38.2 ms; **18.2 ms mean**, 72.9 ms total |
+| construction as a fraction of one cold read | 0.43 of the 41.9 ms cold read measured in the same run |
+| storage added | **8,544 B**, 9.37% of frame bytes, 1.32% of durable bytes (646,398 → 654,942 B) |
+| resident memory, 4 parsed indexes | **5,128 B** (1,282 B per frame; entries are fetched, not held) |
+| cache growth over 61 queries, `tracemalloc` | 436,204 B, pass peak 455,500 B |
+| the same cache, by the engine's own accounting | 279,796 B of a 16,777,216 B budget, 0 evictions |
+| rebuild after delete, mean | 21.7 ms |
+| one new revision: commit / new frame / new index | 70.7 ms / 16,516 B / 1,740 B and 25.0 ms to build |
 | orphaned indexes after an update | **0**, and there is no revision delete API |
-| over-read per lookup | 993.8 B of 1,094.5 B read (90.8%); oracle needs 100.7 B |
-| side-car bytes fetched per lookup | 1,741.5 B — **more than the frame read** |
+| frame bytes per lookup | **1,096.5 B** against 100.7 B the oracle needs, so 995.8 B over-read (90.8%) |
+| side-car bytes fetched per lookup | **570.9 B** (§9), down from 1,741.5 B |
+| total bytes per lookup | **1,667.3 B**, down from 2,838.0 B |
 
-The read win is real and paired. The costs are also real: construction is ~0.7 of
-one cold read per frame, the index is 7.6% of frame bytes, and memory is ~1 MB for
-this workload. On the plus side the maintenance cost is one file per new frame,
-written once, with no rewrite and no orphan, and it is rebuilt on demand if lost.
+The 1,096.5 B is a **frame read** per lookup — bytes taken off disk to answer the
+query. It is not a write, and not a backup or copy of anything. The 1,741.5 B
+figure in the previous round was the side-car read, not the frame.
 
-## 9. Tests: what passed and what failed
+The read win is real and paired. The costs are also real: construction is ~0.4 of
+one cold read per frame, the side-car is 9.4% of frame bytes, and the cache grows
+to ~0.44 MB for this workload. On the plus side the maintenance cost is one file
+per new frame, written once, with no rewrite and no orphan, and it is rebuilt on
+demand if lost.
 
-`tests/integrated/test_partial_frame.py`, **18 tests, 18 pass, 0 fail**
+## 9. The index read: a selectively readable format against B=32
+
+`index_read.py` compares the previous whole-directory side-car (`CDGPB2`, kept
+as `legacy_index.py` from commit `b3fb2bd`) with the new fixed-layout side-car
+(`CDGPB3`) on the same 4 active frames, 61 queries, 240 reads, B=32 in both
+(`results/index_read.json`).
+
+Layout change: the old file was one varint directory that the reader loaded whole.
+The new file is a 112-byte header plus 44-byte entries at `112 + 44 * i`, so a
+reader fetches only the entries it probes and verifies each block when it reads it.
+
+| per lookup | old `CDGPB2` | new `CDGPB3` | change |
+|---|---:|---:|---:|
+| side-car bytes read | 1,741.5 B | **570.9 B** | −67.2% |
+| side-car read calls | 1 | 11.4 (header + 10.4 entries) | +10.4 |
+| frame bytes read | 1,096.5 B | 1,096.5 B | 0 |
+| **total bytes read** | **2,838.0 B** | **1,667.3 B** | **−1,170.6 B (−41.2%)** |
+| side-car bytes on disk, 4 frames | 6,966 B | 8,544 B | +1,578 B (+22.7%) |
+| build time per frame | 16.1 ms | 15.8 ms | −2% |
+| postings returned | — | equal to the old format on all 240 reads | checked |
+
+Paired, interleaved timing of one lookup including opening the index (both orders
+by seeded coin, 240 pairs, 4,000 resamples): median ratio **0.905**,
+95% CI **[0.843, 0.970]**, new format faster in **139 / 240** pairs; p50 923.8 µs
+old against 933.6 µs new. The byte saving is unambiguous; the time saving is small
+and only just excludes 1.0, because 11 small reads cost about as much as one large
+one on this VM.
+
+The entry cache inside one lookup is what made it work: without it the same
+measurement read 20.7 entries (1,020.8 B) per lookup instead of 10.4.
+
+**What this changes for the block size.** With a cheap index read, a finer block
+stops being expensive per lookup: at B=8 the screen reads 1,213 B in total per
+lookup against 1,703 B at B=32, and is 2.3× faster (§6). B=32 remains the flag's
+default only because its side-car is 9.4% of frame bytes against 35.8% at B=8. That
+trade is an owner decision (§13), not a settled result.
+
+## 10. Memory budget and scaling
+
+The flag now holds its memory under `frame_read_memory_bytes` (default **16 MiB**,
+a provisional experimental target, not a final requirement). The budget covers
+parsed indexes and decoded posting lists together, and both caches evict to stay
+under it; `partial_memory_used`, `partial_memory_budget` and
+`partial_cache_evictions` expose what it is doing.
+
+`scaling.py` runs every query against every committed revision
+(`Scope.all_history()`) on stores of 4, 9, 16 and 17 frames, twice: once with the
+16 MiB target and once with a deliberately tight 8 KiB budget that must evict
+(`results/scaling.json`).
+
+| frames | target budget | used | evictions | tight budget | used | evictions | answers equal |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 4 | 16,777,216 B | 246,640 B | 0 | 8,192 B | 7,924 B | 822 | yes |
+| 9 | 16,777,216 B | 616,284 B | 0 | 8,192 B | 6,596 B | 2,093 | yes |
+| 16 | 16,777,216 B | 1,075,480 B | 0 | 8,192 B | 7,992 B | 2,939 | yes |
+| 17 | 16,777,216 B | 1,178,216 B | 0 | 8,192 B | 7,992 B | 4,485 | yes |
+
+What the numbers say:
+
+* **The target is a cap, not a working set.** 17 frames of this corpus need
+  1,178,216 B, so the provisional 16 MiB target would hold about 228 frames of
+  this size. The target is not reached here, and it is not evidence that it is the
+  right number for a larger corpus.
+* **Eviction runs and does not change an answer.** Under 8 KiB the flag evicted up
+to 4,485 times in one pass and every one of the 61 queries still matched the full
+read.
+* **The budget enforces an estimate, not RSS.** The engine counts 279,796 B for
+  the cache while `tracemalloc` measured 436,204 B of growth for the same workload
+  (1.56×). The estimate is the number eviction acts on, so a 16 MiB budget is a cap
+  on the estimate. This is a limitation, not a solved problem.
+* **Zero is allowed.** `frame_read_memory_bytes=0` keeps nothing, still answers
+  every query correctly, and is covered by a test.
+
+## 11. Tests: what passed and what failed
+
+`tests/integrated/test_partial_frame.py`, **24 tests, 24 pass, 0 fail**
 (`python -m unittest discover -s tests/integrated -p 'test_partial_frame.py'`).
 
 | area | test | result |
@@ -313,13 +433,19 @@ written once, with no rewrite and no orphan, and it is rebuilt on demand if lost
 | lifecycle | a repeated query reads no frame and no index | pass |
 | contract | absent token reads no frame | pass |
 | contract | default path unchanged; bad flag values rejected | pass |
+| anchoring | side-car identity equals the `frame_sha256` committed in `manifest.json`, read from disk | pass |
+| anchoring | a self-consistent foreign frame plus its valid side-car, placed at the committed path, is rejected | pass |
+| budget | a 1 KiB budget evicts and every answer still equals the full path | pass |
+| budget | budget 0 keeps nothing and still answers | pass |
+| budget | a negative budget is rejected | pass |
+| scaling | 36 frames: 16 MiB holds the workload with no eviction; every answer equals the full path | pass |
 
-The rest of `tests/integrated` also runs: **195 tests, 2 failures**, both in
+The rest of `tests/integrated` also runs: **201 tests, 2 failures, 1 skipped**, both failures in
 `test_baseline_contract` and both the environment's missing native FTS5 build
 (`set CDG_FTS_EXTENSION or SQLITE3_EXT_INCLUDE`). They are unrelated to this
 change and the extension was not built here.
 
-## 10. Reproduction
+## 12. Reproduction
 
 ```bash
 python3 -m venv .venv-cold
@@ -330,6 +456,8 @@ python3 -m venv .venv-cold
 .venv-cold/bin/python research/cdg-cold-001/survivor.py         # §8 unpaired
 .venv-cold/bin/python research/cdg-cold-001/paired.py           # §7 paired
 .venv-cold/bin/python research/cdg-cold-001/accounting.py       # §8 costs
+.venv-cold/bin/python research/cdg-cold-001/index_read.py       # §9 index read
+.venv-cold/bin/python research/cdg-cold-001/scaling.py          # §10 memory
 .venv-cold/bin/python -m unittest discover -s tests/integrated -p 'test_partial_frame.py'
 ```
 
@@ -339,16 +467,19 @@ python3 -m venv .venv-cold
 | `common.py` | corpus loader, store builder, I/O counters, section split |
 | `byte_oracle.py` | the exact byte oracle (§5) |
 | `mechanisms.py` | C1, C2, C3 readers and their side-car builders |
-| `split.py`, `screen.py`, `survivor.py`, `paired.py`, `accounting.py` | the five measurement stages |
-| `results/*.json` | authoritative outputs for §1–§8 |
+| `legacy_index.py` | the v2 whole-directory index from `b3fb2bd`, the B=32 comparison baseline |
+| `split.py`, `screen.py`, `survivor.py`, `paired.py`, `accounting.py`, `index_read.py`, `scaling.py` | the seven measurement stages |
+| `results/*.json` | authoritative outputs for §1–§10 |
 | `cdg/partial_frame.py` | the survivor, product code |
 | `tests/integrated/test_partial_frame.py` | equality, read-set, binding and lifecycle tests |
 
-## 11. What this does not establish
+## 13. What this does not establish
 
-1. **Not at the floor.** The survivor reads 1,094.5 B per lookup against 100.7 B
-   needed, and its side-car read (1,741.5 B) is larger than the frame read. The
-   next target is the index read and the block granularity, not the frame.
+1. **Not at the floor, but the index is no longer the bigger term.** The survivor
+   reads 1,096.5 B of **frame** per lookup (not a write of any kind) against 100.7 B
+   the oracle needs, plus 570.9 B of side-car, 1,667.3 B in total. The frame is now
+   1.9× the side-car read, where it was 0.6×. The next target is the frame read
+   through a finer block (§6, §9), not the index.
 2. **Warm workloads gain nothing.** 40.41 → 42.85 µs p50 on this run (6% slower).
    The flag is a cold-path mechanism, not a replacement.
 3. **Whole-frame verification is lost on the partial path**, and this is now a
@@ -360,10 +491,33 @@ python3 -m venv .venv-cold
    the span-prefix oracle says what a partial span read would need, and it is not
    implemented.
 6. **The side-car is a cache, not a generation artifact.** It is not covered by a
-   manifest and has no eviction policy. It is one file per frame, written once,
-   rebuilt on demand, and never orphaned because there is no revision delete API.
-   The format is versioned by its magic (`CDGPB2`), and a side-car of another
+   manifest and has no eviction policy on disk. It is one file per frame, written
+   once, rebuilt on demand, and never orphaned because there is no revision delete
+   API. The format is versioned by its magic (`CDGPB3`), and a side-car of another
    version is refused rather than trusted; deleting it makes the engine rebuild it.
-7. **Memory is measured, not budgeted.** 971,085 B peak for 4 frames and 61
-   queries on one workload; the posting cache is bounded at 4,096 entries but the
-   per-entry size is not bounded by the design.
+   The identity check that makes it safe is the committed digest, not the format.
+7. **The memory budget bounds an estimate.** 279,796 B accounted against 436,204 B
+   of `tracemalloc` growth on the same workload (1.56×), and the 16 MiB target was
+   never reached, so it is untested at the scale it names. Memory is now bounded by
+   design and tested for eviction, not proven to match RSS.
+8. **The index read costs 11.4 small reads instead of 1 large one.** It saves 67%
+   of side-car bytes and only about 10% of the lookup time, so on a device where a
+   read call is expensive the trade could reverse. It was not measured on another
+   device.
+
+## 14. Owner decisions
+
+1. **Block size: keep B=32 or move to B=8?** With a selective index, B=8 reads
+   1,213 B per lookup against 1,703 B and is 2.3× faster, at 35.8% of frame bytes
+   of side-car against 9.4%. The flag still ships B=32. This needs a decision on
+   whether durable side-car bytes or per-lookup bytes matter more.
+2. **Is 16 MiB the right budget?** It held 17 frames at 1,178,216 B, so it is a cap
+   well above this workload, and it bounds an estimate that under-counts measured
+   growth by 1.56×. A smaller default, or a budget expressed in RSS, is a decision
+   this experiment cannot make.
+3. **Does the partial-verification contract (§8) get accepted for the flag?** If
+   yes, the flag is still experimental until it has a scale test that reaches the
+   budget.
+4. **Should the side-car become a generation artifact?** It is still an unmanifested
+   cache. Making it part of a generation would change the commit path and the
+   durable-byte accounting, which this experiment did not do.

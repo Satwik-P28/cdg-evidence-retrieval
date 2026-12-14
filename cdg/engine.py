@@ -221,6 +221,7 @@ class Engine:
         frame_block_size: int = 0,
         frame_read: str = "full",
         frame_block_records: int = DEFAULT_BLOCK_RECORDS,
+        frame_read_memory_bytes: int = 16 * 1024 * 1024,
         source_mode: str | None = None,
         source_frame_size: int = 4096,
         source_level: int = 3,
@@ -237,6 +238,12 @@ class Engine:
             or frame_block_records < 1
         ):
             raise ValueError("frame_block_records must be a positive int")
+        if (
+            not isinstance(frame_read_memory_bytes, int)
+            or isinstance(frame_read_memory_bytes, bool)
+            or frame_read_memory_bytes < 0
+        ):
+            raise ValueError("frame_read_memory_bytes must be a non-negative int")
         if compact_shared and not shared_index:
             raise ValueError("compact_shared requires shared_index=True")
         if representation_policy not in adaptive.POLICIES:
@@ -282,7 +289,15 @@ class Engine:
         # tokens are cached as an empty tuple so a repeated query does not
         # touch the frame at all.
         self._partial_cache: dict[tuple[str, int], tuple[int, ...]] = {}
+        self._partial_cache_sizes: dict[tuple[str, int], int] = {}
         self._partial_cache_entries = 4096
+        # Byte budget for everything the flag keeps in memory: parsed indexes
+        # and decoded posting lists.  Provisional experimental target, not a
+        # final requirement.
+        self._frame_read_memory_bytes = int(frame_read_memory_bytes)
+        self._partial_cache_bytes = 0
+        self._frame_index_bytes = 0
+        self.partial_cache_evictions = 0
         # Read set of the last partial frame read: (offset, end) in the frame.
         self.last_frame_read_ranges: list[tuple[int, int]] = []
         self.last_frame_index_bytes = 0
@@ -1430,11 +1445,71 @@ class Engine:
             write_frame_index(
                 path, build_frame_block_index(blob, block_records=self._frame_block_records)
             )
-        index = FrameBlockIndex(path.read_bytes(), frame_digest=digest)
-        if len(self._frame_index_cache) >= 64:
-            self._frame_index_cache.pop(next(iter(self._frame_index_cache)))
-        self._frame_index_cache[digest] = index
+        index = FrameBlockIndex(path, frame_digest=digest)
+        self._remember_index(digest, index)
         return index
+
+    def _evict_oldest_postings(self) -> None:
+        oldest = next(iter(self._partial_cache))
+        self._partial_cache_bytes -= self._partial_cache_sizes.pop(oldest, 0)
+        self._partial_cache.pop(oldest, None)
+        self.partial_cache_evictions += 1
+
+    def _evict_oldest_index(self) -> None:
+        oldest = next(iter(self._frame_index_cache))
+        self._frame_index_bytes -= self._frame_index_cache.pop(oldest).memory_bytes
+        self.partial_cache_evictions += 1
+
+    def _remember_index(self, digest: str, index: FrameBlockIndex) -> None:
+        """Cache a parsed index without ever exceeding the byte budget."""
+        budget = self._frame_read_memory_bytes
+        while self._partial_cache and self.partial_memory_used + index.memory_bytes > budget:
+            self._evict_oldest_postings()
+        while self._frame_index_cache and (
+            len(self._frame_index_cache) >= 64
+            or self.partial_memory_used + index.memory_bytes > budget
+        ):
+            self._evict_oldest_index()
+        if self.partial_memory_used + index.memory_bytes <= budget:
+            self._frame_index_cache[digest] = index
+            self._frame_index_bytes += index.memory_bytes
+
+    @staticmethod
+    def _postings_bytes(value: tuple[int, ...]) -> int:
+        """Resident bytes of one decoded posting list, conservatively counted."""
+        return 56 + 8 * len(value) + 28 * len(value)
+
+    def _clear_partial_cache(self) -> None:
+        self._partial_cache.clear()
+        self._partial_cache_sizes.clear()
+        self._partial_cache_bytes = 0
+
+    def _clear_frame_index_cache(self) -> None:
+        self._frame_index_cache.clear()
+        self._frame_index_bytes = 0
+
+    def _remember_postings(self, key: tuple[str, int], value: tuple[int, ...]) -> None:
+        size = self._postings_bytes(value)
+        budget = self._frame_read_memory_bytes
+        while self._partial_cache and (
+            len(self._partial_cache) >= self._partial_cache_entries
+            or self.partial_memory_used + size > budget
+        ):
+            self._evict_oldest_postings()
+        if self.partial_memory_used + size <= budget:
+            self._partial_cache[key] = value
+            self._partial_cache_sizes[key] = size
+            self._partial_cache_bytes += size
+
+    @property
+    def partial_memory_used(self) -> int:
+        """Bytes the flag currently holds: parsed indexes plus decoded postings."""
+        return self._partial_cache_bytes + self._frame_index_bytes
+
+    @property
+    def partial_memory_budget(self) -> int:
+        """The byte budget ``frame_read_memory_bytes`` set for that memory."""
+        return self._frame_read_memory_bytes
 
     def _partial_postings(
         self, record: Mapping[str, Any], token_ids: Sequence[int]
@@ -1470,12 +1545,10 @@ class Engine:
             _frame_path(self.root, digest), missing, vocab_size=len(self._vocab_list)
         )
         self.last_frame_read_ranges = list(index.last_end_ranges)
-        self.last_frame_index_bytes = index.index_bytes
+        self.last_frame_index_bytes = index.last_index_bytes
         for token_id in missing:
             value = fetched.get(token_id, ())
-            if len(self._partial_cache) >= self._partial_cache_entries:
-                self._partial_cache.pop(next(iter(self._partial_cache)))
-            self._partial_cache[(digest, token_id)] = value
+            self._remember_postings((digest, token_id), value)
             found[token_id] = value
         return {token_id: found[token_id] for token_id in wanted}
 
@@ -2129,8 +2202,8 @@ class Engine:
             return
         self._closed = True
         self._frame_cache.clear()
-        self._frame_index_cache.clear()
-        self._partial_cache.clear()
+        self._clear_frame_index_cache()
+        self._clear_partial_cache()
         self._shared_cache.clear()
         self._shared_postings_cache.clear()
         self._local_span_cache.clear()
