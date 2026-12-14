@@ -251,8 +251,10 @@ def main(argv=None) -> int:
                     ],
                     "pairs": auth_stats["pairs"],
                     "note": (
-                        "ratio > 1 means the manifest digest check costs time inside "
-                        "the timed read, so the paired survivor numbers include it"
+                        "ratio > 1 means the arm with an empty index cache costs more "
+                        "than the arm with the index cached; the uncached arm also "
+                        "reopens, parses and re-caches the side-car, so this pair is "
+                        "not the digest check alone (see read_and_hash_us_per_sidecar)"
                     ),
                 },
             },

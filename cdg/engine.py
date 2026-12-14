@@ -248,9 +248,14 @@ class Engine:
         if (
             not isinstance(frame_block_records, int)
             or isinstance(frame_block_records, bool)
-            or frame_block_records < 1
+            or not MIN_BLOCK_RECORDS <= frame_block_records <= MAX_BLOCK_RECORDS
         ):
-            raise ValueError("frame_block_records must be a positive int")
+            # The format's own limit, applied at construction: a later commit or
+            # ``publish_sidecars`` must not be the first place that rejects it.
+            raise ValueError(
+                "frame_block_records must be an int in "
+                f"[{MIN_BLOCK_RECORDS}, {MAX_BLOCK_RECORDS}]"
+            )
         if (
             not isinstance(frame_read_memory_bytes, int)
             or isinstance(frame_read_memory_bytes, bool)
@@ -1503,6 +1508,8 @@ class Engine:
             return None
         data = build_frame_block_index(blob, block_records=self._frame_block_records)
         path = _frame_index_path(self.root, digest)
+        # The cached object was verified against the file this write replaces.
+        self._forget_frame_index(digest)
         write_frame_index(path, data)
         entry = {
             "format": FRAME_INDEX_FORMAT,
@@ -1566,6 +1573,12 @@ class Engine:
             self._frame_block_records = previous_records
             raise
         self._frame_block_records = previous_records
+        if block_records != previous_records:
+            # Every cached index was verified against the previous manifest and
+            # the file it named.  The manifest now names side-cars of another
+            # block size, so nothing in either cache is bound to it any more.
+            self._clear_frame_index_cache()
+            self._clear_partial_cache()
         pruned = self.prune_sidecars()
         return {
             "frames": len(digests),
@@ -1610,7 +1623,10 @@ class Engine:
         The side-car is used only when the committed manifest names it, its
         recorded digest matches the file on disk, and it was built for this
         engine's block size.  Anything else means "absent", and the caller falls
-        back to the full read.
+        back to the full read.  That includes a file the manifest names but that
+        cannot be read (permissions, a directory) or does not parse as an index,
+        so a bad side-car or a hand-edited manifest entry costs speed, not an
+        error.
         """
         digest = record["frame_sha256"]
         if digest is None:
@@ -1626,9 +1642,19 @@ class Engine:
             data = path.read_bytes()
         except FileNotFoundError:
             return None
+        except OSError:
+            # Unreadable for any other reason (permissions, a directory where
+            # the file should be): absent, so the full read answers.
+            return None
         if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
             return None
-        index = FrameBlockIndex(path, frame_digest=digest)
+        try:
+            index = FrameBlockIndex(path, frame_digest=digest)
+        except (CorruptionError, OSError):
+            # The manifest named this file and its digest and length match, but
+            # the content is not a valid index.  A side-car is trusted only when
+            # it parses; anything else takes the full read.
+            return None
         self._remember_index(digest, index)
         return index
 
@@ -1670,6 +1696,12 @@ class Engine:
     def _clear_frame_index_cache(self) -> None:
         self._frame_index_cache.clear()
         self._frame_index_bytes = 0
+
+    def _forget_frame_index(self, digest: str) -> None:
+        """Drop a cached index whose published file is about to be replaced."""
+        index = self._frame_index_cache.pop(digest, None)
+        if index is not None:
+            self._frame_index_bytes -= index.memory_bytes
 
     def _remember_postings(self, key: tuple[str, int], value: tuple[int, ...]) -> None:
         size = self._postings_bytes(value)

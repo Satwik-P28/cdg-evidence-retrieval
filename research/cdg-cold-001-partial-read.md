@@ -244,12 +244,39 @@ show it:
 
 * reading and hashing one published side-car takes **12.32 µs** (540 samples, 18
   side-cars, 41,132 B), 1.17% of the survivor's mean frame read;
-* the same read **with** the check and **without** it (index left cached) is
-  1,189.9 µs against 1,082.1 µs, paired ratio **1.171 [1.128, 1.211]** over 60
-  pairs. A ratio above 1 means the check costs time inside the timed read.
+* one partial read of the same query, first **with the index cache cleared** and
+  then **with it left cached**, took **1,189.9 µs against 1,082.1 µs** (ratio of
+  the means 1.100; paired median **1.171 [1.128, 1.211]**, 60 pairs,
+  `results/paired.json`).
 
-The ratio rose from 0.0598 to 0.0654 between the two runs, which is the size of
-this effect plus machine noise. The numbers above are the ones to quote.
+**What that pair includes, and what it does not.** It does not isolate the digest
+check. The cached arm keeps the parsed index, so the uncached arm also reopens the
+file, reads it, parses the header and entries, and re-caches the object. The delta
+is 107.8 µs, which is 8.75× the 12.32 µs read and hash. Read the pair as "the cost
+of opening the side-car again on this workload", and take **12.32 µs** as the
+digest check's own cost.
+
+**The ratio did not move because of the digest check.** Two runs of the same
+script gave a median-of-pairs frame ratio of 0.0598 and then 0.0654, but
+`_frame_index` is the same code in both: `git diff d0af043 7261568 -- cdg/engine.py`
+changes neither it nor the timed block. The survivor also got faster between the
+runs (mean 1,215.03 µs → 1,053.68 µs), and the ratio of the means barely moved:
+0.06559 → 0.06536. A 1.17% cost cannot produce a 9% movement in the median ratio.
+The movement is run-to-run distribution and machine noise. The numbers above are
+the ones to quote.
+
+### Independent re-run of the same measurement
+
+The reviewer re-ran `paired.py` unmodified on a different machine
+(`review/cdg-cold-001` at `a43b3d3`, section 5.1 of that review) and got
+**0.06440 [0.05725, 0.06990]** for the cold frame read (240 pairs, survivor faster
+240 / 240) and **0.05209 [0.04529, 0.06084]** for the cold query (61 pairs,
+61 / 61). Both are inside the intervals above, so the paired win reproduces on a
+second machine. Their absolute times were 30–50% lower (frame means 11,485.0 /
+720.4 µs; query means 45,896.0 / 2,598.0 µs), which is the machine offset this
+report already warns about. They re-measured the read and hash at **8.42 µs**, and
+the cached/uncached partial read at 703.9 / 645.2 µs (ratio of means 1.091, paired
+median 1.099): the same pattern as here.
 
 **The machine offset actually observed in this run**: the default path's own cold
 frame mean was **16,120.9 µs against the recorded 14,273.9 µs (+12.94%)**, and its
@@ -271,7 +298,8 @@ Engine(root, frame_read="block", frame_block_records=32,
 set: the side-car header is read and cross-checked, one region per needed block is
 fetched and verified, and decoded lists are cached per `(frame, token id)` so a
 repeated query is a dictionary hit. When `_partial_postings` returns `None` — no
-manifest entry, no file, a digest mismatch or another block size — the same call
+manifest entry, no file, a digest or length mismatch, another block size, a file
+that cannot be opened, or a file that does not parse as an index — the same call
 falls through to `_frame(record)`, the full read, and counts from it.
 `find_matches`, receipts and every other path are unchanged — they still decode the
 whole frame and still verify the whole-frame digest. Nothing enables the partial
@@ -538,7 +566,7 @@ What this says:
 
 ## 13. Tests: what passed and what failed
 
-`tests/integrated/test_partial_frame.py`, **31 tests, 31 pass, 0 fail**
+`tests/integrated/test_partial_frame.py`, **35 tests, 35 pass, 0 fail**
 (`python -m unittest discover -s tests/integrated -p 'test_partial_frame.py'`).
 
 | area | test | result |
@@ -576,11 +604,21 @@ What this says:
 | publication | `publish_sidecars` replaces side-cars of another block size and leaves one entry per frame | pass |
 | orphans | `prune_sidecars` removes an unreferenced file and a temporary file, and keeps every named one | pass |
 | orphans | a commit forced to fail leaves a side-car the manifest does not name, and prune removes it | pass |
+| fallback | a manifest-named side-car whose content is not an index falls back and the query answers | pass |
+| fallback | a manifest-named side-car that cannot be opened falls back and the query answers | pass |
+| publication | republishing at another block size clears the cached index on a live engine | pass |
+| contract | the block-size limit is checked when the engine opens, not at commit | pass |
 
-The rest of `tests/integrated` also runs: **208 tests, 2 failures, 1 skipped**, both failures in
+The rest of `tests/integrated` also runs: **212 tests, 2 failures, 1 skipped**, both failures in
 `test_baseline_contract` and both the environment's missing native FTS5 build
 (`set CDG_FTS_EXTENSION or SQLITE3_EXT_INCLUDE`). They are unrelated to this
-change and the extension was not built here.
+change: the reviewer ran the same two tests on the base tree `000b276` and they
+fail there too. The extension was not built here.
+
+That "1 skipped" is the reproduction venv, where `zstandard` is installed. A bare
+interpreter reports **18 skips**: 17 `test_compressed_store` tests skip for the
+optional `zstandard` dependency and 1 `test_external_corpus` test skips because
+the bips clone is absent. Every other test runs in both cases.
 
 ## 14. Reproduction
 
@@ -622,7 +660,11 @@ python3 -m venv .venv-cold
 2. **Warm workloads gain nothing.** 40.41 → 42.85 µs p50 on this run (6% slower).
    The flag is a cold-path mechanism, not a replacement.
 3. **Whole-frame verification is lost on the partial path**, and this is now a
-   bound, tested limit rather than a note.
+   bound, tested limit rather than a note. Two damage cases still do not become a
+   fallback: a manifest entry with an unsupported `format` refuses the store when
+   it opens, and a side-car that parses at open but fails a later entry or region
+   check raises `CorruptionError` from the query. Both say "this store is
+   damaged", not "read the whole frame".
 4. **One corpus, one machine.** 30 revisions of repository Markdown, one Linux VM,
    no CPU pinning. The machine offset moved between +6% and +33% across runs; only
    the paired ratios are stable, and that is what §7 reports.

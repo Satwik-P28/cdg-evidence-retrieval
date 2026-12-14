@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import unittest
 import unittest.mock
 from bisect import bisect_right
@@ -26,6 +27,8 @@ from cdg.partial_frame import (
     HEADER_BYTES,
     INDEX_FORMAT,
     INDEX_MAGIC,
+    MAX_BLOCK_RECORDS,
+    MIN_BLOCK_RECORDS,
     FrameBlockIndex,
     build_index,
     scan_frame,
@@ -353,6 +356,26 @@ class PartialFrameReadTests(unittest.TestCase):
             Engine(self.case.root / "bad", write=True, frame_read="mmap")
         with self.assertRaises(ValueError):
             Engine(self.case.root / "bad2", write=True, frame_read="block", frame_block_records=0)
+
+    def test_block_size_is_limited_at_construction(self) -> None:
+        """The format's limit is checked when the engine opens, not at commit."""
+        for bad in (MIN_BLOCK_RECORDS - 1, MAX_BLOCK_RECORDS + 1):
+            with self.assertRaises(ValueError):
+                Engine(
+                    self.case.root / f"bad-block-{bad}",
+                    write=True,
+                    frame_read="block",
+                    frame_block_records=bad,
+                )
+        # The edge values themselves are accepted.
+        for good in (MIN_BLOCK_RECORDS, MAX_BLOCK_RECORDS):
+            engine = Engine(
+                self.case.root / f"good-block-{good}",
+                write=True,
+                frame_read="block",
+                frame_block_records=good,
+            )
+            engine.close()
 
     # -------------------------------------------------------- the binding
 
@@ -836,6 +859,96 @@ class SidecarLifecycleTests(unittest.TestCase):
             self.assertEqual(reader.partial_full_read_fallbacks, before)
         finally:
             reader.close()
+
+    def test_a_manifest_named_but_malformed_side_car_falls_back(self) -> None:
+        """A junk file whose digest and length match the entry is not an error."""
+        writer = Engine(
+            self.root, write=True, frame_read="block", frame_block_records=BLOCK_RECORDS
+        )
+        try:
+            writer.publish_sidecars()
+            digest = sorted(writer._frame_indexes)[0]
+        finally:
+            writer.close()
+        path = self.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+        junk = b"not a frame index at all\n" * 40
+        path.write_bytes(junk)
+        manifest = self.manifest()
+        manifest["frame_indexes"][digest]["sha256"] = hashlib.sha256(junk).hexdigest()
+        manifest["frame_indexes"][digest]["bytes"] = len(junk)
+        (self.root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        # The file passes the digest and length check and then fails to parse.
+        with self.assertRaises(CorruptionError):
+            FrameBlockIndex(path, frame_digest=digest)
+
+        reader = Engine(
+            self.root, write=False, frame_read="block", frame_block_records=BLOCK_RECORDS
+        )
+        try:
+            before = reader.partial_full_read_fallbacks
+            self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+            self.assertGreaterEqual(reader.partial_full_read_fallbacks, before + 1)
+            self.assertNotIn(digest, reader._frame_index_cache)
+        finally:
+            reader.close()
+
+    def test_a_manifest_named_but_unreadable_side_car_falls_back(self) -> None:
+        """An unreadable side-car is absent, not a PermissionError on the query."""
+        writer = Engine(
+            self.root, write=True, frame_read="block", frame_block_records=BLOCK_RECORDS
+        )
+        try:
+            writer.publish_sidecars()
+            digest = sorted(writer._frame_indexes)[0]
+        finally:
+            writer.close()
+        path = self.root / "frame_index" / digest[:2] / f"{digest}.pbi"
+        os.chmod(path, 0o000)
+        try:
+            if os.access(path, os.R_OK):
+                os.chmod(path, 0o644)
+                self.skipTest("this process can read a mode-000 file, so no PermissionError")
+            reader = Engine(
+                self.root, write=False, frame_read="block", frame_block_records=BLOCK_RECORDS
+            )
+            try:
+                before = reader.partial_full_read_fallbacks
+                self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+                self.assertGreaterEqual(reader.partial_full_read_fallbacks, before + 1)
+            finally:
+                reader.close()
+        finally:
+            os.chmod(path, 0o644)
+
+    def test_republishing_at_another_block_size_clears_the_cached_index(self) -> None:
+        """A live engine must not keep an index the manifest no longer names."""
+        writer = Engine(
+            self.root, write=True, frame_read="block", frame_block_records=BLOCK_RECORDS
+        )
+        try:
+            writer.publish_sidecars()
+            self.assertEqual(writer.count_phrase("alpha", Scope.active()).total_count, 3)
+            self.assertTrue(writer._frame_index_cache)
+            summary = writer.publish_sidecars(block_records=BLOCK_RECORDS * 2)
+            self.assertEqual(summary["published"], 2)
+            self.assertEqual(
+                {
+                    entry["block_records"]
+                    for entry in writer._frame_indexes.values()
+                },
+                {BLOCK_RECORDS * 2},
+            )
+            # Nothing cached under the old publication survives it.
+            self.assertEqual(writer._frame_index_cache, {})
+            self.assertEqual(writer._partial_cache, {})
+            self.assertEqual(writer.partial_memory_used, 0)
+            for record in writer._select(Scope.active(), writer.current_generation):
+                self.assertIsNone(writer._frame_index(record))
+            before = writer.partial_full_read_fallbacks
+            self.assertEqual(writer.count_phrase("beta", Scope.active()).total_count, 1)
+            self.assertGreaterEqual(writer.partial_full_read_fallbacks, before + 1)
+        finally:
+            writer.close()
 
     def test_prune_sidecars_removes_unreferenced_and_temporary_files(self) -> None:
         writer = Engine(self.root, write=True)
