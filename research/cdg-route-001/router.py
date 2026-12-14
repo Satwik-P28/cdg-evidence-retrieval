@@ -118,6 +118,7 @@ def load_decisions() -> dict:
             table[
                 (unit["class"], unit["document_id"], unit["level"], unit["profile"], state)
             ] = {
+                "index_resident": bool(measured["index_resident"]),
                 "cheap": measured["cheap_us"],
                 "tokens": measured["cheap_parts_us"]["tokens"],
                 "metadata": measured["cheap_parts_us"]["metadata"],
@@ -156,6 +157,8 @@ def build_units(cells: list[dict], decisions: dict) -> list[dict]:
                     "cheap": decisions[key]["cheap"],
                     "d_tokens": decisions[key]["tokens"],
                     "d_entries": decisions[key]["entries"],
+                    "d_cache_state": decisions[key]["cache_state"],
+                    "index_resident": decisions[key]["index_resident"],
                 }
             )
     return units
@@ -200,35 +203,6 @@ def dot(coefs: list[float], row: list[float]) -> float:
 
 
 # ------------------------------------------------------------------- scoring
-
-
-def score(units: list[dict], chooser) -> dict:
-    """Total regret under both charging rules, plus accuracy and spread."""
-    total_a = 0.0
-    total_b = 0.0
-    regrets_a = []
-    wrong = 0
-    for unit in units:
-        choice_partial, charge_a, charge_b = chooser(unit)
-        chosen = unit["cost_partial"] if choice_partial else unit["cost_full"]
-        gross = chosen - unit["ideal"]
-        regret_a = charge_a + gross
-        total_a += regret_a
-        total_b += charge_b + gross
-        regrets_a.append(regret_a)
-        oracle_partial = unit["cost_partial"] <= unit["cost_full"]
-        if choice_partial != oracle_partial:
-            wrong += 1
-    return {
-        "regret_total_us_ruleA": round(total_a, 3),
-        "regret_total_us_ruleB": round(total_b, 3),
-        "regret_mean_us_ruleA": round(total_a / len(units), 3),
-        "regret_median_us_ruleA": round(statistics.median(regrets_a), 3),
-        "regret_max_us_ruleA": round(max(regrets_a), 3),
-        "units": len(units),
-        "wrong_choices": wrong,
-        "accuracy": round(1 - wrong / len(units), 4),
-    }
 
 
 def charge_for(unit: dict, kind: str, choice_partial: bool) -> tuple[float, float]:
@@ -519,8 +493,7 @@ def main() -> int:
     for rho in (1, 10):
         view = {}
         for profile in PROFILES:
-            totals = {"always_full": 0.0, "always_partial": 0.0, "oracle": 0.0,
-                      "cdg_cheap_route": 0.0}
+            totals = {"always_full": 0.0, "always_partial": 0.0, "oracle": 0.0}
             for unit in units:
                 if unit["profile"] != profile:
                     continue
@@ -530,9 +503,40 @@ def main() -> int:
                 totals["oracle"] += 0.0
             view[profile] = {key: round(value, 3) for key, value in totals.items()}
         reuse_view[f"rho_{rho}"] = view
+    reuse_view["note"] = (
+        "A view, not R. A/rho is added to the partial cost at this reuse rate, "
+        "with A from CDG-COST-002 results/setup.json. The routed comparators are "
+        "not evaluated in this view: their models were fitted on per-query costs "
+        "and carry no A term, so a number here would score a model on a quantity "
+        "it cannot see."
+    )
+
+    # Post-hoc diagnostic, and explicitly NOT one of the frozen comparators: a
+    # two-line rule that reads only the in-process cache flag.  It exists
+    # because the two trivial baselines each win one cache state and lose the
+    # other, so the honest question is what the cheapest possible cache-aware
+    # rule scores.  It enters no stop condition and was written after the frozen
+    # comparison was scored; the label above does not depend on it.
+    post_hoc = {}
+    for profile in PROFILES:
+        selected = []
+        for unit in units:
+            if unit["profile"] != profile:
+                continue
+            choice = not unit["index_resident"]
+            selected.append(
+                (unit, (choice, unit["d_cache_state"], unit["d_cache_state"]))
+            )
+        post_hoc[profile] = score_selected(selected)
 
     output = {
         "experiment": "CDG-ROUTE-001",
+        "post_hoc_diagnostic_not_a_frozen_comparator": {
+            "rule": "read fully when the frame's parsed index is in the in-process cache, otherwise read partially",
+            "charge": "measured cache-state membership part only",
+            "enters_stop_conditions": False,
+            "by_profile": post_hoc,
+        },
         "stage": "routing regret on the published cells",
         "protocol_sha256": frozen["research/cdg-route-001/PROTOCOL.md"]["actual"],
         "prior_art_sha256": frozen["research/cdg-route-001/PRIOR-ART.md"]["actual"],
@@ -545,6 +549,15 @@ def main() -> int:
         "by_profile": by_profile,
         "per_class": {
             name: per_class(by_profile, decisions, name) for name in COMPARATORS
+        },
+        "per_state": {
+            name: {
+                state: score_selected(
+                    [item for item in decisions[name] if item[0]["state"] == state]
+                )
+                for state in STATES
+            }
+            for name in COMPARATORS
         },
         "primary": primary,
         "round_one_only": round_one_totals,
