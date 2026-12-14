@@ -38,10 +38,12 @@ The requested guarantee has three parts:
 The consultant's mechanism is pruning **by generation**. Two readings are
 possible, and they have different fates:
 
-* **G-gen:** the skip decision is a function of generation metadata only — the
+* **G-gen:** the skip decision is a function of commit metadata only — the
   document and revision identities, `seq`, the commit generation, the deletion
-  flag, each generation's `max_seq` and active map, and the store vocabulary.
-  The query text and the frame content are not inputs.
+  flag, each generation's `max_seq` and active map — and the query text. Frame
+  bytes, source bytes, the store vocabulary and content digests are not inputs.
+  The vocabulary is a content summary, not generation metadata; §5 shows the one
+  prune it permits.
 * **G-any:** the skip decision may use frame content. The only requirement is
   G1–G3.
 
@@ -208,17 +210,17 @@ The mechanism the direction proposes is already in the repository, in the
 prototype that was kept for historical ranking:
 
 * **LOCAL.** `experiments/round-120/active_rank.py` creates a `validity` table
-  with `start_g` and `end_g` per revision (`:17`–`:19`) and maintains it with a
-  trigger (`:23`–`:31`). Its query filters on the same interval:
-  `v.start_g = docs.rowid AND (v.end_g IS NULL OR v.end_g > c)` (`:57`–`:64`).
+  with `start_g` and `end_g` per revision (`:19`–`:20`) and maintains it with a
+  trigger (`:23`). Its query filters on the same interval:
+  `v.start_g = docs.rowid AND (v.end_g IS NULL OR v.end_g > c)` (`:67`–`:70`).
   The file also audits that the interval table equals the generation history
-  (`:36`–`:49`).
+  (`def audit`, `:45`).
 * **LOCAL.** `research/paper/formal-contract.md` §3 states the contract: the
   active revision per article is the maximum generation at or before the cutoff,
   and FTS postings are filtered to that active set.
 * **LOCAL.** `cdg/engine.py` already selects only the active map and drops
   tombstones (`_select`, `:1396`), and loops over that list once per query
-  (`:1927`). The full scan is over the active set, not over every frame ever
+  (`:1930`). The full scan is over the active set, not over every frame ever
   written.
 * **LOCAL.** `engineering/cdg-eng-001/algorithmic-gap-audit.md` classifies every
   gap it found and records: "No category D finding exists" (§1, §6). Its
@@ -233,57 +235,60 @@ active scan to the active map. There is no unbuilt mechanism here to contribute.
 
 ## 5. Why generation-only pruning is impossible
 
-**Definitions.** For a reachable store `S`, let `M(S)` be its generation
-metadata: the document and revision identities, each revision's `seq`, commit
-generation and deletion flag, each generation's `max_seq` and active map, and
-the store vocabulary. `M(S)` does not include frame bytes or source bytes, and
-it does not include a value derived from them that reveals which frame holds
-which token.
+**Definitions.** For a reachable store `S`, let `M(S)` be its commit metadata:
+the document and revision identities, each revision's `seq`, commit generation
+and deletion flag, and each generation's `max_seq` and active map. `M(S)` does
+not include frame bytes, source bytes, the store vocabulary, a source digest or
+a frame digest. It does not include any content summary.
 
 **Theorem 1.** No deterministic rule that takes `(M(S), g, K, q)` as its only
-input can satisfy G1, G2 and G3 together.
+input can satisfy G1 and G2 and still skip a live revision on the active scope.
 
-**Proof.** Take two documents `d0`, `d1` and two tokens `x`, `y`. Build state
-`S0` with one generation:
+**Proof.** The smallest witness needs one document and one revision. Build
+state `S0` with one generation, where `d0/r0` is committed at generation 1 with
+source `x` and is live. Build state `S1` with the same document, the same
+revision id, the same `seq` (0), the same single generation, the same `max_seq`
+and the same active map (`d0 -> r0`), where `d0/r0` is committed at generation 1
+with source `y` and is live. Both states are reachable through `add_revision`
+and `commit_generation`, and `M(S0) = M(S1)`.
 
-* `d0/r0` is committed at generation 1 with source `x`, and it is live;
-* `d1/r0` is committed at generation 1 with source `y`, and it is live.
+For the query `q = x` and active scope at generation 1, the full scan of `S0`
+returns the entry `(d0, 1)`; the full scan of `S1` returns no entry. A
+deterministic rule on `(M, g, K, q)` receives the same input in both states, so
+it chooses the same candidate set `K`. If `d0/r0` is not in `K`, the rule is
+wrong on `S0`. If it is in `K`, the rule keeps the only live revision, so it
+prunes nothing. Either way, no live revision is skipped.
 
-Build state `S1` with the same documents, the same revision ids, the same `seq`
-values (0 and 1), the same single generation, the same `max_seq`, the same
-active map (`d0 -> r0`, `d1 -> r0`) and the same vocabulary `{x, y}`:
-
-* `d0/r0` is committed at generation 1 with source `y`, and it is live;
-* `d1/r0` is committed at generation 1 with source `x`, and it is live.
-
-Both states are reachable through `add_revision` and `commit_generation`. They
-have `M(S0) = M(S1)`, because the only difference is which frame holds which
-source. For the query `q = x` and active scope at generation 1:
-
-* the full scan of `S0` returns the entry `(d0, 1)`;
-* the full scan of `S1` returns the entry `(d1, 1)`.
-
-G1 requires the same entries, not only the same total. A deterministic rule on
-`(M, g, K, q)` chooses the same set `K` of revision ids in both states. If
-`d0/r0` is not in `K`, the rule is wrong on `S0`. If `d1/r0` is not in `K`, the
-rule is wrong on `S1`. So `K` contains both live revisions. Because the swap can
-be made around any live revision (put that revision's token in another live
-revision of the same metadata shape), exactness forces `K` to contain every
-live revision. G3 is then false. ∎
+The argument applies to every live revision: replace that revision's source
+with the query token and leave `M` unchanged. A rule that skipped it would be
+wrong whenever the token is there, and the rule cannot see the difference.
+Hence exactness forces every live revision into `K`. ∎
 
 The proof uses the engine's exact answer, which is per revision and ordered, not
 a bare total. That is the right target: `count_phrase` returns entries, and
 `find_matches` returns spans per revision. A rule could return the same total
 and still be wrong.
 
-**Corollary.** An exact pruning rule must read some content-derived summary of
-every active frame (or of every candidate), and that summary must be able to
-separate `x` from `y` at frame granularity. A complete such summary is a term
-(and for phrases, position) index over the active corpus. Adding a generation
-validity tag to that index gives G1–G3, and that is the published mechanism in
-§3.1. A Bloom filter or a token-set summary is smaller, but a false positive
-forces a read and a false negative is a wrong answer; it is not exact pruning
-unless it is complete.
+**Corollary.** For a query whose token occurs somewhere in the store, an exact
+pruning rule must read a content-derived summary of each active frame (or of
+each candidate), and that summary must separate `x` from `y` at frame
+granularity. A complete such summary is a term (and for phrases, position)
+index over the active corpus. Adding a generation validity tag to that index
+gives G1–G3, and that is the published mechanism in §3.1. A Bloom filter or a
+token-set summary is smaller, but a false positive forces a read and a false
+negative is a wrong answer; it is not exact pruning unless it is complete.
+
+**The one prune the vocabulary permits, and why it is not the direction.** A
+rule may read the store vocabulary. If the query token occurs in no revision at
+all, every active frame can be skipped and the answer is 0. That rule is exact,
+and it is content-derived: the vocabulary is built from frame tokens. It helps
+only when the token is absent from the whole store. It does not help a query
+whose token occurs only in retired frames, which is exactly the case where the
+active scan is wasted. It also says nothing about *which* active frame holds the
+token, so it does not prune the active set for a query that has active matches.
+It is a collection-level existence filter, not generation-aware candidate
+pruning, and the check in `REPORT.md` §3 holds the vocabulary equal inside each
+metadata class so that this filter cannot explain the separation.
 
 **What is left, and why it is not a contribution.** The only remaining question
 is cost: how small can such an index be while it stays exact, and when does it

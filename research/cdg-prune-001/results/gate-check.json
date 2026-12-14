@@ -1,0 +1,125 @@
+{
+  "check": "prior-art gate: generation-interval rule over a finite state space",
+  "conclusion": {
+    "generation_metadata_cannot_separate_answers": true,
+    "half_line_rule_exact_for_all_history": true,
+    "interval_rule_exact_for_active": true,
+    "interval_rule_prunes_nothing_on_active": true,
+    "interval_rule_wrong_for_all_history": true
+  },
+  "declared_space": {
+    "documents": [
+      "d0",
+      "d1"
+    ],
+    "exhaustive": "cartesian product of every plan for both documents; every generation layout the plans induce; every query listed",
+    "plan_shapes": [
+      "one revision at generation 1",
+      "two revisions, both at generation 1",
+      "two revisions, one at each generation",
+      "one revision at generation 1 and a deletion at generation 2"
+    ],
+    "plans_per_document": 40,
+    "queries": [
+      "a",
+      "b",
+      "ab",
+      "ba"
+    ],
+    "sources": [
+      "a",
+      "b",
+      "ab",
+      "ba"
+    ],
+    "states": 1600
+  },
+  "experiment": "CDG-PRUNE-001",
+  "first_interval_mismatch": null,
+  "machine": {
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "measured": false,
+  "metadata_classes": {
+    "classes": 212,
+    "classes_with_different_answers": 148,
+    "classes_with_two_or_more_states": 148,
+    "example_members": {
+      "plan_a": [
+        [
+          1,
+          "a"
+        ]
+      ],
+      "plan_b": [
+        [
+          1,
+          "b"
+        ]
+      ]
+    }
+  },
+  "protocol": null,
+  "results": {
+    "all_history_half_line_mismatches": 0,
+    "all_history_interval_set_mismatches": 2224,
+    "cells": 11200,
+    "cells_with_empty_active": 16,
+    "frames_pruned": 0,
+    "generations": 2800,
+    "interval_answer_mismatches": 0,
+    "interval_end_updates_max": 2,
+    "interval_end_updates_total": 2880,
+    "interval_set_mismatches": 0,
+    "plans_per_document": 40,
+    "states_built": 1600,
+    "states_declared": 1600
+  },
+  "rule": {
+    "active_scope": "keep r iff r is not deleted and the interval contains g",
+    "all_history_scope": "keep r iff gen(r) <= g and r is not deleted",
+    "interval": "[gen(r), gen(successor(r))) for the revisions of one document",
+    "maintenance": "one interval end per superseded revision"
+  },
+  "spend": 0,
+  "theorem_witness": {
+    "answers_agree": false,
+    "same_metadata": true,
+    "states": [
+      {
+        "answer_for_a": [
+          [
+            "d0",
+            "r0",
+            1
+          ]
+        ],
+        "generation": 1,
+        "metadata_sha256": "46881fcb78d0bfe97e29628b3dff55a25112f63e60923efb39876f8d6f4d86e3",
+        "sources": {
+          "d0": "a",
+          "d1": "b"
+        },
+        "state": "a-in-d0"
+      },
+      {
+        "answer_for_a": [
+          [
+            "d1",
+            "r0",
+            1
+          ]
+        ],
+        "generation": 1,
+        "metadata_sha256": "46881fcb78d0bfe97e29628b3dff55a25112f63e60923efb39876f8d6f4d86e3",
+        "sources": {
+          "d0": "b",
+          "d1": "a"
+        },
+        "state": "a-in-d1"
+      }
+    ]
+  },
+  "timing": null
+}
