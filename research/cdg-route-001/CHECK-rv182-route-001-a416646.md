@@ -324,7 +324,8 @@ the 1,080 units runs from 0.28 to 0.40 µs, and the sums over 540 units give mea
 of 0.3158 warm and 0.3199 dropped. The 0.29 and 0.31 figures are the **per-state
 medians** in `PROTOCOL-AMENDMENT-1.md`, not the per-profile mean. `REPORT.md` §6.6
 has the same slip: it gives the two-line rule's charge as "(0.31 µs)" while the
-charged total beside it is 170.5 µs. The charge that is used is the true sum, so
+charged total beside it is 170.5 µs. The same product appears in the draft PR
+#182 description ("at 0.29-0.31 us per unit over 540 units"). The charge that is used is the true sum, so
 the error understates the price and cannot favour the route. Correct the wording;
 no number in the verdict moves.
 
