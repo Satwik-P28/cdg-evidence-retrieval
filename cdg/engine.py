@@ -116,6 +116,7 @@ from .partial_frame import (
     MAX_BLOCK_RECORDS,
     MIN_BLOCK_RECORDS,
     FrameBlockIndex,
+    FrameIndexStale,
     build_index as build_frame_block_index,
     index_path_for as frame_index_path,
     write_index as write_frame_index,
@@ -1760,9 +1761,19 @@ class Engine:
             self.last_frame_read_ranges = []
             self.last_frame_index_bytes = 0
             return None
-        fetched = index.read_tokens(
-            _frame_path(self.root, digest), missing, vocab_size=len(self._vocab_list)
-        )
+        try:
+            fetched = index.read_tokens(
+                _frame_path(self.root, digest), missing, vocab_size=len(self._vocab_list)
+            )
+        except FrameIndexStale:
+            # Another connection republished this frame's side-car at a different
+            # block size after this process parsed it.  The cached header no
+            # longer describes the file it would read, so drop it and answer from
+            # the full read: a republish must cost speed, never an answer.
+            self._forget_frame_index(digest)
+            self.last_frame_read_ranges = []
+            self.last_frame_index_bytes = 0
+            return None
         self.last_frame_read_ranges = list(index.last_end_ranges)
         self.last_frame_index_bytes = index.last_index_bytes
         for token_id in missing:

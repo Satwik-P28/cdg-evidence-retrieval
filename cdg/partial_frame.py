@@ -82,6 +82,19 @@ ENTRY_DOMAIN = b"cdg-pblock/3\x00"
 MAX_BLOCK_ATTEMPTS = 3
 
 
+class FrameIndexStale(CorruptionError):
+    """The file at the index path is not the one this header was parsed from.
+
+    A parsed index holds the header it read: the block count, the entry-table
+    position and the postings boundary.  The entries are fetched later, from the
+    path.  If a republish at another block size replaces that file, the stored
+    header describes one file and the reads come from another, and a binary
+    search bounded by the old block count can stop short and report a token
+    absent.  The reader compares the file identity it opened with the identity it
+    parsed and raises this instead of answering from a mixed pair.
+    """
+
+
 def _sha256(data: bytes) -> bytes:
     return hashlib.sha256(data).digest()
 
@@ -342,6 +355,13 @@ class FrameBlockIndex:
         except FileNotFoundError as exc:
             raise CorruptionError(f"frame index is missing: {self.path}") from exc
         try:
+            info = os.fstat(handle)
+            self._file_identity = (
+                info.st_dev,
+                info.st_ino,
+                info.st_size,
+                info.st_mtime_ns,
+            )
             header = os.pread(handle, HEADER_BYTES, 0)
         finally:
             os.close(handle)
@@ -449,6 +469,22 @@ class FrameBlockIndex:
             raise CorruptionError("frame block failed its region digest")
         return first_id, payload
 
+    def _check_file_identity(self, handle: int) -> None:
+        """Refuse a file that is not the one this header was parsed from.
+
+        The header decides where the entry table is and how many blocks exist;
+        the entries are fetched from the path afterwards.  A republish at
+        another block size writes a new file to that path, so the old header
+        would bound the search with a block count the new file does not have.
+        That is checked before the first entry is read, never after.
+        """
+        info = os.fstat(handle)
+        current = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+        if current != self._file_identity:
+            raise FrameIndexStale(
+                "frame index file was replaced after it was parsed"
+            )
+
     def _frame_header(self, handle: int) -> int:
         """Read and cross-check the frame header; return the bytes read."""
         raw = os.pread(handle, self.postings_start, 0)
@@ -499,6 +535,7 @@ class FrameBlockIndex:
             self.last_index_bytes = HEADER_BYTES
             self.last_index_reads = 1
             self._entry_cache.clear()
+            self._check_file_identity(index_handle)
             self._frame_header(frame_handle)
             out: dict[int, tuple[int, ...]] = {}
             decoded: dict[int, tuple[int, list[tuple[int, tuple[int, ...]]]]] = {}

@@ -950,6 +950,42 @@ class SidecarLifecycleTests(unittest.TestCase):
         finally:
             writer.close()
 
+    def test_a_republish_from_another_connection_does_not_keep_a_stale_index(self) -> None:
+        """A side-car replaced under a live cache must not answer from the old header."""
+        writer = Engine(
+            self.root, write=True, frame_read="block", frame_block_records=32
+        )
+        try:
+            self.assertEqual(writer.publish_sidecars(block_records=32)["published"], 2)
+        finally:
+            writer.close()
+
+        reader = Engine(
+            self.root, write=False, frame_read="block", frame_block_records=32
+        )
+        try:
+            self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+            digest = sorted(reader._frame_index_cache)[0]
+            # A second connection republishes at a smaller block size.  The
+            # reader never sees that call; only the file under its cached path
+            # changes, and its parsed header still has the B=32 block count.
+            republisher = Engine(self.root, write=True, frame_block_records=32)
+            try:
+                self.assertEqual(
+                    republisher.publish_sidecars(block_records=1)["published"], 2
+                )
+            finally:
+                republisher.close()
+            before = reader.partial_full_read_fallbacks
+            # Without the identity check this answered 0: the binary search was
+            # bounded by the old block count, so the token's block was never read.
+            self.assertEqual(reader.count_phrase("gamma", Scope.active()).total_count, 1)
+            self.assertGreaterEqual(reader.partial_full_read_fallbacks, before + 1)
+            self.assertNotIn(digest, reader._frame_index_cache)
+            self.assertEqual(reader.count_phrase("alpha", Scope.active()).total_count, 3)
+        finally:
+            reader.close()
+
     def test_prune_sidecars_removes_unreferenced_and_temporary_files(self) -> None:
         writer = Engine(self.root, write=True)
         try:

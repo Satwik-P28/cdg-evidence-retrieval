@@ -566,7 +566,7 @@ What this says:
 
 ## 13. Tests: what passed and what failed
 
-`tests/integrated/test_partial_frame.py`, **35 tests, 35 pass, 0 fail**
+`tests/integrated/test_partial_frame.py`, **36 tests, 36 pass, 0 fail**
 (`python -m unittest discover -s tests/integrated -p 'test_partial_frame.py'`).
 
 | area | test | result |
@@ -607,9 +607,10 @@ What this says:
 | fallback | a manifest-named side-car whose content is not an index falls back and the query answers | pass |
 | fallback | a manifest-named side-car that cannot be opened falls back and the query answers | pass |
 | publication | republishing at another block size clears the cached index on a live engine | pass |
+| publication | a republish from another connection does not answer from the stale cached index | pass |
 | contract | the block-size limit is checked when the engine opens, not at commit | pass |
 
-The rest of `tests/integrated` also runs: **212 tests, 2 failures, 1 skipped**, both failures in
+The rest of `tests/integrated` also runs: **213 tests, 2 failures, 1 skipped**, both failures in
 `test_baseline_contract` and both the environment's missing native FTS5 build
 (`set CDG_FTS_EXTENSION or SQLITE3_EXT_INCLUDE`). They are unrelated to this
 change: the reviewer ran the same two tests on the base tree `000b276` and they
@@ -665,6 +666,29 @@ python3 -m venv .venv-cold
    it opens, and a side-car that parses at open but fails a later entry or region
    check raises `CorruptionError` from the query. Both say "this store is
    damaged", not "read the whole frame".
+
+   A third case was silent, and it is a fallback now. **The state:** a reader
+   holds a parsed, manifest-bound side-car; a writer then republishes the same
+   store at another block size, which writes a new file to the same path and a
+   manifest that names it; the reader's parsed header still carries the old block
+   count and entry offsets. **Why it was silent:** `_frame_index` returned the
+   cached object without re-checking the manifest, and
+   `FrameBlockIndex.read_tokens` re-opens the path it recorded, so the reads came
+   from the new file under the old header. When the new block size is smaller, the
+   binary search was bounded by the old, smaller block count, so no entry beyond
+   it was read; the block it did return authenticated, and the token was reported
+   absent with no error. On a valid store this answered 0 where the full read
+   answered 2 or 3. **What the fallback does now:** the reader compares the
+   identity of the file it opened with the identity it parsed, drops the cached
+   index and answers from the full read; the answer is unchanged and the partial
+   path stops until the store is reopened.
+
+   **The boundary:** this needs a republish at another block size while a cache is
+   live. It was reachable on a valid, unmodified store with no hand edit — a
+   reader opened before a writer's republish — so it was a correctness defect and
+   it is fixed in code, not only named here. A store whose side-cars are published
+   once and never republished at another size cannot reach it, and a republish
+   through the engine's own `publish_sidecars()` clears both caches (§8, §13).
 4. **One corpus, one machine.** 30 revisions of repository Markdown, one Linux VM,
    no CPU pinning. The machine offset moved between +6% and +33% across runs; only
    the paired ratios are stable, and that is what §7 reports.
