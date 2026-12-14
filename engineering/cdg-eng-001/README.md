@@ -41,7 +41,7 @@ its limits.
 | E1 committed generation immutability | PARTIAL — revision records are not committed (V2) |
 | E2 byte-exact source reconstruction | PARTIAL — digest contract holds; revision binding is a read-time check |
 | E3 bounded decoding of independently compressed frames | PARTIAL — one mode, one frame size, internal counters |
-| E4 oracle-equivalent lexical counts and byte spans | PARTIAL — a rebound source is refused on read, but the check is not a commitment |
+| E4 oracle-equivalent lexical counts and byte spans | PARTIAL — a source-only rebind is refused on read; a frame swap and a normalisation-equal rebind are accepted (V2) |
 | E5 historical receipt replay after subsequent commits | **VERIFIED** — ENG-002 binds issuance to the selected generation's vocabulary (V1 repaired) |
 | E6 atomic publication under the interruption model | PARTIAL — five-stage injection absent; lock ordering an inspected risk |
 | E7 detection of source, index and manifest corruption | PARTIAL — revision-record binding is checked, not committed (V2) |
@@ -60,10 +60,19 @@ Defects and limitations, recorded and not repaired:
   `engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py::test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies`.
 - **V2 / OD-1 (E1, E4, E7)** — no commitment covers revision records, document
   `reference` metadata or record order. Under C1 an edit that points a revision at
-  another committed source passes every open-time check, and an ordinary query
-  returns spans that no longer slice the bytes `source_bytes` returns. A receipt
-  issued before the edit rejects it. Class B: a hash over canonical records,
-  applied incompletely.
+  another committed source is refused on the first read of that revision
+  (`CorruptionError`, before a span is served), and a receipt issued before the
+  edit rejects it. The check compares the record with itself, so two edits pass and
+  are recorded as accepted limits: one that points the record at another revision's
+  existing source, frame and token count, which then serves that revision's span;
+  and one that names a source equal to the original after NFKC and casefold, which
+  serves the new bytes. Both are pinned as accepted behaviour in
+  `test_revision_source_binding.py::AcceptedRebindCase`. Class B: a hash over
+  canonical records, applied incompletely. Annotation, 2026-12-14, on top of
+  `5ce9de3`: the round-2 text said an ordinary query returns spans that no longer
+  slice the bytes `source_bytes` returns for a rebinding. That is true only of the
+  two accepted cases above; the source-only case is refused by the read-time check
+  that CDG-REP-001 added.
 - **OD-2** — the five-stage crash injection cited in
   `docs/consolidation/engineering-capabilities.md` belongs to the round-119/129/130
   implementations, not to `cdg/engine.py`. Class C: missing test harness.
@@ -94,7 +103,7 @@ novelty, performance, security or semantic truth is made.
 | `independent-audit-findings.md` | the two independent audits, attributed and reconciled against the pinned source |
 | `proposed-assignments.md` | ENG-002 to ENG-007 specifications, proposals only |
 | `test_cross_component_evidence_binding.py` | the new three-case suite for CV-1 |
-| `evidence/` | raw test output, environment manifest, reproduction log and report |
+| `evidence/` | raw test output, the open-cost log and probe, environment manifest, reproduction log and report |
 
 ## 4. Reproduction
 
@@ -106,7 +115,8 @@ All commands run from the repository root. `python3` is CPython 3.12.3.
 python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v
 ```
 
-Expected: `Ran 3 tests ... OK`. Raw output: `evidence/test-run.txt`.
+Expected: `Ran 3 tests ... OK`. Raw output for this file and for the CDG-REP-001
+binding suite together (12 tests): `evidence/test-run-rep-001.txt`.
 
 **4.2 The integrated suite.** Compressed-source cases need the optional
 `zstandard` package; the native contract tests need a compiled FTS5 extension.
@@ -186,7 +196,10 @@ implementation file consulted.
    author-reported summaries only; `evidence-audit.md` §4 states this per run.
 6. One elapsed time is quoted: `7.010s` from the retained native-suite artifact.
    The earlier `8.8 s` note had no retained raw output and is withdrawn.
-7. No performance, latency or storage measurement was taken in this stage.
+7. No general performance claim is made. The only timing measured in this stage
+   is the cost and memory of the CDG-REP-001 open-time check, in
+   `integrity-contract.md` §E4 and `evidence/open-cost.txt`; no throughput,
+   latency or storage figure was measured.
 
 ## 6. What must not follow from this
 

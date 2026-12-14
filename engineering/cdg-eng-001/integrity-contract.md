@@ -128,21 +128,56 @@ counting, and against a native FTS5 positional index.
 
 **Why PARTIAL.** The property is stated for the source that the revision record
 names, and no commitment authenticates that the named source is the revision's
-original source (V2). The binding check refuses the rebinding before any span is
-served: opening hashes the bytes of every source a live revision names, and the
-first read of a revision compares its recorded token texts and byte spans with
-what the declared tokenizer produces for those bytes. That check is a
-consistency test, not a commitment: the manifest and the frame are both
-writable, so an editor who also rewrites the frame passes it (C2, out of scope).
+original source (V2). A source-only rebinding is refused before any span is
+served: opening re-checks the whole-source digest of every source a live revision
+names, and the first read of a revision compares its recorded token texts and
+byte spans with what the declared tokenizer produces for those bytes. That
+comparison is a consistency test between the record's own fields, not a
+commitment, so three edits pass it: one that points the record at another
+revision's existing source, frame and token count, which then serves that
+revision's span; one that names a source equal to the original after NFKC and
+casefold, which serves the new bytes; and one that also rewrites the frame (C2,
+out of scope). The first two are accepted limits with tests
+(`test_revision_source_binding.py::AcceptedRebindCase`) and are listed in
+`guarantee-matrix.json` (V2).
 
-**Cost of the check.** The open-time half is linear in corpus bytes, because it
-hashes every source a live revision names. Measured at this head, an open cost
-0.0085 s per MB on a quiet run and 0.012–0.030 s per MB on a repeat run under
-load over archives of 0.25–4.0 MB, so a 120 MB archive costs roughly 1–4 s. A
-user does not notice the check at small sizes and does notice it in the hundreds
-of megabytes. A bounded cheaper form exists: defer the digest to the first read
-of each source, or commit a source root and check only the sources a query
-touches. It is **not implemented**; the shipped check stays corpus-linear.
+**Cost of the check.** Measured at `5ce9de3` on 2026-12-14 in this VM; log:
+`evidence/open-cost.txt`, probe: `evidence/open-cost.py`. Shape: one generation,
+4 revisions over 4 sources, 4.19 MB in total, in a raw store and in a framed
+store (`fixed`, 4096-byte frames). Method: the minimum of six opens, paired in
+one session against the same archive with this check replaced by a no-op, so the
+marginal cost is separated from the store load, which already reads and hashes
+every stored payload.
+
+| Store mode | Open at this head | Open without this check | Marginal |
+| --- | --- | --- | --- |
+| raw | 0.0096 s | 0.0037 s | 0.0059 s (0.0014 s/MB) |
+| fixed, 4096-byte frames | 0.0240 s | 0.0019 s | 0.0221 s (0.0053 s/MB) |
+
+The check is linear in corpus bytes: it reads and re-hashes each named source
+once per open. For a raw store the store load has already hashed every payload,
+so the detection there comes from the store and the loop adds the read; for a
+framed store the whole-source digest is the part the frame load does not check.
+Extrapolated at the marginal rates, the check costs about 0.2 s (raw) to 0.6 s
+(fixed) at 120 MB, and the whole open about 0.3 s to 0.7 s. Those 120 MB figures
+are extrapolations from 4.19 MB, not measurements. The earlier 0.0085 s/MB
+figure and its "1–4 s at 120 MB" range are withdrawn: no retained log supported
+them, and they mixed a quiet rate with a loaded one.
+
+**Memory.** `Engine._source_tokens` keeps a `(text, start, end)` tuple for every
+token of a source and caches up to 32 sources; `_verify_revision_binding` also
+builds full `expected_texts` and `expected_spans` tuples. Measured with
+`tracemalloc` on one 4.19 MB source of 728,688 tokens: the first read retained
+260,786,276 bytes (249 MiB) and peaked at 320,061,201 bytes (305 MiB), about
+62 MB retained per MB of source; the open that only hashes peaked at 8,393,144
+bytes. Extrapolated, one 120 MB source would retain about 7.5 GB. That is an
+extrapolation and is not a supported shape. Small sources add almost nothing.
+
+A user does not notice the check at small sizes and does notice both the time and
+the memory in the hundreds of megabytes. A bounded cheaper form exists: defer the
+digest to the first read of each source, or commit a source root and check only
+the sources a query touches. It is **not implemented**; the shipped check stays
+corpus-linear, and the token cache stays one entry per source read.
 Independence is also partial: `oracle.spans()` takes production token objects, so
 span expectations reuse production offsets, and the direct native-parity
 assertions are narrow (`independent-audit-findings.md` §5).

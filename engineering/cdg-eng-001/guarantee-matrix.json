@@ -6,7 +6,7 @@
   "base_tree": "22a09875a6af8d1736862274156822ca5978b9f0",
   "contract": "integrity-contract.md",
   "fault_model": "fault-model.md",
-  "revision_note": "Review round 2 correction, updated for the CDG-REP-001 binding repair and the merged ENG-002 fix. The matrix reports what the system does: E5 is VERIFIED by the ENG-002 repair, and every other executable guarantee is bounded at PARTIAL because at least one sub-invariant lacks coverage or is not committed. A source-digest rebinding is refused: opening hashes the bytes of every source a live revision names, and the first read of a revision compares its token texts and byte spans with the declared tokenizer. Classifications are reconciled against inspectable evidence in this directory; the independent-audit findings are attributed in independent-audit-findings.md.",
+  "revision_note": "Review round 2 correction, updated for the CDG-REP-001 binding repair and the merged ENG-002 fix. The matrix reports what the system does: E5 is VERIFIED by the ENG-002 repair, and every other executable guarantee is bounded at PARTIAL because at least one sub-invariant lacks coverage or is not committed. A source-only rebinding is refused: opening re-checks the whole-source digest of every source a live revision names, and the first read of a revision compares its token texts and byte spans with what the declared tokenizer produces. A rebinding that also points the record at another revision's existing frame and token count is accepted, as is a source that is equal to the original after NFKC and casefold; both are recorded as accepted limits with tests. Classifications are reconciled against inspectable evidence in this directory; the independent-audit findings are attributed in independent-audit-findings.md.",
   "operation_classes": {
     "C0": "normal operation through the supported APIs, one writer",
     "C1": "inconsistent metadata without recomputing commitments (in scope)",
@@ -40,8 +40,8 @@
       "guarantee": "E1, E4, E7",
       "class": "C1",
       "title": "Revision records and document-level metadata are not bound by any commitment",
-      "mechanism": "Engine._generation_digest covers gid, sorted active, max_seq, vocab_sha256 and vocab_count only, so a revision record edited to name another committed source digest is not committed by the generation digest. Engine._check_revision_source_digests hashes the bytes of every source a live revision names at open, and Engine._verify_revision_binding compares the token texts and byte spans of each read revision with what the declared tokenizer produces for those bytes, raising CorruptionError before a span is served. The check is a consistency test, not a commitment: an editor who also rewrites the frame passes it.",
-      "status": "Executed in this stage: engineering/cdg-eng-001/test_revision_source_binding.py (four rebindings, including the same-layout case and a frame-less compact record) and engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_rebinding_a_revision_source_is_rejected_before_any_span_is_served",
+      "mechanism": "Engine._generation_digest covers gid, sorted active, max_seq, vocab_sha256 and vocab_count only, so a revision record edited to name another committed source digest is not committed by the generation digest. Engine._check_revision_source_digests hashes the bytes of every source a live revision names at open, and Engine._verify_revision_binding compares the token texts and byte spans of each read revision with what the declared tokenizer produces for those bytes, raising CorruptionError before a span is served. The check is a consistency test between the record's own fields, not a commitment: a record pointed at another revision's existing source, frame and token count passes it and serves that revision's span, a source equal after NFKC and casefold passes it and serves the new bytes, and an editor who also rewrites the frame passes it.",
+      "status": "Executed in this stage: engineering/cdg-eng-001/test_revision_source_binding.py (four rejected rebindings, including the same-layout case and a frame-less compact record, plus AcceptedRebindCase, which asserts the three accepted rebinds) and engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_rebinding_a_revision_source_is_rejected_before_any_span_is_served, which also pins the receipt path's CorruptionError",
       "effect": "A rebound revision is refused before it serves a span, but no commitment covers revision records, document reference metadata or record order. E1, E4 and E7 remain PARTIAL for that reason."
     },
     {
@@ -82,8 +82,8 @@
         "tests/integrated/test_persistence.py::test_new_vocabulary_snapshot_does_not_replace_the_old_one",
         "tests/integrated/test_compressed_store.py::test_historical_generation_and_reopen"
       ],
-      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
-      "result": "The historical generation stays readable and count-stable after a later commit and a reopen. The committed OD-1 test edits a revision record to name another committed source digest, recomputes no commitment, and the archive opens. That is V2. The rebound revision is then refused on first read with CorruptionError, before any span is served, and the receipt issued before the edit is rejected too.",
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run-rep-001.txt"],
+      "result": "The historical generation stays readable and count-stable after a later commit and a reopen. The committed OD-1 test edits a revision record to name another committed source digest, recomputes no commitment, and the archive opens. That is V2. The rebound revision is then refused on first read with CorruptionError, before any span is served, and the receipt issued before the edit is rejected too. That result is the source-only rebinding: a record whose source, frame and token count all move to another revision's existing triple is accepted and listed in the limitations below.",
       "limitations": "Immutability is demonstrated for the generation summary only. No commitment covers the revision record set, the document reference fields, or ordering (V2). A C2 writer is excluded.",
       "why_partial": "Revision records are not committed by the generation digest, so the summary's immutability does not extend to them (V2). Other metadata-binding failure cases remain incompletely tested."
     },
@@ -105,9 +105,9 @@
         "tests/integrated/test_receipts.py::test_issue_verify_and_read_evidence",
         "engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_receipt_binding_survives_replacement_deletion_and_reopen"
       ],
-      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run-rep-001.txt"],
       "result": "All modes reconstruct exact bytes for a requested digest; the new case compares a receipt's evidence bytes with the original literal after a replacement, a deletion and a reopen.",
-      "limitations": "Byte identity is per digest, not per revision: the bytes are exact for the digest named, and the read-time binding check is what ties them to the revision, so a rebound record is refused rather than reconstructed. A missing frame is unrecoverable (OD-4). Partial-span reads verify only the frames they touch. No compression-mode coverage beyond the tested modes and one 512-byte frame size.",
+      "limitations": "Byte identity is per digest, not per revision: the bytes are exact for the digest named, and the read-time binding check is what ties them to the revision, so a record whose source alone is rebound is refused rather than reconstructed. A record whose source, frame and token count all point at another revision's existing triple, or whose source is equal after NFKC and casefold, is not detected (V2). A missing frame is unrecoverable (OD-4). Partial-span reads verify only the frames they touch. No compression-mode coverage beyond the tested modes and one 512-byte frame size.",
       "why_partial": "Original-source identity rests on a read-time consistency check, not on a commitment (V2); recovery from a missing frame is not provided."
     },
     {
@@ -150,7 +150,7 @@
       ],
       "evidence": ["evidence/integrated-suite-native.txt", "evidence/integrated-suite-no-native.txt"],
       "result": "With the native extension: 177 tests collected, 176 passed, one skipped (OK). Without it the same 177 cases run and the two native contract cases fail closed.",
-      "limitations": "Oracle independence was checked at source level and is partial: cdg/oracle.py imports nothing from cdg.tokenizer and implements its own tokenizer and brute-force count, but oracle.spans() takes production token objects, so span expectations reuse production token offsets. Native parity is an independent implementation (vendored phrasecount.c through FTS5 xInstCount) but the committed tests assert one instance-count case directly; the wider parity claim rests on the differential suite. Coverage of Unicode, very long phrases and the external corpus is limited: one case is skipped because it needs external data.",
+      "limitations": "Oracle independence was checked at source level and is partial: cdg/oracle.py imports nothing from cdg.tokenizer and implements its own tokenizer and brute-force count, but oracle.spans() takes production token objects, so span expectations reuse production token offsets. Native parity is an independent implementation (vendored phrasecount.c through FTS5 xInstCount) but the committed tests assert one instance-count case directly; the wider parity claim rests on the differential suite. Coverage of Unicode, very long phrases and the external corpus is limited: one case is skipped because it needs external data. Two C1 rebindings that keep a revision record self-consistent are accepted and recorded as limits with tests (engineering/cdg-eng-001/test_revision_source_binding.py::AcceptedRebindCase): a frame swap to another revision's existing source, frame and token count, and a source equal to the original after NFKC and casefold.",
       "why_partial": "The tested equivalence holds for the cases that exist, but the binding precondition rests on a read-time consistency check rather than a commitment (V2), the span oracle is not fully independent, and native parity coverage is narrow."
     },
     {
@@ -176,7 +176,7 @@
         "engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py::test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies",
         "engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py::test_case_2_historical_issuance_verifies_immediately_and_after_reopen"
       ],
-      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run-rep-001.txt"],
       "result": "Every committed receipt test passes, including the case that issues a receipt for a historical generation after the vocabulary has grown. test_wrong_generation_vocabulary_identity_is_rejected tests the verification check with a forged digest, not issuance.",
       "limitations": "Also: the receipt log has no independent expected tail, so complete-suffix deletion of valid records is undetected (OD-3). A partial trailing record is a different case and is not covered by that finding; it is an availability limitation (V4). Receipts are consistency commitments, not signatures; a C2 writer is excluded.",
       "why_verified": "The precondition is now true for the supported call sequence: issuance binds the selected generation's vocabulary commitment, and the committed issuance cases exercise it. The log-coverage limit below is availability, not a counterexample to replay."
@@ -231,9 +231,9 @@
         "engineering/cdg-eng-001/test_revision_source_binding.py::test_rebinding_to_a_source_with_the_same_layout_is_rejected",
         "engineering/cdg-eng-001/test_revision_source_binding.py::test_rebound_compact_revision_is_rejected_before_a_span_is_served"
       ],
-      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
-      "result": "Payload, frame, mapping, vocabulary and generation-summary corruption are rejected. A C1 rebinding of a revision record is refused before any span is served: the source digest is hashed at open and the token identity is compared on first read.",
-      "limitations": "No commitment covers revision records, document reference metadata or record ordering (V2); the binding check detects a rebound source but does not commit the record, and an editor who also rewrites the frame passes it. A partial receipt tail is rejected as a whole-log failure, which is availability, not detection (V4). A C2 writer is excluded. Malformed metadata currently surfaces through several exception types; normalisation is proposed as ENG-006, not done.",
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run-rep-001.txt"],
+      "result": "Payload, frame, mapping, vocabulary and generation-summary corruption are rejected. A C1 rebinding of a revision record's source is refused before any span is served: the source digest is re-hashed at open and the token identity is compared on first read. A rebinding that also moves the frame and token count to another revision's existing triple is not refused (limitations).",
+      "limitations": "No commitment covers revision records, document reference metadata or record ordering (V2); the binding check detects a rebound source but does not commit the record, so a frame swap or a normalisation-equal rebind passes it, as does an editor who also rewrites the frame. A partial receipt tail is rejected as a whole-log failure, which is availability, not detection (V4). A C2 writer is excluded. Malformed metadata currently surfaces through several exception types; normalisation is proposed as ENG-006, not done.",
       "why_partial": "The revision-record sub-invariant is not committed, and only the source-to-token relation is checked; the guarantee's detection scope is narrower than its statement."
     },
     {

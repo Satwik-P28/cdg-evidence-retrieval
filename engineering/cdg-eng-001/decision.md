@@ -22,13 +22,13 @@ malicious rewriting (out of scope).
 | E1 committed generation immutability | PARTIAL | generation summary bound; revision records, document `reference` and record order are not committed, and a rebound record is refused only on read (V2) |
 | E2 byte-exact source reconstruction | PARTIAL | digest contract holds; revision records are not committed, so original-source identity needs the read-time check, and a missing frame is unrecoverable (V2, OD-4) |
 | E3 bounded frame decoding | PARTIAL | one mode, one frame size, internal counters; span reads do not authenticate the whole source; store format has no schema gate |
-| E4 oracle-equivalent counts and spans | PARTIAL | a rebound source is refused before a span is served, but the check is a consistency test, not a commitment; span oracle reuses production offsets; native parity assertions are narrow (V2) |
+| E4 oracle-equivalent counts and spans | PARTIAL | a source-only rebind is refused before a span is served, but the check is a consistency test, not a commitment, and a frame swap or a normalisation-equal rebind is accepted; span oracle reuses production offsets; native parity assertions are narrow (V2) |
 | E5 historical receipt replay | **VERIFIED** | the ENG-002 repair makes issuance write the selected generation's vocabulary digest (V1 repaired) |
 | E6 atomic publication | PARTIAL | five-stage injection absent; load-before-lock ordering is an inspected risk (V3) |
 | E7 corruption detection | PARTIAL | revision-record binding and vocabulary-at-issuance violations recorded; malformed-metadata rejection is inconsistent |
 | E8 clean-checkout reproduction | PARTIAL | the retained run is a worktree run; two runs have summaries only |
 
-Evidence: `evidence/test-run.txt`, `evidence/integrated-suite-native.txt`,
+Evidence: `evidence/test-run-rep-001.txt`, `evidence/integrated-suite-native.txt`,
 `evidence/integrated-suite-no-native.txt`, `evidence/reproduce-run.log`,
 `evidence/reproduce-report.json`, `evidence/environment.json`. Complete raw output
 versus compact summary is stated per artifact in `evidence-audit.md` §4.1.
