@@ -9,10 +9,11 @@ Markers: **LOCAL** means measured on the machine named in §2 during this task.
 **PUBLISHED** means committed and pushed on this branch. No claim here is marked
 **REVIEWED** or **ACCEPTED**.
 
-This is revision 3, text only. Revision 2 answered the independent review
-rv174-scale; revision 3 answers its follow-up (R1–R5). No number, run, threshold,
-product file or frozen protocol clause changed. §10 lists every change against
-the review's item numbers.
+This is revision 4, text only. Revision 2 answered the independent review
+rv174-scale; revision 3 answered its follow-up (R1–R5); revision 4 corrects the
+R2 line reference and two labels. No number, run, threshold, product file or
+frozen protocol clause changed. §10 lists every change against the review's item
+numbers.
 
 ## 1. Result in one paragraph
 
@@ -86,7 +87,7 @@ growth in frame count. Publication is **one call per size, with no interval**:
 The side-car byte counts in the table are summed from the manifest entries
 (`entry["bytes"]` in `_frame_indexes`), not from `stat` of the `.pbi` files. They
 equal `publication.bytes` at every size because both are the same manifest sum
-(`cdg/engine.py:1591`), so that equality is definitional and not a check of the
+(`cdg/engine.py:1587`), so that equality is definitional and not a check of the
 `.pbi` file sizes on disk.
 
 The **20.2%** share is higher than the 9.4% the merged record measured, because
@@ -320,7 +321,9 @@ cited here at its current head `15b7bb12c8a0483e725c7b3c5b0b7b3bb7a70181` (blob
 and required the R3 line. This revision changes `REPORT.md` only. No number, run,
 threshold, product file, result file or frozen clause changed.
 
-| review item | change in this revision |
+**Revision 2: the blockers and notes of the first review.**
+
+| review item | change in revision 2 |
 |---|---|
 | B1 eviction attribution | §5: the 64-entry parsed-index cap bound; the 4,096 posting cap and the 16 MiB budget were not reached |
 | B2 memory against store size | §6: memory grew with the active scope, which grew with the store by construction; the two cannot be separated |
@@ -344,12 +347,22 @@ Not changed: every printed number, the three result JSON files, `PROTOCOL.md`,
 `corpus.py`, `run.py`, and every earlier record. `PROTOCOL.md` remains frozen and
 was not rewritten.
 
-### Follow-up at `a00c213`
+### Follow-up review of `a00c213` (changes in `ab29f02`)
 
-| item | change in this revision |
+**Revision 3: follow-up items R1–R5.**
+
+| item | change in revision 3 |
 |---|---|
 | R3 (required) | §9: "the reviewer reproduced the deterministic fields of two sizes exactly; the timing values were not reproduced" |
 | R1 | §5: "Accounted memory grew 9.3× while the active scope grew 100×" — the store-size comparison B2 removed is gone |
-| R2 | §3: the equality with `publication.bytes` is the same manifest sum (`cdg/engine.py:1591`), definitional, not a check of the `.pbi` file sizes |
+| R2 | §3: the equality with `publication.bytes` is the same manifest sum (`cdg/engine.py:1587`), definitional, not a check of the `.pbi` file sizes |
 | R4 | this section: the review is cited at its current head `15b7bb1` / blob `3c3374d7…`, and the follow-up at `9c4ecf3` / blob `6666d437…` with its size and sha256 |
 | R5 | header: "No claim here is marked REVIEWED or ACCEPTED" |
+
+**Revision 4: final check.** The final check of `ab29f02` is §13 of the same
+review file at commit `e7e9bfeb3be5c069d90d8d28e6c51aaf872f12d4` (blob
+`56d705380059e4405e4253ce6e6d5b14e1992444`, 32,093 bytes, sha256
+`2290c7195c96f24cfd54aa4b81e1542f7c8a246d91597c6eed9e1bbb752605ce`). It closed R3,
+R1, R4 and R5 and required the R2 line reference. This revision makes that one
+correction and fixes its two labels: R6, which renames the subsection above, and
+the captions of the two §10 tables.
