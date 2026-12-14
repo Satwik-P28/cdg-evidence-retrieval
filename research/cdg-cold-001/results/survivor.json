@@ -1,0 +1,69 @@
+{
+  "bytes": {
+    "frame_per_read": 1096.4583333333333,
+    "oracle_per_read": 100.70416666666667,
+    "over_read_fraction_of_frame_read": 0.9081550446513396,
+    "over_read_per_read": 995.7541666666667
+  },
+  "cold_frame_read_us": {
+    "default_mean": 19179.095079166666,
+    "default_p50": 15643.656,
+    "reads": 240,
+    "recorded_exp001": 14273.9144875,
+    "speedup_vs_default_mean": 14.839868592876117,
+    "speedup_vs_recorded_mean": 11.044473914232995,
+    "survivor_max": 6944.896,
+    "survivor_mean": 1292.4032958333335,
+    "survivor_p50": 1040.443
+  },
+  "cold_query_us": {
+    "default_mean": 72370.23636065573,
+    "default_p50": 71159.501,
+    "speedup_vs_default_mean": 17.329733551913446,
+    "survivor_mean": 4176.073229508197,
+    "survivor_p50": 3563.028
+  },
+  "corpus": {
+    "active_documents": 4,
+    "frame_bytes_total": 91165,
+    "queries": 61,
+    "revisions": 30
+  },
+  "durable_bytes": {
+    "default": 646398,
+    "index_fraction": 0.06363262262568882,
+    "with_index": 687530
+  },
+  "equality": {
+    "counts_equal": 61,
+    "mismatches": 0,
+    "read_set_superset_of_oracle": true,
+    "spans_equal": 61,
+    "token_ids_equal": 61,
+    "uncovered_oracle_bytes": 0
+  },
+  "experiment": "CDG-COLD-001",
+  "index": {
+    "active_fraction_of_frame_bytes": 0.4511819228870729,
+    "active_frame_bytes": 91165,
+    "all_frame_bytes": 450726,
+    "build_ms_one_off": 94.421464,
+    "bytes_added": 41132,
+    "bytes_fetched_per_read": 570.8833333333333,
+    "fraction_of_frame_bytes": 0.09125721613574544,
+    "published_indexes": 18
+  },
+  "step": "survivor on the real path",
+  "survivor": {
+    "block_records": 32,
+    "default_unchanged": true,
+    "flag": "Engine(frame_read='block')",
+    "module": "cdg/partial_frame.py",
+    "name": "block index over posting records"
+  },
+  "warm_query_us": {
+    "default_p50": 40.08,
+    "note": "both warm paths decode no frame; the survivor reads its index only",
+    "survivor_p50": 42.31
+  }
+}
