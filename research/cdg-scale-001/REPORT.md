@@ -9,18 +9,24 @@ Markers: **LOCAL** means measured on the machine named in §2 during this task.
 **PUBLISHED** means committed and pushed on this branch. Nothing here is
 **REVIEWED** or **ACCEPTED**.
 
+This is revision 2, text only, answering the independent review rv174-scale.
+No number, run, threshold, product file or frozen protocol clause changed. §10
+lists every change against the review's item numbers.
+
 ## 1. Result in one paragraph
 
-The mechanism held at all three sizes. On corpora of 100, 1,000 and 10,000
-frames that it had never seen, every equivalence cell matched the full read
-(488 / 488 at each size, 61 / 61 token sequences), no published side-car fell
-back to the full read, and the flag stayed faster on the cold path in every
+The mechanism held at all three sizes. On three nested generated corpora of 100,
+1,000 and 10,000 frames that it had never seen, every equivalence cell matched
+the full read (488 / 488 at each size), the two readers produced identical
+token-id sequences (61 / 61, an input-identity check), no published side-car fell
+back to the full read, and the flag stayed faster on the cold path at every
 size: paired median cold-frame ratio **0.1484 / 0.1803 / 0.1549** with the 95%
 interval below 0.19 at each size, and paired median cold-query ratio
 **0.1784 / 0.1781 / 0.1671**. The survival count is **3 of 3 sizes** and **5 of
-5 clauses at every size**. Durable overhead stayed flat at **20.2% of frame
-bytes**, accounted memory peaked at **982,976 B of the 16 MiB budget** at 10,000
-frames, and publication cost **3.58–3.92 ms per frame** at every size. The
+5 clauses at every size**. Durable overhead stayed at **20.2% of frame bytes** in
+this small-frame corpus (2.7 KB frames, §3), accounted memory peaked at
+**982,976 B of the 16 MiB budget** at 10,000 frames, and publication cost
+**3.58–3.92 ms per frame** at every size. The
 mechanism did not fail anywhere, so this task has no failure to record. The
 largest tested size is 10,000 frames; that is not a ceiling.
 
@@ -33,7 +39,18 @@ largest tested size is 10,000 frames; that is not a ceiling.
   source bytes on average), 10 revisions per document, so N frames = N/10
   documents and N/10 active frames. This is not the survey corpus, not a copy of
   it and not a subset of it. Every source is distinct and every store was checked
-  to hold exactly N frame files.
+  to hold exactly N frame files. The three sizes are **nested prefixes of one
+  generated corpus**: the same generator, the same vocabulary and the same 61
+  queries at every size, with the documents extended. Frame count is the only
+  changed variable, and the sizes are therefore one corpus family, not three
+  independent corpora. The 61 queries are 41 single words drawn from the
+  vocabulary, plus 12 two-word and 8 three-word spans taken from revision `rev00`
+  of document 1; only `rev09` is active, so **not every query has a match over
+  the active scope**:
+  `queries_with_zero_total` is 8 / 5 / 5 at 100 / 1,000 / 10,000 frames. The seed
+  `20261214` is also CDG-COLD-001's timing seed, and both records use 61 queries;
+  the data, the query mix and the corpora differ, so this is not shared
+  provenance.
 * Store: `Engine(source_mode="cdc", source_frame_size=4096)`, one commit
   generation, built with the flag off; side-cars added once afterwards by
   `Engine.publish_sidecars(32)`; reads by two read-only engines on the same
@@ -42,7 +59,13 @@ largest tested size is 10,000 frames; that is not a ceiling.
   `frame_read_memory_bytes=16 MiB`).
 * Design: paired and interleaved (seeded coin, seed `20261214`), caches cleared
   before each cold read, 60 cold-frame pairs, 60 warm-frame pairs, 5 cold-query
-  pairs, 488 equivalence cells, 4,000 bootstrap resamples. Exactly the protocol.
+  pairs, 488 equivalence cells, 4,000 bootstrap resamples. The frame pairs are
+  **cells**, and `run.py` draws them from a pool of at most 16 active frames
+  (`POOL_CELLS = 16`) in which the whole phrase occurs — not only its first token,
+  as the frozen protocol's one-line description says. The pool held 262 / 375 /
+  394 qualifying cells and 60 were drawn from it, so the 61 queries repeat across
+  a few frames; §4 says what that does to the intervals. Everything else is the
+  frozen protocol.
 * One run per size, ascending, no re-run. Commands in §8.
 
 ## 3. Corpus, cost and storage, per size
@@ -53,16 +76,34 @@ largest tested size is 10,000 frames; that is not a ceiling.
 | 1,000 | 100 | 100 | 2,731,014 | 552,572 | **20.23%** | 5,087,809 | 5,640,381 | 8,810 ms + 12.1 ms | 3,589 ms | 3.59 ms |
 | 10,000 | 1,000 | 1,000 | 27,312,509 | 5,519,164 | **20.21%** | 50,778,170 | 56,297,334 | 112,253 ms + 93.0 ms | 35,808 ms | 3.58 ms |
 
-The overhead share is flat to within 0.02 percentage points across a 100×
-growth in frame count, and publication time is linear in frames at a constant
-3.58–3.92 ms per frame. The 10,000-frame store is 56 MB, not a large store; the
-cost per frame is the number to read here.
+The overhead share changes by 0.03 percentage points (0.026 pp) across a 100×
+growth in frame count. Publication is **one call per size, with no interval**:
+392 ms for 100 frames, 3,589 ms for 1,000 and 35,808 ms for 10,000, a constant
+3.58–3.92 ms per frame across three single points. The 10,000-frame store is
+56 MB, not a large store; the cost per frame is the number to read here.
+
+The side-car byte counts in the table are summed from the manifest entries
+(`entry["bytes"]` in `_frame_indexes`), not from `stat` of the `.pbi` files; the
+totals equal `publication.bytes` at every size, because publication wrote exactly
+those files.
 
 The **20.2%** share is higher than the 9.4% the merged record measured, because
 these frames are 2.7 KB while the record's were 22.8 KB. The side-car has a
 fixed per-frame part (a 112-byte header and one 44-byte entry per block) that a
 small frame cannot amortise. It does not follow that the survey corpus would pay
 20%: the record measured 9.4% at 22.8 KB. See §6.
+
+**The size premise in the frozen protocol is wrong, and this is the correction.**
+`PROTOCOL.md` §2 and §3 describe a 600-word revision as "about 4,100 source
+bytes" and "about the merged record's 4,096-byte source frame", and from that
+predict a 0.4 GiB store with "about 9% of side-cars". Both statements misread
+`source_frame_size=4096`, which is a store parameter, not a source length. The
+merged record's four active sources are **19,657–67,033 B (mean 37,436 B)** with
+22,791 B frames; these sources are **3,650–3,653 B** with 2.73–2.74 KB frames.
+The build was therefore 48.8 MB, not 0.4 GiB, and the share is 20.2%, not 9%.
+This experiment changes the frame **size class** by about 8× as well as the frame
+count, and it cannot separate the two effects. `PROTOCOL.md` is frozen and was
+not rewritten; this paragraph is the record-side correction.
 
 ## 4. Latency, per size (paired, per read, µs)
 
@@ -75,6 +116,14 @@ small frame cannot amortise. It does not follow that the survey corpus would pay
 One pair at 10,000 went the other way; the default arm also has a slow tail there
 (mean 2,217.6 against p50 1,785.9 µs). The median ratio and its interval do not
 depend on that one pair.
+
+The 95% interval is a **pair-level bootstrap over repeated frames and queries**.
+The 60 cells come from at most 16 active frames and the 61 queries repeat across
+them, so the cells are not independent samples, and the interval is narrower than
+a frame-level interval would be. A frame-level interval, which resamples frames,
+could be wider than the one printed. The decision does not change: the upper
+bound is 0.183 against a threshold of 1.0, and the flag was faster in 59 of 60
+cells at that size.
 
 Warm frame read — the same cell read a second time with the caches warm:
 
@@ -95,11 +144,13 @@ Cold count query over the whole active scope (N/10 frames), caches cleared:
 | 1,000 | 100 | 5 | 199,362 / 202,584 | 34,110 / 36,086 | **0.1781** | [0.0972, 0.2349] | 5 / 5 |
 | 10,000 | 1,000 | 5 | 2,167,637 / 2,139,964 | 357,850 / 367,922 | **0.1671** | [0.1166, 0.2342] | 5 / 5 |
 
-Both arms grow with the active scope: 2,168 µs per active frame for the default
-path and 358 µs for the flag at 10,000 frames. The ratio is what stays stable,
-not the time. Five pairs make the interval on this row descriptive; the protocol
-says so and does not use it as a gate. The five full-scope results also agreed
-exactly at every size (5 / 5).
+Both arms grow with the active scope. The per-active-frame figures are derived
+by dividing each mean by the active-frame count: the default path costs 1,806 →
+1,994 → 2,168 µs per active frame, and the flag 304 → 341 → 358 µs, so total time
+is slightly superlinear. The ratio is what stays stable, not the time. Five pairs
+make the interval on this row descriptive; the protocol says so and does not use
+it as a gate. The five full-scope results also agreed exactly at every size
+(5 / 5).
 
 ## 5. Equivalence, fallback, memory, survival
 
@@ -110,6 +161,13 @@ Equivalence against the full read, per size:
 | 100 | 488 | **488** | 211 | **61 / 61** | **0** | 10 of 10 active frames | yes |
 | 1,000 | 488 | **488** | 183 | **61 / 61** | **0** | 100 of 100 | yes |
 | 10,000 | 488 | **488** | 191 | **61 / 61** | **0** | 1,000 of 1,000 | yes |
+
+The 8 sampled revisions are 8 of 10 / 100 / 1,000 active frames — **80% / 8% /
+0.8%** of the active scope. Of the 488 cells, 211 / 183 / 191 have a hit (**43% /
+38% / 39%**), so 57–62% of the cells compare 0 with 0. The 61 / 61 token-sequence
+column is an **input-identity check**: both engines tokenize the same store with
+the same tokenizer and vocabulary, so it shows the input is the same, not that the
+two readers agree. The count comparison is what tests the readers.
 
 Before the side-cars were published, the flagged reader took the full read once
 per active frame and answered the same number as the default path. The fallback
@@ -124,11 +182,15 @@ Memory, against the fixed 16,777,216 B budget:
 | 10,000 | **982,976 B** | **5.86%** | 4,680 | 64 | 1,000 | 255.4 MB |
 
 Accounted memory grew 9.3× while the corpus grew 100×, and it stayed far below
-the budget. **The 16 MiB byte budget was never the binding limit here.** What
-bound the caches was their entry caps: 64 parsed indexes and 4,096 decoded
-posting lists, so evictions rose to 4,680 at 10,000 frames while the byte cap was
-not reached. `VmHWM` is process-wide and includes the corpus, the manifest and
-allocator slack; it is a check on the accounting, not a second budget.
+the budget. **What bound the cache was the 64-entry parsed-index cap, and nothing
+else.** At 10,000 frames the index cache held its full 64 entries, the
+posting-list cache held 1,000 of its 4,096 entries, and the peak was 5.86% of the
+16 MiB byte budget. So the 4,096 posting cap was not reached and the byte budget
+was not reached: all 4,680 evictions at that size come from the parsed-index
+cache. The same holds at 1,000 frames: index cache 64 of 64, posting lists 100 of
+4,096, 180 evictions. `VmHWM` is process-wide and includes the corpus, the
+manifest and allocator slack; it is a check on the accounting, not a second
+budget.
 
 Survival counts, by the frozen rule (§7 of the protocol):
 
@@ -143,20 +205,30 @@ Survival counts, by the frozen rule (§7 of the protocol):
 
 ## 6. What generalises, and what does not
 
-**What this supports beyond one corpus.**
+**What this supports beyond one frame count.**
 
-* The cold-frame paired win does not decay with frame count: median ratios
+The three sizes are nested prefixes of one generated corpus: the same generator,
+the same vocabulary, the same 61 queries and the same documents, extended. Frame
+count is the only changed variable, which is the point of the test. It also means
+these are three nested points, not three independent corpora.
+
+* The cold-frame win was present at each of the three sizes: median ratios
   0.148, 0.180 and 0.155 at 100, 1,000 and 10,000 frames, every interval below
-  0.19. The flag stayed 5.5× to 6.7× faster per cold frame at each size.
+  0.19. The flag was 5.5× to 6.7× faster per cold frame at each size. Three
+  nested points cannot establish a trend, so this is not a rate of change.
 * Query equivalence held at every size, on 488 cells and 61 token sequences per
   size, with zero mismatches and zero fallbacks once the side-cars were
   published.
 * The durable overhead is a constant fraction of frame bytes in this corpus
   class: 20.21%, 20.23%, 20.21%.
-* Publication is linear and predictable: 3.92, 3.59 and 3.58 ms per frame, and
-  35.8 s for 10,000 frames in one call.
-* The memory stayed bounded and small while the corpus grew 100×. The flag's
-  memory does not grow with the store; it grows to its entry caps.
+* Publication cost the same per frame at each size: 3.92, 3.59 and 3.58 ms (one
+  call per size, no interval), and 35.8 s for 10,000 frames in one call.
+* Accounted memory grew with the active scope, 10 → 100 → 1,000 frames, which
+  grew with the store by construction (one active revision per document, N/10
+  documents). It stayed bounded and small at all three sizes, and the byte budget
+  was never the limit. This design cannot separate store size from scope size:
+  the two grew together by 100×, so do not read this as "memory is independent of
+  the store".
 
 **What this does not support.**
 
@@ -173,9 +245,9 @@ Survival counts, by the frozen rule (§7 of the protocol):
 5. **The page cache was warm.** Cold means in-memory caches cleared, not storage
    cold. A storage-device measurement would add read latency the parse hides.
 6. **The byte budget was not exercised.** The peak was 5.86% of 16 MiB at
-   10,000 frames; the entry caps evicted first. A workload with large posting
-   lists is the case where the byte budget binds, and that is the merged
-   record's §11, not this task.
+   10,000 frames, and the 64-entry parsed-index cap evicted first. A workload with
+   large posting lists is the case where the byte budget binds, and that is the
+   merged record's §11, not this task.
 7. **The 10,000-frame run is the largest size tested, not a limit.** No size
    failed, so this task records no failure and no ceiling. Its fit was well
    inside the caps: 56 MB of store, 255 MB `VmHWM`, 296 s wall, against caps of
@@ -217,7 +289,50 @@ outputs for every number above.
 * One machine, one synthetic corpus family, one frame class, one block size.
 * Five cold-query pairs per size make that row descriptive; the cold-frame rows
   (60 pairs) are the decision inputs.
-* The equivalence sample is 8 active revisions per size, as the protocol names;
-  it is not every revision.
+* The equivalence sample is 8 active revisions per size — 80% / 8% / 0.8% of the
+  active frames — as the protocol names. It is not every revision, and 57–62% of
+  its cells compare 0 with 0.
+* The result JSON has no run record: no UTC timestamp, run id, command line or
+  commit sha. The freeze commit precedes the result commit, and the reviewer
+  reproduced two sizes exactly, but "one run per size" cannot be checked from the
+  artefacts. The schema for future records should carry `generated_at`, the
+  command line and the commit sha. The three measured files here are left
+  byte-identical.
+* S2's fallback counter is reset on a freshly opened engine, where it is already
+  0. The reset is redundant, and an assertion would be stronger; `run.py` is not
+  changed in this text-only revision.
+* The publication figures are one call per size, with no interval.
 * The scripts were smoke-tested at 20 frames before the protocol was committed;
   that size is not reported and is not one of the three.
+
+## 10. Record of this revision
+
+The independent review `research/cdg-scale-001/REVIEW-rv174-scale.md` (branch
+`review/rv174-scale`, commit `7ccfe2b25aeb92b7e3129a2e9f7d5116678a79d8`, blob
+`71430a3cc69aede854069255ab9750898c4a6ac7`) recommended **ACCEPT WITH CHANGES**
+on `91a4c5e`. This revision changes `REPORT.md` only. No number, run, threshold,
+product file, result file or frozen clause changed.
+
+| review item | change in this revision |
+|---|---|
+| B1 eviction attribution | §5: the 64-entry parsed-index cap bound; the 4,096 posting cap and the 16 MiB budget were not reached |
+| B2 memory against store size | §6: memory grew with the active scope, which grew with the store by construction; the two cannot be separated |
+| B3 nested corpora | §1 and §6: "beyond one frame count"; the sizes share one generator, vocabulary and query set; no trend claim |
+| B4 sample structure | §2 and §4: pool of at most 16 frames, 262 / 375 / 394 cells, pair-level bootstrap over repeated frames and queries, a frame-level interval could be wider |
+| B5 size premise | §3: the protocol read `source_frame_size=4096` as a source length; the merged sources were 19,657–67,033 B and these are 3,650–3,653 B, so the frame size class changed by about 8× as well as the count |
+| N1 zero-total queries | §2: `queries_with_zero_total` 8 / 5 / 5; "every query has matches" does not hold over the active scope |
+| N2 coverage fractions | §5 and §9 |
+| N3 61/61 is an input-identity check | §1 and §5 |
+| N4 side-car byte method | §3: summed from manifest entries, not `stat` |
+| N5 redundant S2 reset | §9: recorded, code unchanged |
+| N6 run record | §9: for future records only; the three files stay byte-identical |
+| N7 0.026 pp | §3: "0.03 percentage points (0.026 pp)" |
+| N8 derived per-frame cost | §4 |
+| N9 timing cell rule | §2: the rule `run.py` used, whole phrase and at most 16 frames |
+| N10 seed reuse | §2: one sentence, no shared provenance |
+| N11 bare 20.2% | §1: "in this small-frame corpus" |
+| N12 one publication call | §3 and §9 |
+
+Not changed: every printed number, the three result JSON files, `PROTOCOL.md`,
+`corpus.py`, `run.py`, and every earlier record. `PROTOCOL.md` remains frozen and
+was not rewritten.
