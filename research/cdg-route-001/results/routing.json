@@ -260,17 +260,24 @@
   "experiment": "CDG-ROUTE-001",
   "fitted_features": {
     "cdg_cheap_route": {
-      "full_arm": [
+      "model_selection_inputs": [
+        "cache state (cold or resident, in-process)",
+        "page-cache profile (warm or dropped, supplied by the harness)"
+      ],
+      "models_fitted": 20,
+      "note": "Amendment 4. fit_cheap regresses on F, k and mean_id only; the route selects one of 20 fitted models (5 folds x 2 profiles x 2 states) from the cache state and the profile, so the state read is charged. Amendment 3's wording that the route reads F, k and mean_id and nothing else is withdrawn.",
+      "regression_inputs_full_arm": [
         "F"
       ],
-      "note": "Amendment 3.  The frozen PROTOCOL.md 4.1 lists S and the cache flag among the inputs; the implemented fit never uses them.",
-      "partial_arm": [
+      "regression_inputs_partial_arm": [
         "F",
         "k",
         "mean_id"
       ],
-      "uses_S": false,
-      "uses_cache_flag": false
+      "unmeasured_costs": [
+        "production acquisition of the page-cache profile"
+      ],
+      "uses_S": false
     }
   },
   "folds": [
@@ -1856,14 +1863,59 @@
     }
   },
   "stage": "routing regret on the published cells",
+  "state_read_sensitivity": {
+    "break_even_price_per_unit_us": {
+      "dropped": {
+        "advantage_at_minimal_charge_us": 3746.176,
+        "minimal_decision_cost_us": 3038.028,
+        "price_above_which_E2_absolute_fires_us": 0.6557,
+        "units": 540
+      },
+      "warm": {
+        "advantage_at_minimal_charge_us": 3048.026,
+        "minimal_decision_cost_us": 2922.075,
+        "price_above_which_E2_absolute_fires_us": 0.1166,
+        "units": 540
+      }
+    },
+    "equal_state_pricing": {
+      "dropped": {
+        "route_regret_at_charged_us": 4002.18,
+        "two_line_rule_gain_us": 1554.12,
+        "two_line_rule_regret_us": 2448.06
+      },
+      "warm": {
+        "route_regret_at_charged_us": 4075.265,
+        "two_line_rule_gain_us": 2166.002,
+        "two_line_rule_regret_us": 1909.263
+      }
+    },
+    "equal_state_pricing_by_state": {
+      "cold": {
+        "best_trivial_choice": "always_partial",
+        "best_trivial_regret_us": 3557.905,
+        "gap_after_both_pay_the_state_read_us": 610.111,
+        "route_regret_at_charged_us": 4333.766,
+        "state_read_us": 165.75
+      },
+      "resident": {
+        "best_trivial_choice": "always_full",
+        "best_trivial_regret_us": 456.159,
+        "gap_after_both_pay_the_state_read_us": 3110.008,
+        "route_regret_at_charged_us": 3743.677,
+        "state_read_us": 177.51
+      }
+    },
+    "note": "Amendment 4. The route selects one of its 20 fitted models from the cache state, so the state read is charged. The page-cache profile (warm, dropped) is supplied by the harness; its acquisition cost in production is not measured anywhere in this record."
+  },
   "stop_conditions": {
     "E1_fired": false,
     "E2_fired_at_charged_charge": true,
     "E2_fired_at_minimal_charge": false,
     "E3_novelty_unavailable": true,
     "E4_blocked": false,
-    "label": "CANDIDATE_FOR_INDEPENDENT_REVIEW",
-    "label_at_charged_charge": "NEGATIVE-BASELINE"
+    "label": "NEGATIVE-BASELINE",
+    "label_at_minimal_charge_counterfactual": "CANDIDATE_FOR_INDEPENDENT_REVIEW"
   },
   "units": 1080
 }

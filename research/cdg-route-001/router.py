@@ -638,21 +638,25 @@ def main() -> int:
             ),
         }
 
+    # Amendment 4.  The route picks which fitted model to use from the cache
+    # state, so the state read is part of the decision and is charged.  The
+    # charged accounting is primary again; the minimal charge is kept as a
+    # counterfactual only, and its label is reported beside the primary one.
     e1_any = any(primary[profile]["E1_decision_overhead_eats_benefit"] for profile in PROFILES)
-    e2_any = any(minimal[profile]["E2_baseline_matches_at_minimal_charge"] for profile in PROFILES)
     e2_charged_any = any(primary[profile]["E2_baseline_matches"] for profile in PROFILES)
+    e2_minimal_any = any(minimal[profile]["E2_baseline_matches_at_minimal_charge"] for profile in PROFILES)
     if e1_any:
         label = "NEGATIVE-OVERHEAD"
-    elif e2_any:
+    elif e2_charged_any:
         label = "NEGATIVE-BASELINE"
     else:
         label = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
     if e1_any:
-        label_charged = "NEGATIVE-OVERHEAD"
-    elif e2_charged_any:
-        label_charged = "NEGATIVE-BASELINE"
+        label_minimal = "NEGATIVE-OVERHEAD"
+    elif e2_minimal_any:
+        label_minimal = "NEGATIVE-BASELINE"
     else:
-        label_charged = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
+        label_minimal = "CANDIDATE_FOR_INDEPENDENT_REVIEW"
 
     # Round 1 only, as a secondary check that nothing rests on round drift.
     round_one = evaluate([unit for unit in units if unit["round"] == 1])
@@ -707,6 +711,60 @@ def main() -> int:
             )
         post_hoc[profile] = score_selected(selected)
 
+    # The state read is a model-selection input (Amendment 4).  This block holds
+    # the two counterfactuals the ruling asks for: the price at which a
+    # state read moved off the in-process cache would fire E2, and the
+    # comparisons when the route and the two-line rule pay the same state price.
+    state_read = {
+        "note": (
+            "Amendment 4. The route selects one of its 20 fitted models from the "
+            "cache state, so the state read is charged. The page-cache profile "
+            "(warm, dropped) is supplied by the harness; its acquisition cost in "
+            "production is not measured anywhere in this record."
+        ),
+        "break_even_price_per_unit_us": {},
+        "equal_state_pricing": {},
+        "equal_state_pricing_by_state": {},
+    }
+    for profile in PROFILES:
+        m = minimal[profile]
+        state_read["break_even_price_per_unit_us"][profile] = {
+            "units": m["units"],
+            "minimal_decision_cost_us": m["decision_cost_minimal_us"],
+            "advantage_at_minimal_charge_us": m["advantage_over_baseline_at_minimal_charge_us"],
+            "price_above_which_E2_absolute_fires_us": round(
+                (
+                    m["advantage_over_baseline_at_minimal_charge_us"]
+                    - m["decision_cost_minimal_us"]
+                )
+                / (2 * m["units"]),
+                4,
+            ),
+        }
+        state_read["equal_state_pricing"][profile] = {
+            "route_regret_at_charged_us": primary[profile]["cheap_route_regret_us"],
+            "two_line_rule_regret_us": post_hoc[profile]["regret_total_us_ruleA"],
+            "two_line_rule_gain_us": round(
+                primary[profile]["cheap_route_regret_us"]
+                - post_hoc[profile]["regret_total_us_ruleA"],
+                3,
+            ),
+        }
+    for state in STATES:
+        block = by_state_at_minimal_charge[state]
+        state_charge = block["cache_membership_charge_us"]
+        route_charged = block["route_regret_at_minimal_charge_us"] + state_charge
+        trivial = state_trivial[state]["regret_total_us_ruleA"]
+        state_read["equal_state_pricing_by_state"][state] = {
+            "route_regret_at_charged_us": round(route_charged, 3),
+            "state_read_us": state_charge,
+            "best_trivial_choice": state_trivial[state]["comparator"],
+            "best_trivial_regret_us": trivial,
+            "gap_after_both_pay_the_state_read_us": round(
+                route_charged - (trivial + state_charge), 3
+            ),
+        }
+
     output = {
         "experiment": "CDG-ROUTE-001",
         "post_hoc_diagnostic_not_a_frozen_comparator": {
@@ -741,13 +799,27 @@ def main() -> int:
         },
         "fitted_features": {
             "cdg_cheap_route": {
-                "full_arm": ["F"],
-                "partial_arm": ["F", "k", "mean_id"],
+                "regression_inputs_full_arm": ["F"],
+                "regression_inputs_partial_arm": ["F", "k", "mean_id"],
+                "model_selection_inputs": [
+                    "cache state (cold or resident, in-process)",
+                    "page-cache profile (warm or dropped, supplied by the harness)",
+                ],
+                "unmeasured_costs": [
+                    "production acquisition of the page-cache profile",
+                ],
                 "uses_S": False,
-                "uses_cache_flag": False,
-                "note": "Amendment 3.  The frozen PROTOCOL.md 4.1 lists S and the cache flag among the inputs; the implemented fit never uses them.",
+                "models_fitted": 20,
+                "note": (
+                    "Amendment 4. fit_cheap regresses on F, k and mean_id only; "
+                    "the route selects one of 20 fitted models (5 folds x 2 "
+                    "profiles x 2 states) from the cache state and the profile, "
+                    "so the state read is charged. Amendment 3's wording that the "
+                    "route reads F, k and mean_id and nothing else is withdrawn."
+                ),
             }
         },
+        "state_read_sensitivity": state_read,
         "primary": primary,
         "minimal_charge": minimal,
         "by_state_at_minimal_charge": by_state_at_minimal_charge,
@@ -759,12 +831,12 @@ def main() -> int:
         "per_frame_cost_us": per_frame,
         "stop_conditions": {
             "E1_fired": e1_any,
-            "E2_fired_at_minimal_charge": e2_any,
             "E2_fired_at_charged_charge": e2_charged_any,
+            "E2_fired_at_minimal_charge": e2_minimal_any,
             "E3_novelty_unavailable": True,
             "E4_blocked": False,
             "label": label,
-            "label_at_charged_charge": label_charged,
+            "label_at_minimal_charge_counterfactual": label_minimal,
         },
     }
     target = HERE / "results" / "routing.json"

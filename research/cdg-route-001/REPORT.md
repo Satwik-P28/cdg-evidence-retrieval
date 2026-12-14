@@ -1,24 +1,24 @@
 # CDG-ROUTE-001 — the cost of deciding a partial read, and why the route does not pay
 
-Status: **bounded negative, with a corrected label.** The fitted route reads
-`F`, `k` and `mean_id` only, so its charge is metadata access plus token
-inspection (§1b, Amendment 3). At that charge neither profile fires E2 and the
-frozen label is **`CANDIDATE_FOR_INDEPENDENT_REVIEW`**; at the wider charge used
-in revision 2 it was `NEGATIVE-BASELINE`. The disposition is a bounded negative
-either way, on the state-by-state comparison of §6.2 and the two-line rule of
-§6.6, which do not use the E2 test. Branch `research/cdg-route-001`, base
-`d7392d8`, draft PR #182, which stays draft and does not bypass PR #181's open
-acceptance gate. The protocol in `PROTOCOL.md` was frozen at commit `fe258cf`
-(sha256
+Status: **bounded negative, closed; primary label `NEGATIVE-BASELINE`.** The
+route picks which of its fitted models to use from the cache state, so the state
+read is part of the decision and is charged (§1c, Amendment 4). At that charge E2
+fires in the warm profile (advantage 2,877.5 µs against 3,092.6 µs of cost) and
+not in the dropped profile, and the frozen rule yields `NEGATIVE-BASELINE`. The
+minimal charge of Amendment 3 is retained as a counterfactual under which the
+label is `CANDIDATE_FOR_INDEPENDENT_REVIEW`; it is not the primary verdict.
+Branch `research/cdg-route-001`, base `d7392d8`, draft PR #182, which stays draft
+and does not bypass PR #181's open acceptance gate and carries no merge
+clearance. The protocol in `PROTOCOL.md` was frozen at commit `fe258cf` (sha256
 `b2fbdd50f01043da19dd1a0c575e717a7491c0535d98602358be573ecdc59c18`) before any
 pilot ran and before any routing number existed. `PROTOCOL-AMENDMENT-1.md` was
 committed at `713368e`, also before `router.py` ran,
-`PROTOCOL-AMENDMENT-2.md` at `9dd4db5`, and `PROTOCOL-AMENDMENT-3.md` at
-`154b547`, each before the run it precedes.
+`PROTOCOL-AMENDMENT-2.md` at `9dd4db5`, `PROTOCOL-AMENDMENT-3.md` at `154b547`,
+and `PROTOCOL-AMENDMENT-4.md` at `8212a76`, each before the run it precedes.
 
-This is revision 3, after review rv182-route-001. Its blocker and four
-non-blocking items are recorded in §1b rather than applied silently; revision 2's
-corrections are in §1a.
+This is revision 4, the final corrective revision, after the targeted review on
+draft PR #185. Its blocker and the assumption corrections are in §1c; revision
+2's corrections are in §1a and revision 3's in §1b.
 
 Markers: **LOCAL** = measured on this machine during this task. **PUBLISHED** =
 read from CDG-COST-002's committed results and never regenerated. **FITTED** =
@@ -30,34 +30,39 @@ No product code, default, test or manuscript text changed. Nothing is merged.
 ## 1. Result in one paragraph
 
 **No.** At this store the route cannot be decided cheaply enough to pay. On the
-540 published cells as **1,080 decision units**, a fitted cheap route — `F`,
-`k` and `mean_id` (it reads neither `S` nor the cache flag; §1b) — chooses
-correctly in **534 of 540 cold units** (6 wrong) and its total regret against an
-unattainable oracle is **3,904.7 µs** warm and **3,829.4 µs** dropped, against
-**6,952.8 / 7,575.6** for always-partial and **6,448,801.2 / 6,521,006.4** for
-always-full. So the prediction works. What does not work is its price. Deciding
-on its own inputs costs **2.54 µs per unit at the median and 5.41 µs at the
-mean** (§6.1a), **2,922.1 µs** over the warm profile, and that is **49.0% of the
-5,970.1 µs of gross saving** the route makes against always-partial: it keeps
-3,048.0 µs, 51.0% of the saving. (The same 2,922.1 µs is **74.8%** of the route's
-own final regret of 3,904.7 µs. The two shares have different denominators and
-§6.1a says which is which.) A two-line rule that reads only the in-process cache
-flag reaches **1,909.3 µs** at 0.31 µs per decision: **2.0× better than the fitted
-route at 1/17 of the decision cost**. The information that would give a route a
-real edge, byte selectivity, costs **16.9 µs** of side-car entries per query —
-**6× the whole cheap decision** — and routing on it is worse than always-partial
-in both profiles.
+540 published cells as **1,080 decision units**, a fitted cheap route — whose
+regression inputs are `F`, `k` and `mean_id`, and which selects one of its 20
+fitted models from the cache state — chooses correctly in **534 of 540 cold
+units** (6 wrong) and its total regret against an unattainable oracle is
+**4,075.3 µs** warm and **4,002.2 µs** dropped, against **6,952.8 / 7,575.6** for
+always-partial and **6,448,801.2 / 6,521,006.4** for always-full. So the
+prediction works. What does not work is its price. Deciding costs **2.84 µs per
+unit at the median and 5.73 µs at the mean** (§6.1a), **3,092.6 µs** over the
+warm profile, and that is **51.8% of the 5,970.1 µs of gross saving** the route
+makes against always-partial: it keeps 2,877.5 µs, 48.2% of the saving. (The same
+3,092.6 µs is **75.9%** of the route's own final regret of 4,075.3 µs. The two
+shares have different denominators and §6.1a says which is which.) A two-line
+rule that reads only the in-process cache flag reaches **1,909.3 µs** at 170.5
+µs: **2.1× better than the fitted route at 1/18 of the decision cost**. The
+information that would give a route a real edge, byte selectivity, costs
+**16.9 µs** of side-car entries per query — **6× the whole cheap decision** — and
+routing on it is worse than always-partial in both profiles.
 
-**The label is `CANDIDATE_FOR_INDEPENDENT_REVIEW`, and the negative does not rest
-on it.** At the route's own charge (Amendment 3) E2 fires in neither profile:
-warm, advantage 3,048.0 µs against 2,922.1 µs of cost; dropped, 3,746.2 µs
-against 3,038.0 µs. The frozen rule then yields the candidate label, not
-`NEGATIVE-BASELINE`. The disposition is still to stop the investigation, on the
-comparison the pooled E2 test hides: in each cache state the route loses to the
-trivial choice that is right for that state — cold **4,168.0 against 3,557.9**,
-resident **3,566.2 against 456.2** — so the overhead still eats the benefit where
-the decision is actually made, and a two-line rule beats it by 2.0×. §8 and §11
-say what is carried forward.
+**Label: `NEGATIVE-BASELINE`.** E2 fires in the warm profile only: there the
+route's advantage over the best simple baseline is 2,877.5 µs against 3,092.6 µs
+of decision cost. In the dropped profile the advantage is 3,573.4 µs against
+3,210.8 µs, so E2 does not fire there. The frozen rule needs one profile to
+trigger, so the label stands; **the result is a warm-profile negative, not a
+negative in both profiles**. Under the minimal charge of Amendment 3, which
+leaves the cache-state read out, the label would be
+`CANDIDATE_FOR_INDEPENDENT_REVIEW`; that accounting is kept as a counterfactual
+and is not the verdict, because the route cannot pick a model without the state
+(§1c).
+
+**What the route reads.** Three things are kept apart (§1c): the regression
+inputs `F`, `k` and `mean_id`; the model-selection inputs, which are the cache
+state and the harness-supplied page-cache profile; and one unmeasured cost, the
+production acquisition of that profile.
 
 ## 1a. Corrections at this revision (review rv182)
 
@@ -95,6 +100,9 @@ label is `CANDIDATE_FOR_INDEPENDENT_REVIEW`; the revision-2 label
 `NEGATIVE-BASELINE` is reported beside it as the verdict at the wider charge.
 The disposition stays a bounded negative, on the state comparison of §6.2 and the
 two-line rule of §6.6, and no fit that uses `S` or the flag was invented.
+**Amendment 4 (§1c) later reversed the primary label:** the state read is charged
+again, because the route cannot pick a model without it. The figures in this
+section describe revision 3 and are kept as the record of it.
 
 | item | what this revision does |
 |---|---|
@@ -107,6 +115,43 @@ two-line rule of §6.6, and no fit that uses `S` or the flag was invented.
 `PROTOCOL.md` §4.1 still lists `S` and the cache flag among the route's inputs.
 That file is frozen, its digest is enforced, and it is not edited; Amendment 3
 supersedes the list, and the frozen digest still verifies.
+
+## 1c. The state-charge correction (review rv182-route-001-state-charge, Amendment 4)
+
+The targeted review on draft PR #185
+(`research/cdg-route-001/REVIEW-rv182-route-001-state-charge.md`) answered the
+state question against the record, and the consultant ruled ACCEPT WITH CHANGES,
+one blocker. `router.py` fits **20 models** — 5 folds × 2 profiles × 2 cache
+states — with separate coefficients per state. The review reports the full-arm
+`log F` slope at about **0.98** cold and **0.33** resident; the committed fold
+table in `results/routing.json` gives 0.973–0.989 cold and 0.296–0.367 resident.
+The route must read the cache state to pick which model to use. That read is part
+of the decision.
+
+Amendment 3 reasoned that the flag does not enter the regression, so it need not
+be charged. That reasoning is wrong. The sentence that the route "reads `F`, `k`
+and `mean_id` — nothing else" is **withdrawn** as a statement about the route: it
+is true of the regression only.
+
+`PROTOCOL-AMENDMENT-4.md`, commit `8212a76`, restores the charged accounting as
+primary, keeps the minimal charge as a counterfactual, and states the three-way
+distinction (§3.3). It supersedes `PROTOCOL.md` §3.3 item 8 and §4.4, which stay
+frozen and unedited.
+
+| item | what this revision does |
+|---|---|
+| blocker | the charge includes the cache-state read, 170.52 µs warm and 172.74 µs dropped (0.29–0.31 µs per unit × 540); the primary label is `NEGATIVE-BASELINE` again (§7) |
+| counterfactual | `CANDIDATE_FOR_INDEPENDENT_REVIEW` is retained for the minimal-charge accounting and is not the primary verdict (§7) |
+| assumptions | three-way distinction: regression inputs `F`, `k`, `mean_id`; model-selection inputs cache state and harness-supplied page-cache profile; unmeasured production cost of that profile (§3.3, §9) |
+| comparisons | restated at the charged accounting: shares 51.8% and 75.9%, two-line rule 2.1× at 1/18, losses to the state-appropriate trivial choice cold +610.1 µs and resident +3,110.0 µs with equal state pricing (§6.2, §6.6) |
+| withdrawn | "reads `F`, `k`, `mean_id` and nothing else" as a statement about the route, and the "2.0× at one seventeenth" framing |
+
+**The state's price.** If the state must come from the OS instead of the
+in-process cache, no cost is measured anywhere in this record. At an unmeasured
+price above **0.1166 µs per unit warm** or **0.6557 µs per unit dropped** the E2
+absolute clause fires; below that it does not, in that profile. Those two numbers
+are the review's arithmetic, reproduced in
+`results/routing.json` under `state_read_sensitivity`.
 
 ## 2. What was asked, and what was measured
 
@@ -175,10 +220,20 @@ The timer's own floor, measured the same way around a call that does nothing, is
 token ids and their mean, `ρ` (reuse, a caller counter, not measured here), and
 the **in-process** cache state (two dictionary membership tests).
 
-**What the fitted route actually reads:** `F`, `k` and `mean_id` — nothing else.
-It does not read `S`, and it does not read the cache flag, so its charge excludes
-the cache-membership test (§1b, Amendment 3). The other cheap quantities are
-available to it and unused.
+**What the fitted route actually reads, in three parts (Amendment 4):**
+
+1. **Regression inputs:** `F`, `k` and `mean_id`. `S` is not used.
+2. **Model-selection inputs:** the **cache state** (cold or resident, an
+   in-process dictionary-membership test, measured at 0.29 to 0.31 µs) and the
+   **page-cache profile** (warm or dropped), which is a **harness-supplied
+   experimental assumption** — the pilot ran each profile on purpose.
+3. **Unmeasured cost:** the **production acquisition of the page-cache profile**.
+   No cost for learning whether the OS page cache is warm or dropped is measured
+   anywhere in this record, here or in CDG-COST-002.
+
+The cache-state read is charged, because the route selects one of its 20 fitted
+models with it (§1c, Amendment 3's "nothing else" withdrawn). The other cheap
+quantities are available to the route and unused.
 
 **Not knowable before side-car traversal, and therefore used by no cheap route:**
 `θ` byte selectivity; `e` fetched blocks; the mean bytes of the fetched regions;
@@ -203,7 +258,7 @@ does not change the manifest; it measures the cost of the format as it is.
 | `token_count_only` | partial iff `k ≤ k*` | `k` (cheap) | token inspection | token inspection |
 | `conventional_cost_model` | argmin of CDG-COST-002 eq. (1)–(2), refitted per fold | `F`, `k`, `e` and `θ` | 0 if partial, else entries | entries, always |
 | `oracle` | argmin of the measured costs | both outcomes | 0 | 0 |
-| `cdg_cheap_route` | argmin of two fitted log-linear arms | `F`, `k`, mean id | metadata + token inspection (Amendment 3; the whole cheap decision was the revision-2 charge) | the same |
+| `cdg_cheap_route` | argmin of two fitted log-linear arms, one model per profile and cache state (20 models) | regression on `F`, `k`, mean id; model selection on the cache state and the profile | the whole cheap decision, state read included (Amendment 4) | the same |
 
 Rule A is the **reuse-aware** rule and is primary: a router that has traversed
 the side-car to decide gets the parsed index back when it selects the partial
@@ -212,8 +267,10 @@ favourable accounting for the information-bearing routers, chosen in advance.
 Rule B charges it every time. Amendment 1 corrected one charge: the token-count
 baseline pays the token inspection it actually performs (`PROTOCOL-AMENDMENT-1.md`),
 which makes that baseline cheaper, not dearer. Amendment 3 corrected a second on
-the same principle: the cheap route pays for the features it reads, not for the
-cache-membership test it never performs (`PROTOCOL-AMENDMENT-3.md`).
+the same principle, charging the route for the features its regression reads
+(`PROTOCOL-AMENDMENT-3.md`); Amendment 4 reverses that where it was wrong, because
+model selection also consumes the cache state, and restores the whole cheap
+decision as the route's charge (`PROTOCOL-AMENDMENT-4.md`).
 
 Every comparator is scored on all 1,080 units. `always_full`, `always_partial`,
 `selectivity_only`, `token_count_only` need no fit beyond a scalar threshold;
@@ -298,16 +355,16 @@ Rule A. Below 1.0 means worse than none.
 | `selectivity_only` | 8,097.4 | 241/540 | 8,890.8 | 244/540 | 876.6 |
 | `token_count_only` | 457,484.5 | 176/540 | 461,124.9 | 179/540 | 1,676.6 |
 | `conventional_cost_model` | 84,184.4 | 208/540 | 83,356.5 | 211/540 | 30,201.2 |
-| `cdg_cheap_route`, its own inputs only (Amendment 3, primary) | **3,904.7** | 143/540 | **3,829.4** | 142/540 | **2,922.1** |
-| `cdg_cheap_route`, whole cheap decision charged (revision 2) | 4,075.3 | 143/540 | 4,002.2 | 142/540 | 3,092.6 |
+| `cdg_cheap_route`, whole cheap decision charged (Amendment 4, primary) | **4,075.3** | 143/540 | **4,002.2** | 142/540 | **3,092.6** |
+| `cdg_cheap_route`, minimal charge, counterfactual only (Amendment 3) | 3,904.7 | 143/540 | 3,829.4 | 142/540 | 2,922.1 |
 | `oracle` | 0.0 | 0/540 | 0.0 | 0/540 | 0 |
 
 The cheap route has the lowest regret of any comparator that decides, recovering
 99.94% of the gap that always-full leaves. It is also the comparator with the
-largest decision bill: 2,922.1 of its own 3,904.7 µs is the cost of deciding, or
-3,092.6 of 4,075.3 if the cache-membership test it does not perform is charged to
-it. The two rows differ only in that charge; the choices and the wrong counts are
-the same.
+largest decision bill: 3,092.6 of its own 4,075.3 µs is the cost of deciding,
+including the cache-state read the model selection needs. The second row removes
+that read as a counterfactual; the choices and the wrong counts are the same in
+both rows.
 
 ### 6.1a From the per-query median to the profile total
 
@@ -324,39 +381,42 @@ not cost the same to inspect. The arithmetic, warm profile, 540 units:
 | minimum / maximum | 2.53 / 37.865 µs |
 | total if every unit cost the median (540 × 2.84) | 1,533.6 µs |
 | share of the total from units with `k >= 100` | **58.9%** |
-| the route's own charge (Amendment 3), total | **2,922.075 µs** |
-| mean / median / min / max of the route's own charge | **5.411 / 2.54 / 2.24 / 37.575 µs** |
-| share of the route's own charge from units with `k >= 100` | **61.4%** |
+| the route's charge including the state read (Amendment 4, primary) | **3,092.595 µs** |
+| minimal charge, counterfactual only (Amendment 3), total | 2,922.075 µs |
+| mean / median / min / max of that minimal charge | 5.411 / 2.54 / 2.24 / 37.575 µs |
+| share of that minimal charge from units with `k >= 100` | 61.4% |
 
 So the median and the total are both right and they are not the same statistic.
 540 × 2.84 = 1,533.6 µs is what the profile would cost if every query were a
 small one; the remaining 1,559.0 µs is the large-`k` tail, and **58.9% of the
 bill comes from the units that name 100 or more token ids**. Dropped profile:
 total 3,210.768 µs, mean 5.946 µs, median 2.84 µs, maximum 48.92 µs, `k >= 100`
-share 59.8%. On the route's own charge (Amendment 3) the warm total is 2,922.075
-µs and the dropped total 3,038.028 µs; the large-`k` tail is a larger share of it,
-61.4% and 62.3%.
+share 59.8%. At the minimal counterfactual charge the warm total is 2,922.075 µs
+and the dropped total 3,038.028 µs; the large-`k` tail is a larger share of it,
+61.4% and 62.3%. The cache-state read that Amendment 4 puts back is 170.52 µs
+warm and 172.74 µs dropped.
 
 The two shares of §1a S-B2, with their denominators:
 
 | share | warm | dropped |
 |---|---:|---:|
-| decision cost / gross saving, route's own charge (Amendment 3) | **49.0%** (2,922.075 / 5,970.101) | **44.8%** (3,038.028 / 6,784.204) |
-| decision cost / the route's own final regret, route's own charge | **74.8%** (2,922.075 / 3,904.745) | **79.3%** (3,038.028 / 3,829.439) |
-| decision cost / gross saving, whole cheap decision (revision 2) | 51.8% (3,092.595 / 5,970.101) | 47.3% (3,210.768 / 6,784.204) |
-| decision cost / final regret, whole cheap decision (revision 2) | 75.9% (3,092.595 / 4,075.265) | 80.2% (3,210.768 / 4,002.180) |
+| decision cost / gross saving, charged (Amendment 4, primary) | **51.8%** (3,092.595 / 5,970.101) | **47.3%** (3,210.768 / 6,784.204) |
+| decision cost / the route's own final regret, charged | **75.9%** (3,092.595 / 4,075.265) | **80.2%** (3,210.768 / 4,002.180) |
+| decision cost / gross saving, minimal charge, counterfactual | 49.0% (2,922.075 / 5,970.101) | 44.8% (3,038.028 / 6,784.204) |
+| decision cost / final regret, minimal charge, counterfactual | 74.8% (2,922.075 / 3,904.745) | 79.3% (3,038.028 / 3,829.439) |
 
 The first says how much of the benefit the decision eats. The second says how
 much of the route's remaining cost is bookkeeping. Revision 2 quoted the fourth
-and called it the first; revision 3 reports both pairs, with the route's own
-charge as the primary one. The cache-membership part is 170.52 µs warm and
-172.74 µs dropped, and it is the difference between the two pairs.
+and called it the first; the pairs are now stated separately, with the charged
+accounting as the primary one. The cache-membership part is 170.52 µs warm and
+172.74 µs dropped, which is the price of the cache-state read the route uses to
+pick its model.
 
 Under rule B, which charges a traversal every time, `selectivity_only` rises to
 **51,608.3 µs** (warm) and `conventional_cost_model` to **98,370.7 µs**;
-`cdg_cheap_route` is unchanged at 3,904.7 on its own charge (4,075.3 on the
-revision-2 charge), because rule B is the same as rule A for a router that never
-traverses.
+`cdg_cheap_route` is unchanged at 4,075.3 on the charged accounting (3,904.7 on
+the minimal counterfactual), because rule B is the same as rule A for a router
+that never traverses.
 
 ### 6.2 The two cache states are two different problems
 
@@ -369,40 +429,44 @@ traverses.
 | `selectivity_only` | 5,375.0 | 36/540 | 11,613.2 | 449/540 |
 | `token_count_only` | 916,214.5 | 54/540 | 2,395.0 | 301/540 |
 | `conventional_cost_model` | 128,589.9 | 36/540 | 38,951.1 | 383/540 |
-| `cdg_cheap_route`, own charge (Amendment 3) | 4,168.0 | **6/540** | 3,566.2 | 279/540 |
-| `cdg_cheap_route`, whole cheap decision (revision 2) | 4,333.8 | 6/540 | 3,743.7 | 279/540 |
+| `cdg_cheap_route`, whole cheap decision (Amendment 4, primary) | 4,333.8 | **6/540** | 3,743.7 | 279/540 |
+| `cdg_cheap_route`, minimal charge, counterfactual | 4,168.0 | 6/540 | 3,566.2 | 279/540 |
 
 Read this table twice, because it decides the record. In the **cold** state the
-route is *worse than a one-line baseline*: 4,168.0 on its own charge against
-always-partial's 3,557.9. It makes almost no mistakes (6 of 540) and still loses,
-because it pays **3,004.4 µs** of its own charge in this state to avoid
-**2,394.3 µs** of always-partial's error. In the **resident** state it is better
-than always-partial (3,566.2 against 10,970.5) and much worse than always-full
-(456.2), because the quantity being decided is 1–4 µs and its own charge is
-5.47 µs at the mean in this state. Its pooled advantage over always-partial in
-§6.1 is therefore an advantage over a baseline that is wrong to use in one of
-the two states; against the state-appropriate trivial choice it never wins, at
-either charge.
+route is *worse than a one-line baseline*: 4,333.8 against always-partial's
+3,557.9 (4,168.0 at the minimal counterfactual charge). It makes almost no
+mistakes (6 of 540) and still loses, because it pays **3,170.1 µs** of decision
+cost in this state to avoid **2,394.3 µs** of always-partial's error. In the
+**resident** state it is better than always-partial (3,743.7 against 10,970.5) and
+much worse than always-full (456.2), because the quantity being decided is 1–4 µs
+and the decision costs 5.80 µs at the mean in this state. Its pooled advantage
+over always-partial in §6.1 is therefore an advantage over a baseline that is
+wrong to use in one of the two states; against the state-appropriate trivial
+choice it never wins, at either charge.
+
+**With equal state pricing** — the route and the trivial baseline both paying the
+state read — the route loses by **+610.1 µs cold** and **+3,110.0 µs resident**
+(`results/routing.json`, `state_read_sensitivity`). The review computed the same
+two gaps.
 
 ### 6.3 Per frame-size class (both states, both profiles, 216 units each)
 
-| class | `cdg_cheap_route`, own charge (Amendment 3) | `cdg_cheap_route`, whole cheap decision (revision 2) | `always_partial` | `always_full` |
+| class | `cdg_cheap_route`, charged (Amendment 4, primary) | minimal charge, counterfactual | `always_partial` | `always_full` |
 |---|---:|---:|---:|---:|
-| S1, 1.2 KB frames | 750.0 | 828.0 | 2,196.8 | 28,427.4 |
-| S2, 4.3 KB | 830.1 | 897.1 | 2,849.2 | 151,554.2 |
-| S3, 16.0 KB | 2,263.0 | 2,329.3 | 2,125.3 | 592,032.5 |
-| S4, 59.8 KB | 1,670.6 | 1,737.0 | 3,637.8 | 2,352,262.5 |
-| S5, 230.9 KB | 2,220.5 | 2,286.0 | 3,719.2 | 9,845,531.0 |
+| S1, 1.2 KB frames | 828.0 | 750.0 | 2,196.8 | 28,427.4 |
+| S2, 4.3 KB | 897.1 | 830.1 | 2,849.2 | 151,554.2 |
+| S3, 16.0 KB | 2,329.3 | 2,263.0 | 2,125.3 | 592,032.5 |
+| S4, 59.8 KB | 1,737.0 | 1,670.6 | 3,637.8 | 2,352,262.5 |
+| S5, 230.9 KB | 2,286.0 | 2,220.5 | 3,719.2 | 9,845,531.0 |
 
 The route's two columns differ only in the charge; the other two comparators are
-unaffected by Amendment 3. It loses to always-partial on the 16 KB class at
-either charge (2,263.0 against 2,125.3 on its own charge) and wins on the other
-four.
+unaffected. It loses to always-partial on the 16 KB class at either charge
+(2,329.3 against 2,125.3 on the primary charge) and wins on the other four.
 The decision cost is charged on all 216 units of a class whether they were easy
 or not, which is why the small frames barely show a win: the whole of S1's
 always-partial error is 2,197 µs, and at the profile mean charge S1's 216 units
-cost about 1,169 µs to decide on its own charge (216 × 5.41, an approximation
-from the profile mean and not a per-class measurement).
+cost about 1,238 µs to decide (216 × 5.73, an approximation from the profile mean
+and not a per-class measurement).
 
 ### 6.4 Round 1 only, and the fitted thresholds
 
@@ -449,16 +513,17 @@ cache-membership part only (0.31 µs):
 | rule | warm, µs | warm wrong | dropped, µs | dropped wrong | decision cost, warm µs |
 |---|---:|---:|---:|---:|---:|
 | cache-aware two-line rule | **1,909.3** | 53/540 | **2,448.1** | 50/540 | 170.5 |
-| `cdg_cheap_route` (fitted), own charge | 3,904.7 | 143/540 | 3,829.4 | 142/540 | 2,922.1 |
-| `cdg_cheap_route` (fitted), whole cheap decision | 4,075.3 | 143/540 | 4,002.2 | 142/540 | 3,092.6 |
+| `cdg_cheap_route` (fitted), charged | 4,075.3 | 143/540 | 4,002.2 | 142/540 | 3,092.6 |
+| `cdg_cheap_route` (fitted), minimal charge, counterfactual | 3,904.7 | 143/540 | 3,829.4 | 142/540 | 2,922.1 |
 
-The two-line rule is **2.0× better warm and 1.6× better dropped than the fitted
-route on its own charge, at 1/17 of the decision cost** (2.1× and 1/18 against
-the revision-2 charge). It was written after the frozen comparison was scored, it
-enters no stop condition, and the label in §7 does not depend on it. It is
-reported because it answers the work order's second question — whether a simple
-baseline matches the predictive route — with a number rather than an opinion: here
-a simple baseline beats it.
+The two-line rule is **2.1× better warm and 1.6× better dropped than the fitted
+route, at 1/18 of the decision cost**, with both rules paying the same state read.
+It was written after the frozen comparison was scored, it enters no stop
+condition, and the label in §7 does not depend on it. It is reported because it
+answers the work order's second question — whether a simple baseline matches the
+predictive route — with a number rather than an opinion: here a simple baseline
+beats it. With equal state pricing the two-line rule wins by **2,166.0 µs warm**
+and **1,554.1 µs dropped**.
 
 **What the two-line rule is.** The cache flag is not a predictor: in the pilot it
 equals the cache state in all 1,080 units. The rule is therefore the
@@ -470,61 +535,74 @@ not as a learned or predictive rule.
 
 | id | condition | warm | dropped |
 |---|---|---|---|
-| E1 | the best total net regret over the four routers is at least `always_full`'s | not fired: 3,904.7 against 6,448,801.2 | not fired: 3,829.4 against 6,521,006.4 |
-| E2, relative clause | `min(always_full, always_partial, token_count_only)` ≤ 1.10× the route's regret | not fired: 6,952.8 against 4,295.2 | not fired: 7,575.6 against 4,212.4 |
-| E2, absolute clause | the route's advantage over that baseline must exceed its own decision spend | not fired: 3,048.0 µs of advantage against 2,922.1 µs of cost | not fired: 3,746.2 µs of advantage against 3,038.0 µs of cost |
-| E2, overall at the route's own charge (Amendment 3, primary) | either clause | **does not fire** | does not fire |
-| E2, overall at the whole cheap decision (revision 2) | either clause | fired: 2,877.5 against 3,092.6 | does not fire |
+| E1 | the best total net regret over the four routers is at least `always_full`'s | not fired: 4,075.3 against 6,448,801.2 | not fired: 4,002.2 against 6,521,006.4 |
+| E2, relative clause | `min(always_full, always_partial, token_count_only)` ≤ 1.10× the route's regret | not fired: 6,952.8 against 4,483.0 | not fired: 7,575.6 against 4,402.4 |
+| E2, absolute clause | the route's advantage over that baseline must exceed its own decision spend | **FIRED**: 2,877.5 µs of advantage against 3,092.6 µs of cost | not fired: 3,573.4 µs of advantage against 3,210.8 µs of cost |
+| E2, overall at the charged accounting (Amendment 4, primary) | either clause | **fires** | does not fire |
+| E2, overall at the minimal charge (counterfactual only) | either clause | does not fire: 3,048.0 against 2,922.1 | does not fire: 3,746.2 against 3,038.0 |
 | E3 | the mechanism is prior art | true in advance (`PRIOR-ART.md` §2); no novelty is claimed | the same |
 | E4 | a control failed or the data could not be loaded | not fired: five of five controls passed, 540 of 540 cells loaded | the same |
 
-**Label: `CANDIDATE_FOR_INDEPENDENT_REVIEW`.** At the route's own charge E2 fires
-in neither profile, so the frozen rule yields the candidate label. The revision-2
-label `NEGATIVE-BASELINE` was the verdict with the cache-membership test charged
-to a route that never performs it; it is kept beside it and it is not the label
-of this record. No rule was moved: the charge was corrected to match the
-features, and the label followed.
+**Label: `NEGATIVE-BASELINE`.** E2 fires in one profile, the warm one, and the
+frozen rule needs one, so the label stands; the work order forbids moving a
+criterion after seeing a result. **It is a warm-profile negative.** In the dropped
+profile the route's advantage over the best simple baseline (3,573.4 µs) exceeds
+its decision cost (3,210.8 µs), so E2 does not fire there, and this record does
+not describe the result as a negative in both profiles.
 
-**Disposition: bounded negative.** The E2 test pools the two cache states against
-one baseline, always-partial, which is the wrong choice in one of the two states
-(§6.2). State by state the route loses to the trivial choice that is right for
-that state — cold 4,168.0 against always-partial's 3,557.9, resident 3,566.2
-against always-full's 456.2 — and a two-line rule beats it by 2.0× at 1/17 of its
-cost (§6.6). Stage E asks for a negative when the overhead eats the benefit; it
-does, in both states where the decision is made. The label says the frozen
-numeric test did not find that on its own, and §11 says what a reviewer should
-decide.
+**The counterfactual.** At the minimal charge of Amendment 3, which removes the
+cache-state read, E2 fires in neither profile and the label would be
+`CANDIDATE_FOR_INDEPENDENT_REVIEW`. That accounting is wrong for this route: the
+route selects one of its 20 fitted models from the cache state, so the state read
+is part of the decision (§1c). It is reported because the ruling asks for it, not
+as the verdict.
+
+**Disposition: bounded negative, closed.** The consultant ruled that the line
+closes as a bounded negative after this final corrective amendment and one
+targeted exact-head check. That check verifies the corrected charges, the restored
+label, the assumption disclosures and unchanged evidence; no full review and no
+new measurement are required. Nothing here clears a merge: PR #182 stays draft
+and does not bypass PR #181's acceptance gate.
 
 ### 7a. Sensitivity to the decision cost
 
 The measured charge sits close to the E2 boundary, so the verdict is reported as
-a function of a multiplicative factor on the route's own charge. Factor 1.00 is
+a function of a multiplicative factor on the whole decision cost. Factor 1.00 is
 the measured value; nothing else is measured here.
 
-| factor on the route's own charge | warm route regret, µs | warm E2 | dropped route regret, µs | dropped E2 |
+| factor on the decision cost | warm route regret, µs | warm E2 | dropped route regret, µs | dropped E2 |
 |---|---:|---|---:|---|
-| 0.90 | 3,612.5 | no | 3,525.6 | no |
-| 0.95 | 3,758.6 | no | 3,677.5 | no |
-| **1.00** | **3,904.7** | **no** | **3,829.4** | **no** |
-| 1.05 | 4,050.8 | yes | 3,981.3 | no |
-| 1.10 | 4,197.0 | yes | 4,133.2 | no |
-| 1.25 | 4,635.3 | yes | 4,588.9 | yes |
-| 1.50 | 5,365.8 | yes | 5,348.5 | yes |
-| 1.75 | 6,096.3 | yes | 6,108.0 | yes |
+| 0.90 | 3,766.0 | no | 3,681.1 | no |
+| 0.95 | 3,920.6 | no | 3,841.6 | no |
+| **1.00** | **4,075.3** | **yes** | **4,002.2** | **no** |
+| 1.05 | 4,229.9 | yes | 4,162.7 | no |
+| 1.10 | 4,384.5 | yes | 4,323.3 | yes |
+| 1.25 | 4,848.4 | yes | 4,804.9 | yes |
+| 1.50 | 5,621.6 | yes | 5,607.6 | yes |
+| 1.75 | 6,394.7 | yes | 6,410.3 | yes |
 
-Exact break-even factors at the route's own charge: the warm absolute clause
-fires above **1.0216** (a charge 2.2% higher than measured) and the warm relative
-clause above 1.8268. The dropped absolute clause fires above **1.1165** (11.7%
-higher) and its relative clause above 2.0064. On the revision-2 charge the
-break-even factors were 0.9652 and 1.0565 absolute, 1.7261 and 1.8985 relative.
+Exact break-even factors: the warm absolute clause stops firing below **0.9652**
+(a decision cost 3.5% lower would give the label
+`CANDIDATE_FOR_INDEPENDENT_REVIEW` instead of `NEGATIVE-BASELINE`), and the warm
+relative clause fires only above 1.7261. The dropped absolute clause starts firing
+above **1.0565** (5.7% higher) and its relative clause above 1.8985.
 
-So the verdict `CANDIDATE_FOR_INDEPENDENT_REVIEW` sits 2.2% below the warm E2
-boundary: a charge 2.2% higher would fire E2 in the warm profile and give the
-label `NEGATIVE-BASELINE`. This record reports the boundary and does not use it;
-no criterion is moved either way. What does not depend on the margin is the
-comparison with the two-line rule of §6.6: at factor 0.90 the fitted route is
-still 3,612.5 µs against that rule's 1,909.3 µs, so a cheaper decision does not
-make the fitted model competitive with a simpler baseline.
+So the negative is thin on the E2 test, and this record says so. What does not
+depend on that margin is the comparison with the two-line cache-aware rule of
+§6.6: at factor 0.90 the fitted route is still 3,766.0 µs against that rule's
+1,909.3 µs, so a cheaper decision does not make the fitted model competitive with
+a simpler baseline.
+
+**If the state must be bought from the OS.** The measured state read is an
+in-process dictionary lookup. If a router had to learn the page-cache state from
+the OS instead, no price for that is measured here, and the E2 absolute clause
+fires above **0.1166 µs per unit warm** or **0.6557 µs per unit dropped**; below
+that, and only in that profile, it does not. The review's arithmetic and the
+record's agree (`state_read_sensitivity` in `results/routing.json`).
+
+**The minimal-charge counterfactual.** At the minimal charge the break-even
+factors are 1.0216 warm and 1.1165 dropped absolute, 1.8268 and 2.0064 relative.
+That grid is in `results/routing.json` and is not the verdict.
 
 ## 8. Why it is a negative, in three parts
 
@@ -532,11 +610,10 @@ make the fitted model competitive with a simpler baseline.
    is right in 534 of 540 cold units. CDG-COST-002 already showed the crossover
    is two-dimensional; this record shows that two cheap features are enough to
    find it on cold cells.
-2. **The decision costs about what the decisions are worth.** On its own charge
-   the mean is 5.41 µs per unit and the median 2.54 µs (5.73 and 2.84 with the
-   whole cheap decision charged, §6.1a), against an average gross saving of
-   11.06 µs per unit in the warm profile — a ratio of about 1:2.0 — and against a
-   difference of 1–4 µs in the resident state. A decision can only pay
+2. **The decision costs about what the decisions are worth.** The mean charge is
+   5.73 µs per unit and the median 2.84 µs (§6.1a), against an average gross
+   saving of 11.06 µs per unit in the warm profile — a ratio of about 1:1.9 — and
+   against a difference of 1–4 µs in the resident state. A decision can only pay
    where the quantity decided is much larger than the decision; here it is about
    twice as large at best, and the ratio is fixed by the mechanism, not by the
    model.
@@ -567,8 +644,9 @@ label. It is the one thing in this record worth a later test.
    a side-car and its entries in 16.9 µs where that record's per-query index call
    cost 43–84 µs), but **the direction of the resulting bias is not established
    and is not claimed**. What is reported instead is the sensitivity of the
-   verdict to the decision cost (§7a): the measured warm charge sits 2.2% below
-   the E2 boundary, so a charge 2.2% higher would fire E2 in the warm profile.
+   verdict to the decision cost (§7a): the warm margin is 3.5% of that cost, so a
+   decision cost 3.5% lower would give the label
+   `CANDIDATE_FOR_INDEPENDENT_REVIEW` instead of `NEGATIVE-BASELINE`.
 3. **Nothing about a real storage tier or an object store.** "dropped" is a
    page-cache profile on the same VM.
 4. **Nothing about a per-query route in the merged engine.** `frame_read` is
@@ -592,6 +670,12 @@ label. It is the one thing in this record worth a later test.
    full arm. Another feature set, another functional form, a tree or a non-linear
    fit, or another fitting procedure was not tested, and none of them is ruled
    out by this record.
+9. **Nothing about a production way to learn the page-cache profile.** The warm
+   and dropped profiles are supplied by the harness; the pilot ran each on
+   purpose. A production router would have to learn the page-cache state of the
+   frame and of the side-car, no cost for that is measured here, and if such a
+   read cost less than 0.1166 µs per unit the warm E2 clause would not fire
+   (§7a).
 
 ## 10. Artifacts, commands, and hashes
 
@@ -603,6 +687,7 @@ label. It is the one thing in this record worth a later test.
 | `PROTOCOL-AMENDMENT-1.md` | one charge corrected before `router.py` ran, commit `713368e` |
 | `PROTOCOL-AMENDMENT-2.md` | the E2 sign, the two report items and the corrected cell count, before the corrected run, commit `9dd4db5` |
 | `PROTOCOL-AMENDMENT-3.md` | the route's features and charge, before the corrected run, commit `154b547` |
+| `PROTOCOL-AMENDMENT-4.md` | the state read back in the charge, the primary label, the three-way input distinction and the superseded frozen text, before the corrected run, commit `8212a76` |
 | `pilot_decisions.py` | the one pilot: the cost of deciding |
 | `router.py` | the seven comparators on the 1,080 units |
 | `results/decision-cost.json` | pilot output, controls, resources |
@@ -625,26 +710,31 @@ differs; `router.py` also exits if the pilot's controls did not pass.
 
 ## 11. Disposition
 
-**Bounded negative that stops this investigation at this store.** The question
-was whether the route can be decided without paying most of the overhead it
-avoids. It cannot: on its own inputs the decision costs 49.0% of the gross saving
-in the warm profile, more than the saving in the cold state against the baseline
-that wins there (4,168.0 against 3,557.9), and more than the saving in the
-resident state, where the decision is worth 1–4 µs and costs 5.47 µs at the mean.
-The informative feature is 6× dearer than the whole decision, and a two-line
-cache-aware rule beats the fitted route by 2.0× at 1/17 of the cost.
+**Bounded negative, closed.** The question was whether the route can be decided
+without paying most of the overhead it avoids. It cannot: the decision costs
+51.8% of the gross saving in the warm profile, more than the saving in the cold
+state against the baseline that wins there (4,333.8 against 3,557.9), and more
+than the saving in the resident state, where the decision is worth 1–4 µs and
+costs 5.80 µs at the mean. The informative feature is 6× dearer than the whole
+decision, and a two-line cache-aware rule beats the fitted route by 2.1× at 1/18
+of the cost.
 
-The frozen label at the route's own charge is `CANDIDATE_FOR_INDEPENDENT_REVIEW`,
-because E2 fires in neither profile there (§7). The negative rests on the
-state-by-state comparison of §6.2 and on the two-line rule, not on E2; the two
-are reported side by side and the label is not adjusted to fit the disposition.
+The primary label is `NEGATIVE-BASELINE`: E2 fires in the warm profile, and the
+frozen rule needs one profile. The minimal-charge accounting of Amendment 3 gives
+`CANDIDATE_FOR_INDEPENDENT_REVIEW` and is retained as a counterfactual only,
+because model selection needs the cache state and the state read is charged
+(§1c).
+
+The consultant ruled that the line closes here as a bounded negative, after this
+final corrective amendment and one targeted exact-head check.
 
 **Scope of the conclusion.** This record stops the routing investigation at this
 store, on this synthetic family, with these measured costs. It does **not** claim
 that routing cannot pay under other conditions. A manifest that recorded frame
 bytes, a cheaper metadata access, a different rank curve, a different block size,
-a different storage tier or a differently fitted cheap route are all untested
-here, and none of them is ruled out by this record.
+a different storage tier, a differently fitted cheap route, or a measured way to
+learn the page-cache profile in production are all untested here, and none of
+them is ruled out by this record.
 
 What remains, and is not claimed as a result: a manifest that records frame bytes
 would cut the decision to about 0.9 µs, which is the one measured-part inference
@@ -652,13 +742,12 @@ that would be worth testing first if the line were ever reopened. It would need
 its own frozen protocol, a second machine, and a corpus with a different rank
 curve.
 
-**Ready for independent review?** The head is offered for review of the
-measurement and of these corrections, not as a candidate mechanism. What a
-reviewer should check is the arithmetic of §6.1a and §7a, the feature list and
-charge of the route in §3.3 and §4, and whether the two-line rule of §6.6 is
-charged fairly. One question is left open for the reviewer: whether the
-state-by-state comparison of §6.2 is a sound basis for a negative when the frozen
-E2 test does not fire. This record says it is, and it does not change the label to
-say so. The line it closes is the routing line, not the partial-read line, which
-CDG-COST-002 left standing. PR #182 stays draft and does not bypass PR #181's
-open acceptance gate.
+**Ready for the targeted exact-head check?** Yes. The check need only verify
+four things: the corrected charges of §6.1 and §6.1a (3,092.6 µs warm, 3,210.768
+µs dropped, state read 170.52 and 172.74 µs), the restored label of §7
+(`NEGATIVE-BASELINE` primary, `CANDIDATE_FOR_INDEPENDENT_REVIEW` as the
+counterfactual), the assumption disclosures of §3.3 and §9, and that the evidence
+is unchanged — the frozen digests still verify and `results/routing.json` is
+byte-reproducible. No full review and no new measurement are required. The line
+it closes is the routing line, not the partial-read line, which CDG-COST-002 left
+standing. PR #182 stays draft and does not bypass PR #181's open acceptance gate.
