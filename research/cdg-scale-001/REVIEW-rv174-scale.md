@@ -144,7 +144,7 @@ Each limit is stated, and none is used as a win:
 | 20.2% is a small-frame (2.7 KB) number, not the survey corpus cost (9.4% at 22.8 KB) | `REPORT.md:61–65`, `:163–165` | no, but the summary at `:21` quotes it bare (N11) |
 | cold-query time is not flat (2.17 s default vs 0.36 s flag at 10,000; the 6× ratio is the result) | `REPORT.md:98–100`, `:166–168` | no |
 | the warm path still loses, 2.0–2.5× | `REPORT.md:79–88`, `:169–170` | no |
-| one machine, one generator, B=32 only | `REPORT.md:29–31`, `:171–173`, `:216–222` | no |
+| one machine, one generator, B=32 only | `REPORT.md:28–30`, `:171–173`, `:216–222` | no |
 
 The one place where the report claims a win that the data do not give is the
 memory sentence at `:159` (B2). The cap attribution at `:126–129` is also wrong
@@ -289,8 +289,8 @@ superlinear. "Grow" is correct; say the per-frame figure is derived.
 protocol says "first token occurs in that frame"; the code requires the whole
 phrase to match and caps the frames at 16. Record the rule the code used.
 
-**N10 — seed reuse.** `20261214` is also the CDG-COLD-001 timing seed, and both
-records use 61 queries. The corpora are different, but a reader may read the
+**N10 — seed reuse (`corpus.py:20`, `run.py:36`, `PROTOCOL.md:118`).**
+`20261214` is also the CDG-COLD-001 timing seed, and both records use 61 queries. The corpora are different, but a reader may read the
 repeated seed and the repeated query count as shared provenance. One sentence
 would stop that.
 
