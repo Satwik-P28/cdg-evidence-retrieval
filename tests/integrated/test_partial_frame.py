@@ -21,7 +21,14 @@ from support import EngineCase
 
 from cdg import Engine, Scope
 from cdg.errors import CorruptionError
-from cdg.partial_frame import HEADER_BYTES, INDEX_MAGIC, build_index, scan_frame
+from cdg.partial_frame import (
+    HEADER_BYTES,
+    INDEX_FORMAT,
+    INDEX_MAGIC,
+    FrameBlockIndex,
+    build_index,
+    scan_frame,
+)
 from cdg.postings import DIGEST_BYTES, MAGIC, read_uvarint
 
 BLOCK_RECORDS = 8
@@ -295,8 +302,10 @@ class PartialFrameReadTests(unittest.TestCase):
         with self.assertRaises(CorruptionError):
             self.full.count_phrase(phrase, Scope.active())
 
-    def test_index_digest_is_checked(self) -> None:
-        self.block.count_phrase("w0", Scope.active())
+    def test_a_tampered_side_car_falls_back_to_the_full_read(self) -> None:
+        phrase = "w0"
+        expected = self.full.count_phrase(phrase, Scope.active()).total_count
+        self.block.count_phrase(phrase, Scope.active())
         record = self.records()[0]
         digest = record["frame_sha256"]
         path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
@@ -305,8 +314,20 @@ class PartialFrameReadTests(unittest.TestCase):
         path.write_bytes(bytes(data))
         self.block._clear_frame_index_cache()
         self.block._clear_partial_cache()
+        before = self.block.partial_full_read_fallbacks
+        self.assertEqual(
+            self.block.count_phrase(phrase, Scope.active()).total_count, expected
+        )
+        self.assertEqual(self.block.partial_full_read_fallbacks, before + 1)
+        # The fallback is visible on the frame itself: no index bytes, and no
+        # partial read set at all.
+        self.assertIsNone(
+            self.block._partial_postings(record, self.full._phrase(phrase)[1])
+        )
+        self.assertEqual(self.block.last_frame_read_ranges, [])
+        # The format itself still refuses a corrupted header when opened directly.
         with self.assertRaises(CorruptionError):
-            self.block.count_phrase("w0", Scope.active())
+            FrameBlockIndex(path, frame_digest=digest)
 
     def test_index_is_deterministic_and_describes_its_frame(self) -> None:
         record = self.records()[0]
@@ -352,46 +373,114 @@ class PartialFrameReadTests(unittest.TestCase):
         path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(foreign)
-        self.block._frame_index_cache.clear()
-        self.block._partial_cache.clear()
+        self.block._clear_frame_index_cache()
+        self.block._clear_partial_cache()
+        # The manifest no longer names this file, so the engine refuses to use it
+        # and answers from the full read instead.
+        self.assertEqual(
+            self.block.count_phrase("w0", Scope.active()).total_count,
+            self.full.count_phrase("w0", Scope.active()).total_count,
+        )
+        self.assertGreaterEqual(self.block.partial_full_read_fallbacks, 1)
+        # A reader handed the file directly still refuses it.
         with self.assertRaises(CorruptionError) as caught:
-            self.block.count_phrase("w0", Scope.active())
+            FrameBlockIndex(path, frame_digest=digest)
         self.assertIn("belongs to another frame", str(caught.exception))
+
+    def test_absent_side_car_falls_back_to_the_full_read(self) -> None:
+        phrase = "w1 w2"
+        expected = self.full.count_phrase(phrase, Scope.active()).total_count
+        self.block.count_phrase(phrase, Scope.active())
+        record = self.records()[0]
+        digest = record["frame_sha256"]
+        path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
+        self.assertTrue(path.exists())
+        path.unlink()
+        self.block._clear_frame_index_cache()
+        self.block._clear_partial_cache()
+        before = self.block.partial_full_read_fallbacks
+        self.assertEqual(
+            self.block.count_phrase(phrase, Scope.active()).total_count, expected
+        )
+        self.assertGreater(self.block.partial_full_read_fallbacks, before)
+        # The absent side-car is not rebuilt on a read-only path.
+        self.assertFalse(path.exists())
+        self.assertIsNone(
+            self.block._partial_postings(record, self.full._phrase(phrase)[1])
+        )
+        self.assertEqual(self.block.last_frame_read_ranges, [])
+
+    def test_a_different_block_size_makes_the_side_car_absent(self) -> None:
+        """A published side-car is only used by the block size it was built for."""
+        phrase = "w7 w8 w9"
+        expected = self.full.count_phrase(phrase, Scope.active()).total_count
+        other = Engine(
+            self.block_root,
+            write=False,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS + 1,
+        )
+        try:
+            self.assertEqual(
+                other.count_phrase(phrase, Scope.active()).total_count, expected
+            )
+            self.assertGreaterEqual(other.partial_full_read_fallbacks, 1)
+        finally:
+            other.close()
 
     def test_lifecycle_build_update_delete_rebuild(self) -> None:
         digest = self.records()[0]["frame_sha256"]
         path = self.block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
         phrase = "w1 w2"
 
-        # build
+        # build: the side-car is published and the manifest names it
         first = self.block.count_phrase(phrase, Scope.active())
         self.assertTrue(path.exists())
         original = path.read_bytes()
         self.assertTrue(original.startswith(INDEX_MAGIC))
+        manifest = json.loads((self.block_root / "manifest.json").read_text(encoding="utf-8"))
+        entry = manifest["frame_indexes"][digest]
+        self.assertEqual(entry["sha256"], hashlib.sha256(original).hexdigest())
+        self.assertEqual(entry["bytes"], len(original))
+        self.assertEqual(entry["block_records"], BLOCK_RECORDS)
+        self.assertEqual(entry["format"], INDEX_FORMAT)
 
-        # delete, then rebuild: same bytes, same answer
+        # delete: the full read answers, and absence does not rebuild the file
         path.unlink()
-        self.block._frame_index_cache.clear()
-        self.block._partial_cache.clear()
+        self.block._clear_frame_index_cache()
+        self.block._clear_partial_cache()
+        fallbacks = self.block.partial_full_read_fallbacks
         again = self.block.count_phrase(phrase, Scope.active())
         self.assertEqual(again.total_count, first.total_count)
-        self.assertEqual(path.read_bytes(), original)
+        self.assertGreater(self.block.partial_full_read_fallbacks, fallbacks)
+        self.assertFalse(path.exists())
 
-        # a corrupted header is refused on open, and deleting it repairs the store
-        corrupted = bytearray(original)
-        corrupted[HEADER_BYTES - 1] ^= 0xFF
-        path.write_bytes(bytes(corrupted))
-        self.block._frame_index_cache.clear()
-        self.block._partial_cache.clear()
-        with self.assertRaises(CorruptionError):
-            self.block.count_phrase(phrase, Scope.active())
-        path.unlink()
-        self.block._frame_index_cache.clear()
-        self.block._partial_cache.clear()
+        # restore the published file: the flag answers from the index again
+        path.write_bytes(original)
+        self.block._clear_frame_index_cache()
+        self.block._clear_partial_cache()
         self.assertEqual(
             self.block.count_phrase(phrase, Scope.active()).total_count,
             first.total_count,
         )
+        self.assertIsNotNone(
+            self.block._partial_postings(
+                self.records()[0], self.full._phrase(phrase)[1]
+            )
+        )
+
+        # a corrupted header is not used, and the file is left for the owner
+        corrupted = bytearray(original)
+        corrupted[HEADER_BYTES - 1] ^= 0xFF
+        path.write_bytes(bytes(corrupted))
+        self.block._clear_frame_index_cache()
+        self.block._clear_partial_cache()
+        self.assertEqual(
+            self.block.count_phrase(phrase, Scope.active()).total_count,
+            first.total_count,
+        )
+        self.assertEqual(path.read_bytes(), bytes(corrupted))
+        path.write_bytes(original)
 
         # update: a new revision gets a new frame and therefore a new index,
         # and the old index still describes the old frame.
@@ -500,6 +589,74 @@ class MemoryBudgetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Engine(self.case.root / "bad", write=True, frame_read_memory_bytes=-1)
 
+    def test_a_workload_that_needs_more_than_the_target_evicts(self) -> None:
+        """Build a working set larger than 16 MiB, then run inside it.
+
+        Six tokens repeat 2,000 times in each of 40 revisions.  One decoded
+        posting list is about 72 KB, so the workload needs roughly 17 MB of
+        posting lists: more than the provisional target.  The flag must stay at
+        or below 16 MiB, evict, and still answer every query as the full read
+        does.
+        """
+        repeats = 2000
+        frames = 40
+        unit = " ".join(f"rep{token}" for token in range(6))
+        body = " ".join([unit] * repeats)
+        root = self.case.root / "oversized"
+        engine = Engine(
+            root,
+            write=True,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS,
+        )
+        for revision in range(frames):
+            engine.add_revision("big", f"r{revision:03d}", (body + f" unique{revision}").encode())
+        engine.commit_generation()
+        engine.close()
+
+        queries = [f"rep{token}" for token in range(6)] + ["unique0", "absenttoken9347"]
+        target = 16 * 1024 * 1024
+        bounded = Engine(
+            root,
+            write=False,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS,
+            frame_read_memory_bytes=target,
+        )
+        unbounded = Engine(
+            root,
+            write=False,
+            frame_read="block",
+            frame_block_records=BLOCK_RECORDS,
+            frame_read_memory_bytes=1 << 31,
+        )
+        full = Engine(root, write=False)
+        try:
+            scope = Scope.all_history()
+            for phrase in queries:
+                self.assertEqual(
+                    unbounded.count_phrase(phrase, scope).total_count,
+                    full.count_phrase(phrase, scope).total_count,
+                    phrase,
+                )
+            needed = unbounded.partial_memory_used
+            self.assertGreater(needed, target)
+            self.assertEqual(unbounded.partial_cache_evictions, 0)
+
+            for phrase in queries:
+                self.assertEqual(
+                    bounded.count_phrase(phrase, scope).total_count,
+                    full.count_phrase(phrase, scope).total_count,
+                    phrase,
+                )
+                self.assertLessEqual(bounded.partial_memory_used, target)
+            self.assertGreater(bounded.partial_cache_evictions, 0)
+            self.assertLessEqual(bounded.partial_memory_used, target)
+        finally:
+            bounded.close()
+            unbounded.close()
+            full.close()
+
     def test_scaling_across_frames_stays_inside_the_budget(self) -> None:
         budget = 16 * 1024 * 1024
         engine = self.build(
@@ -590,9 +747,12 @@ class AnchoredIndexTests(unittest.TestCase):
         self.sidecar(left).write_bytes(foreign_index)
         self.engine._clear_frame_index_cache()
         self.engine._clear_partial_cache()
+        # The side-car is not bound any more, so the read falls back to the full
+        # path, which refuses the forged frame on its own digest.
         with self.assertRaises(CorruptionError) as caught:
             self.engine.count_phrase("alpha", Scope.active())
-        self.assertIn("belongs to another frame", str(caught.exception))
+        self.assertIn("frame digest mismatch", str(caught.exception))
+        self.assertGreaterEqual(self.engine.partial_full_read_fallbacks, 1)
 
 
 class FrameIdentityBindingTests(unittest.TestCase):
@@ -645,6 +805,11 @@ class FrameIdentityBindingTests(unittest.TestCase):
         # Build the right frame's index and forge its identity field to the left
         # frame's digest, fixing up the index's own checksum so only the block
         # binding can catch it.
+        full = Engine(self.root, write=False)
+        try:
+            expected = full.count_phrase("alpha", Scope.active()).total_count
+        finally:
+            full.close()
         self.engine.count_phrase("alpha", Scope.active())
         forged = bytearray(self.sidecar(right).read_bytes())
         start = len(INDEX_MAGIC)
@@ -657,8 +822,17 @@ class FrameIdentityBindingTests(unittest.TestCase):
         self.sidecar(left).write_bytes(bytes(forged))
         self.engine._clear_frame_index_cache()
         self.engine._clear_partial_cache()
+        # The manifest does not name the forged file, so the engine falls back and
+        # still answers; the block binding is what refuses the file directly.
+        self.assertEqual(
+            self.engine.count_phrase("alpha", Scope.active()).total_count,
+            expected,
+        )
         with self.assertRaises(CorruptionError) as caught:
-            self.engine.count_phrase("alpha", Scope.active())
+            FrameBlockIndex(self.sidecar(left), frame_digest=left).read_tokens(
+                self.root / "frames" / left[:2] / f"{left}.bin",
+                self.engine._phrase("alpha")[1],
+            )
         self.assertIn("region digest", str(caught.exception))
 
     def test_index_reports_the_identity_it_was_built_for(self) -> None:

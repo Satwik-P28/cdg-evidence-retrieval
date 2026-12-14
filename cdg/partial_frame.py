@@ -67,6 +67,7 @@ from .errors import CorruptionError
 from .postings import DIGEST_BYTES, FORMAT_VERSION, MAGIC, read_uvarint, uvarint_bytes
 
 INDEX_MAGIC = b"CDGPB3\r\n"
+INDEX_FORMAT = "cdg-pblock/3"
 INDEX_REVISION = 3
 DEFAULT_BLOCK_RECORDS = 32
 MIN_BLOCK_RECORDS = 1

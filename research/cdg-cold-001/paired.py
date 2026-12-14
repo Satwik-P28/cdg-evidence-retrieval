@@ -110,12 +110,9 @@ def main(argv=None) -> int:
             frame_block_records=args.block_records,
         )
         records = common.active_records(full, generation)
-        for record in records:
-            digest = record["frame_sha256"]
-            blob = common.frame_path(root / "block", digest).read_bytes()
-            path = root / "block" / "frame_index" / digest[:2] / f"{digest}.pbi"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(build_index(blob, block_records=args.block_records))
+        # The block store publishes its side-cars at commit and binds them in the
+        # manifest, so there is nothing to build here.
+        assert block._frame_indexes, "the block store published no side-car"
 
         # ------------------------------------------------- warm count p50, this machine
         for phrase in queries:  # one warm pass, so the frame cache is populated

@@ -68,21 +68,26 @@ def main(argv=None) -> int:
         records = common.active_records(full, generation)
         vocab_size = len(full._vocab_list)
 
-        # ------------------------------------------------- build the index
+        # ------------------------------------------ the published side-cars
+        # The block store built and published one side-car per frame at commit,
+        # and the manifest names each one.  Measure what that cost.
+        published = dict(block_engine._frame_indexes)
+        added = sum(entry["bytes"] for entry in published.values())
         started = NOW()
-        added = 0
         for record in records:
             digest = record["frame_sha256"]
             blob = common.frame_path(block_root, digest).read_bytes()
-            data = build_index(blob, block_records=args.block_records)
-            path = block_root / "frame_index" / digest[:2] / f"{digest}.pbi"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(data)
-            added += len(data)
+            build_index(blob, block_records=args.block_records)
         build_ms = (NOW() - started) / 1e6
         frame_bytes = sum(
             common.frame_path(block_root, record["frame_sha256"]).stat().st_size
             for record in records
+        )
+        # Every side-car the store published, and the frame bytes of the whole
+        # store, so the two numbers cover the same frames.
+        all_frame_bytes = sum(
+            path.stat().st_size
+            for path in (block_root / "frames").rglob("*.bin")
         )
 
         # ------------------------------------------------------- equality
@@ -205,7 +210,15 @@ def main(argv=None) -> int:
             },
             "index": {
                 "bytes_added": added,
-                "fraction_of_frame_bytes": added / frame_bytes if frame_bytes else 0.0,
+                "published_indexes": len(published),
+                "all_frame_bytes": all_frame_bytes,
+                "fraction_of_frame_bytes": (
+                    added / all_frame_bytes if all_frame_bytes else 0.0
+                ),
+                "active_frame_bytes": frame_bytes,
+                "active_fraction_of_frame_bytes": (
+                    added / frame_bytes if frame_bytes else 0.0
+                ),
                 "build_ms_one_off": build_ms,
                 "bytes_fetched_per_read": index_bytes_read / max(1, len(block_cold)),
             },

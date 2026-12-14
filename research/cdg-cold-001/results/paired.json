@@ -1,56 +1,56 @@
 {
   "cold_frame_read": {
     "default_us": {
-      "mean": 21154.7902,
-      "p50": 16907.278
+      "mean": 18523.831762499998,
+      "p50": 15166.744
     },
     "label": "cold frame read",
     "paired_ratio": {
       "bootstrap_95_median_ci": [
-        0.04968003402992678,
-        0.060912926797280796
+        0.0544291181125018,
+        0.06520531796055398
       ],
-      "mean": 0.076841242267582,
-      "median": 0.05575710034982105,
+      "mean": 0.07530325049259372,
+      "median": 0.059832781823125174,
       "survivor_faster_in_pairs": 240,
       "survivor_slower_in_pairs": 0
     },
     "pairs": 240,
     "speedup_ci": [
-      16.41687655771354,
-      20.128810688769043
+      15.336172436195326,
+      18.372518877360065
     ],
-    "speedup_median": 17.934935527959347,
+    "speedup_median": 16.713245975361005,
     "survivor_us": {
-      "mean": 1351.6580958333334,
-      "p50": 1002.502
+      "mean": 1215.0301958333332,
+      "p50": 947.052
     }
   },
   "cold_query": {
     "default_us": {
-      "mean": 92002.72362295081,
-      "p50": 89607.833
+      "mean": 75952.38744262294,
+      "p50": 76356.643
     },
     "label": "cold count query",
     "paired_ratio": {
       "bootstrap_95_median_ci": [
-        0.037472466274723754,
-        0.04986623710098231
+        0.042236280945925186,
+        0.06246242028946634
       ],
-      "mean": 0.05676554688320854,
-      "median": 0.04268611618344539,
+      "mean": 0.058304411021707886,
+      "median": 0.04892093636065811,
       "survivor_faster_in_pairs": 61,
       "survivor_slower_in_pairs": 0
     },
     "pairs": 61,
     "speedup_ci": [
-      20.05364868367622,
-      26.686260591140446
+      16.009626193889897,
+      23.67632702510652
     ],
-    "speedup_median": 23.42682092937333,
+    "speedup_median": 20.441145946752428,
     "survivor_us": {
-      "mean": 4999.814786885246,
-      "p50": 3877.349
+      "mean": 4247.547196721312,
+      "p50": 3727.248
     }
   },
   "corpus": {
@@ -60,12 +60,12 @@
   },
   "experiment": "CDG-COLD-001",
   "machine_offset": {
-    "cold_frame_offset_fraction": 0.48205947419159223,
-    "measured_default_cold_frame_mean_us": 21154.7902,
-    "measured_warm_p50_us": 30.55,
+    "cold_frame_offset_fraction": 0.2977401383987377,
+    "measured_default_cold_frame_mean_us": 18523.831762499998,
+    "measured_warm_p50_us": 25.68,
     "recorded_cold_frame_us": 14273.9144875,
     "recorded_warm_p50_us": 23.74,
-    "warm_p50_offset_fraction": 0.28685762426284755
+    "warm_p50_offset_fraction": 0.08171861836562777
   },
   "method": {
     "bootstrap_resamples": 4000,

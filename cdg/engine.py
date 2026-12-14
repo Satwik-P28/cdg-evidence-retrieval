@@ -102,6 +102,7 @@ from .kernels import get_kernel
 from .temporal import SharedIndex
 from .partial_frame import (
     DEFAULT_BLOCK_RECORDS,
+    INDEX_FORMAT as FRAME_INDEX_FORMAT,
     FrameBlockIndex,
     build_index as build_frame_block_index,
     index_path_for as frame_index_path,
@@ -298,6 +299,10 @@ class Engine:
         self._partial_cache_bytes = 0
         self._frame_index_bytes = 0
         self.partial_cache_evictions = 0
+        # Published side-cars: frame digest -> manifest entry.  An entry is the
+        # trusted binding; a side-car without one is never used.
+        self._frame_indexes: dict[str, dict[str, Any]] = {}
+        self.partial_full_read_fallbacks = 0
         # Read set of the last partial frame read: (offset, end) in the frame.
         self.last_frame_read_ranges: list[tuple[int, int]] = []
         self.last_frame_index_bytes = 0
@@ -488,6 +493,26 @@ class Engine:
             raise CorruptionError("vocabulary contains duplicate entries")
         self._vocab_digest_cache = manifest["vocab"]["sha256"]
 
+        indexes = manifest.get("frame_indexes", {})
+        if not isinstance(indexes, dict):
+            raise CorruptionError("manifest frame_indexes is invalid")
+        for digest, entry in indexes.items():
+            if not isinstance(digest, str) or len(digest) != 64:
+                raise CorruptionError("manifest frame_indexes names a bad frame digest")
+            if not isinstance(entry, dict):
+                raise CorruptionError("manifest frame index entry is invalid")
+            if entry.get("format") != FRAME_INDEX_FORMAT:
+                raise CorruptionError("manifest frame index format is unsupported")
+            if not isinstance(entry.get("sha256"), str) or len(entry["sha256"]) != 64:
+                raise CorruptionError("manifest frame index digest is invalid")
+            for field in ("bytes", "block_records"):
+                if (
+                    not isinstance(entry.get(field), int)
+                    or isinstance(entry.get(field), bool)
+                    or entry[field] < 1
+                ):
+                    raise CorruptionError(f"manifest frame index {field} is invalid")
+        self._frame_indexes = {digest: dict(entry) for digest, entry in indexes.items()}
         self._generations = list(manifest["generations"])
         if not self._generations:
             raise CorruptionError("manifest has no generations")
@@ -740,6 +765,11 @@ class Engine:
                 "max_spans": self._limits.max_spans,
             },
             "vocab": {"sha256": self._vocab_sha256, "count": len(self._vocab_list)},
+            **(
+                {"frame_indexes": dict(sorted(self._frame_indexes.items()))}
+                if self._frame_indexes
+                else {}
+            ),
             "documents": documents,
             "generations": self._generations,
             "current_generation": self._current_generation,
@@ -1012,7 +1042,16 @@ class Engine:
         self._generations.append(record)
         self._current_generation = gid
         self._pending = []
+        indexes_before = dict(self._frame_indexes)
         try:
+            if self._frame_read != "full":
+                # Publish one side-car per new frame *before* the manifest that
+                # names it.  A crash in between leaves an unreferenced file,
+                # never a referenced one that is missing or half written.
+                for item in pending:
+                    frame_digest = item.get("frame_sha256")
+                    if frame_digest is not None and frame_digest not in self._frame_indexes:
+                        self._publish_frame_index(frame_digest)
             # New stores bind mappings at add time; this also upgrades any
             # legacy records when the next generation is published.
             self._bind_legacy_source_mappings()
@@ -1025,6 +1064,7 @@ class Engine:
             del self._generations[gid:]
             self._current_generation = previous_generation
             self._pending = pending
+            self._frame_indexes = indexes_before
             for item in pending:
                 item["generation"] = previous_generation
             raise
@@ -1417,34 +1457,67 @@ class Engine:
     ) -> tuple[int, list[int]]:
         if self._frame_read != "full":
             postings = self._partial_postings(record, token_ids)
-            starts = self._occurrences_from_lists(
-                [postings.get(token_id) for token_id in token_ids]
-            )
-            return len(starts), starts
+            if postings is not None:
+                starts = self._occurrences_from_lists(
+                    [postings.get(token_id) for token_id in token_ids]
+                )
+                return len(starts), starts
+            # No published side-car: the full read is the safe fallback.
+            self.partial_full_read_fallbacks += 1
         frame = self._frame(record)
         starts = self._occurrences_from_positions(frame, token_ids)
         return len(starts), starts
 
-    def _frame_index(self, record: Mapping[str, Any]) -> FrameBlockIndex:
-        """Load (building once if absent) the block index of one frame."""
+    def _publish_frame_index(self, digest: str) -> dict[str, Any] | None:
+        """Build, publish atomically and record one side-car; return its entry.
+
+        The file is written with an fsync and an atomic rename, so a reader sees
+        either the old state or a complete new file.  The manifest entry is what
+        makes it trusted: it names the side-car's own digest and the block size
+        it was built for.  Until the manifest is published the file is an orphan
+        and no reader can reach it.
+        """
+        source = _frame_path(self.root, digest)
+        try:
+            blob = source.read_bytes()
+        except FileNotFoundError:
+            return None
+        data = build_frame_block_index(blob, block_records=self._frame_block_records)
+        path = _frame_index_path(self.root, digest)
+        write_frame_index(path, data)
+        entry = {
+            "format": FRAME_INDEX_FORMAT,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data),
+            "block_records": self._frame_block_records,
+        }
+        self._frame_indexes[digest] = entry
+        return entry
+
+    def _frame_index(self, record: Mapping[str, Any]) -> FrameBlockIndex | None:
+        """The published block index of one frame, or ``None`` if there is none.
+
+        The side-car is used only when the committed manifest names it, its
+        recorded digest matches the file on disk, and it was built for this
+        engine's block size.  Anything else means "absent", and the caller falls
+        back to the full read.
+        """
         digest = record["frame_sha256"]
         if digest is None:
-            raise UnsupportedOperation(
-                "compact shared revision has no full positional frame"
-            )
+            return None
         cached = self._frame_index_cache.get(digest)
         if cached is not None:
             return cached
+        entry = self._frame_indexes.get(digest)
+        if entry is None or entry["block_records"] != self._frame_block_records:
+            return None
         path = _frame_index_path(self.root, digest)
-        if not path.exists():
-            source = _frame_path(self.root, digest)
-            try:
-                blob = source.read_bytes()
-            except FileNotFoundError as exc:
-                raise CorruptionError(f"frame {digest} is missing") from exc
-            write_frame_index(
-                path, build_frame_block_index(blob, block_records=self._frame_block_records)
-            )
+        try:
+            data = path.read_bytes()
+        except FileNotFoundError:
+            return None
+        if len(data) != entry["bytes"] or hashlib.sha256(data).hexdigest() != entry["sha256"]:
+            return None
         index = FrameBlockIndex(path, frame_digest=digest)
         self._remember_index(digest, index)
         return index
@@ -1513,7 +1586,7 @@ class Engine:
 
     def _partial_postings(
         self, record: Mapping[str, Any], token_ids: Sequence[int]
-    ) -> dict[int, tuple[int, ...]]:
+    ) -> dict[int, tuple[int, ...]] | None:
         """Fetch only the posting records named by ``token_ids``.
 
         Decoded lists are cached per ``(frame, token id)`` so a repeated query
@@ -1541,6 +1614,10 @@ class Engine:
             self.last_frame_index_bytes = 0
             return found
         index = self._frame_index(record)
+        if index is None:
+            self.last_frame_read_ranges = []
+            self.last_frame_index_bytes = 0
+            return None
         fetched = index.read_tokens(
             _frame_path(self.root, digest), missing, vocab_size=len(self._vocab_list)
         )

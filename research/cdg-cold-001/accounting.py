@@ -46,7 +46,9 @@ def main(argv=None) -> int:
     corpus = common.load_corpus()
     with tempfile.TemporaryDirectory(prefix="cdg-cold-001-accounting-") as temporary:
         root = Path(temporary)
-        engine, generation = common.build_store(root, corpus)
+        engine, generation = common.build_store(
+            root, corpus, frame_read="block", frame_block_records=args.block_records
+        )
         records = common.active_records(engine, generation)
         queries = list(corpus["queries"])
 
@@ -66,10 +68,9 @@ def main(argv=None) -> int:
             digest: len(build_index(blob, block_records=args.block_records))
             for digest, blob in blobs.items()
         }
-        for digest, blob in blobs.items():
-            path = root / "frame_index" / digest[:2] / f"{digest}.pbi"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(build_index(blob, block_records=args.block_records))
+        # The store published one side-car per frame at commit time; the
+        # manifest entries are the binding a reader checks.
+        published = dict(engine._frame_indexes)
 
         # one cold default read, for the ratio
         record = records[0]
@@ -176,6 +177,8 @@ def main(argv=None) -> int:
             },
             "storage": {
                 "bytes_added": added,
+                "published_indexes": len(published),
+                "published_bytes": sum(entry["bytes"] for entry in published.values()),
                 "per_frame_bytes": sidecar_bytes,
                 "frame_bytes": frame_bytes,
                 "fraction_of_frame_bytes": added / frame_bytes if frame_bytes else 0.0,
