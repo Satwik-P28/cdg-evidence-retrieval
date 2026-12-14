@@ -1,0 +1,188 @@
+{
+  "active_frames": 100,
+  "block_records": 32,
+  "build": {
+    "add_revisions_ms": 8810.395175,
+    "commit_ms": 12.108437,
+    "frame_bytes": 2731014,
+    "frames_on_disk": 1000,
+    "generation": 1,
+    "store_bytes": 4887791
+  },
+  "cold_frame_read": {
+    "bootstrap_95_median_ci": [
+      0.12646551244855886,
+      0.18659973206156816
+    ],
+    "default_us": {
+      "mean": 1763.1541499999998,
+      "p50": 1757.534
+    },
+    "label": "cold frame read",
+    "paired_ratio_mean": 0.15919037808022715,
+    "paired_ratio_median": 0.18029143494576122,
+    "pairs": 60,
+    "speedup_ci": [
+      5.359064501068267,
+      7.907294096536874
+    ],
+    "speedup_median": 5.546575189780033,
+    "survivor_faster_pairs": 60,
+    "survivor_slower_pairs": 0,
+    "survivor_us": {
+      "mean": 280.51959999999997,
+      "p50": 318.24
+    }
+  },
+  "cold_query": {
+    "bootstrap_95_median_ci": [
+      0.09724994387436474,
+      0.2349049078426951
+    ],
+    "default_us": {
+      "mean": 199361.7574,
+      "p50": 202584.139
+    },
+    "label": "cold count query",
+    "paired_ratio_mean": 0.17326274678383174,
+    "paired_ratio_median": 0.1781301940918484,
+    "pairs": 5,
+    "speedup_ci": [
+      4.257041750143652,
+      10.282782284089336
+    ],
+    "speedup_median": 5.613871388274437,
+    "survivor_faster_pairs": 5,
+    "survivor_slower_pairs": 0,
+    "survivor_us": {
+      "mean": 34109.909,
+      "p50": 36086.352
+    }
+  },
+  "cold_query_full_scope_equal": {
+    "equal": 5,
+    "queries": 5
+  },
+  "corpus": {
+    "documents": 100,
+    "frames_generated": 1000,
+    "generator_seed": 20261214,
+    "queries": 61,
+    "revisions_per_document": 10,
+    "source_bytes_mean": 3651.768,
+    "vocabulary_size": 2000
+  },
+  "equivalence": {
+    "cells": 488,
+    "cells_equal": 488,
+    "cells_with_hits": 183,
+    "examples_of_mismatch": [],
+    "sampled_revisions": 8,
+    "token_sequences": 61,
+    "token_sequences_equal": 61
+  },
+  "experiment": "CDG-SCALE-001",
+  "fallbacks_during_workload": 0,
+  "fit": {
+    "ok": true
+  },
+  "frames_requested": 1000,
+  "machine": {
+    "cpus": 2,
+    "kernel": "7.0.0-38-generic",
+    "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "uname": "Linux 264wwljp70 7.0.0-38-generic #38-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 09:10:14 UTC 2026 x86_64"
+  },
+  "memory": {
+    "accounted_after_workload_bytes": 68160,
+    "accounted_peak_bytes": 125852,
+    "budget_bytes": 16777216,
+    "evictions": 180,
+    "parsed_indexes_cached": 64,
+    "posting_lists_cached": 100,
+    "process_vmhwm_bytes": 57024512,
+    "process_vmrss_bytes": 57024512,
+    "within_budget": true
+  },
+  "memory_budget_bytes": 16777216,
+  "prepublication": {
+    "answer_equal": true,
+    "fallbacks_after_query": 100,
+    "fallbacks_before_query": 0,
+    "sidecars_in_manifest": 0
+  },
+  "protocol": "research/cdg-scale-001/PROTOCOL.md",
+  "publication": {
+    "bytes": 552572,
+    "frames": 1000,
+    "ms_per_frame": 3.588991299,
+    "pruned": 0,
+    "published": 1000,
+    "total_ms": 3588.991299
+  },
+  "queries_with_zero_total": 5,
+  "seed": 20261214,
+  "storage": {
+    "durable_bytes": 5087809,
+    "frame_bytes": 2731014,
+    "sidecar_bytes": 552572,
+    "sidecar_over_durable_bytes": 0.10860706445544634,
+    "sidecar_over_frame_bytes": 0.202332174056962,
+    "sidecars": 1000,
+    "store_bytes_with_sidecars": 5640381
+  },
+  "survival": {
+    "S1_equivalence": {
+      "detail": "488/488 cells, 61/61 token sequences",
+      "pass": true
+    },
+    "S2_no_fallback": {
+      "detail": "0 fallbacks",
+      "pass": true
+    },
+    "S3_cold_frame": {
+      "detail": "median ratio 0.1803, 95% CI [0.1265, 0.1866], faster in 60/60",
+      "pass": true
+    },
+    "S4_memory": {
+      "detail": "peak 125852 B of 16777216 B",
+      "pass": true
+    },
+    "S5_cold_query": {
+      "detail": "median ratio 0.1781 over 5 pairs",
+      "pass": true
+    },
+    "overall": true
+  },
+  "timing_cells": {
+    "pool_cells_with_hits": 375,
+    "used": 60
+  },
+  "wall_seconds": 26.902172565460205,
+  "warm_frame_read": {
+    "bootstrap_95_median_ci": [
+      2.2295081967213117,
+      2.9661016949152543
+    ],
+    "default_us": {
+      "mean": 0.6236666666666667,
+      "p50": 0.61
+    },
+    "label": "warm frame read",
+    "paired_ratio_mean": 2.9768141268507953,
+    "paired_ratio_median": 2.483050847457627,
+    "pairs": 60,
+    "speedup_ci": [
+      0.33714285714285713,
+      0.44852941176470584
+    ],
+    "speedup_median": 0.40273037542662116,
+    "survivor_faster_pairs": 0,
+    "survivor_slower_pairs": 60,
+    "survivor_us": {
+      "mean": 1.6851666666666667,
+      "p50": 1.49
+    }
+  }
+}
