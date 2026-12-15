@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [
+    {
+      "id": "headroom",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "headroom"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "Modeled headroom is 12.04%",
+          "token": "12.0%",
+          "value": "12.0%",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "forbidden": []
+}

@@ -1,0 +1,1740 @@
+{
+  "artifact": "corrected-analysis.json",
+  "breakdown_by_L": {
+    "16": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 0.174067,
+          "build_only_s": 0.100269,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.501836,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.675903
+        },
+        "B": {
+          "affected_starts": 71082,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 0.507395,
+          "build_only_s": 0.433598,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 40.929476,
+          "serialized_bytes": 431100,
+          "stored_tokens": 71082,
+          "w128_s": 41.436871
+        },
+        "C": {
+          "affected_starts": 1314336,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 0.317946,
+          "build_only_s": 0.244148,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 18.475737,
+          "serialized_bytes": 1318454,
+          "stored_tokens": 0,
+          "w128_s": 18.793683
+        },
+        "D": {
+          "affected_starts": 1314336,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 2.087533,
+          "build_only_s": 2.013736,
+          "instances": 160,
+          "materialized_tokens": 20990976,
+          "mismatches": 0,
+          "query_batch_s": 28.667563,
+          "serialized_bytes": 26743894,
+          "stored_tokens": 20921132,
+          "w128_s": 30.755096
+        },
+        "E": {
+          "affected_starts": 1314336,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 7.938852,
+          "build_only_s": 7.865055,
+          "instances": 160,
+          "materialized_tokens": 20990976,
+          "mismatches": 0,
+          "query_batch_s": 0.006944,
+          "serialized_bytes": 98472580,
+          "stored_tokens": 16323260,
+          "w128_s": 7.945795
+        },
+        "E2": {
+          "affected_starts": 1314336,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 4.861637,
+          "build_only_s": 4.78784,
+          "instances": 160,
+          "materialized_tokens": 20990976,
+          "mismatches": 0,
+          "query_batch_s": 0.015618,
+          "serialized_bytes": 31662864,
+          "stored_tokens": 16323260,
+          "w128_s": 4.877255
+        },
+        "F": {
+          "affected_starts": 1314336,
+          "alignment_s": 0.073797,
+          "build_and_alignment_s": 7.264399,
+          "build_only_s": 7.190602,
+          "instances": 160,
+          "materialized_tokens": 2203776,
+          "mismatches": 0,
+          "query_batch_s": 0.010548,
+          "serialized_bytes": 24508260,
+          "stored_tokens": 2203776,
+          "w128_s": 7.274947
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": 0.22596199762598856,
+        "control": "E2",
+        "control_w128_s": 4.877255,
+        "f_w128_s": 7.274947,
+        "token_reduction_recorded_counters": 0.8950131713742133,
+        "w128_speedup_pooled": 0.6704179425637052
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": 0.22596199762598856,
+        "control": "E2",
+        "control_w128_s": 4.877255,
+        "f_w128_s": 7.274947,
+        "token_reduction_recorded_counters": 0.8950131713742133,
+        "w128_speedup_pooled": 0.6704179425637052
+      },
+      "instances": 160,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "4": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 0.206371,
+          "build_only_s": 0.107482,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 1.536837,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 1.743208
+        },
+        "B": {
+          "affected_starts": 71082,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 0.606368,
+          "build_only_s": 0.507479,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 47.250766,
+          "serialized_bytes": 431100,
+          "stored_tokens": 71082,
+          "w128_s": 47.857133
+        },
+        "C": {
+          "affected_starts": 598030,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 0.398381,
+          "build_only_s": 0.299493,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 8.4285,
+          "serialized_bytes": 602358,
+          "stored_tokens": 0,
+          "w128_s": 8.826881
+        },
+        "D": {
+          "affected_starts": 598030,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 1.103813,
+          "build_only_s": 1.004924,
+          "instances": 160,
+          "materialized_tokens": 2390200,
+          "mismatches": 0,
+          "query_batch_s": 9.993351,
+          "serialized_bytes": 3787208,
+          "stored_tokens": 2282968,
+          "w128_s": 11.097164
+        },
+        "E": {
+          "affected_starts": 598030,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 1.320006,
+          "build_only_s": 1.221117,
+          "instances": 160,
+          "materialized_tokens": 2390200,
+          "mismatches": 0,
+          "query_batch_s": 0.003613,
+          "serialized_bytes": 7202770,
+          "stored_tokens": 1314604,
+          "w128_s": 1.323619
+        },
+        "E2": {
+          "affected_starts": 598030,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 1.8951,
+          "build_only_s": 1.796212,
+          "instances": 160,
+          "materialized_tokens": 2390200,
+          "mismatches": 0,
+          "query_batch_s": 0.010482,
+          "serialized_bytes": 6413689,
+          "stored_tokens": 1314604,
+          "w128_s": 1.905582
+        },
+        "F": {
+          "affected_starts": 598030,
+          "alignment_s": 0.098889,
+          "build_and_alignment_s": 5.854823,
+          "build_only_s": 5.755934,
+          "instances": 160,
+          "materialized_tokens": 1248574,
+          "mismatches": 0,
+          "query_batch_s": 0.006652,
+          "serialized_bytes": 16106005,
+          "stored_tokens": 1248574,
+          "w128_s": 5.861475
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -1.511192076821935,
+        "control": "E2",
+        "control_w128_s": 1.905582,
+        "f_w128_s": 5.861475,
+        "token_reduction_recorded_counters": 0.47762781357208606,
+        "w128_speedup_pooled": 0.32510281115248296
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -1.2360848673496445,
+        "control": "E",
+        "control_w128_s": 1.323619,
+        "f_w128_s": 5.861475,
+        "token_reduction_recorded_counters": 0.47762781357208606,
+        "w128_speedup_pooled": 0.22581670995781777
+      },
+      "instances": 160,
+      "strongest_control_under_frozen_rule": "E"
+    },
+    "8": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 0.17788,
+          "build_only_s": 0.10338,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.841176,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 1.019056
+        },
+        "B": {
+          "affected_starts": 71082,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 0.545659,
+          "build_only_s": 0.471159,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 41.354631,
+          "serialized_bytes": 431100,
+          "stored_tokens": 71082,
+          "w128_s": 41.90029
+        },
+        "C": {
+          "affected_starts": 952972,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 0.32705,
+          "build_only_s": 0.25255,
+          "instances": 160,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 13.15227,
+          "serialized_bytes": 957228,
+          "stored_tokens": 0,
+          "w128_s": 13.479321
+        },
+        "D": {
+          "affected_starts": 952972,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 1.625455,
+          "build_only_s": 1.550955,
+          "instances": 160,
+          "materialized_tokens": 7614816,
+          "mismatches": 0,
+          "query_batch_s": 19.963996,
+          "serialized_bytes": 10607530,
+          "stored_tokens": 7556606,
+          "w128_s": 21.589451
+        },
+        "E": {
+          "affected_starts": 952972,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 3.173436,
+          "build_only_s": 3.098936,
+          "instances": 160,
+          "materialized_tokens": 7614816,
+          "mismatches": 0,
+          "query_batch_s": 0.004461,
+          "serialized_bytes": 30835098,
+          "stored_tokens": 5265306,
+          "w128_s": 3.177897
+        },
+        "E2": {
+          "affected_starts": 952972,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 3.150361,
+          "build_only_s": 3.075861,
+          "instances": 160,
+          "materialized_tokens": 7614816,
+          "mismatches": 0,
+          "query_batch_s": 0.012894,
+          "serialized_bytes": 14924700,
+          "stored_tokens": 5265306,
+          "w128_s": 3.163256
+        },
+        "F": {
+          "affected_starts": 952972,
+          "alignment_s": 0.0745,
+          "build_and_alignment_s": 6.331601,
+          "build_only_s": 6.257101,
+          "instances": 160,
+          "materialized_tokens": 1831228,
+          "mismatches": 0,
+          "query_batch_s": 0.007428,
+          "serialized_bytes": 21313240,
+          "stored_tokens": 1831228,
+          "w128_s": 6.339029
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.428051485121979,
+        "control": "E2",
+        "control_w128_s": 3.163256,
+        "f_w128_s": 6.339029,
+        "token_reduction_recorded_counters": 0.7595177611645508,
+        "w128_speedup_pooled": 0.4990127036806426
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.428051485121979,
+        "control": "E2",
+        "control_w128_s": 3.163256,
+        "f_w128_s": 6.339029,
+        "token_reduction_recorded_counters": 0.7595177611645508,
+        "w128_speedup_pooled": 0.4990127036806426
+      },
+      "instances": 160,
+      "strongest_control_under_frozen_rule": "E2"
+    }
+  },
+  "breakdown_by_density": {
+    "0.001": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.086523,
+          "build_only_s": 0.07541,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.785574,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.872098
+        },
+        "B": {
+          "affected_starts": 756,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.196127,
+          "build_only_s": 0.185013,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 1.830567,
+          "serialized_bytes": 12474,
+          "stored_tokens": 756,
+          "w128_s": 2.026694
+        },
+        "C": {
+          "affected_starts": 22238,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.129831,
+          "build_only_s": 0.118717,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.29493,
+          "serialized_bytes": 25304,
+          "stored_tokens": 0,
+          "w128_s": 0.42476
+        },
+        "D": {
+          "affected_starts": 22238,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.031623,
+          "build_only_s": 0.020509,
+          "instances": 120,
+          "materialized_tokens": 256872,
+          "mismatches": 0,
+          "query_batch_s": 0.283906,
+          "serialized_bytes": 326115,
+          "stored_tokens": 242872,
+          "w128_s": 0.315529
+        },
+        "E": {
+          "affected_starts": 22238,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.09733,
+          "build_only_s": 0.086216,
+          "instances": 120,
+          "materialized_tokens": 256872,
+          "mismatches": 0,
+          "query_batch_s": 0.002329,
+          "serialized_bytes": 946102,
+          "stored_tokens": 185065,
+          "w128_s": 0.099659
+        },
+        "E2": {
+          "affected_starts": 22238,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.062776,
+          "build_only_s": 0.051662,
+          "instances": 120,
+          "materialized_tokens": 256872,
+          "mismatches": 0,
+          "query_batch_s": 0.004981,
+          "serialized_bytes": 405504,
+          "stored_tokens": 185065,
+          "w128_s": 0.067756
+        },
+        "F": {
+          "affected_starts": 22238,
+          "alignment_s": 0.011114,
+          "build_and_alignment_s": 0.196001,
+          "build_only_s": 0.184887,
+          "instances": 120,
+          "materialized_tokens": 57518,
+          "mismatches": 0,
+          "query_batch_s": 0.004502,
+          "serialized_bytes": 574647,
+          "stored_tokens": 57518,
+          "w128_s": 0.200503
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.4171179569128789,
+        "control": "E2",
+        "control_w128_s": 0.067756,
+        "f_w128_s": 0.200503,
+        "token_reduction_recorded_counters": 0.776083029680152,
+        "w128_speedup_pooled": 0.3379301057839534
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.4171179569128789,
+        "control": "E2",
+        "control_w128_s": 0.067756,
+        "f_w128_s": 0.200503,
+        "token_reduction_recorded_counters": 0.776083029680152,
+        "w128_speedup_pooled": 0.3379301057839534
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "0.01": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 0.101893,
+          "build_only_s": 0.079461,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.75505,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.856943
+        },
+        "B": {
+          "affected_starts": 7869,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 0.246527,
+          "build_only_s": 0.224096,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 8.07526,
+          "serialized_bytes": 63894,
+          "stored_tokens": 7869,
+          "w128_s": 8.321788
+        },
+        "C": {
+          "affected_starts": 203232,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 0.17358,
+          "build_only_s": 0.151148,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 2.883373,
+          "serialized_bytes": 210554,
+          "stored_tokens": 0,
+          "w128_s": 3.056953
+        },
+        "D": {
+          "affected_starts": 203232,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 0.294134,
+          "build_only_s": 0.271702,
+          "instances": 120,
+          "materialized_tokens": 2423552,
+          "mismatches": 0,
+          "query_batch_s": 2.990942,
+          "serialized_bytes": 3163844,
+          "stored_tokens": 2393862,
+          "w128_s": 3.285076
+        },
+        "E": {
+          "affected_starts": 203232,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 0.967371,
+          "build_only_s": 0.94494,
+          "instances": 120,
+          "materialized_tokens": 2423552,
+          "mismatches": 0,
+          "query_batch_s": 0.002974,
+          "serialized_bytes": 9613789,
+          "stored_tokens": 1723464,
+          "w128_s": 0.970345
+        },
+        "E2": {
+          "affected_starts": 203232,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 0.689678,
+          "build_only_s": 0.667246,
+          "instances": 120,
+          "materialized_tokens": 2423552,
+          "mismatches": 0,
+          "query_batch_s": 0.008154,
+          "serialized_bytes": 3887624,
+          "stored_tokens": 1723464,
+          "w128_s": 0.697832
+        },
+        "F": {
+          "affected_starts": 203232,
+          "alignment_s": 0.022432,
+          "build_and_alignment_s": 1.858195,
+          "build_only_s": 1.835763,
+          "instances": 120,
+          "materialized_tokens": 551824,
+          "mismatches": 0,
+          "query_batch_s": 0.005592,
+          "serialized_bytes": 5865283,
+          "stored_tokens": 551824,
+          "w128_s": 1.863786
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.5087063460869672,
+        "control": "E2",
+        "control_w128_s": 0.697832,
+        "f_w128_s": 1.863786,
+        "token_reduction_recorded_counters": 0.7723077532481251,
+        "w128_speedup_pooled": 0.3744163761290191
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.5087063460869672,
+        "control": "E2",
+        "control_w128_s": 0.697832,
+        "f_w128_s": 1.863786,
+        "token_reduction_recorded_counters": 0.7723077532481251,
+        "w128_speedup_pooled": 0.3744163761290191
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "0.05": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 0.151921,
+          "build_only_s": 0.081559,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.704655,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.856576
+        },
+        "B": {
+          "affected_starts": 40464,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 0.383226,
+          "build_only_s": 0.312864,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 31.693995,
+          "serialized_bytes": 267120,
+          "stored_tokens": 40464,
+          "w128_s": 32.077221
+        },
+        "C": {
+          "affected_starts": 842006,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 0.285295,
+          "build_only_s": 0.214933,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 11.680141,
+          "serialized_bytes": 843240,
+          "stored_tokens": 0,
+          "w128_s": 11.965437
+        },
+        "D": {
+          "affected_starts": 842006,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 1.471226,
+          "build_only_s": 1.400863,
+          "instances": 120,
+          "materialized_tokens": 9726648,
+          "mismatches": 0,
+          "query_batch_s": 14.76685,
+          "serialized_bytes": 12795660,
+          "stored_tokens": 9654250,
+          "w128_s": 16.238075
+        },
+        "E": {
+          "affected_starts": 842006,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 3.719793,
+          "build_only_s": 3.64943,
+          "instances": 120,
+          "materialized_tokens": 9726648,
+          "mismatches": 0,
+          "query_batch_s": 0.004169,
+          "serialized_bytes": 41188316,
+          "stored_tokens": 6943288,
+          "w128_s": 3.723962
+        },
+        "E2": {
+          "affected_starts": 842006,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 2.961609,
+          "build_only_s": 2.891247,
+          "instances": 120,
+          "materialized_tokens": 9726648,
+          "mismatches": 0,
+          "query_batch_s": 0.011318,
+          "serialized_bytes": 15967793,
+          "stored_tokens": 6943288,
+          "w128_s": 2.972927
+        },
+        "F": {
+          "affected_starts": 842006,
+          "alignment_s": 0.070362,
+          "build_and_alignment_s": 7.090602,
+          "build_only_s": 7.02024,
+          "instances": 120,
+          "materialized_tokens": 1953318,
+          "mismatches": 0,
+          "query_batch_s": 0.00667,
+          "serialized_bytes": 22797377,
+          "stored_tokens": 1953318,
+          "w128_s": 7.097272
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.42770995340433093,
+        "control": "E2",
+        "control_w128_s": 2.972927,
+        "f_w128_s": 7.097272,
+        "token_reduction_recorded_counters": 0.7991787098700395,
+        "w128_speedup_pooled": 0.4188830581665744
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.42770995340433093,
+        "control": "E2",
+        "control_w128_s": 2.972927,
+        "f_w128_s": 7.097272,
+        "token_reduction_recorded_counters": 0.7991787098700395,
+        "w128_speedup_pooled": 0.4188830581665744
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "0.2": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 0.21798,
+          "build_only_s": 0.074702,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.634569,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.85255
+        },
+        "B": {
+          "affected_starts": 164157,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 0.833541,
+          "build_only_s": 0.690262,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 87.935051,
+          "serialized_bytes": 949812,
+          "stored_tokens": 164157,
+          "w128_s": 88.768592
+        },
+        "C": {
+          "affected_starts": 1797862,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 0.454671,
+          "build_only_s": 0.311393,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 25.198063,
+          "serialized_bytes": 1798942,
+          "stored_tokens": 0,
+          "w128_s": 25.652734
+        },
+        "D": {
+          "affected_starts": 1797862,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 3.019817,
+          "build_only_s": 2.876539,
+          "instances": 120,
+          "materialized_tokens": 18588920,
+          "mismatches": 0,
+          "query_batch_s": 40.583213,
+          "serialized_bytes": 24853013,
+          "stored_tokens": 18469722,
+          "w128_s": 43.603031
+        },
+        "E": {
+          "affected_starts": 1797862,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 7.6478,
+          "build_only_s": 7.504522,
+          "instances": 120,
+          "materialized_tokens": 18588920,
+          "mismatches": 0,
+          "query_batch_s": 0.005545,
+          "serialized_bytes": 84762241,
+          "stored_tokens": 14051353,
+          "w128_s": 7.653345
+        },
+        "E2": {
+          "affected_starts": 1797862,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 6.193036,
+          "build_only_s": 6.049757,
+          "instances": 120,
+          "materialized_tokens": 18588920,
+          "mismatches": 0,
+          "query_batch_s": 0.014541,
+          "serialized_bytes": 32740332,
+          "stored_tokens": 14051353,
+          "w128_s": 6.207577
+        },
+        "F": {
+          "affected_starts": 1797862,
+          "alignment_s": 0.143278,
+          "build_and_alignment_s": 10.306026,
+          "build_only_s": 10.162748,
+          "instances": 120,
+          "materialized_tokens": 2720918,
+          "mismatches": 0,
+          "query_batch_s": 0.007864,
+          "serialized_bytes": 32690198,
+          "stored_tokens": 2720918,
+          "w128_s": 10.31389
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": 0.0015312611979622082,
+        "control": "E2",
+        "control_w128_s": 6.207577,
+        "f_w128_s": 10.31389,
+        "token_reduction_recorded_counters": 0.8536268917182924,
+        "w128_speedup_pooled": 0.6018657364001361
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": 0.0015312611979622082,
+        "control": "E2",
+        "control_w128_s": 6.207577,
+        "f_w128_s": 10.31389,
+        "token_reduction_recorded_counters": 0.8536268917182924,
+        "w128_speedup_pooled": 0.6018657364001361
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    }
+  },
+  "breakdown_by_edit_type": {
+    "delete": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 0.142777,
+          "build_only_s": 0.078416,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.688063,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.830839
+        },
+        "B": {
+          "affected_starts": 0,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 0.393302,
+          "build_only_s": 0.328942,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 26.314746,
+          "serialized_bytes": 207048,
+          "stored_tokens": 0,
+          "w128_s": 26.708048
+        },
+        "C": {
+          "affected_starts": 690098,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 0.260602,
+          "build_only_s": 0.196241,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 9.785785,
+          "serialized_bytes": 693247,
+          "stored_tokens": 0,
+          "w128_s": 10.046387
+        },
+        "D": {
+          "affected_starts": 690098,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 1.197777,
+          "build_only_s": 1.133416,
+          "instances": 120,
+          "materialized_tokens": 7506488,
+          "mismatches": 0,
+          "query_batch_s": 14.945072,
+          "serialized_bytes": 9938935,
+          "stored_tokens": 7436528,
+          "w128_s": 16.142849
+        },
+        "E": {
+          "affected_starts": 690098,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 3.009633,
+          "build_only_s": 2.945273,
+          "instances": 120,
+          "materialized_tokens": 7506488,
+          "mismatches": 0,
+          "query_batch_s": 0.003907,
+          "serialized_bytes": 32878351,
+          "stored_tokens": 5520422,
+          "w128_s": 3.013541
+        },
+        "E2": {
+          "affected_starts": 690098,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 2.464076,
+          "build_only_s": 2.399716,
+          "instances": 120,
+          "materialized_tokens": 7506488,
+          "mismatches": 0,
+          "query_batch_s": 0.009641,
+          "serialized_bytes": 12793845,
+          "stored_tokens": 5520422,
+          "w128_s": 2.473717
+        },
+        "F": {
+          "affected_starts": 690098,
+          "alignment_s": 0.06436,
+          "build_and_alignment_s": 5.012299,
+          "build_only_s": 4.947938,
+          "instances": 120,
+          "materialized_tokens": 1294574,
+          "mismatches": 0,
+          "query_batch_s": 0.006178,
+          "serialized_bytes": 15202640,
+          "stored_tokens": 1294574,
+          "w128_s": 5.018477
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.1882776444454346,
+        "control": "E2",
+        "control_w128_s": 2.473717,
+        "f_w128_s": 5.018477,
+        "token_reduction_recorded_counters": 0.8275393233160434,
+        "w128_speedup_pooled": 0.4929218565712267
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.1882776444454346,
+        "control": "E2",
+        "control_w128_s": 2.473717,
+        "f_w128_s": 5.018477,
+        "token_reduction_recorded_counters": 0.8275393233160434,
+        "w128_speedup_pooled": 0.4929218565712267
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "insert": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 0.144286,
+          "build_only_s": 0.075979,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.741054,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.88534
+        },
+        "B": {
+          "affected_starts": 79896,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 0.423027,
+          "build_only_s": 0.35472,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 36.09071,
+          "serialized_bytes": 380490,
+          "stored_tokens": 79896,
+          "w128_s": 36.513737
+        },
+        "C": {
+          "affected_starts": 689364,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 0.26796,
+          "build_only_s": 0.199653,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 9.957255,
+          "serialized_bytes": 692505,
+          "stored_tokens": 0,
+          "w128_s": 10.225216
+        },
+        "D": {
+          "affected_starts": 689364,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 1.197051,
+          "build_only_s": 1.128744,
+          "instances": 120,
+          "materialized_tokens": 7497488,
+          "mismatches": 0,
+          "query_batch_s": 12.68546,
+          "serialized_bytes": 9912902,
+          "stored_tokens": 7421824,
+          "w128_s": 13.882511
+        },
+        "E": {
+          "affected_starts": 689364,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 3.025855,
+          "build_only_s": 2.957548,
+          "instances": 120,
+          "materialized_tokens": 7497488,
+          "mismatches": 0,
+          "query_batch_s": 0.003693,
+          "serialized_bytes": 32811381,
+          "stored_tokens": 5509512,
+          "w128_s": 3.029548
+        },
+        "E2": {
+          "affected_starts": 689364,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 2.366992,
+          "build_only_s": 2.298684,
+          "instances": 120,
+          "materialized_tokens": 7497488,
+          "mismatches": 0,
+          "query_batch_s": 0.009553,
+          "serialized_bytes": 12769905,
+          "stored_tokens": 5509512,
+          "w128_s": 2.376545
+        },
+        "F": {
+          "affected_starts": 689364,
+          "alignment_s": 0.068307,
+          "build_and_alignment_s": 4.775174,
+          "build_only_s": 4.706866,
+          "instances": 120,
+          "materialized_tokens": 1294526,
+          "mismatches": 0,
+          "query_batch_s": 0.00604,
+          "serialized_bytes": 15203150,
+          "stored_tokens": 1294526,
+          "w128_s": 4.781214
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.19054527030545643,
+        "control": "E2",
+        "control_w128_s": 2.376545,
+        "f_w128_s": 4.781214,
+        "token_reduction_recorded_counters": 0.8273387033096952,
+        "w128_speedup_pooled": 0.49705890595986707
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.19054527030545643,
+        "control": "E2",
+        "control_w128_s": 2.376545,
+        "f_w128_s": 4.781214,
+        "token_reduction_recorded_counters": 0.8273387033096952,
+        "w128_speedup_pooled": 0.49705890595986707
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "mixed": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 0.129668,
+          "build_only_s": 0.073905,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.760086,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.889754
+        },
+        "B": {
+          "affected_starts": 53433,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 0.380124,
+          "build_only_s": 0.324361,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 31.519467,
+          "serialized_bytes": 324444,
+          "stored_tokens": 53433,
+          "w128_s": 31.89959
+        },
+        "C": {
+          "affected_starts": 716402,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 0.251845,
+          "build_only_s": 0.196082,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 9.776386,
+          "serialized_bytes": 719672,
+          "stored_tokens": 0,
+          "w128_s": 10.028231
+        },
+        "D": {
+          "affected_starts": 716402,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 1.098995,
+          "build_only_s": 1.043232,
+          "instances": 120,
+          "materialized_tokens": 7746616,
+          "mismatches": 0,
+          "query_batch_s": 15.242264,
+          "serialized_bytes": 10278431,
+          "stored_tokens": 7685386,
+          "w128_s": 16.341259
+        },
+        "E": {
+          "affected_starts": 716402,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 3.123854,
+          "build_only_s": 3.068091,
+          "instances": 120,
+          "materialized_tokens": 7746616,
+          "mismatches": 0,
+          "query_batch_s": 0.00376,
+          "serialized_bytes": 34134464,
+          "stored_tokens": 5727708,
+          "w128_s": 3.127613
+        },
+        "E2": {
+          "affected_starts": 716402,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 2.431032,
+          "build_only_s": 2.375269,
+          "instances": 120,
+          "materialized_tokens": 7746616,
+          "mismatches": 0,
+          "query_batch_s": 0.009937,
+          "serialized_bytes": 13253001,
+          "stored_tokens": 5727708,
+          "w128_s": 2.440969
+        },
+        "F": {
+          "affected_starts": 716402,
+          "alignment_s": 0.055763,
+          "build_and_alignment_s": 4.670497,
+          "build_only_s": 4.614734,
+          "instances": 120,
+          "materialized_tokens": 1318978,
+          "mismatches": 0,
+          "query_batch_s": 0.006343,
+          "serialized_bytes": 15455906,
+          "stored_tokens": 1318978,
+          "w128_s": 4.67684
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.16621933402102673,
+        "control": "E2",
+        "control_w128_s": 2.440969,
+        "f_w128_s": 4.67684,
+        "token_reduction_recorded_counters": 0.8297349449101388,
+        "w128_speedup_pooled": 0.5219269848872315
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.16621933402102673,
+        "control": "E2",
+        "control_w128_s": 2.440969,
+        "f_w128_s": 4.67684,
+        "token_reduction_recorded_counters": 0.8297349449101388,
+        "w128_speedup_pooled": 0.5219269848872315
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "replace": {
+      "arms": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 0.141587,
+          "build_only_s": 0.082832,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.690646,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.832233
+        },
+        "B": {
+          "affected_starts": 79917,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 0.462968,
+          "build_only_s": 0.404213,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 35.609951,
+          "serialized_bytes": 381318,
+          "stored_tokens": 79917,
+          "w128_s": 36.072919
+        },
+        "C": {
+          "affected_starts": 769474,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 0.26297,
+          "build_only_s": 0.204215,
+          "instances": 120,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 10.53708,
+          "serialized_bytes": 772616,
+          "stored_tokens": 0,
+          "w128_s": 10.80005
+        },
+        "D": {
+          "affected_starts": 769474,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 1.322978,
+          "build_only_s": 1.264223,
+          "instances": 120,
+          "materialized_tokens": 8245400,
+          "mismatches": 0,
+          "query_batch_s": 15.752114,
+          "serialized_bytes": 11008364,
+          "stored_tokens": 8216968,
+          "w128_s": 17.075093
+        },
+        "E": {
+          "affected_starts": 769474,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 3.272952,
+          "build_only_s": 3.214197,
+          "instances": 120,
+          "materialized_tokens": 8245400,
+          "mismatches": 0,
+          "query_batch_s": 0.003657,
+          "serialized_bytes": 36686252,
+          "stored_tokens": 6145528,
+          "w128_s": 3.276608
+        },
+        "E2": {
+          "affected_starts": 769474,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 2.644999,
+          "build_only_s": 2.586244,
+          "instances": 120,
+          "materialized_tokens": 8245400,
+          "mismatches": 0,
+          "query_batch_s": 0.009863,
+          "serialized_bytes": 14184502,
+          "stored_tokens": 6145528,
+          "w128_s": 2.654862
+        },
+        "F": {
+          "affected_starts": 769474,
+          "alignment_s": 0.058755,
+          "build_and_alignment_s": 4.992854,
+          "build_only_s": 4.934099,
+          "instances": 120,
+          "materialized_tokens": 1375500,
+          "mismatches": 0,
+          "query_batch_s": 0.006067,
+          "serialized_bytes": 16065809,
+          "stored_tokens": 1375500,
+          "w128_s": 4.99892
+        }
+      },
+      "f_vs_E2": {
+        "bytes_reduction": -0.13263116322307256,
+        "control": "E2",
+        "control_w128_s": 2.654862,
+        "f_w128_s": 4.99892,
+        "token_reduction_recorded_counters": 0.8331797123244475,
+        "w128_speedup_pooled": 0.5310871148168005
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.13263116322307256,
+        "control": "E2",
+        "control_w128_s": 2.654862,
+        "f_w128_s": 4.99892,
+        "token_reduction_recorded_counters": 0.8331797123244475,
+        "w128_speedup_pooled": 0.5310871148168005
+      },
+      "instances": 120,
+      "strongest_control_under_frozen_rule": "E2"
+    }
+  },
+  "counter_notes": {
+    "alignment_s": "Synthetic instances are charged only token-by-token verification of the generator's edit script; committed instances are charged full difflib alignment construction. The pools are not comparable on this component.",
+    "build_s": "F's build includes an extra alignment re-verification and its own serialization; arms C, D, E and E2 serialize lazily outside the timed build. The construction comparison is not matched.",
+    "materialized_tokens": "Arm-specific. A and B record 0 (no representation). C records 0 (positions only). D/E record A*L per-context copies. E2 records compared plus copied symbols during insertion. F records surviving correction symbols plus tails after cancellation. The counters are not a common work measure.",
+    "serialized_bytes": "Each arm encodes its own state. No encoder stores the pair's token vocabulary, so every decoded structure still needs the same vocabulary map to interpret token ids. Formats differ: SBC1 states with signed masses and transitions; RDX1 radix nodes with labels; TRI1 one symbol per node; DNG1 context lists; CFC1 start lists; arm B reuses cdg.SharedIndex.encode()."
+  },
+  "erroneous_derived_column": {
+    "column": "w128_s",
+    "correct_expressions": {
+      "inflation": "recorded_w128_s - corrected_w128_s = 127 * query_median_s",
+      "w128_s": "alignment_s + build_s + query_median_s"
+    },
+    "recorded_expression": "alignment_s + build_s + 128 * query_median_s",
+    "still_valid_columns": [
+      "alignment_s",
+      "build_s",
+      "query_median_s (as a batch total)",
+      "query_p90_s (as a batch total)",
+      "serialized_bytes",
+      "materialized_tokens",
+      "stored_tokens",
+      "affected_starts",
+      "processed",
+      "nodes",
+      "mismatches",
+      "cancellation_rate",
+      "peak_build_mem_bytes"
+    ],
+    "unchanged_file": "measurements.csv",
+    "why_wrong": "query_median_s is the median wall time of one full 128-phrase batch, not of one query. Multiplying it by 128 charged 128 batches (16,384 queries) to the 128-query budget, so every recorded amortized cost was inflated by 127 batches of query time."
+  },
+  "f_vs_E2": {
+    "bytes_reduction": -0.16841586745128456,
+    "control": "E2",
+    "control_w128_s": 9.946093,
+    "f_w128_s": 19.475451,
+    "token_reduction_recorded_counters": 0.8295399611665921,
+    "w128_speedup_pooled": 0.5106989820158722
+  },
+  "f_vs_selected_control": {
+    "bytes_reduction": -0.16841586745128456,
+    "control": "E2",
+    "control_w128_s": 9.946093,
+    "f_w128_s": 19.475451,
+    "token_reduction_recorded_counters": 0.8295399611665921,
+    "w128_speedup_pooled": 0.5106989820158722
+  },
+  "families": {
+    "reports": {
+      "f_vs_E2": {
+        "bytes_reduction": 0.5097956363650558,
+        "control": "E2",
+        "control_w128_s": 0.358664,
+        "f_w128_s": 0.333997,
+        "token_reduction_recorded_counters": 0.8915590715725055,
+        "w128_speedup_pooled": 1.0738539567720669
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": 0.5097956363650558,
+        "control": "E2",
+        "control_w128_s": 0.358664,
+        "f_w128_s": 0.333997,
+        "token_reduction_recorded_counters": 0.8915590715725055,
+        "w128_speedup_pooled": 1.0738539567720669
+      },
+      "pooled": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.172354,
+          "build_only_s": 0.004812,
+          "instances": 12,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.004643,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 0.176997
+        },
+        "B": {
+          "affected_starts": 21912,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.183787,
+          "build_only_s": 0.016245,
+          "instances": 12,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 1.945011,
+          "serialized_bytes": 62910,
+          "stored_tokens": 21912,
+          "w128_s": 2.128798
+        },
+        "C": {
+          "affected_starts": 45988,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.17668,
+          "build_only_s": 0.009138,
+          "instances": 12,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 0.76599,
+          "serialized_bytes": 46096,
+          "stored_tokens": 0,
+          "w128_s": 0.94267
+        },
+        "D": {
+          "affected_starts": 45988,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.256451,
+          "build_only_s": 0.088909,
+          "instances": 12,
+          "materialized_tokens": 428768,
+          "mismatches": 0,
+          "query_batch_s": 1.080752,
+          "serialized_bytes": 799741,
+          "stored_tokens": 427492,
+          "w128_s": 1.337203
+        },
+        "E": {
+          "affected_starts": 45988,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.462198,
+          "build_only_s": 0.294656,
+          "instances": 12,
+          "materialized_tokens": 428768,
+          "mismatches": 0,
+          "query_batch_s": 0.001034,
+          "serialized_bytes": 2403032,
+          "stored_tokens": 387427,
+          "w128_s": 0.463232
+        },
+        "E2": {
+          "affected_starts": 45988,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.357239,
+          "build_only_s": 0.189698,
+          "instances": 12,
+          "materialized_tokens": 428768,
+          "mismatches": 0,
+          "query_batch_s": 0.001425,
+          "serialized_bytes": 1024742,
+          "stored_tokens": 387427,
+          "w128_s": 0.358664
+        },
+        "F": {
+          "affected_starts": 45988,
+          "alignment_s": 0.167542,
+          "build_and_alignment_s": 0.333075,
+          "build_only_s": 0.165534,
+          "instances": 12,
+          "materialized_tokens": 46496,
+          "mismatches": 0,
+          "query_batch_s": 0.000922,
+          "serialized_bytes": 502333,
+          "stored_tokens": 46496,
+          "w128_s": 0.333997
+        }
+      },
+      "strongest_control_under_frozen_rule": "E2"
+    },
+    "synth": {
+      "f_vs_E2": {
+        "bytes_reduction": -0.16841586745128456,
+        "control": "E2",
+        "control_w128_s": 9.946093,
+        "f_w128_s": 19.475451,
+        "token_reduction_recorded_counters": 0.8295399611665921,
+        "w128_speedup_pooled": 0.5106989820158722
+      },
+      "f_vs_selected_control": {
+        "bytes_reduction": -0.16841586745128456,
+        "control": "E2",
+        "control_w128_s": 9.946093,
+        "f_w128_s": 19.475451,
+        "token_reduction_recorded_counters": 0.8295399611665921,
+        "w128_speedup_pooled": 0.5106989820158722
+      },
+      "pooled": {
+        "A": {
+          "affected_starts": 0,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 0.558317,
+          "build_only_s": 0.311131,
+          "instances": 480,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 2.879849,
+          "serialized_bytes": 0,
+          "stored_tokens": 0,
+          "w128_s": 3.438166
+        },
+        "B": {
+          "affected_starts": 213246,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 1.659421,
+          "build_only_s": 1.412235,
+          "instances": 480,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 129.534873,
+          "serialized_bytes": 1293300,
+          "stored_tokens": 213246,
+          "w128_s": 131.194295
+        },
+        "C": {
+          "affected_starts": 2865338,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 1.043377,
+          "build_only_s": 0.796191,
+          "instances": 480,
+          "materialized_tokens": 0,
+          "mismatches": 0,
+          "query_batch_s": 40.056507,
+          "serialized_bytes": 2878040,
+          "stored_tokens": 0,
+          "w128_s": 41.099884
+        },
+        "D": {
+          "affected_starts": 2865338,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 4.8168,
+          "build_only_s": 4.569614,
+          "instances": 480,
+          "materialized_tokens": 30995992,
+          "mismatches": 0,
+          "query_batch_s": 58.624911,
+          "serialized_bytes": 41138632,
+          "stored_tokens": 30760706,
+          "w128_s": 63.441711
+        },
+        "E": {
+          "affected_starts": 2865338,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 12.432294,
+          "build_only_s": 12.185108,
+          "instances": 480,
+          "materialized_tokens": 30995992,
+          "mismatches": 0,
+          "query_batch_s": 0.015017,
+          "serialized_bytes": 136510448,
+          "stored_tokens": 22903170,
+          "w128_s": 12.447311
+        },
+        "E2": {
+          "affected_starts": 2865338,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 9.907099,
+          "build_only_s": 9.659912,
+          "instances": 480,
+          "materialized_tokens": 30995992,
+          "mismatches": 0,
+          "query_batch_s": 0.038994,
+          "serialized_bytes": 53001253,
+          "stored_tokens": 22903170,
+          "w128_s": 9.946093
+        },
+        "F": {
+          "affected_starts": 2865338,
+          "alignment_s": 0.247186,
+          "build_and_alignment_s": 19.450823,
+          "build_only_s": 19.203637,
+          "instances": 480,
+          "materialized_tokens": 5283578,
+          "mismatches": 0,
+          "query_batch_s": 0.024627,
+          "serialized_bytes": 61927505,
+          "stored_tokens": 5283578,
+          "w128_s": 19.475451
+        }
+      },
+      "strongest_control_under_frozen_rule": "E2"
+    }
+  },
+  "generated_by": "corrected_analysis.py",
+  "input": {
+    "arms": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "E2",
+      "F"
+    ],
+    "families": [
+      "reports",
+      "synth"
+    ],
+    "fields": [
+      "instance_id",
+      "family",
+      "L",
+      "n_old",
+      "n_new",
+      "regions",
+      "density",
+      "edit_type",
+      "requested_length",
+      "seed",
+      "arm",
+      "alignment_s",
+      "build_s",
+      "query_median_s",
+      "query_p90_s",
+      "w128_s",
+      "mismatches",
+      "materialized_tokens",
+      "stored_tokens",
+      "serialized_bytes",
+      "affected_starts",
+      "processed",
+      "nodes",
+      "cancellation_rate",
+      "peak_build_mem_bytes"
+    ],
+    "instances": 492,
+    "path": "measurements.csv",
+    "rows": 3444,
+    "sha256": "19ae74c7eb3e41e26c38beae4695a5c7064530ec996b9484a8c05d1c9022ae83",
+    "sha256_expected": "19ae74c7eb3e41e26c38beae4695a5c7064530ec996b9484a8c05d1c9022ae83",
+    "sha256_matches_expected": true
+  },
+  "median_speedup_E2": 0.3892818032070256,
+  "median_speedup_selected_control": 0.3892818032070256,
+  "pooled_synthetic": {
+    "A": {
+      "affected_starts": 0,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 0.558317,
+      "build_only_s": 0.311131,
+      "instances": 480,
+      "materialized_tokens": 0,
+      "mismatches": 0,
+      "query_batch_s": 2.879849,
+      "serialized_bytes": 0,
+      "stored_tokens": 0,
+      "w128_s": 3.438166
+    },
+    "B": {
+      "affected_starts": 213246,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 1.659421,
+      "build_only_s": 1.412235,
+      "instances": 480,
+      "materialized_tokens": 0,
+      "mismatches": 0,
+      "query_batch_s": 129.534873,
+      "serialized_bytes": 1293300,
+      "stored_tokens": 213246,
+      "w128_s": 131.194295
+    },
+    "C": {
+      "affected_starts": 2865338,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 1.043377,
+      "build_only_s": 0.796191,
+      "instances": 480,
+      "materialized_tokens": 0,
+      "mismatches": 0,
+      "query_batch_s": 40.056507,
+      "serialized_bytes": 2878040,
+      "stored_tokens": 0,
+      "w128_s": 41.099884
+    },
+    "D": {
+      "affected_starts": 2865338,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 4.8168,
+      "build_only_s": 4.569614,
+      "instances": 480,
+      "materialized_tokens": 30995992,
+      "mismatches": 0,
+      "query_batch_s": 58.624911,
+      "serialized_bytes": 41138632,
+      "stored_tokens": 30760706,
+      "w128_s": 63.441711
+    },
+    "E": {
+      "affected_starts": 2865338,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 12.432294,
+      "build_only_s": 12.185108,
+      "instances": 480,
+      "materialized_tokens": 30995992,
+      "mismatches": 0,
+      "query_batch_s": 0.015017,
+      "serialized_bytes": 136510448,
+      "stored_tokens": 22903170,
+      "w128_s": 12.447311
+    },
+    "E2": {
+      "affected_starts": 2865338,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 9.907099,
+      "build_only_s": 9.659912,
+      "instances": 480,
+      "materialized_tokens": 30995992,
+      "mismatches": 0,
+      "query_batch_s": 0.038994,
+      "serialized_bytes": 53001253,
+      "stored_tokens": 22903170,
+      "w128_s": 9.946093
+    },
+    "F": {
+      "affected_starts": 2865338,
+      "alignment_s": 0.247186,
+      "build_and_alignment_s": 19.450823,
+      "build_only_s": 19.203637,
+      "instances": 480,
+      "materialized_tokens": 5283578,
+      "mismatches": 0,
+      "query_batch_s": 0.024627,
+      "serialized_bytes": 61927505,
+      "stored_tokens": 5283578,
+      "w128_s": 19.475451
+    }
+  },
+  "recorded_inflation_by_arm": {
+    "A": {
+      "corrected_w128_s": 3.438166,
+      "recorded_over_corrected": 107.376715,
+      "recorded_w128_s": 369.178971
+    },
+    "B": {
+      "corrected_w128_s": 131.194295,
+      "recorded_over_corrected": 126.39363,
+      "recorded_w128_s": 16582.123206
+    },
+    "C": {
+      "corrected_w128_s": 41.099884,
+      "recorded_over_corrected": 124.775931,
+      "recorded_w128_s": 5128.276286
+    },
+    "D": {
+      "corrected_w128_s": 63.441711,
+      "recorded_over_corrected": 118.357548,
+      "recorded_w128_s": 7508.80536
+    },
+    "E": {
+      "corrected_w128_s": 12.447311,
+      "recorded_over_corrected": 1.153217,
+      "recorded_w128_s": 14.354445
+    },
+    "E2": {
+      "corrected_w128_s": 9.946093,
+      "recorded_over_corrected": 1.497908,
+      "recorded_w128_s": 14.898336
+    },
+    "F": {
+      "corrected_w128_s": 19.475451,
+      "recorded_over_corrected": 1.160597,
+      "recorded_w128_s": 22.603141
+    }
+  },
+  "repair_revision_for": "PR #163",
+  "scope": "Corrected arithmetic and corrected status wording for CDG-RQ-003. No benchmark was rerun, no threshold, arm, instance or metric definition was changed, and no corpus was changed.",
+  "status_distinctions": {
+    "G8_evidence_collection": "INCOMPLETE",
+    "overall_positive_hypothesis": "NOT ESTABLISHED",
+    "owner_research_continuation_decision": "KILL"
+  },
+  "strongest_control_under_frozen_rule": "E2",
+  "supersedes": {
+    "file": "results.json",
+    "kept_unchanged": true,
+    "keys_not_superseded": [
+      "serialized_bytes",
+      "materialized_tokens",
+      "stored_tokens",
+      "affected_starts",
+      "processed",
+      "mismatches",
+      "peak_build_mem_bytes",
+      "breakdown_by_L[*].arms[*].serialized_bytes"
+    ],
+    "keys_superseded": [
+      "synthetic_pooled[*].w128_s",
+      "strongest_control",
+      "f_vs_control.w128_speedup_pooled",
+      "f_vs_control.w128_speedup_median",
+      "families[*].pooled[*].w128_s",
+      "families[*].strongest_control",
+      "families[*].f_vs_local_control.w128_speedup",
+      "gates_measured_here.G4_bytes.pass",
+      "gates_measured_here.G6_speed.*"
+    ],
+    "reason": "results.json is the frozen run's recorded output. It is preserved as evidence, and its derived W(128) figures are superseded here rather than rewritten. It carries no elapsed-time field: the 2,004.3 s figure comes from the original author-reported execution record and is not a field of the committed artifact (correction C3)."
+  }
+}

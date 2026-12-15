@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [
+    {
+      "id": "quotient",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "quotient"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "1.50% larger",
+          "token": "1.50%",
+          "value": "1.50%",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "forbidden": []
+}

@@ -14,13 +14,13 @@ I have been developing a retrieval and compressed-storage prototype that preserv
 
 I started CDG after noticing that retrieving relevant documents is not the same as retrieving enough evidence to justify an answer. I explored multihop retrieval on HotpotQA-derived questions, then built a file-backed prototype that maps indexed text to exact UTF-8 byte spans inside independently compressed Zstandard frames. The system now supports contentless SQLite FTS5 indexes, source-version hashes, generation-bound evidence receipts and content-addressed reuse of unchanged frames and search segments.
 
-My most useful experiment followed eleven successive versions of five research reports. Incremental reuse occupied 1.17 MB versus 4.60 MB for a deliberately full-rebuild design, and median update time fell from 475.6 ms to 24.5 ms in the controlled replacement workload. The comparison is intentionally limited: a mature incremental SQLite implementation may perform just as well. Earlier tests also showed that lower compressed read traffic did not necessarily mean lower latency. I am using these results to learn how to design systems whose performance claims survive careful baselines and adversarial correctness tests.
+My most useful experiment followed eleven successive versions of five research reports. Incremental reuse occupied 1.17 MB versus 4.60 MB for a deliberately full-rebuild design. The comparison is intentionally limited: the control rebuilds every segment, a mature incremental SQLite implementation may perform just as well, and the update-time measurements from that workload are not presented as a speedup. Earlier tests also showed that lower compressed read traffic did not necessarily mean lower latency. I am using these results to learn how to design systems whose performance claims survive careful baselines and adversarial correctness tests.
 
 ## One-line resume entry
 
 **CDG | Versioned Evidence Retrieval & Compressed Storage** | Independent Research Project, 2026
 
-- Built a Python/SQLite FTS5/Zstandard prototype with byte-exact evidence receipts, immutable source generations and content-addressed search/frame reuse; measured **74.5% less retained storage and 19.4x faster median updates** against a full-rebuild baseline over 11 versions of five documents.
+- Built a Python/SQLite FTS5/Zstandard prototype with byte-exact evidence receipts, immutable source generations and content-addressed search/frame reuse; measured **74.5% less retained storage** than a deliberately full-rebuild baseline over 11 versions of five documents. No speedup is claimed: that baseline rebuilds everything, so the result is a storage comparison, not an incremental-database benchmark.
 
 If space permits, a second bullet:
 
@@ -38,7 +38,7 @@ The connection is **technical problem-solving and learning through experiments**
 
 ## Be ready to say what is not established
 
-- The 19.4x comparison uses a deliberately rebuild-everything control on a small corpus. It is not versus optimized incremental databases.
+- The 74.5% storage comparison uses a deliberately rebuild-everything control on a small corpus. It is not versus optimized incremental databases, and the round's update timings are not reported as a speedup.
 - The HotpotQA-derived retrieval results were computed in a separate connected-data analysis, not an end-to-end execution through the compressed reader.
 - Exact byte receipts establish identity within a chosen generation, not truth, authorization or independent source freshness.
 - I have no peer-reviewed paper or independently verified SOTA RAG results.

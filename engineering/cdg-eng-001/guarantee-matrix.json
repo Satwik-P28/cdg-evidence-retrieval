@@ -1,0 +1,254 @@
+{
+  "schema": "cdg-eng-001-guarantee-matrix/3",
+  "campaign": "CDG-ENG-001",
+  "stage": 0,
+  "base_commit": "90edf144b9af7b9520c526653d242e2874b9ec7e",
+  "base_tree": "22a09875a6af8d1736862274156822ca5978b9f0",
+  "contract": "integrity-contract.md",
+  "fault_model": "fault-model.md",
+  "revision_note": "Review round 2 correction. The matrix now reports what the system does, including its failures: E5 is VIOLATED by the pinned-vocabulary receipt defect, and every other executable guarantee is bounded at PARTIAL because at least one sub-invariant lacks coverage or has a recorded violation. Classifications are reconciled against inspectable evidence in this directory; the independent-audit findings are attributed in independent-audit-findings.md.",
+  "operation_classes": {
+    "C0": "normal operation through the supported APIs, one writer",
+    "C1": "inconsistent metadata without recomputing commitments (in scope)",
+    "C2": "coordinated malicious rewriting of the archive and its commitments (out of scope)"
+  },
+  "format_identities": {
+    "engine_manifest_schema": {"value": 1, "source": "cdg/engine.py:114", "covers": "manifest structure, generations, documents, vocabulary, source-store configuration"},
+    "receipt_body_schema": {"value": 1, "source": "cdg/receipts.py:26", "covers": "receipt body fields, receipt id, prev chain; carries engine id cdg-engine/1"},
+    "source_and_frame_store_format": {"value": null, "source": "cdg/source_store.py, cdg/compressed_store.py", "covers": "no independent version field; the store kind and mode are recorded in the manifest and gated by the engine schema"},
+    "note": "These are three different version numbers, not one. A change to any of them is a separate compatibility decision; the earlier draft treated 'the schema' as a single object."
+  },
+  "vocabulary": {
+    "VERIFIED": "supported by applicable executable evidence run in this stage, within the stated classification limit",
+    "PARTIAL": "evidence exists but does not cover the complete contract",
+    "UNVERIFIED": "insufficient evidence",
+    "VIOLATED": "a reproducible counterexample exists, or a defect that attacks the guarantee's central precondition is established",
+    "OUT OF SCOPE": "explicitly excluded from the fault model"
+  },
+  "violations": [
+    {
+      "id": "V1",
+      "guarantee": "E5",
+      "class": "C0",
+      "title": "Receipt issuance binds the engine's current vocabulary, not the selected generation's",
+      "mechanism": "Engine._issue_receipt writes body.vocab_sha256 = self._vocab_sha256 (current, mutable vocabulary digest), while Engine.verify_receipt requires body.vocab_sha256 == generation_record.vocab_sha256 (the generation's vocabulary-prefix digest). After the vocabulary grows, a receipt issued for an earlier generation fails its own verification, and verify_all_receipts raises on the first such record, so the log as a whole cannot be verified.",
+      "status": "Mechanism confirmed by source inspection at the pinned tree. The API counterexample is reported by the independent Antigravity audit, relayed by the reviewer, and was NOT executed in this stage; see independent-audit-findings.md.",
+      "effect": "A receipt can be issued successfully and then fail to verify, which attacks the central precondition of historical replay: that a receipt issued successfully is bound to the generation it claims."
+    },
+    {
+      "id": "V2",
+      "guarantee": "E1, E4, E7",
+      "class": "C1",
+      "title": "Revision records and document-level metadata are not bound by any commitment",
+      "mechanism": "Engine._generation_digest covers gid, sorted active, max_seq, vocab_sha256 and vocab_count only. A revision record edited to name another committed source digest passes Engine._load and _check_source_references, and an ordinary query returns spans that disagree with source_bytes; verify_receipt rejects the same edit.",
+      "status": "Executed in this stage: engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_rebinding_a_revision_source_is_caught_by_the_receipt_only",
+      "effect": "The broader invariant 'returned spans belong to that revision and its original bytes' is violated under C1. E1, E4 and E7 are PARTIAL for this reason."
+    },
+    {
+      "id": "V3",
+      "guarantee": "E6",
+      "class": "C0",
+      "title": "Load-before-writer-lock ordering",
+      "mechanism": "A writer opens and loads the manifest before it acquires the writer lock, so two writers can both load the same state and only then serialise. Reported as a risk by the independent audit.",
+      "status": "Inspected risk only. No deterministic interleaving establishes incorrect behaviour, and none was attempted here. Recorded as a risk, not as a violation.",
+      "effect": "E6 stays PARTIAL; no guarantee is claimed against a concurrent second writer."
+    },
+    {
+      "id": "V4",
+      "guarantee": "E5",
+      "class": "C0",
+      "title": "Partial receipt-log tail after an interruption",
+      "mechanism": "An interrupted append can leave a partial trailing receipt record. The chain rejects the incomplete tail, so the log stops being verifiable from that point.",
+      "status": "Availability and recovery limitation, not an integrity violation, unless a declared contract requires recovery from that interruption. No recovery semantics are declared.",
+      "effect": "Recorded as a limitation in E5 and E7 and as a proposed assignment (ENG-005), not as a security defect."
+    }
+  ],
+  "entries": [
+    {
+      "id": "E1",
+      "title": "Committed generation immutability",
+      "classification": "PARTIAL",
+      "violated_sub_invariant": "Revision-record binding. The generation summary is immutable; the revision records and document-level reference metadata inside it are not committed (V2).",
+      "classification_limit": "The immutable object is the generation summary (gid, sorted active, max_seq, vocabulary identity). A C1 edit to a revision record changes query results without changing the generation digest.",
+      "implementation": [
+        "cdg/engine.py::Engine._generation_digest (gid, sorted active, max_seq, vocab_sha256, vocab_count)",
+        "cdg/engine.py::Engine._load (recomputes every generation digest; dense ordering; active-map and reference consistency)",
+        "cdg/engine.py::GenerationView (pins gid and copies the active map)",
+        "cdg/engine.py::Engine._install_blob (content-addressed blobs are never overwritten)"
+      ],
+      "tests": [
+        "tests/integrated/test_engine.py::test_generation_view_is_pinned",
+        "tests/integrated/test_persistence.py::test_crash_after_vocab_before_manifest_leaves_old_generation_readable",
+        "tests/integrated/test_persistence.py::test_new_vocabulary_snapshot_does_not_replace_the_old_one",
+        "tests/integrated/test_compressed_store.py::test_historical_generation_and_reopen"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
+      "result": "The historical generation stays readable and count-stable after a later commit and a reopen. The committed OD-1 characterisation test does exactly what this entry previously denied: it edits a revision record to name another committed source digest, recomputes no commitment, and the archive opens with no error. That is V2. An ordinary query then returns spans that disagree with source_bytes, while the receipt issued before the edit is rejected.",
+      "limitations": "Immutability is demonstrated for the generation summary only. No commitment covers the revision record set, the document reference fields, or ordering (V2). A C2 writer is excluded.",
+      "why_partial": "Revision-record binding is violated by the committed V2 characterization test. Other metadata-binding failure cases remain incompletely tested."
+    },
+    {
+      "id": "E2",
+      "title": "Byte-exact source reconstruction",
+      "classification": "PARTIAL",
+      "classification_limit": "Verified within digest-bound reconstruction cases: every returned payload is hashed and must equal the digest that was requested.",
+      "implementation": [
+        "cdg/source_store.py::SourceStore.get (recomputes SHA-256 of every payload it returns)",
+        "cdg/compressed_store.py::FrameSourceStore (whole-source reconstruction from independently compressed frames plus mapping)",
+        "cdg/engine.py::Engine.source_bytes (requires the digest to be referenced by a committed revision)",
+        "cdg/engine.py::Engine.read_evidence (verifies the receipt, then returns digest-verified bytes)"
+      ],
+      "tests": [
+        "tests/integrated/test_source_store.py::test_roundtrip_and_dedup",
+        "tests/integrated/test_source_store.py::test_reopen_preserves_content",
+        "tests/integrated/test_compressed_store.py::test_every_mode_reconstructs_exact_bytes_and_spans",
+        "tests/integrated/test_receipts.py::test_issue_verify_and_read_evidence",
+        "engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_receipt_binding_survives_replacement_deletion_and_reopen"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
+      "result": "All modes reconstruct exact bytes for a requested digest; the new case compares a receipt's evidence bytes with the original literal after a replacement, a deletion and a reopen.",
+      "limitations": "Byte identity is per digest, not per revision: after V2 the bytes returned are exact for the digest named, but they are not the revision's original bytes. A missing frame is unrecoverable (OD-4). Partial-span reads verify only the frames they touch. No compression-mode coverage beyond the tested modes and one 512-byte frame size.",
+      "why_partial": "Original-source identity is a precondition of the guarantee and is violated by V2; recovery from a missing frame is not provided."
+    },
+    {
+      "id": "E3",
+      "title": "Bounded decoding of independently compressed frames",
+      "classification": "PARTIAL",
+      "classification_limit": "Verified for the stated frame-coverage contract in the tested modes and frame size.",
+      "implementation": [
+        "cdg/compressed_store.py (raw frame digest, compressed payload digest, whole-source digest)",
+        "cdg/compressed_store.py::FrameSourceStore.get_span (reads only covering frames)",
+        "cdg/engine.py::Engine.source_span (documents that it does not authenticate the whole source)"
+      ],
+      "tests": [
+        "tests/integrated/test_compressed_store.py::test_fixed_frames_read_only_the_covering_frames",
+        "tests/integrated/test_compressed_store.py::test_whole_mode_reads_the_whole_source_for_a_span",
+        "tests/integrated/test_compressed_store.py::test_cdc_is_content_defined_and_deduplicates_shifted_revisions"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt"],
+      "result": "fixed mode: a 10-byte span of a 40,960-byte source touches at most 2 frames and decompresses at most 1,024 bytes; whole mode decompresses the whole source by design.",
+      "limitations": "The bound is per-span frame coverage at one frame size, not a decode-amplification bound across a history. A span read does not authenticate the whole source. The frame store format carries no schema version of its own, so a future format change has no independent compatibility gate. The frame-count assertions read internal counters, so they test the accounting, not the device I/O. Requires zstandard 0.25.0; without it E3 is vacuous.",
+      "why_partial": "One mode, one frame size and internal counters only; whole-source authentication is explicitly not provided on this path."
+    },
+    {
+      "id": "E4",
+      "title": "Oracle-equivalent lexical counts and byte spans",
+      "classification": "PARTIAL",
+      "counterexample": "V2. After a C1 rebinding, find_matches returns spans (4, 9) and (15, 20) while source_bytes returns b\"blue red\"; the spans do not slice to the phrase and the oracle agrees with the wrong bytes. Reproduced in this stage by test_rebinding_a_revision_source_is_caught_by_the_receipt_only.",
+      "classification_limit": "Verified for valid bindings only: the count and span comparison is made against the source that the revision record names.",
+      "implementation": [
+        "cdg/oracle.py (second tokenizer implementation plus brute-force counting)",
+        "cdg/engine.py::Engine.find_matches and ::Engine._occurrences_from_positions",
+        "benchmarks/integrated/phrasecount.c (native positional FTS5 baseline)"
+      ],
+      "tests": [
+        "tests/integrated/test_oracle.py",
+        "tests/integrated/test_differential.py (printed 29,481 boundary offset oracle cases)",
+        "tests/integrated/randomized.py",
+        "tests/integrated/test_baseline_contract.py",
+        "tests/integrated/test_engine.py::test_ (span_bytes_exact assertion)"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/integrated-suite-no-native.txt"],
+      "result": "With the native extension: 177 tests collected, 176 passed, one skipped (OK). Without it the same 177 cases run and the two native contract cases fail closed.",
+      "limitations": "Oracle independence was checked at source level and is partial: cdg/oracle.py imports nothing from cdg.tokenizer and implements its own tokenizer and brute-force count, but oracle.spans() takes production token objects, so span expectations reuse production token offsets. Native parity is an independent implementation (vendored phrasecount.c through FTS5 xInstCount) but the committed tests assert one instance-count case directly; the wider parity claim rests on the differential suite. Coverage of Unicode, very long phrases and the external corpus is limited: one case is skipped because it needs external data.",
+      "why_partial": "The tested equivalence holds for the cases that exist, but the binding precondition is violated (V2), the span oracle is not fully independent, and native parity coverage is narrow."
+    },
+    {
+      "id": "E5",
+      "title": "Historical receipt replay after subsequent commits",
+      "classification": "VIOLATED",
+      "violation": "V1",
+      "violated_precondition": "A receipt that is issued successfully is bound to the generation it claims. Receipt issuance writes the engine's current vocabulary digest, not the selected generation's, so after vocabulary growth a receipt issued for a historical generation fails its own verification and verify_all_receipts raises.",
+      "counterexample_status": "Mechanism confirmed by source inspection at the pinned tree (cdg/engine.py::_issue_receipt body vocabulary field versus Engine.verify_receipt generation check). The API-level counterexample is the independent audit's, relayed by the reviewer; it is not in this stage's execution record. No successful replay test contradicts it, because every committed receipt test issues at the then-current generation.",
+      "implementation": [
+        "cdg/engine.py::Engine.verify_receipt (generation digest, vocabulary identity, re-tokenisation, recomputed result set, per-entry count, span digest, source digest, frame digest, source reconstruction)",
+        "cdg/engine.py::Engine._issue_receipt",
+        "cdg/engine.py::Engine.verify_all_receipts",
+        "cdg/receipts.py::validate_structure and ::ReceiptLog"
+      ],
+      "tests": [
+        "tests/integrated/test_receipts.py::test_issue_verify_and_read_evidence",
+        "tests/integrated/test_receipts.py::test_receipt_chain_and_survival_across_generations",
+        "tests/integrated/test_receipts.py::test_range_receipt_verifies_after_later_generations",
+        "tests/integrated/test_receipts.py::test_wrong_generation_vocabulary_identity_is_rejected",
+        "tests/integrated/test_receipts.py::test_receipt_omitting_a_selected_revision_is_rejected",
+        "tests/integrated/test_compact_shared.py::test_reopen_incremental_and_receipts",
+        "engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_receipt_binding_survives_replacement_deletion_and_reopen"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
+      "result": "Every committed receipt test passes. None of them issues a receipt for a historical generation after the vocabulary has grown, which is the case V1 describes. test_wrong_generation_vocabulary_identity_is_rejected tests the verification check with a forged digest, not issuance.",
+      "limitations": "Also: the receipt log has no independent expected tail, so complete-suffix deletion of valid records is undetected (OD-3). A partial trailing record is a different case and is not covered by that finding; it is an availability limitation (V4). Receipts are consistency commitments, not signatures; a C2 writer is excluded.",
+      "why_violated": "The guarantee's central precondition is false for a supported call sequence. Success in the tested cases does not remove the counterexample."
+    },
+    {
+      "id": "E6",
+      "title": "Atomic publication under the declared interruption model",
+      "classification": "PARTIAL",
+      "classification_limit": "Partial by construction: only the injection points that exist for cdg/engine.py are covered, and no concurrent-writer interleaving is covered.",
+      "implementation": [
+        "cdg/engine.py::_atomic_write (temporary file, fsync, os.replace, directory fsync)",
+        "cdg/engine.py::Engine.commit_generation (publishes the manifest last; rolls the generation list back on failure)",
+        "cdg/source_store.py and cdg/compressed_store.py (trailing unreferenced appends ignored on read, truncated by a writable open)",
+        "cdg/engine.py::Engine._acquire_writer_lock (POSIX flock, acquired after the load)"
+      ],
+      "tests": [
+        "tests/integrated/test_persistence.py::test_crash_after_vocab_before_manifest_leaves_old_generation_readable",
+        "tests/integrated/test_persistence.py::test_crash_before_manifest_does_not_publish_a_shared_blob",
+        "tests/integrated/test_persistence.py::test_failed_manifest_publish_can_be_retried_without_a_generation_gap",
+        "tests/integrated/test_persistence.py::test_partial_manifest_temp_is_ignored",
+        "tests/integrated/test_persistence.py::WriterLockTests"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt"],
+      "result": "Interruption at the manifest-publication stage and failed publication with retry are covered; the old generation stays authoritative. A second writer fails fast once it reaches the lock.",
+      "limitations": "Only manifest, shared-blob and source-tail stages are injected; the documented five-stage injection belongs to other implementations. The writer lock is acquired after the manifest is loaded, so two writers can both load before either locks (V3). That ordering is an inspected risk without a deterministic interleaving; it is not claimed to be a demonstrated defect. Power loss is not modelled.",
+      "why_partial": "Publication stages are partially injected and the concurrency assumption T2 is not tested at the load step."
+    },
+    {
+      "id": "E7",
+      "title": "Detection of source, index and manifest corruption",
+      "classification": "PARTIAL",
+      "violated_sub_invariants": [
+        "Revision-record binding (V2): a C1 edit to a revision record's source digest is accepted at open and served by an ordinary query.",
+        "Vocabulary identity at issuance (V1): the receipt path detects the mismatch, but the engine itself creates it, so detection is not prevention."
+      ],
+      "implementation": [
+        "cdg/source_store.py::_load (torn tail versus referenced digest)",
+        "cdg/compressed_store.py::_load_pack and ::_load_index (frame and mapping digests)",
+        "cdg/engine.py::Engine._load (generation digests, vocabulary prefix digests, dense ordering, active-map and reference consistency)",
+        "cdg/engine.py::Engine._check_source_references",
+        "cdg/engine.py::Engine.verify_receipt"
+      ],
+      "tests": [
+        "tests/integrated/test_receipts.py::test_corrupt_source_blob_is_detected",
+        "tests/integrated/test_receipts.py::test_corrupt_frame_is_detected",
+        "tests/integrated/test_receipts.py::test_manifest_tamper_is_detected_on_open",
+        "tests/integrated/test_compressed_store.py::test_ (frame and index tamper cases)",
+        "engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_controlled_payload_corruption_is_rejected_after_reopen",
+        "engineering/cdg-eng-001/test_cross_component_evidence_binding.py::test_rebinding_a_revision_source_is_caught_by_the_receipt_only"
+      ],
+      "evidence": ["evidence/integrated-suite-native.txt", "evidence/test-run.txt"],
+      "result": "Payload, frame, mapping, vocabulary and generation-summary corruption are rejected. A C1 rebinding of a revision record is accepted at open; only the receipt path rejects it.",
+      "limitations": "No commitment covers revision records, document reference metadata or record ordering (V2). A partial receipt tail is rejected as a whole-log failure, which is availability, not detection (V4). A C2 writer is excluded. Malformed metadata currently surfaces through several exception types; normalisation is proposed as ENG-006, not done.",
+      "why_partial": "Multiple specific sub-invariants are violated or lack a test; the guarantee's detection scope is narrower than its statement."
+    },
+    {
+      "id": "E8",
+      "title": "Clean-checkout reproduction",
+      "classification": "PARTIAL",
+      "classification_limit": "No clean-checkout evidence is retained. The documented entry point ran in the author's working tree and its report records a dirty worktree.",
+      "implementation": [
+        "scripts/reproduce.sh (pinned environment, requirements-repro.lock, then scripts/reproduce.py)",
+        "scripts/repro_suite.py (accounting; an unauthorised skip fails)",
+        "requirements-repro.lock (exact versions)"
+      ],
+      "tests": [
+        "tests/test_reproduce_runner.py (61 tests, author-reported pass; no raw output retained)",
+        "tests/test_strict_evidence_integrity.py (26 tests, author-reported pass; no raw output retained)"
+      ],
+      "evidence": ["evidence/reproduce-run.log", "evidence/reproduce-report.json", "evidence/environment.json"],
+      "result": "exit 0, 9/9 required checks passed, 19 figures REPRODUCED, 1 permitted omission. The log records '90edf144… (dirty worktree)'.",
+      "limitations": "Not independent replication and not a clean checkout. Two runs have summaries only. The independent audit's environment skipped extra tests; that does not invalidate the native-extension results recorded here, but test success is not guarantee coverage. R30 is MISSING ARTIFACT; five figures need uncommitted data.",
+      "why_partial": "The clean-checkout form is not demonstrated and the evidence record has acknowledged gaps."
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "protocol_id": "cdg-joint-evidence-oracle-v1-effective",
+  "status": "Effective-parameters record. protocol.json is preserved unchanged beside this file and was not edited to accommodate any result.",
+  "round": 156,
+  "phase": "0.1",
+  "frozen_protocol_sha256": "8ab08ef0317587f985ac2591abf954ad01fc5e7668adb56b7abbcce9b4ae9d2b",
+  "why_this_file_exists": "protocol.json contains two statements that disagree about the primary budget factor, describes factor 2.0 as unconstrained, and its chronology rests on a retrospective deviation record. This file states in one place what was declared, what was implemented, what is contradictory, and what the repository can and cannot evidence.",
+
+  "contradictions_in_the_frozen_protocol": [
+    {
+      "where": "budget.primary_operating_point",
+      "says": 2.0
+    },
+    {
+      "where": "falsification_gate.decision_inputs[0]",
+      "says": "H on the QASPER and HotpotQA pilot at the primary budget factor 1.25"
+    },
+    {
+      "where": "budget.rationale",
+      "says": "the primary operating point is the unconstrained one (factor 2.0 admits every enumerated layout)",
+      "measured": "false as written; see budget_admission_measured below"
+    }
+  ],
+
+  "chronology": {
+    "claim": "The deviation record states that 1.25 was declared first and changed to 2.0 before the frozen run.",
+    "what_the_repository_can_evidence": [
+      "protocol.json has one committed version (added in commit d5c9a65) and its SHA-256 matches the digest recorded in results.json.",
+      "The only in-artifact trace of 1.25 as a primary point is falsification_gate.decision_inputs[0].",
+      "There is no timestamped earlier protocol version, no run log predating the frozen run, and no preregistration record in the repository."
+    ],
+    "therefore": "The chronology is a RETROSPECTIVE RECONSTRUCTION by the authors, not independently evidenced preregistration. No preregistration evidence has been manufactured or implied.",
+    "not_claimed": "That the 1.25 -> 2.0 change is provably pre-registered."
+  },
+
+  "original_declared_settings": {
+    "objective_weights": {"lambda_s": 1.0, "lambda_u": 3.0, "token_weight": 0.25, "read_weight": 1.0},
+    "budget_grid": [1.0, 1.1, 1.25, 1.5, 2.0],
+    "primary_operating_point": 2.0,
+    "also_named_as_primary_in_the_gate": 1.25,
+    "layout_families": 15,
+    "label_noise": 0.15,
+    "synthetic_instances": 1000,
+    "seeds_per_family": 200,
+    "pilot_sample": 60,
+    "falsification_threshold_percent": 10.0
+  },
+
+  "effective_implemented_settings": {
+    "primary_operating_point": 2.0,
+    "reported_operating_points": {
+      "1.25": "reported in full, as the gate's declared decision input",
+      "2.0": "reported in full, as the implemented primary point"
+    },
+    "budget_definition": "cap = budget_factor * storage_min, where storage_min is the minimum persisted size over CONVENTIONAL layouts only (review correction B3)",
+    "budget_terminology": "2.0x CAPPED budget. It is not unconstrained.",
+    "objective_weights": {"lambda_s": 1.0, "lambda_u": 3.0, "token_weight": 0.25, "read_weight": 1.0},
+    "label_noise": 0.15,
+    "synthetic_instances": 1000,
+    "budget_grid": [1.0, 1.1, 1.25, 1.5, 2.0],
+    "coaccess_pair_lookup": "canonical symmetric pair keys (review correction B1)",
+    "shared_content_accounting": "identical paragraph content stored once and referenced by frame-relative offset (review correction B2)",
+    "acquisition_blind_layout_space": "conventional layouts only; the co-access family is oracle-informed (review correction B3)",
+    "hypothetical_layout_storage": "actual experimental serialisation bytes, including frame-relative offsets (review correction B4)",
+    "solver": "scipy.optimize.milp (HiGHS) with mip_rel_gap = 0.0, verified against exhaustive search on 6,000 small problems"
+  },
+
+  "budget_admission_measured": {
+    "method": "15 seeded instances (3 per synthetic family): does factor * conventional storage_min admit every one of the 15 enumerated layouts?",
+    "by_factor": {
+      "1.0": {"instances_admitting_every_layout": 0, "instances": 15, "layouts_excluded_total": 194},
+      "1.1": {"instances_admitting_every_layout": 0, "instances": 15, "layouts_excluded_total": 153},
+      "1.25": {"instances_admitting_every_layout": 0, "instances": 15, "layouts_excluded_total": 120},
+      "1.5": {"instances_admitting_every_layout": 0, "instances": 15, "layouts_excluded_total": 81},
+      "2.0": {"instances_admitting_every_layout": 7, "instances": 15, "layouts_excluded_total": 10}
+    },
+    "conclusion": "Factor 2.0 excludes at least one enumerated layout on 8 of 15 instances, so the protocol's 'unconstrained' description is dropped. 2.0 is a cap, and because the cap is defined relative to storage_min, measured headroom is sensitive to the storage accounting basis itself."
+  },
+
+  "reported_operating_points_corrected": {
+    "1.25": {"mean_headroom": 0.1050547, "median_headroom": 0.08547977},
+    "2.0": {"mean_headroom": 0.1243749, "median_headroom": 0.1080126},
+    "note": "Values from the corrected run (audit_recomputed.json). The pre-correction run reported 3.01% and 4.25% respectively; both versions are preserved, see pre-correction/SHA256SUMS.txt."
+  },
+
+  "preservation": {
+    "pre_correction_artifacts": "experiments/joint-evidence/pre-correction/",
+    "pre_correction_hashes": "experiments/joint-evidence/pre-correction/SHA256SUMS.txt",
+    "reviewed_head_sha": "ad0effdc93a77b6ee9b790c2d6bf91f488894e2c"
+  }
+}

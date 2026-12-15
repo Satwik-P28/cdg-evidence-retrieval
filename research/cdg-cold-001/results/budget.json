@@ -1,0 +1,56 @@
+{
+  "experiment": "CDG-COLD-001",
+  "rows": [
+    {
+      "accounted_bytes": 25955556,
+      "accounted_peak_bytes": 25955556,
+      "answers_equal": true,
+      "budget_bytes": 2147483648,
+      "evictions": 0,
+      "indexes_cached": 40,
+      "label": "unbounded",
+      "postings_cached": 280,
+      "rss_after_bytes": 54448128,
+      "rss_before_bytes": 40321024,
+      "rss_delta_bytes": 14127104,
+      "within_budget": true
+    },
+    {
+      "accounted_bytes": 16770796,
+      "accounted_peak_bytes": 16770796,
+      "answers_equal": true,
+      "budget_bytes": 16777216,
+      "evictions": 85,
+      "indexes_cached": 40,
+      "label": "target",
+      "postings_cached": 195,
+      "rss_after_bytes": 46366720,
+      "rss_before_bytes": 45481984,
+      "rss_delta_bytes": 884736,
+      "within_budget": true
+    },
+    {
+      "accounted_bytes": 7992,
+      "accounted_peak_bytes": 7992,
+      "answers_equal": true,
+      "budget_bytes": 8192,
+      "evictions": 303,
+      "indexes_cached": 16,
+      "label": "tiny",
+      "postings_cached": 1,
+      "rss_after_bytes": 49315840,
+      "rss_before_bytes": 49315840,
+      "rss_delta_bytes": 0,
+      "within_budget": true
+    }
+  ],
+  "step": "budget exceeded: 16 MiB target under pressure",
+  "target_budget_bytes": 16777216,
+  "workload": {
+    "block_records": 32,
+    "frames": 40,
+    "repeats_per_token": 3000,
+    "scope": "all_history over every committed revision",
+    "tokens": 6
+  }
+}

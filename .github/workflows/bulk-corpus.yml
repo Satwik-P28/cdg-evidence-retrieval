@@ -1,0 +1,65 @@
+name: CDG bounded bulk public corpus
+on:
+  push:
+    branches: [research/bulk-corpus-50gb-20261204]
+    paths: ['experiments/bulk-corpus/**', '.github/workflows/bulk-corpus.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-bulk-corpus
+  cancel-in-progress: false
+jobs:
+  catalog:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Pin public dataset manifests
+        run: |
+          set -euo pipefail
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+          python3 experiments/bulk-corpus/catalog.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bulk-source-catalog
+          path: evidence/catalog.json
+          if-no-files-found: error
+          retention-days: 14
+  measure:
+    needs: catalog
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        index: [0, 1]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: bulk-source-catalog
+          path: staged
+      - name: Measure pinned source shard without private credentials
+        env:
+          SHARD: ${{ matrix.index }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          set -euo pipefail
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0 pyarrow==20.0.0 zstandard==0.25.0
+          mkdir -p evidence
+          git rev-parse HEAD > evidence/commit.txt
+          /usr/bin/time -v -o evidence/resources.txt python3 experiments/bulk-corpus/measure.py --catalog staged/catalog.json --index "$SHARD" --out evidence
+          (cd evidence && sha256sum * > /tmp/cdg-bulk-sums && mv /tmp/cdg-bulk-sums SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: bulk-measured-${{ matrix.index }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 14

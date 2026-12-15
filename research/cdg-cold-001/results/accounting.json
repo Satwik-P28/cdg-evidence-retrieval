@@ -1,0 +1,63 @@
+{
+  "block_records": 32,
+  "construction": {
+    "build_as_fraction_of_one_cold_read": 0.5610932238212479,
+    "cold_frame_read_ms": 29.120926,
+    "mean_ms": 16.33955425,
+    "per_frame_ms": {
+      "00541e1b931fff664ec3eadb7a1900bc7003ee3f7a85738bb84f96971c91abc5": 7.347196,
+      "42771b47c633383708e9b8f094f80a521b7dbb5e301ac3671210e4d8c4c12948": 16.658608,
+      "aa672e39eac140f1efbf35a56ffdb1a499ed86c57cc455acc37ef6dc57cb0e06": 12.818839,
+      "e53df099d66589f816f2eb197aaa4d41683871c122f4b3cf58f17627b66c2aa8": 28.533574
+    },
+    "total_ms": 65.358217
+  },
+  "corpus": {
+    "active_documents": 4,
+    "queries": 61,
+    "revisions": 30
+  },
+  "experiment": "CDG-COLD-001",
+  "maintenance": {
+    "engine_has_delete_api": false,
+    "new_frame_bytes": 16516,
+    "new_index_build_ms": 10.203173,
+    "new_index_bytes": 1740,
+    "new_revision_commit_ms": 6198.58651,
+    "orphaned_indexes_after_update": 0,
+    "policy": "one side-car per frame digest, written once and never rewritten; there is no revision delete API, so no side-car can be orphaned by revision removal, and a deleted side-car is rebuilt on demand",
+    "rebuild_mean_ms": 13.6665385,
+    "rebuild_ms": [
+      24.511406,
+      7.492297,
+      10.543173,
+      12.119278
+    ]
+  },
+  "memory": {
+    "accounted_used_bytes": 279796,
+    "budget_bytes": 16777216,
+    "cache_bound_entries": 4096,
+    "cache_growth_bytes": 436204,
+    "evictions": 0,
+    "note": "parsed_indexes_bytes and cache_growth_bytes are tracemalloc deltas over an empty start; accounted_used_bytes is the engine's own estimate of the bytes it holds, which is what the budget enforces",
+    "parsed_indexes_bytes": 5128,
+    "pass_peak_bytes": 455500
+  },
+  "step": "index cost accounting",
+  "storage": {
+    "bytes_added": 8544,
+    "durable_bytes_without_index": 650034,
+    "fraction_of_durable_bytes": 0.013143927856081374,
+    "fraction_of_frame_bytes": 0.09372017769977513,
+    "frame_bytes": 91165,
+    "per_frame_bytes": {
+      "00541e1b931fff664ec3eadb7a1900bc7003ee3f7a85738bb84f96971c91abc5": 1652,
+      "42771b47c633383708e9b8f094f80a521b7dbb5e301ac3671210e4d8c4c12948": 1872,
+      "aa672e39eac140f1efbf35a56ffdb1a499ed86c57cc455acc37ef6dc57cb0e06": 1740,
+      "e53df099d66589f816f2eb197aaa4d41683871c122f4b3cf58f17627b66c2aa8": 3280
+    },
+    "published_bytes": 41132,
+    "published_indexes": 18
+  }
+}

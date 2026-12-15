@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [],
+  "exceptions": [
+    {
+      "id": "withdrawn-19.4x",
+      "kind": "withdrawn",
+      "doc": "docs/guide.md",
+      "context": "**19.4x** speedup",
+      "tokens": [
+        "19.4x"
+      ],
+      "count": 1,
+      "reason": "quoted so the audit can say what was removed"
+    }
+  ],
+  "forbidden": [
+    {
+      "id": "withdrawn-19.4x",
+      "docs": [
+        "docs/*.md"
+      ],
+      "regex": "19\\.4\\s*[x×]",
+      "reason": "withdrawn legacy-baseline speedup"
+    }
+  ]
+}

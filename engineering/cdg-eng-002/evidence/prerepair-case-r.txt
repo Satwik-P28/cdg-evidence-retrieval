@@ -1,0 +1,20 @@
+test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies) ... FAIL
+
+======================================================================
+FAIL: test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies (engineering.cdg-eng-002.test_pinned_receipt_vocabulary.PinnedReceiptVocabularyTests.test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 130, in test_case_r_historical_receipt_issued_after_vocabulary_growth_verifies
+    self.assert_body_digest(receipt, self.historical)
+  File "/workspace/chats/5819eb1ad21c4d82641b0e2a/engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py", line 93, in assert_body_digest
+    self.assertEqual(
+AssertionError: '47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b' != 'b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6'
+- 47c6d62037fe054b6241c7d76f1b4c24b9efed2eef694bfa0b3c2a092264c00b
++ b207e6571fe9adc755b534273c8a9bd8f3b2861350c444dd9431b6ad97f2b7e6
+ : the receipt must carry the selected generation's vocabulary digest
+
+----------------------------------------------------------------------
+Ran 1 test in 0.025s
+
+FAILED (failures=1)
+EXIT=1

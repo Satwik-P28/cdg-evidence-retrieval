@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [
+    {
+      "id": "archive",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "archive"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "**5,210,112 B**",
+          "token": "5,210,112 B",
+          "value": "5,210,112",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "headroom",
+      "source": {
+        "kind": "literal",
+        "file": "research/ledger.md",
+        "text": "Headroom is 12.04% of the archive."
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "**12.04%**",
+          "token": "12.04%",
+          "value": "12.04%",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "forbidden": []
+}

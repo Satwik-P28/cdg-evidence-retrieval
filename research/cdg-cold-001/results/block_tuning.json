@@ -1,0 +1,138 @@
+{
+  "block_sizes": [
+    8,
+    32
+  ],
+  "default_block_records": 32,
+  "experiment": "CDG-COLD-001",
+  "note": "no automatic selection is implemented; this only reports the trade",
+  "step": "block size comparison on independent workloads",
+  "workloads": [
+    {
+      "answer_mismatches": 0,
+      "answers_checked": 60,
+      "by_block_size": {
+        "32": {
+          "block_records": 32,
+          "frame_bytes": 410010,
+          "frame_bytes_per_read": 13848.916666666666,
+          "frames": 17,
+          "index_bytes_per_read": 565.3833333333333,
+          "lookup_us_mean": 942.2266333333333,
+          "lookup_us_p50": 788.6715,
+          "sidecar_bytes": 37852,
+          "sidecar_fraction_of_frame_bytes": 0.09231969951952392,
+          "total_bytes_per_read": 14414.3
+        },
+        "8": {
+          "block_records": 8,
+          "frame_bytes": 410010,
+          "frame_bytes_per_read": 14007.2,
+          "frames": 17,
+          "index_bytes_per_read": 822.4166666666666,
+          "lookup_us_mean": 494.35549166666664,
+          "lookup_us_p50": 354.92600000000004,
+          "sidecar_bytes": 144244,
+          "sidecar_fraction_of_frame_bytes": 0.35180605351089,
+          "total_bytes_per_read": 14829.616666666667
+        }
+      },
+      "paired_ratio_8_over_32": {
+        "bootstrap_95_median_ci": [
+          0.45854125550262537,
+          0.4953792570648968
+        ],
+        "eight_faster_in_pairs": 222,
+        "median": 0.475039434270905,
+        "pairs": 240
+      },
+      "queries": 61,
+      "reads": 240,
+      "workload": "survey"
+    },
+    {
+      "answer_mismatches": 0,
+      "answers_checked": 46,
+      "by_block_size": {
+        "32": {
+          "block_records": 32,
+          "frame_bytes": 8880,
+          "frame_bytes_per_read": 22.431159420289855,
+          "frames": 36,
+          "index_bytes_per_read": 159.66666666666666,
+          "lookup_us_mean": 124.67422463768116,
+          "lookup_us_p50": 87.695,
+          "sidecar_bytes": 7200,
+          "sidecar_fraction_of_frame_bytes": 0.8108108108108109,
+          "total_bytes_per_read": 182.09782608695653
+        },
+        "8": {
+          "block_records": 8,
+          "frame_bytes": 8880,
+          "frame_bytes_per_read": 19.56159420289855,
+          "frames": 36,
+          "index_bytes_per_read": 203.02898550724638,
+          "lookup_us_mean": 126.13920652173914,
+          "lookup_us_p50": 90.435,
+          "sidecar_bytes": 11952,
+          "sidecar_fraction_of_frame_bytes": 1.345945945945946,
+          "total_bytes_per_read": 222.59057971014494
+        }
+      },
+      "paired_ratio_8_over_32": {
+        "bootstrap_95_median_ci": [
+          1.014121767597545,
+          1.0293037454630485
+        ],
+        "eight_faster_in_pairs": 220,
+        "median": 1.0201289673872354,
+        "pairs": 552
+      },
+      "queries": 46,
+      "reads": 552,
+      "workload": "short"
+    },
+    {
+      "answer_mismatches": 0,
+      "answers_checked": 6006,
+      "by_block_size": {
+        "32": {
+          "block_records": 32,
+          "frame_bytes": 431058,
+          "frame_bytes_per_read": 6003.3458208458205,
+          "frames": 12,
+          "index_bytes_per_read": 434.24175824175825,
+          "lookup_us_mean": 198.14037803862803,
+          "lookup_us_p50": 180.25,
+          "sidecar_bytes": 100608,
+          "sidecar_fraction_of_frame_bytes": 0.23339782581462357,
+          "total_bytes_per_read": 6437.587579087579
+        },
+        "8": {
+          "block_records": 8,
+          "frame_bytes": 431058,
+          "frame_bytes_per_read": 5979.492340992341,
+          "frames": 12,
+          "index_bytes_per_read": 522.007326007326,
+          "lookup_us_mean": 189.59856876456877,
+          "lookup_us_p50": 149.05,
+          "sidecar_bytes": 397344,
+          "sidecar_fraction_of_frame_bytes": 0.9217877872583272,
+          "total_bytes_per_read": 6501.499666999667
+        }
+      },
+      "paired_ratio_8_over_32": {
+        "bootstrap_95_median_ci": [
+          0.9803897380739224,
+          1.0068998110230276
+        ],
+        "eight_faster_in_pairs": 6056,
+        "median": 0.9950764902741295,
+        "pairs": 12012
+      },
+      "queries": 6006,
+      "reads": 12012,
+      "workload": "long"
+    }
+  ]
+}

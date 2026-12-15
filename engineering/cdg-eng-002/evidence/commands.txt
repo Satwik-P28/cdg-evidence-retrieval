@@ -1,0 +1,33 @@
+# CDG-ENG-002 exact commands, run from the repository root.
+# Interpreter: /tmp/venv-eng002/bin/python (CPython 3.12.3, zstandard 0.25.0).
+
+# 1. Pre-repair: full suite against the unmodified base tree.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v
+# -> FAILED (failures=3, errors=2); case R fails on the wrong vocabulary digest.
+
+# 2. Pre-repair: case R alone.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v -k test_case_r
+# -> FAILED (failures=1).
+
+# 3. Pre-repair diagnosis.
+#    The script was typed into the interpreter on standard input and was NOT
+#    retained. There is no script file to point at, and none is reconstructed
+#    here. evidence/prerepair-diagnosis.txt is retained output whose original
+#    script is missing; it is evidence, not a reproduction command.
+#    The case R reproduction above does not depend on it.
+
+# 4. Apply the smallest production correction in cdg/engine.py::_issue_receipt.
+
+# 5. Post-repair: the same, unchanged suite.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v
+# -> Ran 7 tests, OK.
+
+# 6. Existing receipt regressions.
+PYTHONPATH=.:tests/integrated /tmp/venv-eng002/bin/python -m unittest discover -s tests/integrated -p 'test_receipts.py' -v
+# -> Ran 24 tests, OK.
+PYTHONPATH=.:tests/integrated /tmp/venv-eng002/bin/python -m unittest discover -s tests/integrated -p 'test_compact_shared.py' -v
+# -> Ran 10 tests, OK.
+
+# 7. Strengthened preservation evidence (review round 2), separate file.
+/tmp/venv-eng002/bin/python -m unittest engineering/cdg-eng-002/test_pinned_receipt_vocabulary_preservation.py -v
+# -> Ran 2 tests, OK.

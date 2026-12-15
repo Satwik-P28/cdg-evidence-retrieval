@@ -1,0 +1,129 @@
+{
+  "version": 2,
+  "documents": {
+    "include": [
+      "docs/*.md"
+    ],
+    "exclude": []
+  },
+  "link_docs": [
+    "docs/*.md"
+  ],
+  "artifacts": {
+    "@a": "artifacts/results.json"
+  },
+  "claims": [
+    {
+      "id": "micro",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "micro"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "100 \u03bcs",
+          "token": "100 \u03bcs",
+          "value": "100",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "pack",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "pack"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "2.5  GB",
+          "token": "2.5  GB",
+          "value": "2.5",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "draw",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "draw"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "0.42 percentage points",
+          "token": "0.42 percentage points",
+          "value": "0.42",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "ingest",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "ingest"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "180 seconds",
+          "token": "180 seconds",
+          "value": "180",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "factor",
+      "source": {
+        "kind": "json",
+        "file": "@a",
+        "expr": {
+          "op": "value",
+          "path": [
+            "factor"
+          ]
+        }
+      },
+      "sites": [
+        {
+          "doc": "docs/guide.md",
+          "quote": "19.4-fold",
+          "token": "19.4-fold",
+          "value": "19.4",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "exceptions": [],
+  "forbidden": []
+}

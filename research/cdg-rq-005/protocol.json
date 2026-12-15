@@ -1,0 +1,105 @@
+{
+  "id": "CDG-RQ-005",
+  "title": "Tight Bounds for Retention-Constrained String-Attractor Repair Under Single-Character Substitutions",
+  "stage": 0,
+  "stage_name": "Theorem and prior-art reduction gate",
+  "frozen": true,
+  "base": {
+    "repository": "Satwik-P28/cdg-evidence-retrieval",
+    "branch": "main",
+    "commit": "1e2f829ebe1905972258d2da5fcac18565fe992c",
+    "tree": "aa02cc53d1a3c3f5abc5ad3b91c022bbb0c8d094"
+  },
+  "work_branch": "research/cdg-rq-005-attractor-repair",
+  "question": "Is the worst-case minimum repair R(n) of a minimum string attractor under one character substitution Theta(sqrt(n))?",
+  "target": "R(n) = Theta(sqrt(n))",
+  "definitions": {
+    "attractor": "Gamma subset of [1,n] such that every substring of T has an occurrence containing a position of Gamma",
+    "gamma": "minimum attractor size",
+    "repair": "r(T,T',Gamma) = min |A| such that Gamma union A is an attractor of T'",
+    "R": "max of r over binary T of length n, all single substitutions, all minimum attractors of T",
+    "elementary_bounds": [
+      "r >= max(0, gamma(T') - |Gamma|)",
+      "r <= gamma(T')"
+    ]
+  },
+  "deliverables": {
+    "T1": "Prior-art implication theorem: strongest constrained repair bound implied by existing additive and multiplicative sensitivity results, with derivation",
+    "T2": "Constructive augmentation theorem: explicit repair construction, or proof that the known construction supplies it",
+    "T3": "Extremal separation: infinite family with r = omega(gamma(T') - gamma(T)), if one exists",
+    "T4": "Tightness or algorithmic gap: matching lower bound, sharper parameterized bound, or new algorithm not from general hitting set"
+  },
+  "kill_gate": [
+    "the existing sensitivity proof already preserves the original witness set and gives the bound",
+    "the tight bound follows from known lower bounds plus an existing constructive upper bound",
+    "the only algorithm is ordinary hitting set with preselected elements",
+    "the only surviving result is a finite counterexample to greedy witness selection",
+    "the distinction depends on restrictions introduced after seeing results",
+    "no substantive mathematical gap remains after the bounded investigation"
+  ],
+  "acceptance": [
+    "new tight repair bound with explicit prior-art distinction",
+    "new asymptotic separation with infinite constructive family and rigorous repair lower bound",
+    "new parameterized repair theorem stronger than applicable known results under stated hypotheses",
+    "formal impossibility result ruling out a meaningful target guarantee"
+  ],
+  "acceptance_note": "A numerical pattern alone is INCOMPLETE, not PASS. Stage 0 acceptance does not authorize Stage 1 or any performance benchmark.",
+  "sources": [
+    {
+      "id": "KP18",
+      "citation": "Kempa, Prezza, At the roots of dictionary compression: string attractors, STOC 2018, 827-840",
+      "used_for": "definition of attractor and gamma"
+    },
+    {
+      "id": "AFI23",
+      "citation": "Akagi, Funakoshi, Inenaga, Sensitivity of string compressors and repetitiveness measures, Information and Computation 291, 104999 (2023)",
+      "used_for": "AS_edit(gamma,n) = Omega(sqrt(n)) lower bound, as stated in Theorem 3.1 of arXiv:2506.22778; over the alphabet of its construction, which grows with the parameter (one distinct separator character per term), not over binary strings",
+      "read_directly": false,
+      "alphabet_regime": "non-binary, grows with the parameter",
+      "uniform_in_n": false
+    },
+    {
+      "id": "FSNI25",
+      "citation": "Fujie, Shibata, Nakashima, Inenaga, Tight Additive Sensitivity on LZ-style Compressors and String Attractors, arXiv:2506.22778 (2025)",
+      "used_for": "Lemma 1 (augmentation set A, |A| = O(sqrt(n))), Lemma 2 (Gamma' = Gamma union A union {i}), Theorem 3.2",
+      "read_directly": true
+    },
+    {
+      "id": "KNP20",
+      "citation": "Kociumaka, Navarro, Prezza, Towards a definitive measure of repetitiveness, LATIN 2020, 207-219",
+      "used_for": "gamma(T) = O(n / log n), for magnitude comparison"
+    }
+  ],
+  "decision": "KILL",
+  "decision_reason": "Kill condition 1 is met: Lemma 2 of arXiv:2506.22778 constructs Gamma' = Gamma union A union {i} from an arbitrary attractor Gamma, so the retention constraint costs nothing and r <= |A| + 1 = O(sqrt(n)) over binary strings. The 2023 Omega(sqrt(n)) lower bound is over an alphabet that grows with the parameter, so it gives R_A(n) = Omega(sqrt(n)) and not a binary lower bound. The binary statement R(n) = Theta(sqrt(n)) is therefore not fully settled by the cited literature; the kill does not depend on it.",
+  "tiny_oracle": {
+    "run": false,
+    "reason": "The literature gate did not survive, so the assignment does not authorize the solver. No oracle.py, verify.py, test_oracle.py, counterexamples.json or results.json was produced."
+  },
+  "not_done": [
+    "no tiny exact falsification solver",
+    "no benchmark or runtime comparison",
+    "no corpus",
+    "no production CDG file change",
+    "no scheduled workflow change",
+    "no reopening of CDG-RQ-003 or CDG-RQ-004"
+  ],
+  "alphabet_regime_note": "R(n) is frozen over binary strings in this protocol. The cited 2023 lower bound is not a binary statement, so the binary lower bound was not independently established and is not claimed.",
+  "unresolved": [
+    "U0: binary lower bound not established; the 2023 construction uses a growing alphabet",
+    "U1: exact constant and lower-order term (not a meaningful target)",
+    "U2: parameterized bound r <= f(gamma(T), n) better than gamma(T) + O(sqrt(n)) and 2 sqrt(n) + 3 (not attempted to proof, not the target)",
+    "U3: infinite separation family with r = omega(gamma' - gamma) (not constructed, moot)",
+    "U4: algorithm other than hitting set with preselected elements (none exists)"
+  ],
+  "constraints": [
+    "historical evidence read-only",
+    "no production CDG file changes",
+    "no new corpus",
+    "no paid resources",
+    "no force-push or history rewrite",
+    "one Code chat",
+    "PR scope is Stage 0 artifacts only",
+    "merge waits for independent approval of the exact head"
+  ]
+}

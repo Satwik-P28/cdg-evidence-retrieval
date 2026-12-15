@@ -1,0 +1,65 @@
+name: Window anchor oracle development
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'research/window-anchor-oracle/**'
+      - '.github/workflows/window-anchor-oracle.yml'
+permissions:
+  contents: read
+jobs:
+  oracle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Differential oracle controls
+        run: node research/window-anchor-oracle/oracle.mjs
+      - name: Pinned codec-cost preparation
+        run: |
+          python -m venv /tmp/cdg-window-venv
+          /tmp/cdg-window-venv/bin/pip install zstandard==0.25.0
+          mkdir -p /tmp/cdg-window-evidence
+          /tmp/cdg-window-venv/bin/python research/window-anchor-oracle/prepare.py > /tmp/cdg-window-evidence/costs.json
+      - name: Exact and greedy comparison
+        run: |
+          node research/window-anchor-oracle/oracle.mjs /tmp/cdg-window-evidence/costs.json > /tmp/cdg-window-evidence/results.json
+          cd /tmp/cdg-window-evidence
+          sha256sum costs.json results.json > SHA256SUMS
+      - name: Independent exhaustive artifact verification
+        run: |
+          python research/window-anchor-oracle/verify.py /tmp/cdg-window-evidence > /tmp/cdg-window-evidence/verification.json
+          cat /tmp/cdg-window-evidence/verification.json
+      - name: Byte-identical reproduction of original hosted evidence
+        run: |
+          cd /tmp/cdg-window-evidence
+          printf '%s\n' 'fa7fee16be834b09168a8826826337c1b5e7c036bb9a3d3938cd2730378ec130  costs.json' '9ef7ce5823554463f1c72ac6bcdeeb0b8af653b2d8ec9b2dadac617922931501  results.json' > ORIGINAL_SHA256SUMS
+          sha256sum -c ORIGINAL_SHA256SUMS
+      - name: Capture execution environment and evidence digests
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          {
+            printf 'run_id=%s\nrun_attempt=%s\nhead_sha=%s\ncheckout_sha=%s\n' "$RUN_ID" "$RUN_ATTEMPT" "$HEAD_SHA" "$(git rev-parse HEAD)"
+            uname -a
+            node --version
+            /tmp/cdg-window-venv/bin/python --version
+            /tmp/cdg-window-venv/bin/pip freeze
+            git --version
+            sha256sum research/window-anchor-oracle/{protocol.md,oracle.mjs,prepare.py,verify.py}
+          } > /tmp/cdg-window-evidence/environment.txt
+          cd /tmp/cdg-window-evidence
+          sha256sum SHA256SUMS ORIGINAL_SHA256SUMS verification.json environment.txt > VERIFICATION_SHA256SUMS
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: window-anchor-oracle
+          path: /tmp/cdg-window-evidence/
+          retention-days: 30
