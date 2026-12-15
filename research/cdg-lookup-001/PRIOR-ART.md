@@ -1,8 +1,18 @@
 # CDG-LOOKUP-001 — prior-art screen, written before any implementation
 
-Status: **screen only.** No candidate is implemented, no protocol is frozen, no
-benchmark is run and no paid source is contacted. Zero spend. This file is the
-first file in this directory and the only artefact of this task.
+Status: **closed as a prior-art negative** —
+`KILLED_BY_PRIOR_ART_AS_METHOD_CLAIM`. No candidate is implemented, no protocol
+is frozen, no benchmark is run, no re-measurement is authorised and no paid
+source is contacted. Zero spend. This file is the only artefact of this task.
+
+**Consultant ruling, 2026-12-15.** Close the screen. The narrow empirical
+opportunity recorded in §4 is **not pursued**: it would only characterise
+adoption of an established lookup method inside an already well-studied synthetic
+workload, which is not enough research value against the tracejit economics
+question, the priority. Future adoption of ordinary lookup optimisations is
+engineering maintenance, justified by a demonstrated user need, not by a search
+for novelty. CDG returns to maintenance mode. No new question is opened and no
+follow-up is proposed.
 
 Markers: **LOCAL** = read in this repository at `main` = `4e26a827` during this
 task. **PUBLISHED** = read from a named source during this task, on 2026-12-15,
@@ -95,7 +105,7 @@ there is decided by the token term alone (§6.3). So a batched lookup is expecte
 to move exactly those two cells and nothing else. If it does not move them, the
 candidate has no effect; if it moves them, the effect is a **number inside an
 existing cost model**, not a new capability. That distinction is the whole
-question and §4 answers it bluntly.
+question: §4 answers it, and §5 records the closure.
 
 ## 2. The lines of work, closest first
 
@@ -222,7 +232,10 @@ first.
 
 ## 4. Verdict
 
-**NARROW GAP.**
+**Disposition: `KILLED_BY_PRIOR_ART_AS_METHOD_CLAIM`.** No method claim survives,
+and the consultant has closed the line: no re-measurement is authorised, the
+narrow empirical opportunity in item 2 below is recorded and **not pursued**, and
+CDG returns to maintenance mode (§5).
 
 Stated bluntly, in three parts.
 
@@ -231,14 +244,14 @@ Stated bluntly, in three parts.
    with an adaptive lower bound by Demaine, López-Ortiz and Munro (SODA 2000) and
    Barbay and Kenyon (SODA 2002). It has been measured on real inverted indexes
    by Culpepper and Moffat (SPIRE 2007), Barbay et al. (JEA 2009) and Inoue et al.
-   (PVLDB 2015), and vectorised by Lemire, Boytsov and Kurz (SPE 2016), which is
+   (PVLDB 8(3), 2014), and vectorised by Lemire, Boytsov and Kurz (SPE 2016), which is
    stronger than the candidate. Its integrity claim — batching does not weaken
    verification — is a theorem in Boneh, Bünz and Fisch (CRYPTO 2019) and a
    construction in Verkle batch proofs. **Any claim that "batched sorted lookup
    is faster and does not weaken integrity" is killed by these, and this screen
    would reject such a claim.**
-2. **What survives is one number, not a capability.** The only statement not
-   already published is the specific one: *in the `cdg-pblock/3` authenticated
+2. **What survives is one number, not a capability — and it is not pursued.**
+   The only statement not already published is the specific one: *in the `cdg-pblock/3` authenticated
    partial-read path, replacing per-id binary search with a single pass over the
    existing 376–2,884 B entry table removes the S1 `all` 1.126 and S2 `all` 1.047
    loss cells and moves the measured θ crossing of CDG-COST-002, at unchanged
@@ -258,31 +271,43 @@ Stated bluntly, in three parts.
    establish an improvement; it establishes that a 50-year-old method is faster
    than the loop in `read_tokens`, which a reviewer will say in one sentence.
 
-**What this means for the authorised opportunity.** On this screen the honest
-outcome is that CDG has no defensible *technical* contribution here: the
-mechanism, its lower bound, its measured speedups and its integrity properties
-are all published, and the one open quantity is a re-measurement of an existing
-cost model's crossing on one machine. Two dispositions are consistent with the
-consultant's terms, and neither manufactures a case:
+**What this means for the authorised opportunity — decided.** CDG has no
+defensible *technical* contribution here: the mechanism, its lower bound, its
+measured speedups and its integrity properties are all published, and the one
+open quantity was a re-measurement of an existing cost model's crossing on one
+machine and this synthetic family. The consultant ruled that this is not enough
+research value against the tracejit economics question, so the outcome is fixed:
 
-* **Return to maintenance mode.** Defensible, because the strongest available
-  improvement is adoption of a known method, and the programme's own precedent
-  (`research/cdg-prune-001/PRIOR-ART.md` §2, §6) treats a published mechanism as
-  a stop even where the exact result form differs.
-* **Or run the head-to-head as a measurement, not as a method claim** — three
-  arms (current per-id search, monotone galloping within the existing table, one
-  full-table pass with an in-memory merge) on the existing CDG-COST-002 cells,
-  warm and dropped, reported as the change in the S1/S2 `all` ratio and in θ,
-  with the method attributed to §2.1 and the architecture disclosed as Amato et
-  al. require. Only this second option could revise CDG-COST-002's loss region,
-  and it would be a correction to a published number, not a new technique.
+* **Maintenance mode.** The line is closed as a prior-art negative. The
+  strongest available improvement is adoption of a known method, and the
+  programme's own precedent (`research/cdg-prune-001/PRIOR-ART.md` §2, §6)
+  treats a published mechanism as a stop even where the exact result form
+  differs.
+* **The head-to-head is not run.** Three arms — current per-id search, monotone
+  galloping within the existing table, one full-table pass with an in-memory
+  merge — on the existing CDG-COST-002 cells were the only way to revise that
+  record's loss region. They are **not pursued**: no protocol, no run, no
+  re-measurement, no spend. Adoption of ordinary lookup optimisation is
+  engineering maintenance, justified by a demonstrated user need, not by a
+  search for novelty.
 
-**If a wider claim is made, the verdict becomes KILLED BY PRIOR ART, and the
-paper that kills it is Culpepper and Moffat, "Compact Set Representation for
-Information Retrieval", SPIRE 2007**, because it is the published, measured
-comparison of per-key search against a blocked directory with an auxiliary index
-on real inverted lists, including the space price of the extra structure — the
-same experiment, on the same primitive, twenty years earlier.
+**The killing paper, for any method claim, is Culpepper and Moffat, "Compact Set
+Representation for Information Retrieval", SPIRE 2007** (reference 5), because it
+is the published, measured comparison of per-key search against a blocked
+directory with an auxiliary index on real inverted lists, including the space
+price of the extra structure — the same experiment, on the same primitive,
+nineteen years earlier. Bentley and Yao (1976), Demaine et al. (SODA 2000),
+Lemire et al. (SPE 2016) and Boneh et al. (CRYPTO 2019) kill the rest of any
+method claim; Culpepper and Moffat is the one that kills the measured head-to-head.
+
+## 5. Disposition — closed, not pursued
+
+**`KILLED_BY_PRIOR_ART_AS_METHOD_CLAIM`.** No method claim, no measurement, no
+implementation, no protocol, no freeze, no run. The record stays as the screen it
+is, with the narrow empirical opportunity of §4 item 2 documented for
+traceability and marked **not pursued**. The killing paper for any method claim is
+Culpepper and Moffat, SPIRE 2007, reference 5. CDG is in maintenance mode; this
+line is closed and no follow-up is proposed.
 
 ## References
 
@@ -365,7 +390,7 @@ same experiment, on the same primitive, twenty years earlier.
     doi:10.1145/2600428.2609615 (screened in `research/cdg-cost-002/PRIOR-ART.md`
     §2).
 
-## 5. Repository inputs read, and what each supplied
+## 6. Repository inputs read, and what each supplied
 
 | file | what it supplied |
 |---|---|
