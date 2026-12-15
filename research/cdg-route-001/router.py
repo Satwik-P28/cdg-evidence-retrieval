@@ -474,9 +474,13 @@ def main() -> int:
     # (5 folds x 2 profiles x 2 cache states) and selects one of them from the
     # cache state.  So the whole cheap decision, state read included, is its
     # charge: the charged accounting is primary (Amendment 4) and the label comes
-    # from it.  The block below computes the minimal charge of Amendment 3, which
-    # leaves the state read out; it is kept beside the charged accounting as a
-    # counterfactual only and is not the verdict.
+    # from it.  The state read is measured per cache state: 0.29 us cold and
+    # 0.31 us resident.  Those two medians belong to the cold and resident states,
+    # not to the warm and dropped page-cache profiles; the profile figures are
+    # sums over 540 units (170.52 us warm, 172.74 us dropped).  The block below
+    # computes the minimal charge of Amendment 3, which leaves the state read out;
+    # it is kept beside the charged accounting as a counterfactual only and is not
+    # the verdict.
     def grid_for(total: float, gross: float, baseline_total: float) -> dict:
         rows = []
         for factor in (0.90, 0.95, 1.00, 1.05, 1.10, 1.25, 1.50, 1.75):

@@ -142,7 +142,7 @@ frozen and unedited.
 
 | item | what this revision does |
 |---|---|
-| blocker | the charge includes the cache-state read: **170.52 µs** warm and **172.74 µs** dropped, the sum of the per-unit charges over 540 units (mean 0.3158 and 0.3199 µs per unit; 0.29 and 0.31 µs are the per-state medians, not a factor to multiply by 540 — §1d, §6.1a); the primary label is `NEGATIVE-BASELINE` again (§7) |
+| blocker | the charge includes the cache-state read. Aggregate charge: **170.52 µs** warm and **172.74 µs** dropped, the sum of the per-unit charges over 540 units, at a mean of 0.3158 and 0.3199 µs per unit. The per-state medians are a different pair: 0.29 µs cold and 0.31 µs resident. The medians are not a per-unit factor, they are not profile totals, and 540 × 0.29 gives 156.6 µs (§1d, §6.1a). The primary label is `NEGATIVE-BASELINE` again (§7) |
 | counterfactual | `CANDIDATE_FOR_INDEPENDENT_REVIEW` is retained for the minimal-charge accounting and is not the primary verdict (§7) |
 | assumptions | three-way distinction: regression inputs `F`, `k`, `mean_id`; model-selection inputs cache state and harness-supplied page-cache profile; unmeasured production cost of that profile (§3.3, §9) |
 | comparisons | restated at the charged accounting: shares 51.8% and 75.9%, two-line rule 2.1× at 1/18, losses to the state-appropriate trivial choice cold +610.1 µs and resident +3,110.0 µs with equal state pricing (§6.2, §6.6) |
@@ -168,20 +168,38 @@ fixed now and the third is kept:
    comment now says what the code does and what Amendment 4 states: the charged
    accounting is primary, and the minimal charge is a counterfactual. **No
    behaviour changed.**
-2. **N2, a wrong product.** This report and the draft PR wrote "0.29–0.31 µs per
-   unit × 540 = 170.52". That product is wrong. The 0.29 µs warm and 0.31 µs
-   dropped are **medians of the per-state pilot charges**, and `0.29 × 540` gives
-   156.6 µs, not 170.52 µs. The charge the record uses is the **sum of the 540
-   per-unit charges**, 170.52 µs warm and 172.74 µs dropped, with means of
-   0.3158 and 0.3199 µs per unit. Both places now say so (§6.1a states it in
-   full). The amendment's own sentence, "0.29 to 0.31 µs per unit ... 170.52 µs
-   warm and 172.74 µs dropped over 540 units", is read the same way: medians per
-   unit, totals by summation. That file is a dated amendment and is not edited.
-   **No measured number moves**, and `results/decision-cost.json` and
-   `results/routing.json` are byte-identical to `a416646`.
+2. **N2, a wrong product, and R1, two kinds of number kept apart.** This report
+   and the draft PR wrote "0.29–0.31 µs per unit × 540 = 170.52". That product is
+   wrong. The 0.29 µs **cold** and 0.31 µs **resident** are **medians of the
+   per-state pilot charges**, and `0.29 × 540` gives 156.6 µs, not 170.52 µs. The
+   charge the record uses is the **sum of the 540 per-unit charges**, 170.52 µs
+   warm and 172.74 µs dropped, with means of 0.3158 and 0.3199 µs per unit. The
+   two kinds of number stay apart: the medians belong to the cold and resident
+   cache states (the two columns of §3.2), and the 170.52 and 172.74 µs totals
+   belong to the warm and dropped page-cache profiles. Both places now say so,
+   and §6.1a states it in full. The amendment's own sentence, "0.29 to 0.31 µs
+   per unit ... 170.52 µs warm and 172.74 µs dropped over 540 units", is read the
+   same way: medians per state, totals by summation over the profile. That file is
+   a dated amendment and is not edited. **No measured number moves**, and
+   `results/decision-cost.json` and `results/routing.json` are byte-identical to
+   `a416646`.
 3. **N3, kept as it stands.** The negative rests on one clause in one profile
    with a 3.5% margin (break-even factor 0.9652). That disclosure stays, in
    §7a and §9.2.
+
+**The post-fix check at `f9ae0bf`, and R1.** That check returned **ACCEPT WITH
+CHANGES**: three of its four items passed and one, R1, did not. R1 was wording
+only. The 0.29 and 0.31 µs are the **cold and resident state** medians, not the
+warm and dropped **profile** numbers, and the earlier wording still put them
+beside the profiles. Part (a) is fixed in this record wherever those medians
+appear (§1, §3.3, §6.1a, §6.6), with the aggregate charge kept as a separate
+figure under its own label. Part (b) is fixed in the `router.py` comment, which
+now names the state beside the profile. **No measured number moves.**
+
+**The merge of `main`.** CDG-COST-002 merged into `main` at `4e26a82`, and this
+branch was stacked on that work. A normal merge commit brings `main` into this
+branch, with no rebase and no amend. The diff against `main` is now the files of
+this record only, and the CDG-COST-002 input evidence is unchanged.
 
 ## 2. What was asked, and what was measured
 
@@ -254,7 +272,8 @@ the **in-process** cache state (two dictionary membership tests).
 
 1. **Regression inputs:** `F`, `k` and `mean_id`. `S` is not used.
 2. **Model-selection inputs:** the **cache state** (cold or resident, an
-   in-process dictionary-membership test, measured at 0.29 to 0.31 µs) and the
+   in-process dictionary-membership test, measured at 0.29 µs cold and 0.31 µs
+   resident) and the
    **page-cache profile** (warm or dropped), which is a **harness-supplied
    experimental assumption** — the pilot ran each profile on purpose.
 3. **Unmeasured cost:** the **production acquisition of the page-cache profile**.
@@ -425,9 +444,11 @@ share 59.8%. At the minimal counterfactual charge the warm total is 2,922.075 µ
 and the dropped total 3,038.028 µs; the large-`k` tail is a larger share of it,
 61.4% and 62.3%. The cache-state read that Amendment 4 puts back is 170.52 µs
 warm and 172.74 µs dropped, **summed over the 540 units**, at a mean of 0.3158 µs
-per unit warm and 0.3199 µs dropped. The 0.29 and 0.31 µs of §3.2 are the medians
-of the per-state pilot charges: they are not a per-unit factor, and 540 × 0.29
-would give 156.6 µs. The sum is the number used (§1d, N2).
+per unit warm and 0.3199 µs dropped. That is the aggregate charge, and it belongs
+to the warm and dropped profiles. The 0.29 and 0.31 µs of §3.2 are a different
+pair: the medians of the per-state pilot charges, 0.29 µs cold and 0.31 µs
+resident. They are not a per-unit factor, and 540 × 0.29 would give 156.6 µs. The
+sum is the number used (§1d, N2, R1).
 
 The two shares of §1a S-B2, with their denominators:
 
@@ -541,8 +562,8 @@ published and reused at the rate CDG-COST-002 measured (about 5 or more uses at
 The two trivial baselines each win one cache state. The obvious cheap rule is
 therefore a cache-aware one — **read fully when the frame's parsed index is in
 the in-process cache, otherwise read partially** — with a measured charge of the
-cache-membership part only (per-unit medians 0.29 and 0.31 µs, which sum to
-170.5 and 172.7 µs over 540 units):
+cache-membership part only (per-state medians 0.29 µs cold and 0.31 µs resident;
+the charge summed over 540 units is 170.5 µs warm and 172.7 µs dropped):
 
 | rule | warm, µs | warm wrong | dropped, µs | dropped wrong | decision cost, warm µs |
 |---|---:|---:|---:|---:|---:|
@@ -562,7 +583,7 @@ and **1,554.1 µs dropped**.
 **What the two-line rule is.** The cache flag is not a predictor: in the pilot it
 equals the cache state in all 1,080 units. The rule is therefore the
 state-appropriate trivial choice — partial when cold, full when resident — with a
-0.31 µs read of the flag to learn what it already is. It is reported as that, and
+cache-state read of 0.29 or 0.31 µs to learn what it already is. It is reported as that, and
 not as a learned or predictive rule.
 
 ## 7. Stage E — the stop conditions, applied once
