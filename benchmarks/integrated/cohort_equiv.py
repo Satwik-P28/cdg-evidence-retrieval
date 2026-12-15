@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-"""Feature-equivalent arms on a frozen cohort family.
+"""Common-operation arms on a frozen cohort family.
 
 This is the cohort-bound counterpart of ``equiv_run.py``.  It builds CDG,
 native FTS5 and the R300 gap cursor over exactly the same pinned revisions and
 source store, validates counts and byte spans against the independent oracle,
 then measures each arm in its own subprocess with a randomized query order per block.
+
+The only timed operation is ``arm.count(phrase, tokens)`` on the active scope.
+Counts and byte spans are validated before timing, but span delivery, historical
+retrieval, update and receipt generation are never timed here.  Every speed
+figure from this harness is an active-scope phrase-count latency, not end-to-end
+retrieval.  Arms run one after another (the outer loop finishes each subprocess
+before the next starts), so block-index pairing does not control machine drift.
 """
 
 from __future__ import annotations
