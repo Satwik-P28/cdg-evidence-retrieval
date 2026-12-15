@@ -2,36 +2,66 @@
 
 The equation (µs per query, one frame):
 
-    C_full    = o_f + F·(c_r + c_df)
-    C_partial = o_p + κ·k + S·c_r + v_S + F_h·c_r + e·(R̄·c_r + v_R + d_R) + q + A/ρ
+    C_full    = o_f                                                          (1)
+    C_partial = o_p + κ·k + v_S + q + χ·D + A/ρ                              (2)
 
-Terms, all measured or counted, never assumed:
+``o_f`` IS the full path's cost: it is the measured median of the full arm, and
+that median already contains the frame read and the full decode.  The measured
+per-byte composition ``F·(c_r + c_df)`` is a decomposition of ``o_f``, not a term
+to add to it; summing the two parts overstates the median by 1.4% to 24%
+(``composition_measured`` in the report), so it is reported as a check and never
+used as an added term.  The side-car read is inside the measured index call
+``v_S``, and the frame-header read is inside the counted byte term ``D``, so
+neither ``S·c_r`` nor ``F_h·c_r`` appears on its own.
+
+Terms, measured, counted or fitted, never assumed:
 
     F      frame bytes                                  measured (stat)
     S      side-car bytes per frame                     measured (manifest entry)
     k      token ids the query names                    counted
     e      blocks the query fetches                     counted (side-car read set)
+    D      frame bytes the query fetches = e·R̄ + header  counted (read ranges)
     R̄      mean region bytes = postings bytes / blocks  counted
     c_r    read cost per byte                           measured (read-only call)
     c_df   full-frame decode cost per byte               measured (decode-only call)
     d_R    region decode cost per byte                  measured (per-region call)
-    v_S    side-car digest + header parse, per read      measured (index call)
+    v_S    side-car open + read + digest + header        measured (index call)
     v_R    region digest cost, R̄ bytes hashed           measured (per-region call)
-    o_f    fixed default-path overhead                  measured (median full arm)
-    o_p    fixed partial-path overhead                  fitted intercept
-    κ      per-token side-car search cost                fitted slope on k
-    β      per-block marginal cost = R̄·c_r + v_R + d_R   fitted slope on e
     q      query intersection work                      measured
     A      per-frame preprocessing (build + durable write)  measured
     ρ      queries served per frame (reuse)             a parameter
+    o_f    full-path cost per query                     measured (median full arm)
+    o_p    partial-path intercept, net of v_S and q     fitted
+    κ      per-token side-car search cost                fitted slope on k
+    χ      partial-path marginal cost per fetched byte  fitted slope on D
 
-C_full does not depend on k or e, so the crossover in blocks is
+``β`` is the marginal cost of one block.  It has one definition: the FITTED
+per-byte slope times ``R̄``, and equation (5) uses it:
 
-    e*(ρ, k) = (o_f + F·(c_r + c_df) − o_p − κ·k − S·c_r − v_S − F_h·c_r − q − A/ρ)
-               / (R̄·c_r + v_R + d_R)
+    β = χ·R̄                            µs per block, fitted
 
-and in byte selectivity θ = e·R̄/F, θ* = e*·R̄/F.  A partial read can only win
-where e* ≥ 1, which is the frame-size bound this report defends.  The report also
+``β̂`` is the measured composition of that term.  It is a check on the fit, not a
+second definition, and it carries the unit of ``d_R`` explicitly:
+
+    β̂ = R̄·(c_r + d_R) + v_R            µs per block, measured calls only
+    χ̂ = β̂ / R̄ = c_r + d_R + v_R/R̄      µs per byte, measured calls only
+
+``χ`` is fitted and ``χ̂`` is its measured composition; §3 of the report compares
+the two.  C_full does not depend on k or D, so the crossover in bytes, blocks and
+byte selectivity θ = D/F is
+
+    D*(ρ, k) = (o_f − o_p − κ·k − v_S − q − A/ρ) / χ
+    e*(ρ, k) = D*(ρ, k) / R̄
+    θ*(ρ, k) = D*(ρ, k) / F
+
+and a partial read can only win where e* ≥ 1, i.e. where D* ≥ β/χ = R̄.  Using the
+measured per-byte composition of the full path as a model of C_full(F), that
+condition gives the frame-size floor
+
+    F_min(ρ, k) = (o_p + κ·k + v_S + q + A/ρ + β) / (c_r + c_df)          [B]
+
+which is a prediction of the fitted model at this representation's own measured
+coefficients, not a lower bound for another index layout.  The report also
 prints the *measured* crossing: the θ at which the measured median ratio reaches
 1.0, interpolated between the levels of one class.
 """
@@ -208,16 +238,23 @@ def analyse(runs: list[dict], setup: dict | None = None) -> dict:
         a_build = (setup_entry.get("build_us") or {}).get("median")
         a_write = (setup_entry.get("write_us") or {}).get("median")
         o_f = statistics.median([cell["t_full_us_median"] for cell in cells])
+        # The fit target excludes the two per-query terms that are measured
+        # separately (v_S and q), so equation (2) may state them and subtract
+        # them without counting them twice.
+        q_us = reference["t_query_us"]
+        v_R_us = reference["t_region_digest_us_mean"]
         points = [
             (
                 float(cell["k"]),
                 float(cell["decomposition"]["b_frame_ranges"]),
-                cell["t_partial_us_median"],
+                cell["t_partial_us_median"] - v_S - q_us,
             )
             for cell in cells
         ]
         coefficients = fit_plane(points)
         o_p, kappa, chi = coefficients
+        beta = chi * region_bytes
+        beta_measured = region_bytes * (c_r + d_R) + v_R_us
         for cell in cells:
             saving = cell["t_full_us_median"] - cell["t_partial_us_median"]
             cell["reuse_break_even"] = (a_total / saving) if saving > 0 else None
@@ -225,20 +262,28 @@ def analyse(runs: list[dict], setup: dict | None = None) -> dict:
         crossing = measured_crossing(rows)
         crossovers = {}
         for reuse in REUSE:
-            gain = o_f - o_p - sidecar_bytes * c_r - v_S - a_total / reuse
-            entry = {"gain_us": gain}
+            gain = o_f - o_p - v_S - q_us - a_total / reuse
+            entry = {
+                "gain_us": gain,
+                "beta_us_per_block": beta,
+                "beta_measured_composition_us_per_block": beta_measured,
+            }
             for query_tokens in (1, 4, 16):
                 budget = gain - kappa * query_tokens
-                entry[f"bytes_star_k{query_tokens}"] = budget / chi if chi > 0 else None
-                entry[f"theta_star_k{query_tokens}"] = (
-                    budget / chi / frame_bytes if chi > 0 else None
+                bytes_star = budget / chi if chi > 0 else None
+                entry[f"bytes_star_k{query_tokens}"] = bytes_star
+                entry[f"blocks_star_k{query_tokens}"] = (
+                    bytes_star / region_bytes if bytes_star is not None and region_bytes else None
                 )
-            entry["min_frame_bytes_k1"] = (
-                (o_p + kappa + sidecar_bytes * c_r + v_S + a_total / reuse + chi)
-                / (c_r + c_df)
-                if (c_r + c_df) > 0
-                else None
-            )
+                entry[f"theta_star_k{query_tokens}"] = (
+                    bytes_star / frame_bytes if bytes_star is not None and frame_bytes else None
+                )
+                entry[f"min_frame_bytes_k{query_tokens}"] = (
+                    (o_p + kappa * query_tokens + v_S + q_us + a_total / reuse + beta)
+                    / (c_r + c_df)
+                    if (c_r + c_df) > 0
+                    else None
+                )
             crossovers[f"reuse_{reuse}"] = entry
         report["per_class"][key] = {
             "class": slot["class"],
@@ -263,7 +308,16 @@ def analyse(runs: list[dict], setup: dict | None = None) -> dict:
             "chi_predicted_us_per_byte": (
                 d_R + reference["t_region_digest_us_mean"] / region_bytes + c_r
             ),
+            "chi_predicted_note": "beta/Rbar = c_r + d_R + v_R/Rbar, measured calls",
+            "q_us": q_us,
+            "v_R_us": v_R_us,
+            "beta_us_per_block": beta,
+            "beta_measured_composition_us_per_block": beta_measured,
+            "fit_target": "t_partial_us_median - v_S_us - q_us",
             "fit": regression(points, coefficients),
+            "composition_sum_over_median": (
+                (c_r + c_df) * frame_bytes / o_f if o_f else None
+            ),
             "setup_total_us": a_total,
             "setup_build_us": a_build,
             "setup_write_us": a_write,
