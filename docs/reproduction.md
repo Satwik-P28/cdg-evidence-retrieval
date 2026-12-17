@@ -142,7 +142,7 @@ therefore reaches `REPRODUCED` without changing the runner.
 
 ## 3. Verified run from a clean clone
 
-The following is the unedited output of
+The following is the historical transcript of
 
 ```bash
 git clone --branch repro/clean-checkout-entry-point \
@@ -152,13 +152,21 @@ SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-3450100 \
     ./scripts/reproduce.sh --json /tmp/cdg-reproduction.json
 ```
 
-at commit `956a4bb717357910359d1e873470fb6e2531ce4a`. The native-suite counts
-in the output below were subsequently updated from 177/176 to the current
-213/212 recorded by the corrected runner; re-running `./scripts/reproduce.sh`
-after that correction gives the same pass with 213 collected and 212 passed.
-Environment: Ubuntu 24.04, CPython 3.12.3, SQLite 3.45.1, gcc 13.3.0.
-`git status --porcelain` was empty after the run, and the runner's own 61
-regression tests passed in the same clean checkout.
+recorded at commit `956a4bb717357910359d1e873470fb6e2531ce4a`; the `git` line
+in the environment block below names that commit. The transcript is historical
+for `956a4bb`: it is not the output of the current correction. The native-suite
+count lines in the transcript have been updated from 177/176 to the current
+213/212 so they match the corrected runner. The statement below that the
+runner's own 61 regression tests passed also refers to that historical
+`956a4bb` checkout, not to the current correction.
+
+On the current correction, `./scripts/reproduce.sh` exits 0 with 9/9 required
+checks passed, `integrated-native` reports 213 collected / 212 passed / 0 failed
+/ 0 unauthorised skips with the one permitted BIPs omission, and `NATIVE` is
+`PARTIALLY VERIFIED`. The current runner's own 61 regression tests also pass.
+Environment for the historical run: Ubuntu 24.04, CPython 3.12.3, SQLite
+3.45.1, gcc 13.3.0. `git status --porcelain` was empty after that historical
+run.
 
 ```text
 ==> creating virtual environment: /tmp/clean-cdg/.venv-repro
@@ -269,10 +277,12 @@ report written to /tmp/cdg-reproduction-clean.json
 RESULT: pass with permitted omissions -- 9/9 required checks passed; explicitly permitted but unverified: integrated-native (1 authorised skip). Those omissions are reported BLOCKED or PARTIALLY VERIFIED and are not evidence that the omitted contract holds.
 ```
 
-The native tier genuinely ran: 213 cases were collected and 212 executed and
-passed; the one permitted omission is the external BIPs clone, and it is what
-makes the `NATIVE` figure `PARTIALLY VERIFIED` in this transcript. The extension
-was compiled from the pinned amalgamation, loaded, and its count probe returned 4.
+In this transcript the native tier genuinely ran: 213 cases were collected and
+212 executed and passed (counts refreshed from the historical 177/176 at
+`956a4bb`); the one permitted omission is the external BIPs clone, and it is
+what makes the `NATIVE` figure `PARTIALLY VERIFIED` in this transcript. The
+extension was compiled from the pinned amalgamation, loaded, and its count probe
+returned 4.
 
 ---
 

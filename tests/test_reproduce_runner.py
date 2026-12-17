@@ -56,10 +56,10 @@ def run_fixture(policy_entry) -> dict:
 
 def native_check_record(
     *,
-    collected: int = 177,
-    run: int = 177,
-    executed: int = 176,
-    passed: int = 176,
+    collected: int = 213,
+    run: int = 213,
+    executed: int = 212,
+    passed: int = 212,
     authorized: tuple[tuple[str, str], ...] = (),
     unauthorized: tuple[tuple[str, str], ...] = (),
     status: str = reproduce.PASS,
@@ -590,15 +590,15 @@ class NativePartialStatusTests(unittest.TestCase):
         self.assertTrue(any("pinned BIPs clone" in note for note in row["partial"]))
 
     def test_full_execution_is_reproduced_not_partial(self):
-        # Regression: the figure used to require exactly 176 passes, so a host
-        # with the corpus (177/177) succeeded in the suite and failed the figure.
-        record = native_check_record(collected=177, run=177, executed=177, passed=177)
+        # Regression: the figure used to require exactly 212 passes, so a host
+        # with the corpus (213/213) succeeded in the suite and failed the figure.
+        record = native_check_record(collected=213, run=213, executed=213, passed=213)
         row = resolve_native(record)
         self.assertEqual(row["status"], reproduce.REPRODUCED)
         self.assertNotIn("partial", row)
 
     def test_partial_status_is_absent_without_an_omission(self):
-        record = native_check_record(collected=177, run=177, executed=177, passed=177)
+        record = native_check_record(collected=213, run=213, executed=213, passed=213)
         self.assertEqual(reproduce.partial_omissions(native_figure(), {"integrated-native": record}), [])
         self.assertNotIn("partial", resolve_native(record))
 
@@ -614,8 +614,8 @@ class NativePartialStatusTests(unittest.TestCase):
 
     def test_a_failing_case_fails_even_with_an_authorised_omission(self):
         record = native_check_record(
-            executed=176,
-            passed=175,
+            executed=212,
+            passed=211,
             authorized=((self.BIPS, "needs the pinned BIPs clone"),),
             status=reproduce.FAIL,
         )
