@@ -1,0 +1,36 @@
+CDG-RQ-004 Stage 0 tiny-instance checks
+============================================================
+C1  Theorem 1 vs exhaustive source enumeration, one phrase
+    instances checked: 76454
+    disagreements:     0
+    result:            PASS
+C1b Theorem 1 vs exhaustive source enumeration, two phrases
+    instances checked: 20475
+    disagreements:     0
+    result:            PASS
+C2  Windowed DP vs exhaustive minimisation (R1, no occurrence)
+    instances checked: 1416
+    disagreements:     0
+    result:            PASS
+C2b Windowed DP with forced positions vs exhaustive minimisation
+    instances checked: 1764
+    disagreements:     0
+    result:            PASS
+C4  Independence bound (Theorem 6) vs exact optimum
+    instances checked: 8692
+    bound is tight:    8628
+    bound is below:    64
+    first gap:         T = [0, 0, 0, 0, 0, 0], P = [1, 0, 1, 1], bound 1 (windows [0]), optimum 2
+    result:            BOUND IS NOT TIGHT IN GENERAL
+C3  Greedy vs optimum (R1, no occurrence)
+    smallest witness:  T = [0, 0, 1, 0, 0, 0, 0], P = [1, 1, 1]
+    greedy   positions [0, 3, 4] size 3 sufficient(char)=True sufficient(enum)=True
+    optimum  positions [1, 4] size 2 sufficient(char)=True sufficient(enum)=True
+    greedy is 1 position(s) worse
+    result:            COUNTEREXAMPLE FOUND
+============================================================
+Scope: tiny binary instances only.  These checks support Theorem 1
+and Theorem 7 on the checked ranges, exhibit one witness for
+Theorem 8, and measure how often the Theorem 6 bound is tight.  They
+do not support any lower bound beyond the counting bound, and they do
+not test the joint two-revision evidence language.
