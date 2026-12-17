@@ -87,12 +87,14 @@ SHA-256 `78822b1c6c6f0b1042317c73c8f8eba413d1146ba51c48fe21741dbcbf9452fd`).
 
 | # | Command | Result | File |
 | --- | --- | --- | --- |
-| 1 | `python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v` | 3 tests, OK, exit 0, `Ran 3 tests in 0.036s` | `evidence/test-run.txt` |
+| 1 | `python3 -m unittest engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v` | 3 tests, OK, exit 0, `Ran 3 tests in 0.036s` | `evidence/test-run.txt` — the base-commit run; at this head the same file runs in `evidence/test-run-rep-001.txt` |
 | 2 | `SQLITE3EXT_INCLUDE=… PYTHONPATH=.:tests/integrated python -m unittest discover -s tests/integrated -p 'test_*.py'` | 177 tests, OK (skipped=1), `Ran 177 tests in 7.010s` | `evidence/integrated-suite-native.txt` |
 | 3 | same command without `SQLITE3EXT_INCLUDE` | 177 tests, `FAILED (failures=2, skipped=1)`, `Ran 177 tests in 7.214s` | `evidence/integrated-suite-no-native.txt` |
 | 4 | `python3 -m unittest discover -s tests -p 'test_strict_evidence_integrity.py'` | 26 tests, OK (author-reported; no raw output retained; the reproduction log independently records `strict-integrity 26 collected, 26 passed` for its own invocation) | none |
 | 5 | `python3 -m unittest discover -s tests -p 'test_reproduce_runner.py'` | 61 tests, OK (author-reported; no raw output retained) | none |
 | 6 | `CDG_REPRO_VENV=/tmp/venv-repro SQLITE3EXT_INCLUDE=… ./scripts/reproduce.sh --json /tmp/cdg-reproduction.json` | exit 0, 9/9 required checks, 19 figures reproduced, 1 permitted omission | `evidence/reproduce-run.log`, `evidence/reproduce-report.json` |
+| 7 | `PYTHONPATH=. python -m unittest engineering/cdg-eng-001/test_revision_source_binding.py engineering/cdg-eng-001/test_cross_component_evidence_binding.py -v` and `… engineering/cdg-eng-002/test_pinned_receipt_vocabulary.py -v`, from an export of commit `5ce9de3` | 12 tests OK (`Ran 12 tests in 8.064s`), 7 tests OK (`Ran 7 tests in 6.198s`), both exit 0 | `evidence/test-run-rep-001.txt` |
+| 8 | `PYTHONPATH=. python cost.py` (probe: `evidence/open-cost.py`), from the same export | open and marginal open cost in raw and framed stores, and `tracemalloc` figures for one 4.19 MB source | `evidence/open-cost.txt` |
 
 Run 3 is reported, not hidden: without the native extension the native contract
 tests fail by design and the run exits 1. Run 2 shows that the same 177 cases
@@ -107,7 +109,9 @@ retained output; it is withdrawn. The only retained timing is unittest's own
 
 | Artifact | Retained form | What is complete | What is missing |
 | --- | --- | --- | --- |
-| `evidence/test-run.txt` | complete raw output | command, cwd, interpreter, verbatim unittest output, exit 0 | nothing material |
+| `evidence/test-run.txt` | complete raw output | command, cwd, interpreter, verbatim unittest output, exit 0 | produced at `main 90edf144` before the CDG-REP-001 repair, and it shows the inverted test `…_caught_by_the_receipt_only` passing. Kept for history; it is not cited as evidence at this head |
+| `evidence/test-run-rep-001.txt` | complete raw output | command, cwd, tested commit and file trees, verbatim unittest output for both CDG-REP-001 suites and the ENG-002 suite, exit 0 | nothing material |
+| `evidence/open-cost.txt` | complete raw output | platform, probe, method, both store modes, marginal cost, `tracemalloc` figures | nothing material. Absolute times are from a shared VM, as the log states |
 | `evidence/integrated-suite-native.txt` | complete raw output | progress line, `Ran 177 tests in 7.010s`, `OK (skipped=1)`, the printed boundary-case count, exit 0 | the header records the interpreter as a relative `.venv python`; the virtual environment is not committed, and `evidence/environment.json` records its path (`engineering/.venv-eng/bin/python`) |
 | `evidence/integrated-suite-no-native.txt` | compact summary | both counts, the printed boundary-case count, exit 1 | the two failing test identities and their tracebacks were not captured. Code reading identifies them as the native-baseline contract cases in `tests/integrated/test_baseline_contract.py` that raise at the fail-closed branch when the runner is absent; that is an inference from source, not retained output |
 | `evidence/reproduce-run.log` | complete raw output | environment block, every check line, every figure line, summary, exit 0 | nothing material. Its own `git` line reads `90edf144… (dirty worktree)` |
@@ -145,24 +149,44 @@ verified. The reviewer states the same limits for his own assessment.
 - **Incomplete retention in two runs.** The 26-test and 61-test runs have
   summaries only, and the no-native suite kept its counts but not its failing
   test identities. §4.1 lists this per artifact.
-- **No performance claim.** No timing was measured or compared; the two
-  unittest elapsed times are incidental and are not used as a measurement.
+- **One timing measurement, no general performance claim.** The only timing and
+  memory measured in this stage is the cost of the CDG-REP-001 open-time check,
+  recorded in `integrity-contract.md` §E4 and `evidence/open-cost.txt`. No other
+  timing, throughput or latency was measured or compared; the unittest elapsed
+  times are incidental.
 
 ## 6. Findings
 
 - **OD-1 (E7, PARTIAL; E1 and E4 limited).** The manifest authenticates its
   generation summary and vocabulary but not its per-revision records. Under C1 —
-  inconsistent metadata with no recomputed commitment — an edit that points a
-  revision at another committed source passes every open-time check; an ordinary
-  query returns spans that no longer slice the bytes `source_bytes` returns, and
-  the independent oracle agrees with the wrong bytes. The receipt path rejects the
-  edit (`StaleEvidenceError`), so the receipt is **not** shown to verify
-  incorrectly; the defect is that ordinary retrieval accepts it. This is a
-  violation of the broader revision-binding invariant under C1, not an absence of
-  manifest signing, and C1 is inside the fault model. Reproduced by
-  `test_rebinding_a_revision_source_is_caught_by_the_receipt_only`. Classified
-  category B in `algorithmic-gap-audit.md` (a hash over a canonical record list,
-  applied incompletely); not repaired in this stage.
+  inconsistent metadata with no recomputed commitment — an edit that pointed a
+  revision at another committed source passed every open-time check that existed
+  before CDG-REP-001; an ordinary query returned spans that no longer sliced the
+  bytes `source_bytes` returned, and the independent oracle agreed with the wrong
+  bytes. The receipt path rejected the edit (`StaleEvidenceError`), so the receipt
+  was **not** shown to verify incorrectly; the defect was that ordinary retrieval
+  accepted it. This is a violation of the broader revision-binding invariant under
+  C1, not an absence of manifest signing, and C1 is inside the fault model.
+  Reproduced at the pinned tree by
+  `test_rebinding_a_revision_source_is_caught_by_the_receipt_only`, now
+  `test_rebinding_a_revision_source_is_rejected_before_any_span_is_served`.
+  Classified category B in `algorithmic-gap-audit.md` (a hash over a canonical
+  record list, applied incompletely); not repaired in this stage.
+
+> **Annotation, 2026-12-14, on top of `5ce9de3`.** The behavioural statements in
+> the bullet above are round-2 text about the pinned tree and no longer match the
+> shipped code. At this head the source-only rebinding is refused: the first read
+> of the revision raises `CorruptionError` (token count first, then token texts and
+> byte spans) before a span is served, and `verify_receipt` raises
+> `CorruptionError` as well — from the recomputed count, before it compares the
+> recorded source digest — not `StaleEvidenceError`. The read-time check compares
+> the record's own fields, so two edits are still accepted and are recorded as
+> limits, with tests in
+> `test_revision_source_binding.py::AcceptedRebindCase`: pointing the record at
+> another revision's existing source, frame and token count serves that revision's
+> span, and a source equal after NFKC and casefold serves the new bytes. No
+> commitment covers the records (V2), so OD-1 is recorded, not repaired. Evidence
+> at this head: `evidence/test-run-rep-001.txt`.
 - **E6 (PARTIAL).** The crash-injection evidence cited for the current engine
   covers the manifest stage, the shared-blob stage and source tails. The
   five-stage claim in `docs/consolidation/engineering-capabilities.md` refers to
@@ -182,6 +206,20 @@ verified. The reviewer states the same limits for his own assessment.
   cover it, because each issues at the then-current generation. The earlier
   round-1 sentence "no other defect was found in E1–E5 under C0" was wrong and is
   withdrawn.
+
+> **Annotation, 2026-12-13, on top of `8e7cafa`.** This corrects the status, not the
+> record: the `VIOLATED` status in the V1 finding above stands as the round-2
+> classification and is superseded, not rewritten. The cause is the ENG-002
+> repair, merged at `000b276`; `guarantee-matrix.json` was reclassified at
+> `8e7cafa`. E5 is VERIFIED by the ENG-002 repair. Quoted from
+> `guarantee-matrix.json` (`violations[V1].effect`): *"Repaired. Before the fix a
+> receipt could be issued successfully and then fail to verify, attacking the
+> central precondition of historical replay. E5 is now VERIFIED; the repaired case
+> is covered by engineering/cdg-eng-002."* The revision-binding check
+> (`violations[V2].mechanism`) *"compares the token texts and byte spans of each
+> read revision with what the declared tokenizer produces for those bytes, raising
+> CorruptionError before a span is served."*
+
 - **V3, V4, OD-8.** Load-before-lock ordering (inspected risk), partial receipt
   tail (availability), and inconsistent malformed-metadata rejection (behaviour
   consistency). All are recorded in the matrix and the gap audit; none is

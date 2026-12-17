@@ -330,6 +330,8 @@ class Engine:
         self._token_array_cache: dict[str, tuple[int, ...]] = {}
         self._compact_token_cache: dict[tuple[str, str], tuple[int, ...]] = {}
         self._compact_frequency_cache: dict[tuple[str, str], dict[int, int]] = {}
+        self._binding_verified: set[tuple[str, str]] = set()
+        self._source_token_cache: dict[str, tuple[tuple[str, int, int], ...]] = {}
         self._endpoint_prepared_cache: dict[tuple[str, int], Any] = {}
         self._reference_frequency_cache: dict[str, dict[int, int]] = {}
         self._query_cache: dict[tuple, tuple[CountResult, int]] = {}
@@ -393,6 +395,7 @@ class Engine:
                     writable=self.write, referenced_sources=referenced_sources
                 )
                 self._check_source_references()
+                self._check_revision_source_digests()
             except Exception:
                 if self._lock_handle is not None:
                     self._lock_handle.close()
@@ -671,6 +674,121 @@ class Engine:
                     )
             committed.add(digest)
         self._committed_sources = committed
+
+    def _check_revision_source_digests(self) -> None:
+        """Open-time half of the revision-source binding check.
+
+        The generation digest covers generation summaries, not revision records,
+        so a C1 edit can point a live revision at another committed source and
+        still satisfy every other open-time check (OD-1, V2).  The full token
+        identity comparison costs one tokenization per source, so it is deferred
+        to the first read of each revision (:meth:`_verify_revision_binding`).
+
+        At open only the cheap part runs: each source a live revision names is
+        read back through the store and its whole-source digest is recomputed.
+        That is one pass over the source bytes, and it covers framed and compact
+        (frame-less) revisions alike.  It is **not** a binding check and it does
+        not close OD-1.  A raw store has already hashed every payload while it
+        loaded, so for that mode the loop adds no detection; for a framed store
+        its marginal detection is the whole-source digest, which the frame load
+        does not check.  The comparison is written out here, rather than left to
+        the store's own verification, so this property does not rest on another
+        module's implementation detail.
+        """
+        verified: set[str] = set()
+        for record in self._records.values():
+            if record["deleted"]:
+                continue
+            digest = record["source_sha256"]
+            if digest in verified:
+                continue
+            payload = self._sources.get(digest)
+            if sha256_hex(payload) != digest:
+                raise CorruptionError(
+                    f"source {digest} does not hash to the digest its revision records"
+                )
+            verified.add(digest)
+
+    def _source_tokens(self, digest: str) -> tuple[tuple[str, int, int], ...]:
+        """Text and byte span of every token the declared tokenizer produces."""
+        cached = self._source_token_cache.get(digest)
+        if cached is not None:
+            return cached
+        tokens = tuple(
+            (token.text, token.start, token.end)
+            for token in tokenizer.tokenize(self._sources.get(digest))
+        )
+        if len(self._source_token_cache) >= 32:
+            self._source_token_cache.pop(next(iter(self._source_token_cache)))
+        self._source_token_cache[digest] = tokens
+        return tokens
+
+    def _verify_revision_binding(self, record: Mapping[str, Any]) -> None:
+        """Deferred half: a revision's tokens must be the tokens of its source.
+
+        The recorded token ids and spans are compared with what the declared
+        tokenizer produces for the bytes ``source_sha256`` names.  Equal layouts
+        are not enough: the token *texts* must match too, so a rebinding between
+        two sources with the same token count and the same byte spans is refused
+        before any span is served from the revision.  Compact, frame-less
+        revisions are reconstructed from their shared alignment and compared the
+        same way.  The verdict is cached for the life of this engine instance,
+        so the cost is paid once per revision that is actually read.
+
+        The comparison is between the record's own two halves, so it is a
+        consistency test, not a commitment (V2).  Two C1 edits keep the record
+        self-consistent and pass it; both are recorded as accepted limits, with
+        tests that assert the accepted behaviour:
+
+        * pointing the record at another revision's existing
+          ``(source_sha256, frame_sha256, n_tokens)`` triple, which then serves
+          that revision's span for the same bytes;
+        * naming a source that differs from the original only in case or in
+          separators, which ``tokenizer._normalize`` (NFKC plus casefold) maps to
+          the same token texts, so the served span slices the new bytes.
+
+        A missing or undecodable frame raises here, because a read is the first
+        place it is needed; that is the same rejection point as before.
+        """
+        key = (record["document_id"], record["revision_id"])
+        if key in self._binding_verified:
+            return
+        digest = record["source_sha256"]
+        label = f"{key[0]}/{key[1]}"
+        source_tokens = self._source_tokens(digest)
+        if record["n_tokens"] != len(source_tokens):
+            raise CorruptionError(
+                f"revision {label} records {record['n_tokens']} tokens but source "
+                f"{digest} has {len(source_tokens)}"
+            )
+        expected_texts = tuple(token[0] for token in source_tokens)
+        expected_spans = tuple((token[1], token[2]) for token in source_tokens)
+        if record["frame_sha256"] is None:
+            shared = self._shared(record)
+            reference = self._records[
+                (record["document_id"], self._documents[record["document_id"]]["reference"])
+            ]
+            token_ids = self._compact_token_array(
+                record, shared, self._token_array(reference)
+            )
+            spans = tuple(self._local_token_spans(record, shared))
+        else:
+            frame = self._frame(record)
+            token_ids = self._token_array(record)
+            spans = tuple(frame.spans)
+        vocabulary = self._vocab_list
+        texts = tuple(
+            vocabulary[token_id]
+            if 0 <= token_id < len(vocabulary)
+            else None
+            for token_id in token_ids
+        )
+        if texts != expected_texts or spans != expected_spans:
+            raise CorruptionError(
+                f"revision {label} token identity does not match the bytes of "
+                f"source {digest}"
+            )
+        self._binding_verified.add(key)
 
     def _bind_legacy_source_mappings(self) -> int:
         """Bind pre-digest compressed records to their canonical frame maps.
@@ -1838,6 +1956,7 @@ class Engine:
     ) -> int:
         if strategy not in ("positional", "shared"):
             raise ValueError(f"unknown count strategy {strategy!r}")
+        self._verify_revision_binding(record)
         if strategy == "positional" and record["frame_sha256"] is not None:
             return self._count_positional(record, token_ids)[0]
         if not self._shared_mode:
@@ -2022,6 +2141,7 @@ class Engine:
         reference_cache: dict[tuple[str, tuple[int, ...]], list[int]] = {}
         if all(token_id >= 0 for token_id in token_ids):
             for record in self._select(scope, generation):
+                self._verify_revision_binding(record)
                 if record["frame_sha256"] is None:
                     starts, shared, _reference_ids = self._compact_match_starts(
                         record, token_ids, reference_cache
@@ -2438,6 +2558,8 @@ class Engine:
         self._shared_postings_cache.clear()
         self._local_span_cache.clear()
         self._token_array_cache.clear()
+        self._binding_verified.clear()
+        self._source_token_cache.clear()
         self._compact_token_cache.clear()
         self._compact_frequency_cache.clear()
         self._endpoint_prepared_cache.clear()

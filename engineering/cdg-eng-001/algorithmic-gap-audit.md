@@ -13,8 +13,9 @@ the repair sketch, which had omitted fields, overlooked
 `_bind_legacy_source_mappings()`, and proposed an unconditional schema bump.
 Round 2: the independent audit reports a defect that sits outside this ordering
 of priorities — a receipt issued for a historical generation binds the current
-vocabulary (OD-5, class C0, **E5 violated**), and it must be repaired before the
-expanded OD-1 work. OD-1 is also widened from one field to the whole uncommitted
+vocabulary (OD-5, class C0, **E5 violated** at the time), and it must be repaired
+before the expanded OD-1 work. The repair is merged (ENG-002), so E5 is now
+VERIFIED. OD-1 is also widened from one field to the whole uncommitted
 metadata set. New entries OD-6 to OD-8 record the load-before-lock risk, the
 receipt-tail recovery gap and manifest-validation inconsistency.
 
@@ -26,7 +27,7 @@ receipt-tail recovery gap and manifest-validation inconsistency.
 | OD-2 — no five-stage crash injection for `cdg/engine.py` | E6 | **C** | No |
 | OD-3 — the receipt log has no independent expected tail | E5 (limit) | **B** | No |
 | OD-4 — a missing frame is unrecoverable | E2 (limit) | **A** (by design) | No |
-| **OD-5 — receipt issuance binds the current vocabulary, not the generation's** | **E5 (violated)** | **A** | No |
+| **OD-5 — receipt issuance binds the current vocabulary, not the generation's** | E5 (repaired by ENG-002, now VERIFIED) | **A** | No |
 | OD-6 — load-before-lock writer ordering | E6 (risk) | **C** | No |
 | OD-7 — interrupted receipt append has no recovery semantics | E5, E7 (limit) | **C** | No |
 | OD-8 — malformed metadata is rejected through inconsistent paths | E7 | **C** | No |
@@ -35,9 +36,10 @@ receipt-tail recovery gap and manifest-validation inconsistency.
 which the mission states is an acceptable outcome. The independent prior-art
 assessment reaches the same conclusion (`independent-audit-findings.md`).
 
-Priority is not the same as class. OD-5 is the smallest and the most damaging:
-class A, reachable through the supported API, and it falsifies a central
-precondition of E5. It therefore ranks first, ahead of the expanded OD-1 work.
+Priority is not the same as class. OD-5 was the smallest and the most damaging:
+class A, reachable through the supported API, and it falsified a central
+precondition of E5. It ranked first, ahead of the expanded OD-1 work, and is now
+repaired by ENG-002.
 
 ## 2. OD-1 — manifest does not authenticate revision records
 
@@ -52,7 +54,10 @@ revision record. The uncommitted set is wider than one field: revision identity,
 with a matching mapping digest, but neither checks that the `source_sha256` in a
 revision record is the source that revision was published with.
 
-**Observed behaviour** (`test_rebinding_a_revision_source_is_caught_by_the_receipt_only`):
+**Observed behaviour** at the pinned tree
+(`test_rebinding_a_revision_source_is_caught_by_the_receipt_only`; the test is
+now
+`test_rebinding_a_revision_source_is_rejected_before_any_span_is_served`):
 
 1. generation 1 holds `alpha/a1 = "red green blue green"` and
    `beta/b1 = "green green"`; one receipt for `green` is issued;
@@ -62,16 +67,22 @@ revision record is the source that revision was published with.
    no commitment in the file is recomputed;
 4. the archive opens with no error; `verify_receipt` rejects the old receipt
    with `StaleEvidenceError` ("source digest changed"); an ordinary
-   `find_matches` still returns the recorded spans `(4, 9)` and `(15, 20)`,
-   while `source_bytes` now returns `b"blue red"`, and those spans no longer
-   slice to the phrase.
+   `find_matches` returns the recorded spans `(4, 9)` and `(15, 20)`, while
+   `source_bytes` now returns `b"blue red"`, and those spans no longer slice to
+   the phrase. This is the behaviour CDG-REP-001 repairs: open now hashes every
+   named source and the first read of a revision compares its token texts and
+   spans with the source, so the rebound record raises `CorruptionError` and no
+   span is served.
 
 **What this establishes, and what it does not.**
 
 - The historical receipt is **not** shown to verify incorrectly. It rejects the
   changed binding, which is correct behaviour.
-- The defect is that **ordinary historical retrieval accepts** the inconsistent
-  binding: a query returns certified-looking spans for the wrong bytes.
+- The defect was that **ordinary historical retrieval accepted** the
+  inconsistent binding: a query returned certified-looking spans for the wrong
+  bytes. CDG-REP-001 refuses the record on first read; the remaining limit is
+  that no commitment covers the record, so the check is a consistency test, not
+  a binding.
 - The failure class is **C1**: inconsistent metadata, commitments not
   recomputed. It is inside the fault model (`fault-model.md` §1.1, F10). The
   earlier draft excluded it as "no manifest signing", which conflated C1 with
@@ -334,15 +345,18 @@ implementation. Repair scope: a subprocess suite that exits at each writer stage
 and asserts generation visibility, receipt replay and no orphan visibility. No
 algorithm.
 
-## 3.1 OD-5 — receipt issuance binds the current vocabulary (E5 violated)
+## 3.1 OD-5 — receipt issuance bound the current vocabulary (E5 repaired — VERIFIED)
 
-**Statement.** `Engine._issue_receipt` writes `"vocab_sha256": self._vocab_sha256`,
+**Statement.** `Engine._issue_receipt` wrote `"vocab_sha256": self._vocab_sha256`,
 the digest of the engine's current vocabulary. `Engine.verify_receipt` requires
 `body["vocab_sha256"] == generation_record["vocab_sha256"]`, the digest of the
 vocabulary prefix that existed at the selected generation. After vocabulary
-growth, a receipt issued for a historical generation carries the wrong digest and
-fails its own verification. `Engine.verify_all_receipts` then fails on that
-record, so the complete log is unverifiable.
+growth, a receipt issued for a historical generation carried the wrong digest and
+failed its own verification. `Engine.verify_all_receipts` then failed on that
+record, so the complete log was unverifiable. Annotation, 2026-12-13, on top of
+`7b89694`: the defect is repaired by ENG-002, merged at `000b276`, so issuance
+now writes the selected generation's digest and E5 is VERIFIED in
+`guarantee-matrix.json`.
 
 **Class A**, not B: the fix is to read the commitment from the selected
 generation record instead of from mutable engine state. No new mechanism, no new
@@ -419,9 +433,10 @@ paths. ENG-006.
 
 ## 6. Conclusion
 
-No guarantee is fully verified. E5 is VIOLATED by OD-5, a class A defect through
-the supported API. E1, E2, E3, E4, E6, E7 and E8 are PARTIAL, and the reason is
-written into each entry rather than averaged away. Every remedy is a known
+No guarantee other than E5 is fully verified. E5 is VERIFIED by the ENG-002
+repair; OD-5 was a class A defect through the supported API and is repaired.
+E1, E2, E3, E4, E6, E7 and E8 are PARTIAL, and the reason is written into each
+entry rather than averaged away. Every remedy is a known
 mechanism applied incompletely, a missing test, or missing recovery semantics;
 none requires a new theorem, complexity bound or mechanism. Nothing in this audit
 supports a new algorithm, and no such claim is made.

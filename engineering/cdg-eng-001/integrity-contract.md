@@ -5,8 +5,9 @@ supposed to have, precisely enough that a test can refute them. It is a contract
 for the code in `cdg/` at the pinned commit, not for the research record.
 
 Revision note (review round 2): the classifications now describe the system that
-exists, including its failures. E5 is VIOLATED. Every other executable guarantee
-is PARTIAL, with the reason written into the guarantee. Passing tests are not
+exists, including its failures. E5 is VERIFIED at `000b276`, where the ENG-002
+repair is merged. Every other executable guarantee is PARTIAL, with the reason
+written into the guarantee. Passing tests are not
 treated as coverage.
 
 ## 0. Operation classes
@@ -126,15 +127,62 @@ checked against `cdg.oracle`, a second tokenizer implementation plus brute-force
 counting, and against a native FTS5 positional index.
 
 **Why PARTIAL.** The property is stated for the source that the revision record
-names. It does not authenticate that the named source is the revision's original
-source, so the recorded counterexample applies: after a C1 rebinding,
-`find_matches` returns the old spans while `source_bytes` returns `b"blue red"`,
-and the oracle agrees with the wrong bytes (V2, `test_rebinding_a_revision_source_is_caught_by_the_receipt_only`).
+names, and no commitment authenticates that the named source is the revision's
+original source (V2). A source-only rebinding is refused before any span is
+served: opening re-checks the whole-source digest of every source a live revision
+names, and the first read of a revision compares its recorded token texts and
+byte spans with what the declared tokenizer produces for those bytes. That
+comparison is a consistency test between the record's own fields, not a
+commitment, so three edits pass it: one that points the record at another
+revision's existing source, frame and token count, which then serves that
+revision's span; one that names a source equal to the original after NFKC and
+casefold, which serves the new bytes; and one that also rewrites the frame (C2,
+out of scope). The first two are accepted limits with tests
+(`test_revision_source_binding.py::AcceptedRebindCase`) and are listed in
+`guarantee-matrix.json` (V2).
+
+**Cost of the check.** Measured at `5ce9de3` on 2026-12-14 in this VM; log:
+`evidence/open-cost.txt`, probe: `evidence/open-cost.py`. Shape: one generation,
+4 revisions over 4 sources, 4.19 MB in total, in a raw store and in a framed
+store (`fixed`, 4096-byte frames). Method: the minimum of six opens, paired in
+one session against the same archive with this check replaced by a no-op, so the
+marginal cost is separated from the store load, which already reads and hashes
+every stored payload.
+
+| Store mode | Open at this head | Open without this check | Marginal |
+| --- | --- | --- | --- |
+| raw | 0.0096 s | 0.0037 s | 0.0059 s (0.0014 s/MB) |
+| fixed, 4096-byte frames | 0.0240 s | 0.0019 s | 0.0221 s (0.0053 s/MB) |
+
+The check is linear in corpus bytes: it reads and re-hashes each named source
+once per open. For a raw store the store load has already hashed every payload,
+so the detection there comes from the store and the loop adds the read; for a
+framed store the whole-source digest is the part the frame load does not check.
+Extrapolated at the marginal rates, the check costs about 0.2 s (raw) to 0.6 s
+(fixed) at 120 MB, and the whole open about 0.3 s to 0.7 s. Those 120 MB figures
+are extrapolations from 4.19 MB, not measurements. The earlier 0.0085 s/MB
+figure and its "1–4 s at 120 MB" range are withdrawn: no retained log supported
+them, and they mixed a quiet rate with a loaded one.
+
+**Memory.** `Engine._source_tokens` keeps a `(text, start, end)` tuple for every
+token of a source and caches up to 32 sources; `_verify_revision_binding` also
+builds full `expected_texts` and `expected_spans` tuples. Measured with
+`tracemalloc` on one 4.19 MB source of 728,688 tokens: the first read retained
+260,786,276 bytes (249 MiB) and peaked at 320,061,201 bytes (305 MiB), about
+62 MB retained per MB of source; the open that only hashes peaked at 8,393,144
+bytes. Extrapolated, one 120 MB source would retain about 7.5 GB. That is an
+extrapolation and is not a supported shape. Small sources add almost nothing.
+
+A user does not notice the check at small sizes and does notice both the time and
+the memory in the hundreds of megabytes. A bounded cheaper form exists: defer the
+digest to the first read of each source, or commit a source root and check only
+the sources a query touches. It is **not implemented**; the shipped check stays
+corpus-linear, and the token cache stays one entry per source read.
 Independence is also partial: `oracle.spans()` takes production token objects, so
 span expectations reuse production offsets, and the direct native-parity
 assertions are narrow (`independent-audit-findings.md` §5).
 
-### E5 — Historical receipt replay after subsequent commits — VIOLATED
+### E5 — Historical receipt replay after subsequent commits — VERIFIED
 
 After any number of later commits, `verify_receipt(R)` for a receipt issued at
 `g` must:
@@ -149,21 +197,14 @@ After any number of later commits, `verify_receipt(R)` for a receipt issued at
    every entry to agree with the recomputation and the revision record;
 5. reconstruct each entry's source bytes and verify their digest.
 
-**Precondition, and why the guarantee is VIOLATED.** The guarantee assumes that a
-receipt issued successfully is bound to the generation it claims. That premise is
-false: `Engine._issue_receipt` writes the engine's **current** vocabulary digest
-into the body, while `Engine.verify_receipt` compares it with the **selected
-generation's** vocabulary-prefix digest. Once the vocabulary grows, a receipt
-issued through `count_phrase(phrase, scope, receipt=True)` for a historical
-generation fails its own verification, and `verify_all_receipts()` fails on that
-record, so the complete log cannot be verified (V1, F11).
-
-The existing replay tests do not remove the counterexample: every committed
-receipt test issues at the then-current generation, and
-`test_wrong_generation_vocabulary_identity_is_rejected` forges a wrong digest to
-test the check rather than the issuance path. The API counterexample is the
-independent audit's, relayed by the reviewer; the mechanism is confirmed here by
-source inspection, not by a new execution (`independent-audit-findings.md` §3).
+**Why the guarantee is VERIFIED.** The guarantee assumes that a receipt issued
+successfully is bound to the generation it claims. That premise holds at
+`000b276`: the ENG-002 repair makes `Engine._issue_receipt` write the **selected
+generation's** vocabulary digest into the body, which is the digest
+`Engine.verify_receipt` compares against. A receipt issued through
+`count_phrase(phrase, scope, receipt=True)` for a historical generation therefore
+verifies after the vocabulary grows, and `verify_all_receipts()` accepts the log
+(V1, F11).
 
 **Log coverage.** The `prev` chain plus per-record digests detects an edited body,
 a broken link, a reordering, and removal or alteration of an intermediate record.
@@ -195,16 +236,20 @@ map, of a vocabulary snapshot, or of a manifest field that the manifest itself
 authenticates must raise `CorruptionError` / `SchemaError` and must not be served
 as evidence.
 
-**Why PARTIAL.** Two sub-invariants are violated:
+**Why PARTIAL.** One sub-invariant is violated and one earlier violation is
+repaired:
 
 1. **Revision-record binding (V2).** No commitment covers revision records,
    document `reference` metadata or record order. A C1 edit that points a live
-   revision at another committed source digest passes every open-time check,
-   because `_generation_digest` does not cover revision records and
-   `_check_source_references` only requires the named source to exist with a
-   matching mapping digest. Only `verify_receipt` rejects it.
-2. **Vocabulary identity at issuance (V1).** The receipt path detects the
-   mismatch, but the engine itself creates it, so detection is not prevention.
+   revision at another committed source digest is refused, not served: open
+   hashes the bytes of every source a live revision names, and the first read of
+   a revision compares its token texts and byte spans with the declared
+   tokenizer, so a rebound revision never returns a span. The check is still a
+   consistency test, not a commitment: it does not cover record order or the
+   other record fields, and an editor who also rewrites the frame passes it (C2).
+2. **Vocabulary identity at issuance (V1).** Repaired by ENG-002:
+   `_issue_receipt` writes the selected generation's vocabulary digest, so the
+   engine no longer creates the mismatch that only the receipt path detected.
 
 Malformed metadata currently surfaces through several exception types; a
 normalised rejection policy is proposed as ENG-006 and is not implemented. A
@@ -247,5 +292,6 @@ reopen.
 
 **Scope of CV-1, stated after review round 2.** CV-1 issues its receipt at the
 current generation and then advances the archive, so it exercises replay, not
-issuance. It therefore does **not** cover V1, and it does not make E5 VERIFIED.
-Its value is the replay chain it certifies, not a clean bill of health.
+issuance. It therefore does **not** cover V1. E5 is VERIFIED by the separate
+ENG-002 repair (see §E5), not by this test. Its value is the replay chain it
+certifies, not a clean bill of health.

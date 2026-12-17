@@ -98,5 +98,16 @@
     "schema_bump": "not approved unconditionally; acceptable only with a supported schema-1 read path, unchanged receipt ids and unchanged generation commitments; manifest, receipt and store identities are separate decisions",
     "evidence": "independent audit findings recorded with attribution; its counterexample not reproduced here; no execution added",
     "merge": "requires independent approval of the exact head"
-  }
+  },
+  "annotations": [
+    {
+      "date": "2026-12-13",
+      "base_commit": "8e7cafa",
+      "kind": "annotation, not a rewrite: the round-2 directives recorded above stand as written; this note records the status the code now has",
+      "corrects": "review_rounds[2].matrix_target, closure_conditions[K7].note and decision.stage0 record E5 as VIOLATED",
+      "cause": "ENG-002 repair, merged at 000b276 (Engine._issue_receipt now writes the selected generation's vocabulary digest); guarantee-matrix.json reclassified at 8e7cafa",
+      "status": "E5 VERIFIED",
+      "statement": "E5 is VERIFIED by the ENG-002 repair. Quoted from guarantee-matrix.json, violations[V1].effect: \"Repaired. Before the fix a receipt could be issued successfully and then fail to verify, attacking the central precondition of historical replay. E5 is now VERIFIED; the repaired case is covered by engineering/cdg-eng-002.\" The revision-binding check, violations[V2].mechanism, \"compares the token texts and byte spans of each read revision with what the declared tokenizer produces for those bytes, raising CorruptionError before a span is served.\""
+    }
+  ]
 }

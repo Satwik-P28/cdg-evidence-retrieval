@@ -1,0 +1,39 @@
+# CDG-REP-001 / CDG-REP-002 open-cost and memory log
+# Measured 2026-12-14 in this VM (shared, noisy) on the code at commit 5ce9de3,
+# cdg/ tree 5f40825e51b21406ed84a62a31c46651156d7df5, exported with
+# `git archive 5ce9de3 | tar -x -C /tmp/cdgexp`.
+# Probe: evidence/open-cost.py.  Command, from /tmp/cdgexp:
+#   PYTHONPATH=. /tmp/venv/bin/python cost.py
+# Method: each archive is built once and closed.  Open time is the minimum of
+# six opens, paired in one session against the same archive with
+# Engine._check_revision_source_digests replaced by a no-op, so the marginal cost
+# of the open-time check is separated from the store load that already reads and
+# hashes every stored payload.  Absolute single-open times on this shared VM vary
+# by up to 5x between sessions; the paired comparison is the usable signal.
+# The 120 MB figures quoted in integrity-contract.md are extrapolations from
+# these 4.19 MB archives and are marked as such there.
+#
+# python: 3.12.3  platform: Linux-7.0.0-38-generic-x86_64-with-glibc2.39
+# cdg module: /tmp/cdgexp/cdg/__init__.py
+# corpus bytes per archive: target 4190000, revisions 4
+# opens per figure: 6, minimum reported
+
+## mode=raw frame_size=4096 sources=4 revisions=4 bytes=4190124
+open_head_min6_s=0.0096
+open_without_check_min6_s=0.0037
+marginal_s=0.0059
+open_head_s_per_mb=0.0023
+marginal_s_per_mb=0.0014
+
+## mode=fixed frame_size=4096 sources=4 revisions=4 bytes=4190124
+open_head_min6_s=0.0240
+open_without_check_min6_s=0.0019
+marginal_s=0.0221
+open_head_s_per_mb=0.0057
+marginal_s_per_mb=0.0053
+
+## memory mode=raw sources=1 revisions=1 bytes=4189956 tokens=728688 bytes_per_token=5.75
+open_peak_bytes=8393144
+read_peak_bytes=320061201
+read_retained_bytes=260786276
+retained_bytes_per_source_mb=62240814.9
