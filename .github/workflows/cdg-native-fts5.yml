@@ -1,0 +1,93 @@
+name: CDG native FTS5 contract
+
+on:
+  pull_request:
+    paths:
+      - 'cdg/**'
+      - 'tests/integrated/**'
+      - 'benchmarks/integrated/**'
+      - 'scripts/build_fts_extension.sh'
+      - 'pyproject.toml'
+      - '.github/workflows/cdg-native-fts5.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cdg-native-fts5-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    name: native extension present
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Build pinned native FTS5 extension
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./scripts/build_fts_extension.sh
+          test -s .tools/fts5/phrasecount.so
+      - name: Integrated suite with the native extension required
+        shell: bash
+        env:
+          CDG_REQUIRE_NATIVE: '1'
+        run: |
+          set -euo pipefail
+          PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py' -v 2>&1 | tee native-unittest.log
+          ! grep -q 'native FTS5 baseline is required' native-unittest.log
+          grep -q 'test_native_extension_counts_four_overlapping_instances.*\.\.\. ok' native-unittest.log
+          grep -q 'test_unicode61_keeps_diacritics_distinct.*\.\.\. ok' native-unittest.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cdg-native-fts5
+          path: native-unittest.log
+          if-no-files-found: warn
+
+  fallback:
+    name: native extension explicitly absent
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Assert no extension was prebuilt
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e .tools/fts5/phrasecount.so
+          test ! -e phrasecount.so
+      - name: Hide the compiler so the absent-native path is deterministic
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/no-gcc
+          ln -sf "$(command -v python3)" /tmp/no-gcc/python3
+      - name: Integrated suite with the native extension allowed to be absent
+        shell: bash
+        env:
+          CDG_ALLOW_MISSING_NATIVE: '1'
+        run: |
+          set -euo pipefail
+          unset CDG_FTS_EXTENSION SQLITE3EXT_INCLUDE SQLITE_AMALGAMATION CDG_REQUIRE_NATIVE
+          PATH=/tmp/no-gcc PYTHONPATH=.:tests/integrated python3 -m unittest discover -s tests/integrated -p 'test_*.py' -v 2>&1 | tee fallback-unittest.log
+          test "$(grep -c 'native FTS5 extension explicitly allowed to be absent' fallback-unittest.log)" -eq 2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: cdg-native-fts5-fallback
+          path: fallback-unittest.log
+          if-no-files-found: warn
