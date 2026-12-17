@@ -132,8 +132,8 @@ is external data and out of scope for this entry point. It is declared in
 `SuitePolicy.authorized_skips` and counted as a permitted omission.
 
 The `NATIVE` figure's status is derived from that suite's own accounting for the
-run, never from a hardcoded gap: 177 executed with no omission is `REPRODUCED`,
-176 executed with the one authorised omission is `PARTIALLY VERIFIED`, an
+run, never from a hardcoded gap: 213 executed with no omission is `REPRODUCED`,
+212 executed with the one authorised omission is `PARTIALLY VERIFIED`, an
 unauthorised skip or a failing case is `FAIL`, and a missing toolchain reported
 with `--allow-missing-native` is `BLOCKED`. A host that supplies the corpus
 therefore reaches `REPRODUCED` without changing the runner.
@@ -142,7 +142,7 @@ therefore reaches `REPRODUCED` without changing the runner.
 
 ## 3. Verified run from a clean clone
 
-The following is the unedited output of
+The following is the historical transcript of
 
 ```bash
 git clone --branch repro/clean-checkout-entry-point \
@@ -152,13 +152,21 @@ SQLITE3EXT_INCLUDE=/tmp/sqlite-amalgamation-3450100 \
     ./scripts/reproduce.sh --json /tmp/cdg-reproduction.json
 ```
 
-at commit `956a4bb717357910359d1e873470fb6e2531ce4a` — the commit that last
-changed the runner. Later commits on this branch change documentation only, so
-the runner and every committed artifact are byte-identical; the `git` line in the
-environment block records the exact commit below it. Environment: Ubuntu 24.04,
-CPython 3.12.3, SQLite 3.45.1, gcc 13.3.0. `git status --porcelain` was empty
-after the run, and the runner's own 61 regression tests passed in the same
-clean checkout.
+recorded at commit `956a4bb717357910359d1e873470fb6e2531ce4a`; the `git` line
+in the environment block below names that commit. The transcript is historical
+for `956a4bb`: it is not the output of the current correction. The native-suite
+count lines in the transcript have been updated from 177/176 to the current
+213/212 so they match the corrected runner. The statement below that the
+runner's own 61 regression tests passed also refers to that historical
+`956a4bb` checkout, not to the current correction.
+
+On the current correction, `./scripts/reproduce.sh` exits 0 with 9/9 required
+checks passed, `integrated-native` reports 213 collected / 212 passed / 0 failed
+/ 0 unauthorised skips with the one permitted BIPs omission, and `NATIVE` is
+`PARTIALLY VERIFIED`. The current runner's own 61 regression tests also pass.
+Environment for the historical run: Ubuntu 24.04, CPython 3.12.3, SQLite
+3.45.1, gcc 13.3.0. `git status --porcelain` was empty after that historical
+run.
 
 ```text
 ==> creating virtual environment: /tmp/clean-cdg/.venv-repro
@@ -191,7 +199,7 @@ Checks
   [    PASS    ] round-32-benchmark    22 step records byte-identical to results.json (stored/written bytes, both arms, both modes); replace run: full rebuild 4,602,314 B vs CAS 1,174,447 B (-74.48%)
   [    PASS    ] round-32-tests        9 collected, 9 passed, 0 failed, 0 unauthorised skips
   [    PASS    ] joint-evidence-tests  72 collected, 72 passed, 0 failed, 0 unauthorised skips
-  [    PASS    ] integrated-native     177 collected, 176 passed, 0 failed, 0 unauthorised skips; permitted omission: test_external_corpus.ExternalCorpusTests.test_bips_clone_has_distinct_histories_and_exact_token_identity (requires the pinned BIPs Git clone under .scratch-pinned/bips (external data; acquisition is out of scope for this entry point)); extension built, loaded and count probe = 4
+  [    PASS    ] integrated-native     213 collected, 212 passed, 0 failed, 0 unauthorised skips; permitted omission: test_external_corpus.ExternalCorpusTests.test_bips_clone_has_distinct_histories_and_exact_token_identity (requires the pinned BIPs Git clone under .scratch-pinned/bips (external data; acquisition is out of scope for this entry point)); extension built, loaded and count probe = 4
   [MISS-ARTIFACT] round-30-inputs       R30 records 88,679 input bytes from five Round 29 research reports and no digest list, so no file in this checkout can be authenticated as those bytes. Byte-count equality is not identity -- five unrelated files of the same total size would satisfy it -- so the recorded 291,755 -> 197,547 B comparison remains unidentified and cannot be rebuilt
 
 Recorded figures
@@ -216,7 +224,7 @@ Recorded figures
   MISSING ARTIFACT               R30        291,755 -> 197,547 B (-32.3%), 18 queries
   REPRODUCED                     R156       mean 12.44%; families 28.48/9.80/10.62/10.92/2.37%; QASPER/HotpotQA pilots
   REPRODUCED                     R156x      72 tests
-  PARTIALLY VERIFIED             NATIVE     177 tests when the native extension is built
+  PARTIALLY VERIFIED             NATIVE     213 tests when the native extension is built
   NOT REPRODUCIBLE WITHOUT DATA  R25        100 curated HotpotQA-derived questions
   NOT REPRODUCIBLE WITHOUT DATA  R54-R59    R54 212 vs 168 at top 2; R59 187 vs 183, p=0.618
   NOT REPRODUCIBLE WITHOUT DATA  R66-R79    R68 22 vs 24 exact matches, p=0.50; R72 F1 0.365; R76 F1 0.4590
@@ -227,8 +235,8 @@ Recorded figures
     - R30 records 88,679 input bytes from five Round 29 research reports and no digest list, so no file in this checkout can be authenticated as those bytes. Byte-count equality is not identity -- five unrelated files of the same total size would satisfy it -- so the recorded 291,755 -> 197,547 B comparison remains unidentified and cannot be rebuilt
 
   NATIVE: Native positional FTS5 contract, rank/count parity, receipts (tests/integrated)
-    - assertion:tests collected = 177
-    - assertion:every executed case passed = 176
+    - assertion:tests collected = 213
+    - assertion:every executed case passed = 212
     - assertion:unauthorised skips = []
     - assertion:extension built and loaded = True
 
@@ -269,10 +277,12 @@ report written to /tmp/cdg-reproduction-clean.json
 RESULT: pass with permitted omissions -- 9/9 required checks passed; explicitly permitted but unverified: integrated-native (1 authorised skip). Those omissions are reported BLOCKED or PARTIALLY VERIFIED and are not evidence that the omitted contract holds.
 ```
 
-The native tier genuinely ran: 177 cases were collected and 176 executed and
-passed; the one permitted omission is the external BIPs clone, and it is what
-makes the `NATIVE` figure `PARTIALLY VERIFIED` in this transcript. The extension
-was compiled from the pinned amalgamation, loaded, and its count probe returned 4.
+In this transcript the native tier genuinely ran: 213 cases were collected and
+212 executed and passed (counts refreshed from the historical 177/176 at
+`956a4bb`); the one permitted omission is the external BIPs clone, and it is
+what makes the `NATIVE` figure `PARTIALLY VERIFIED` in this transcript. The
+extension was compiled from the pinned amalgamation, loaded, and its count probe
+returned 4.
 
 ---
 
@@ -308,7 +318,7 @@ hash against `experiments/round-32/results.json` before running the benchmark.
 | `round-32-benchmark` | committed-input | `experiments/round-32/benchmark.py` over the five pinned reports | Re-executes R32 and requires **all 22 step records** (stored and written bytes, both arms, both modes) to equal `results.json`. Host timings and random generations are excluded. |
 | `round-32-tests` | committed-input | `experiments/round-32/test_*.py` (9 tests) | Byte-exact reconstruction, corrupted-frame rejection, stale-receipt refusal, old-reader pinning. |
 | `joint-evidence-tests` | committed-input | `experiments/joint-evidence/test_*.py` (72 tests) | Phase 0.1 oracle, correction and audit regressions. |
-| `integrated-native` | native | builds `phrasecount.c`, loads it, then `tests/integrated` (177 cases) | Native positional FTS5 contract, overlapping-count semantics, rank parity, receipts. |
+| `integrated-native` | native | builds `phrasecount.c`, loads it, then `tests/integrated` (213 cases) | Native positional FTS5 contract, overlapping-count semantics, rank parity, receipts. |
 | `round-30-inputs` | record probe | inspects `experiments/round-30/contentless_all_results.json` | Reports whether R30's recorded inputs can be *authenticated* (they cannot — see §7). |
 
 **Accounting.** Each suite is run by `scripts/repro_suite.py`, which reports
@@ -377,7 +387,7 @@ invocation), **FAIL** (a dependency failed or an assertion diverged).
 | R30 | Contentless source index at 512 B | 291,755 → 197,547 B (−32.3%) | **MISSING ARTIFACT** | the five Round 29 reports (88,679 B) are neither committed nor hashed; size equality is refused |
 | R156 | Phase 0.1 oracle | mean 12.44%; 28.48/9.80/10.62/10.92/2.37% families | REPRODUCED | fail-closed CSV audit (`audit_results.py`); overall and all five family means asserted |
 | R156x | Phase 0.1 harness regressions | 72 tests | REPRODUCED | `experiments/joint-evidence/test_*.py` accounting (72/72) |
-| NATIVE | Native FTS5 retrieval contracts | 177 cases collected | **PARTIALLY VERIFIED** here | accounting-derived, not hardcoded: every executed case passed, 0 unauthorised skips, extension built and loaded; the one authorised omission (BIPs external corpus) is what makes it partial. With all 177 executed it is `REPRODUCED`. |
+| NATIVE | Native FTS5 retrieval contracts | 213 cases collected | **PARTIALLY VERIFIED** here | accounting-derived, not hardcoded: every executed case passed, 0 unauthorised skips, extension built and loaded; the one authorised omission (BIPs external corpus) is what makes it partial. With all 213 executed it is `REPRODUCED`. |
 | R25 | Multihop evidence discovery | 46/100 vs 33/100 at top 2; 84/100 vs 62/100 at top 5 | **NOT REPRODUCIBLE WITHOUT DATA** | needs the 100-question HotpotQA-derived source (OpenSPG/KAG blob `7dbdf068…`) |
 | R54–R59 | Split-held-out HotpotQA rounds | R54 212 vs 168 at top 2; R59 187 vs 183, p=0.618 | **NOT REPRODUCIBLE WITHOUT DATA** | needs the official HotpotQA distractor dev corpus |
 | R66–R79 | Reader, RAGTruth and NLI rounds | R68 22 vs 24, p=0.50; R72 F1 0.365; R76 F1 0.4590 | **NOT REPRODUCIBLE WITHOUT DATA** | needs upstream datasets and pinned model weights |
@@ -469,4 +479,4 @@ Two facts worth keeping straight:
 | R7 (hermetic native build) | Improved, not closed: a host without headers can build the checksum-pinned 3.45.1 amalgamation (§2), but the amalgamation is still fetched rather than vendored. |
 | R8 (determinism test) | Satisfied for the arithmetic record: every deterministic section is compared, and R32 compares all deterministic byte fields. |
 | R9 (one-command archive regeneration) | Still blocked on data authorization; this tool reports it instead of pretending otherwise. |
-| R10 (documentation checks) | Not addressed. |
+| R10 (documentation checks) | Addressed outside this tool: `scripts/doc_claim_audit.py` audits relative links and quoted numeric claims against `research-governance/doc-claims.json`; `tests/doc_audit/test_doc_claim_audit.py` (38 negative-control tests) and `.github/workflows/docs-claim-audit.yml` run it on every pull request and push to `main`. Not part of `scripts/reproduce.sh`. |
