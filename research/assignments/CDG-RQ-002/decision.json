@@ -1,0 +1,131 @@
+{
+  "assignment": "CDG-RQ-002",
+  "title": "Cross-version verifiable evidence retrieval",
+  "stage": "stage_0_prior_art_differentiation",
+  "stage_0_question": "Does content-equivalence-level proof reuse offer something beyond established persistent authenticated indexes?",
+  "verdict": "close_programme",
+  "verdict_statement": "The candidate construction reduces to persistent authenticated indexing, content deduplication, multiproof aggregation and a signed per-snapshot manifest with a Pang-Mouratidis threshold completeness proof. No residual proof obligation remains, so Stage 0 fails and the programme closes.",
+  "date_utc": "2026-12-08",
+  "authorised_scope": {
+    "stage_0_only": true,
+    "implementation": "none",
+    "production_code": "not written",
+    "datasets": "none",
+    "reopened_work": "none (compression, co-access, frame layout, delta selection and edit-impact work stay closed)"
+  },
+  "budget": {
+    "researcher_runs_allowed": 2,
+    "researcher_runs_used": 2,
+    "second_run_note": "a further pass would not change a reducibility verdict"
+  },
+  "criterion": {
+    "pass": "a concrete construction is identified that cannot be reduced to ordinary persistent indexing, memoization, content deduplication or multiproof aggregation",
+    "kill": "if the proposed algorithm is merely an application of those established mechanisms, close the programme immediately",
+    "test_applied": "reducibility of the construction, not a count of publications that happen to combine the same parts"
+  },
+  "finding": {
+    "differentiated": false,
+    "reason": "every block of the proposed verification object is an instance of an established mechanism, and the composition adds no new proof obligation, assumption or bound",
+    "strongest_known_equivalent_incumbent": "persistent authenticated dictionary over content-addressed fact leaves + signed per-snapshot manifest (active set, multiplicity, df/IDF, ranking parameters) + Pang-Mouratidis threshold completeness proof + Merkle multiproofs",
+    "incumbent_answers_same_queries": true,
+    "incumbent_uses_same_trust_model": true,
+    "incumbent_verifier_state": "trusted publisher key and current signed snapshot head (optional verified-fact cache)"
+  },
+  "reduction": [
+    {
+      "candidate_element": "content class c = H(bytes), fact recorded once and reused",
+      "reduces_to": "content-addressed leaf in a persistent authenticated dictionary / ordinary content deduplication",
+      "established_source": "Anagnostopoulos, Goodrich & Tamassia, ISC 2001; Crosby & Wallach, USENIX Security 2009 and ACM TISSEC 2011"
+    },
+    {
+      "candidate_element": "ActiveMap(s) and StatsMap(s) proved per snapshot",
+      "reduces_to": "signed per-snapshot manifest; Pang & Mouratidis already sign the per-term document frequency",
+      "established_source": "Pang & Mouratidis, PVLDB 2008; RFC 6962 / RFC 9162 signed heads"
+    },
+    {
+      "candidate_element": "frontier and cut-off block proving no omitted candidate outranks the result",
+      "reduces_to": "Pang-Mouratidis threshold completeness proof",
+      "established_source": "Pang & Mouratidis, PVLDB 2008"
+    },
+    {
+      "candidate_element": "fact proof plus activation proof per result",
+      "reduces_to": "Merkle multiproof over two committed maps (a two-level commitment)",
+      "established_source": "compact Merkle multiproofs 2020; Polytope 2023; Reckle Trees ePrint 2024/493"
+    },
+    {
+      "candidate_element": "reuse of proof material across snapshots",
+      "reduces_to": "persistent-node sharing, consistency proofs, cached verifier frontier, updatable batch proofs",
+      "established_source": "history tree 2009; RFC 9162; Reckle 2024; Smaran SOSP 2026 (versioned commitments for time-travel queries); Aardvark 2022 (versioned dictionary)"
+    },
+    {
+      "candidate_element": "verifier memoisation of verified facts",
+      "reduces_to": "ordinary verifier cache in existing authenticated-query systems",
+      "established_source": "VeriTS 2026 (delta verification objects); history-tree partial proofs 2009"
+    }
+  ],
+  "residual_opportunities_assessed": [
+    {
+      "item": "no single publication combines the exact three-way split",
+      "status": "confirmed by both researcher passes",
+      "effect_on_verdict": "none; the Stage 0 test is reducibility, not publication history"
+    },
+    {
+      "item": "a proof obligation that needs a new primitive (e.g. cross-snapshot aggregate completeness without per-snapshot ordered postings)",
+      "status": "not found and not derivable in Stage 0",
+      "effect_on_verdict": "none"
+    },
+    {
+      "item": "an asymptotic verification-cost advantage over PAD node sharing under the same trust model",
+      "status": "not established; the per-snapshot frontier and score bounds are not shareable, so the shareable part is not the dominant cost",
+      "effect_on_verdict": "none, but it also weakens the cost motivation"
+    },
+    {
+      "item": "a new binding problem when a fact leaf is reused across snapshots",
+      "status": "closed by a standard two-level commitment (fact leaf hash plus snapshot root over the active class map)",
+      "effect_on_verdict": "none"
+    }
+  ],
+  "prior_art_reviewed": {
+    "listed_by_reviewer": [
+      "Pando 2023 correlation-aware layout",
+      "instance-optimized data layouts 2021",
+      "SQLite FTS5 contentless indexes",
+      "document retrieval on repetitive string collections 2017",
+      "faster temporal range queries over versioned text 2011",
+      "authenticating the query results of text search engines 2008",
+      "dynamic authenticated keyword search 2024"
+    ],
+    "additional_found": [
+      "persistent authenticated dictionaries (ISC 2001)",
+      "history trees and PAD cost analysis (USENIX Security 2009; ACM TISSEC 2011)",
+      "cost of authenticated data structures (2005)",
+      "compact Merkle multiproofs (2020), Polytope (2023), Reckle Trees (ePrint 2024/493), PICKLE (2026)",
+      "content-defined Merkle trees (2021)",
+      "Serving authenticated time-travel queries (SOSP 2026)",
+      "V3DB snapshot-committed top-k proofs (PVLDB 2026)",
+      "VeriTS delta verification objects (2026)",
+      "Aardvark versioned dictionary (USENIX Security 2022)",
+      "versioned IR fragment reuse (CIKM 2016), SIRI index-page dedup (2020), reproducible time-travel retrieval (2024)",
+      "proofs of ownership and deduplicated storage auditing (CCS 2011 onward)"
+    ],
+    "unverified_by_source": [
+      "2024 dynamic-SSE completeness data structure (paywalled, abstract only)",
+      "SOSP 2026 and PVLDB 2026 items read from preprints or abstracts"
+    ]
+  },
+  "uncertainty": {
+    "level": "moderate on the absence of a published combination; low on the reduction",
+    "statement": "the negative is a search-based finding from two passes and could miss an unindexed paper. The reduction claims are construction arguments and do not depend on the search.",
+    "what_would_reopen": "a published or derivable mechanism that makes cross-snapshot completeness sound without per-snapshot ordered postings, or a lower bound showing content-class sharing beats PAD node sharing under the same trust model"
+  },
+  "artifacts": [
+    "research/assignments/CDG-RQ-002/prior-art.md",
+    "research/assignments/CDG-RQ-002/mechanism.md",
+    "research/assignments/CDG-RQ-002/decision.json"
+  ],
+  "programme_action": {
+    "close": true,
+    "next_stage": "none",
+    "note": "the compression line stays closed; no follow-up stage is proposed or authorised"
+  }
+}
