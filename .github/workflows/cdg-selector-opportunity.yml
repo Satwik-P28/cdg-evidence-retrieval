@@ -1,12 +1,11 @@
 name: CDG development selector opportunity and sensitivity audit
 on:
-  schedule:
-    - cron: '47 4 * * 0'
+  # Automatic triggers removed 2026-12-07: this workflow reproduces an experiment from the
+  # retired discovery or historical round programme rather than providing required
+  # correctness CI for the current codebase (maintenance-plan.md section 3.2). Automatic
+  # execution stopped it from being a deliberate, authorized act. Manual reproduction stays
+  # available through workflow_dispatch, subject to authorization.
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scripts/selector_opportunity_audit.py'
-      - '.github/workflows/cdg-selector-opportunity.yml'
 permissions:
   contents: read
 concurrency:

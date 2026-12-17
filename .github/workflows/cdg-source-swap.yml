@@ -1,11 +1,10 @@
 name: CDG R75 source swap grounding falsification
 on:
-  push:
-    branches:
-      - "research/round-75-*"
-  pull_request:
-    branches:
-      - main
+  # Automatic triggers removed 2026-12-07: this workflow reproduces an experiment from the
+  # retired discovery or historical round programme rather than providing required
+  # correctness CI for the current codebase (maintenance-plan.md section 3.2). Automatic
+  # execution stopped it from being a deliberate, authorized act. Manual reproduction stays
+  # available through workflow_dispatch, subject to authorization.
   workflow_dispatch:
 permissions:
   contents: read
