@@ -651,8 +651,8 @@ SUITE_POLICIES: dict[str, SuitePolicy] = {
     "integrated-native": SuitePolicy(
         ROOT / "tests" / "integrated",
         "test_*.py",
-        177,
-        176,
+        213,
+        212,
         "Native FTS5 retrieval contracts (tests/integrated)",
         "native",
         authorized_skips={
@@ -1475,11 +1475,11 @@ FIGURES: list[dict] = [
     {
         "id": "NATIVE",
         "claim": "Native positional FTS5 contract, rank/count parity, receipts (tests/integrated)",
-        "recorded": "177 tests when the native extension is built",
+        "recorded": "213 tests when the native extension is built",
         "where": "tests/integrated/",
         "suites": ["integrated-native"],
         "assertions": [
-            {"label": "tests collected", "path": "checks.integrated-native.artifacts.collected", "expected": 177},
+            {"label": "tests collected", "path": "checks.integrated-native.artifacts.collected", "expected": 213},
             {
                 "label": "every executed case passed",
                 "path": "checks.integrated-native.artifacts.passed",
@@ -1490,12 +1490,12 @@ FIGURES: list[dict] = [
         ],
         # No omission is hardcoded: the figure is PARTIALLY VERIFIED only if this
         # invocation actually skipped something the policy authorised.  With the
-        # pinned BIPs clone present all 177 execute and it is REPRODUCED.
+        # pinned BIPs clone present all 213 execute and it is REPRODUCED.
         "partial_rule": {
             "check": "integrated-native",
             "field": "authorized_skips",
             "explain": (
-                "177 cases are collected; the authorised omission(s) below are data-dependent "
+                "213 cases are collected; the authorised omission(s) below are data-dependent "
                 "gaps, so the executed subset is verified and the omitted contract is not"
             ),
         },
@@ -1621,8 +1621,8 @@ def evaluate_assertions(figure: dict, context: dict) -> list[dict]:
         entry["observed"] = observed
         # An ``equals_path`` assertion compares two values from this invocation
         # (for example passed == executed) instead of a recorded constant, so the
-        # figure can state an accounting invariant that holds for both 176/177
-        # with an authorised omission and 177/177 with none.
+        # figure can state an accounting invariant that holds for both 212/213
+        # with an authorised omission and 213/213 with none.
         if "equals_path" in assertion:
             try:
                 counterpart = resolve_pointer(context, assertion["equals_path"])
