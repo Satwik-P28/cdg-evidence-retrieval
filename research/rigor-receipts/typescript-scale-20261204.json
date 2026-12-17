@@ -1,0 +1,158 @@
+{
+  "run": 47480227721,
+  "job": 145549154412,
+  "head": "819cf0ba1aaff5d94bfc37e5df37c3018bc40e44",
+  "artifact": 15916420291,
+  "zip_sha256": "81424b2da7c5269a232a4138fcc9db41371733c2664e6b43d1f2b4436a68c8a8",
+  "original_failed_manifest": "87aac977d81d5b75f10ac543ab58537e6f32ebdfd36aa764b6d4f33b4c4dc2f2",
+  "independent_offline_hash_and_arithmetic_audit": true,
+  "elapsed_seconds": 172.49,
+  "max_rss_kib": 837172,
+  "source_scope": "Same previously failed cohort; separate three-arm experiment. Retain original six-family failure; no held-out claim.",
+  "result": {
+    "complete": true,
+    "documents": 46,
+    "policies": {
+      "bounded_anchor": {
+        "activated_payload_bytes": 89627904,
+        "append": {
+          "median_us": 12281.876499999998,
+          "p95_us": 115389.631,
+          "samples": 454
+        },
+        "decode_amplification": 1.9653779465984462,
+        "decoded_source_bytes": 810319048,
+        "depth_counts": {
+          "0": 47,
+          "1": 407
+        },
+        "external_receipt_bytes": 400966,
+        "fresh_replays": 80,
+        "max_activation_relative_to_snapshot_frame": 1.4929577464788732,
+        "max_decode_relative_to_nonempty_request": 2.044854881266491,
+        "max_dependency_depth": 1,
+        "max_score_error": 0,
+        "payload_bytes": 21076478,
+        "pinned_replays": 80,
+        "pre_vacuum_sqlite_bytes": 78299136,
+        "ranked_hits": 1590,
+        "receipt_checks": 320,
+        "reopen_replays": 320,
+        "source_lookup": {
+          "median_us": 934.2850000000001,
+          "p95_us": 8892.404,
+          "samples": 454
+        },
+        "source_reads": 454,
+        "sqlite_bytes": 75309056,
+        "wal_bytes_before_checkpoint": 465663032,
+        "warm_rank": {
+          "median_us": 192.5895,
+          "p95_us": 1074.946,
+          "samples": 960
+        },
+        "warm_receipt": {
+          "median_us": 11329.462,
+          "p95_us": 18626.794,
+          "samples": 960
+        }
+      },
+      "prev_budget": {
+        "activated_payload_bytes": 79725903,
+        "append": {
+          "median_us": 11270.509,
+          "p95_us": 144636.658,
+          "samples": 454
+        },
+        "decode_amplification": 1.4932541182316463,
+        "decoded_source_bytes": 615663902,
+        "depth_counts": {
+          "0": 237,
+          "1": 217
+        },
+        "external_receipt_bytes": 400966,
+        "fresh_replays": 80,
+        "max_activation_relative_to_snapshot_frame": 1.3401793094677943,
+        "max_decode_relative_to_nonempty_request": 2.0633366633366634,
+        "max_dependency_depth": 1,
+        "max_score_error": 0,
+        "payload_bytes": 44730958,
+        "pinned_replays": 80,
+        "pre_vacuum_sqlite_bytes": 101806080,
+        "ranked_hits": 1590,
+        "receipt_checks": 320,
+        "reopen_replays": 320,
+        "source_lookup": {
+          "median_us": 1028.8075,
+          "p95_us": 9442.25,
+          "samples": 454
+        },
+        "source_reads": 454,
+        "sqlite_bytes": 98799616,
+        "wal_bytes_before_checkpoint": 487515512,
+        "warm_rank": {
+          "median_us": 193.2505,
+          "p95_us": 1062.768,
+          "samples": 960
+        },
+        "warm_receipt": {
+          "median_us": 10066.0585,
+          "p95_us": 17385.755,
+          "samples": 960
+        }
+      },
+      "snapshot": {
+        "activated_payload_bytes": 70925163,
+        "append": {
+          "median_us": 10974.762,
+          "p95_us": 112190.695,
+          "samples": 454
+        },
+        "decode_amplification": 1,
+        "decoded_source_bytes": 412296805,
+        "depth_counts": {
+          "0": 454
+        },
+        "external_receipt_bytes": 400966,
+        "fresh_replays": 80,
+        "max_activation_relative_to_snapshot_frame": 1,
+        "max_decode_relative_to_nonempty_request": 1,
+        "max_dependency_depth": 0,
+        "max_score_error": 0,
+        "payload_bytes": 70925163,
+        "pinned_replays": 80,
+        "pre_vacuum_sqlite_bytes": 128151552,
+        "ranked_hits": 1590,
+        "receipt_checks": 320,
+        "reopen_replays": 320,
+        "source_lookup": {
+          "median_us": 1044.536,
+          "p95_us": 6859.195,
+          "samples": 454
+        },
+        "source_reads": 454,
+        "sqlite_bytes": 125153280,
+        "wal_bytes_before_checkpoint": 513574512,
+        "warm_rank": {
+          "median_us": 198.007,
+          "p95_us": 1062.538,
+          "samples": 960
+        },
+        "warm_receipt": {
+          "median_us": 10445.6135,
+          "p95_us": 17266.656,
+          "samples": 960
+        }
+      }
+    },
+    "primary_10pct_gate": true,
+    "rank_checks": 960,
+    "revisions": 454,
+    "scope": "separate scale follow-up on exposed TypeScript cohort; warm timing descriptive only",
+    "secondary_20pct_gate": true,
+    "source_bytes": 412296805,
+    "source_checks": 1362,
+    "storage_savings_vs_matched_budget": 0.237759628539447,
+    "storage_savings_vs_snapshot": 0.3982654230076911
+  }
+}
