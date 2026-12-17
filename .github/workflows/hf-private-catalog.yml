@@ -1,0 +1,47 @@
+name: CDG private Hugging Face catalog
+on:
+  push:
+    branches: [main, research/hecg-phase1-20261204, research/hecg-granularity-20261204]
+    paths:
+      - '.github/workflows/hf-private-catalog.yml'
+      - 'scripts/hf_private_catalog.py'
+  pull_request:
+    paths:
+      - '.github/workflows/hf-private-catalog.yml'
+      - 'scripts/hf_private_catalog.py'
+  schedule:
+    - cron: '19 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cdg-private-hf-catalog
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate catalog script without credentials
+        run: python3 scripts/hf_private_catalog.py --smoke
+  inventory:
+    needs: validate
+    if: github.repository == 'Satwik-P28/cdg-evidence-retrieval' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Install pinned client before credentials
+        run: |
+          python3 -m pip install --only-binary=:all: huggingface_hub==0.36.0
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify private repos and publish aggregate inventory only
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+        run: python3 scripts/hf_private_catalog.py

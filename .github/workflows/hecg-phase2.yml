@@ -1,0 +1,41 @@
+name: CDG HECG exact routing and storage development
+on:
+  pull_request:
+    paths:
+      - 'benchmarks/integrated/hecg_phase*.py'
+      - 'research/hecg-phase2/**'
+      - '.github/workflows/hecg-phase2.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+permissions:
+  contents: read
+concurrency:
+  group: hecg-phase2-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  experiment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact ranking and storage smoke controls
+        run: python3 benchmarks/integrated/hecg_phase2.py --smoke
+      - name: Run pinned public corpus experiment
+        if: github.event_name != 'schedule' || github.event.schedule == '8,23,38,53 * * * *'
+        run: python3 benchmarks/integrated/hecg_phase2.py
+      - name: Bind phase 2 results
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD > evidence/hecg/commit.txt
+          sha256sum research/hecg-phase2/protocol.md | cut -d' ' -f1 > evidence/hecg/protocol.sha256
+          cd evidence/hecg
+          sha256sum commit.txt protocol.sha256 phase2.json > SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hecg-phase2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/hecg/
+          retention-days: 7
+          if-no-files-found: error
