@@ -23,7 +23,7 @@ The strongest implemented substrate, Round 32, consists of:
 | 74.5% lower storage after 11 generations | `research/rounds/round-32/report.md`; `experiments/round-32/results.json`, `runs[0].history[-1]` | 5 internal reports, 10 sequential updates, all generations retained. Full rebuild is intentionally unoptimized. |
 | *Update-time observation — withdrawn as a claim* | Round 32 report and per-generation `build_ms` values | Warm Python/SQLite/libzstd timings against a deliberately rebuild-everything control. It does not compare with WAL, incremental FTS5 or a production KV store, so **no speedup is reported**; the 74.5% storage row above is the defensible result. |
 | Byte-identical frame reuse and generation-bound citation | `experiments/round-32/incremental_store.py`; `test_incremental.py` | Tested local behavior, no independently trusted signature. |
-| 32.3% storage reduction from FTS5 contentless schema | `research/rounds/round-30/report.md`; `experiments/round-30/contentless_all_results.json` | 5 local documents, 18 local query comparisons, existing SQLite feature. |
+| 32.3% storage reduction from FTS5 contentless schema | `research/rounds/round-30/report.md`; `experiments/round-30/contentless_all_results.json` | 5 local documents, 18 local query comparisons, existing SQLite feature. **Historical reported measurement, not a reproduced finding:** the inputs are neither committed nor hash-authenticated. |
 | Improved complete support-document discovery | `research/rounds/round-25/report.md`; `experiments/round-25/results.json` | 100 curated HotpotQA-derived questions, closed-world candidate contexts, connected-data JS evaluation; Python full-data reproduction pending. |
 | Low compressed-byte traffic is not automatically low latency | `research/rounds/round-29/report.md`; `experiments/round-29/results.json` | Source-derived queries on internal reports, uncontrolled warm timings. |
 
@@ -43,7 +43,7 @@ The strongest implemented substrate, Round 32, consists of:
 
 **R26–R29, physical access:** Real frame compression was measured first on technical report bytes; exact UTF-8 spans and frame-read amplification were accounted for. Query-driven FTS5 readback later worked, but fewer compressed bytes were not a monotonic predictor of latency.
 
-**R30, index design correction:** Removing redundant stored text from the SQLite index cut the measured total store size by 32.3% at 512-byte frames. This is better engineering use of existing technology, not novel theory.
+**R30, index design correction:** Removing redundant stored text from the SQLite index cut the measured total store size by 32.3% at 512-byte frames. This is better engineering use of existing technology, not novel theory. The figure is a **historical reported measurement**, not a reproduced finding: the five input reports are not committed or hash-authenticated, so the comparison cannot be rebuilt from this checkout.
 
 **R31, version consistency:** Single-writer immutable generations enabled stale-receipt rejection and old-reader continuity, at the cost of significant full-rebuild write amplification.
 
